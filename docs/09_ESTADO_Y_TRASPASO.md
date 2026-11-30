@@ -388,6 +388,9 @@ Archivos usados: Great Sword Pack + One/Two Hand Sword Combo + Sword Fight One +
 - Git: commit tras cada OK, mensajes en español, **sin ninguna mención a asistentes de IA**, correo noreply
   de GitHub. Los archivos de instrucciones de los asistentes (`CLAUDE.md`, `AGENTS.md`) están excluidos del
   repositorio (`.git/info/exclude`). Mixamo nunca se sube (licencia).
+- **Rama principal protegida** (ruleset «Proteger main» en Ajustes → Rules): no se puede borrar ni recibir
+  push forzado, y todo entra por PR (0 aprobaciones). Sin excepciones (*bypass*): los agentes usan la misma
+  cuenta. En una emergencia, el dueño desactiva el ruleset y lo reactiva después.
 - TDD: para cada ajuste medible, primero una prueba que falla; documentar en `08_MEJORAS`.
 
 ## 7. Siguiente paso recomendado
