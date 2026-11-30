@@ -1,7 +1,8 @@
 class_name BramYard
 extends Node3D
 ## El patio del lazareto con Bram, el Carcelero (Hito 9, paso 5.1): de pie, quieto y sin ataques.
-## Aún no es un duelo: sin música, sin rastrillo, sin marca en la historia ni recompensa (llegan en 5.2).
+## Aún no es un duelo: sin música, sin rastrillo ni recompensa (llegan después). Vencido, queda guardado en Story
+## ("boss_bram") y no vuelve a aparecer (paso 5.3).
 ## El origen del nodo es donde está Bram, y su orientación es hacia donde mira.
 
 const BRAM: PackedScene = preload("res://scenes/enemies/bram.tscn")
@@ -10,15 +11,15 @@ const TRIGGER_SIZE: Vector3 = Vector3(20.0, 4.0, 16.0)
 const TRIGGER_OFFSET: Vector3 = Vector3(0.0, 2.0, 3.0)
 ## Estados en los que se le deja: quieto, de rodillas por la postura rota, o muerto.
 const CALM_STATES: Array[StringName] = [&"Scripted", &"Broken", &"Dead"]
+const DEFEATED_FLAG: StringName = StoryMarks.BOSS_BRAM
 
 var bram: Enemy
 var _bar: BossBar
 
 
 func _ready() -> void:
-	bram = BRAM.instantiate() as Enemy
-	add_child(bram)
-	bram.state_machine.transition_to(&"Scripted")
+	if not Story.heard(DEFEATED_FLAG):
+		_spawn_bram()
 	_bar = BossBar.new()
 	add_child(_bar)
 	var trigger := Area3D.new()
@@ -34,7 +35,31 @@ func _ready() -> void:
 	add_child(trigger)
 	trigger.body_entered.connect(_on_entered)
 	trigger.body_exited.connect(_on_exited)
-	bram.died.connect(func() -> void: _bar.hide_boss(2.5))
+	Story.changed.connect(_sync)
+
+
+func _spawn_bram() -> void:
+	bram = BRAM.instantiate() as Enemy
+	add_child(bram)
+	bram.state_machine.transition_to(&"Scripted")
+	bram.died.connect(_on_bram_died)
+
+
+## Partida nueva o cargada: Bram está solo si no se le venció.
+func _sync() -> void:
+	var defeated: bool = Story.heard(DEFEATED_FLAG)
+	if defeated and is_instance_valid(bram):
+		_bar.hide_boss()
+		bram.queue_free()
+		bram = null
+	elif not defeated and not is_instance_valid(bram):
+		_spawn_bram()
+
+
+func _on_bram_died() -> void:
+	Story.mark_heard(DEFEATED_FLAG)
+	_bar.hide_boss(2.5)
+	SaveGame.save(get_tree().get_first_node_in_group("player") as Player)
 
 
 func _physics_process(_delta: float) -> void:
