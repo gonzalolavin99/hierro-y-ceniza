@@ -76,7 +76,7 @@ Retoca las animaciones de Mixamo sobre sus datos, al construir la biblioteca
 
 
 ### Apoyo de pies en rampas
-`scenes/characters/foot_grounding.gd` implementa `FootGroundingModifier`, un `SkeletonModifier3D` que se procesa después de la mezcla de animación. Consulta el piso bajo cada tobillo y corrige solo los que están cerca; el cálculo IK de dos huesos conserva la flexión de la rodilla. No cambia la cápsula física. Hace dos rayos al suelo por personaje activo.
+`scenes/characters/foot_grounding.gd` implementa `FootGroundingModifier`, un `SkeletonModifier3D` que se procesa después de la mezcla de animación. Consulta el piso bajo cada tobillo y corrige solo los que están cerca; el cálculo IK de dos huesos conserva la flexión de la rodilla. No cambia la cápsula física. Los valores están medidos a escala 1; el ajuste los multiplica por la escala del cuerpo, así un gigante como Bram pisa igual. Hace dos rayos al suelo por personaje activo.
 
 Prueba automatizada en `tests/movement_test.gd`: confirma que el modificador está activo y detecta la rampa de 20°. Ejecutar también `movement_test.tscn` y `combat_test.tscn` después de cambios del maniquí.
 Además, en el juego: **paso real** (root motion) en ataques, **ritmo de esgrima** en cada tajo

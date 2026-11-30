@@ -37,6 +37,7 @@ var _lock_amount: float = 0.0
 var _lock_offset: Vector3 = Vector3.ZERO
 var _lock_dir: Vector3 = Vector3.FORWARD
 var _lock_forward: float = 0.0
+var _lock_extra: float = 0.0
 var _clip_scale: float = 1.0
 var _base_length: float
 var _close_pitch: float = 0.0
@@ -84,6 +85,7 @@ func _eased_lock() -> float:
 func _update_lock_offset(pivot: Vector3, delta: float) -> void:
 	var closeness: float = 0.0
 	var forward: float = 0.0
+	var extra: float = 0.0
 	var lock: Enemy = _target.lock_target
 	if lock:
 		var to: Vector3 = lock.global_position - _target.global_position
@@ -92,16 +94,18 @@ func _update_lock_offset(pivot: Vector3, delta: float) -> void:
 		if dist > 0.01:
 			_lock_dir = to / dist
 		closeness = clampf(1.0 - (dist - 1.0) / (close_range - 1.0), 0.0, 1.0)
+		extra = maxf(lock.lock_camera_distance, 0.0)
 		# Adelantarse hacia el enemigo, pero sin acercarse a menos de 1,6 m de él (giros bruscos).
-		forward = clampf(dist * lock_focus_bias, 0.0, maxf(dist - 1.6, 0.0))
+		forward = clampf(dist * lock_focus_bias, 0.0, maxf(dist - 1.6 - extra, 0.0))
 	var weight: float = 1.0 - exp(-follow_speed * delta)
 	_lock_forward = lerpf(_lock_forward, forward, weight)
+	_lock_extra = lerpf(_lock_extra, extra, weight)
 	var right := Vector3(-_lock_dir.z, 0.0, _lock_dir.x)
 	var offset: Vector3 = (_lock_dir * _lock_forward + right * lock_side_offset) * _eased_lock()
 	_clip_scale = lerpf(_clip_scale, _clip_fraction(pivot, offset), weight)
 	_lock_offset = offset * _clip_scale
 	var close: float = closeness * _eased_lock()
-	_arm.spring_length = lerpf(_arm.spring_length, _base_length + close_extra_length * close, 1.0 - exp(-6.0 * delta))
+	_arm.spring_length = lerpf(_arm.spring_length, _base_length + close_extra_length * close + _lock_extra * _eased_lock(), 1.0 - exp(-6.0 * delta))
 	_close_pitch = deg_to_rad(close_extra_pitch_degrees) * close
 
 
