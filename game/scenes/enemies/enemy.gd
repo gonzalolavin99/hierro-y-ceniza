@@ -54,6 +54,9 @@ signal danger_warned(kind: int)
 @export var damage_scale: float = 1.0
 ## Cuánto lo empujan los golpes (1 = normal; 0 = no se mueve, como un gigante).
 @export var knockback_scale: float = 1.0
+## Metros extra que se aleja la cámara del jugador al fijar a este enemigo (0 = como siempre).
+## Para gigantes como Bram, que con la distancia normal no caben en pantalla.
+@export var lock_camera_distance: float = 0.0
 ## ¿Puede bloquear con su arma? (el arquero no).
 @export var can_block: bool = true
 ## Distancia a la que se para al lanzar un golpe (más con armas largas como la lanza).

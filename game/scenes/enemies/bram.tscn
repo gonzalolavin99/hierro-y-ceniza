@@ -22,6 +22,7 @@ aggro_range = 0.0
 can_block = false
 evade_chance = 0.0
 knockback_scale = 0.0
+lock_camera_distance = 1.8
 
 [node name="Collision" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
