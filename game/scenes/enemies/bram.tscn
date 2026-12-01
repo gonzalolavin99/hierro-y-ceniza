@@ -10,6 +10,9 @@ height = 3.0
 radius = 0.8
 height = 3.1
 
+[sub_resource type="BoxShape3D" id="bram_hit_shape"]
+size = Vector3(4.0, 2.2, 3.2)
+
 [node name="Bram" instance=ExtResource("1_base")]
 display_name = "Bram, el Carcelero"
 boss = true
@@ -17,12 +20,18 @@ deathblows = 1
 voice = &"bram"
 xp_reward = 0
 walk_speed = 0.0
-turn_speed = 0.0
+turn_speed = 2.5
 aggro_range = 0.0
 can_block = false
 evade_chance = 0.0
 knockback_scale = 0.0
 lock_camera_distance = 1.8
+attack_range = 3.4
+rooted = true
+moveset = Array[StringName]([&"bram_swing"])
+danger_moveset = Array[StringName]([])
+danger_ratio = 0.0
+idle_wait = Vector2(1.0, 1.8)
 
 [node name="Collision" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
@@ -46,3 +55,9 @@ max_health = 360.0
 [node name="Posture" parent="."]
 max_posture = 200.0
 regen_rate = 18.0
+
+[node name="Hitbox" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -1.9)
+
+[node name="Shape" parent="Model/Hitbox"]
+shape = SubResource("bram_hit_shape")

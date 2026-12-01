@@ -12,7 +12,7 @@ var _duration: float
 func enter(msg: Dictionary) -> void:
 	_elapsed = 0.0
 	_duration = LONG_DURATION if msg.get("long", false) else DURATION
-	enemy.push -= enemy.get_facing() * 2.0
+	enemy.push -= enemy.get_facing() * 2.0 * enemy.knockback_scale
 	enemy.body.set_blocking(false)
 	enemy.body.play_action(&"hit", 0.0, 1.3, 0.05)
 
