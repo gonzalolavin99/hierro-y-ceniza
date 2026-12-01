@@ -97,7 +97,7 @@ func _run() -> void:
 	for mark in StoryMarks.FIXED:
 		unique[mark] = true
 	_check("Las marcas fijas no se repiten", unique.size() == StoryMarks.FIXED.size())
-	var expected: Array[StringName] = [&"scene_prologue", &"scene_varga", &"boss_varga", &"vow_stop", &"vow_end",
+	var expected: Array[StringName] = [&"scene_prologue", &"scene_varga", &"boss_varga", &"boss_bram", &"vow_stop", &"vow_end",
 		&"frank_met", &"frank_freed", &"frank_rest_first", &"deserter_surrendered", &"deserter_spared", &"deserter_killed"]
 	var renamed: Array[String] = []
 	for mark in expected:

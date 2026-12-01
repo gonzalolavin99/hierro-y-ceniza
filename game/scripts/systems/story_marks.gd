@@ -9,6 +9,7 @@ const SCENE_PROLOGUE: StringName = &"scene_prologue"
 const SCENE_VARGA: StringName = &"scene_varga"
 # Jefes vencidos.
 const BOSS_VARGA: StringName = &"boss_varga"
+const BOSS_BRAM: StringName = &"boss_bram"
 # Promesa del prólogo (paso 4.6).
 const VOW_STOP: StringName = &"vow_stop"
 const VOW_END: StringName = &"vow_end"
@@ -23,7 +24,7 @@ const DESERTER_KILLED: StringName = &"deserter_killed"
 
 ## Todas las marcas fijas (al agregar una constante arriba, agregarla aquí).
 const FIXED: Array[StringName] = [
-	SCENE_PROLOGUE, SCENE_VARGA, BOSS_VARGA, VOW_STOP, VOW_END,
+	SCENE_PROLOGUE, SCENE_VARGA, BOSS_VARGA, BOSS_BRAM, VOW_STOP, VOW_END,
 	FRANK_MET, FRANK_FREED, FRANK_REST_FIRST,
 	DESERTER_SURRENDERED, DESERTER_SPARED, DESERTER_KILLED,
 ]

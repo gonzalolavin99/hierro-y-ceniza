@@ -1,6 +1,6 @@
 extends Node
 ## Prueba automática del guardado EN EL NIVEL REAL (el Paso de Hierro): lo que se consigue allí (portón del
-## atajo, puerta de la aldea, despensa, escondite, Varga vencida, la Ráfaga, la elección del prólogo, el último
+## atajo, puerta de la aldea, despensa, escondite, Varga y Bram vencidos, la Ráfaga, la elección del prólogo, el último
 ## campamento) sigue igual tras "cerrar y volver a abrir el juego". Usa un archivo de prueba aparte.
 ## Ejecutar: Godot --headless --path game res://tests/save_iron_pass_test.tscn
 
@@ -25,12 +25,15 @@ func _ready() -> void:
 func _run() -> void:
 	_check("Partida nueva: el atajo cerrado y solo el Torbellino", not _gate(&"fortress_shortcut").is_open() and _player.arts.unlocked == [PlayerArts.STARTING])
 
+	_check("Partida nueva: Bram está en el lazareto", _boss_alive("Bram, el Carcelero"))
+
 	# Lo que se consigue en el nivel.
 	for id: StringName in [&"fortress_shortcut", &"village_shortcut", &"poacher_store"]:
 		Story.mark_heard(_gate(id).story_flag())
 	var cache: HiddenCache = _cache(&"forest_back")
 	cache.pick(_player)
 	Story.mark_heard(&"boss_varga")
+	Story.mark_heard(StoryMarks.BOSS_BRAM)
 	Story.mark_heard(&"vow_stop")
 	_player.arts.unlock(&"art_flurry")
 	_player.arts.equip(&"art_flurry")
@@ -48,7 +51,8 @@ func _run() -> void:
 	_check("…la despensa de los cazadores, abierta", _gate(&"poacher_store").is_open())
 	_check("…el escondite, ya recogido", _cache(&"forest_back").is_taken())
 	_check("…y la experiencia que dio (%d)" % _player.xp, _player.xp == xp)
-	_check("Varga sigue vencida", Story.heard(&"boss_varga") and not _varga_alive())
+	_check("Varga sigue vencida", Story.heard(&"boss_varga") and not _boss_alive("Capitana Varga"))
+	_check("Bram sigue vencido: ya no está en el lazareto", Story.heard(StoryMarks.BOSS_BRAM) and not _boss_alive("Bram, el Carcelero"))
 	_check("La Ráfaga sigue aprendida y equipada (%s)" % str(_player.arts.unlocked), &"art_flurry" in _player.arts.unlocked and _player.arts.equipped == &"art_flurry")
 	_check("El estandarte de Varga sigue en el morral", &"varga_banner" in _player.key_items)
 	_check("La elección del prólogo se recuerda", Story.heard(&"vow_stop"))
@@ -80,10 +84,10 @@ func _forest_fire() -> Campfire:
 	return best
 
 
-func _varga_alive() -> bool:
+func _boss_alive(boss_name: String) -> bool:
 	for node in get_tree().get_nodes_in_group("enemies"):
 		var enemy := node as Enemy
-		if enemy.boss and not enemy.is_dead():
+		if enemy.boss and enemy.display_name == boss_name and not enemy.is_dead():
 			return true
 	return false
 
