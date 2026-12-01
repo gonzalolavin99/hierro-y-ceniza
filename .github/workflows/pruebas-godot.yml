@@ -13,7 +13,6 @@ concurrency:
 permissions:
   contents: read
   pull-requests: write
-  issues: write
 
 jobs:
   pruebas:
@@ -24,12 +23,12 @@ jobs:
       BASE: ${{ github.event.pull_request.base.ref || 'main' }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Traer la rama base (para saber qué cambió)
         run: git fetch -q --depth=50 origin "$BASE" || true
       - name: Caché de Godot
         id: cache-godot
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/godot-bin
           key: godot-4.7.2-stable-linux
@@ -43,7 +42,7 @@ jobs:
       - name: Preparar Godot
         run: sudo ln -sf ~/godot-bin/godot /usr/local/bin/godot && godot --headless --version
       - name: Caché de la importación del proyecto
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: game/.godot
           key: import-${{ hashFiles('game/project.godot', 'game/**/*.import') }}
