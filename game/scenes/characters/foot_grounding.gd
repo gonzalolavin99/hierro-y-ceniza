@@ -2,7 +2,7 @@ class_name FootGroundingModifier
 extends SkeletonModifier3D
 ## Ajusta suavemente los tobillos al suelo después de reproducir la animación.
 
-## Altura natural del tobillo sobre el suelo en este modelo (medida con tests/feet_probe.tscn).
+## Altura natural del tobillo sobre el suelo con el cuerpo a escala 1 (medida con tests/feet_probe.tscn); con otra escala se multiplica por ella.
 @export var ankle_clearance: float = 0.107
 @export var max_correction: float = 0.3
 @export var ray_up: float = 0.5
@@ -69,6 +69,9 @@ func _process_modification_with_delta(delta: float) -> void:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var xf: Transform3D = skeleton.global_transform
 	var up_world: Vector3 = xf.basis.y.normalized()
+	# Escala del cuerpo en el mundo (1 = talla de Kael; Bram, ~1,65). Los valores de arriba están
+	# medidos para la talla normal: se multiplican por ella para que un gigante pise igual de bien.
+	var s: float = maxf(xf.basis.y.length(), 0.001)
 	var lowest: float = 0.0
 	var feet_world: Array[Vector3] = []
 	for i in _legs.size():
@@ -77,14 +80,14 @@ func _process_modification_with_delta(delta: float) -> void:
 		var lift: float = maxf(foot_pose.origin.y - ankle_clearance, 0.0)
 		var foot_world: Vector3 = xf * foot_pose.origin
 		feet_world.append(foot_world)
-		var query := PhysicsRayQueryParameters3D.create(foot_world + Vector3.UP * ray_up, foot_world - Vector3.UP * ray_down, floor_collision_mask)
+		var query := PhysicsRayQueryParameters3D.create(foot_world + Vector3.UP * ray_up * s, foot_world - Vector3.UP * ray_down * s, floor_collision_mask)
 		var hit: Dictionary = space.intersect_ray(query)
 		var wanted_weight: float = 0.0
 		if not hit.is_empty():
-			var target_world: Vector3 = hit["position"] + Vector3.UP * (ankle_clearance + lift)
+			var target_world: Vector3 = hit["position"] + Vector3.UP * (ankle_clearance + lift) * s
 			var correction: float = (target_world - foot_world).dot(up_world)
 			# Cuanto mayor es la corrección, menos se fía de ella (se apaga suavemente hacia max_correction).
-			wanted_weight = 1.0 - smoothstep(max_correction * 0.5, max_correction, absf(correction))
+			wanted_weight = 1.0 - smoothstep(max_correction * s * 0.5, max_correction * s, absf(correction))
 			if wanted_weight > 0.0:
 				_leg_corrections[i] = correction
 		_leg_weights[i] = move_toward(_leg_weights[i], wanted_weight, delta / maxf(fade_time, 0.001))
@@ -92,11 +95,11 @@ func _process_modification_with_delta(delta: float) -> void:
 		_leg_amounts[i] = amount
 		lowest = minf(lowest, amount)
 	# Bajar la cadera lo que necesite el pie más bajo (nunca subirla).
-	var wanted: float = maxf(lowest, -max_hips_drop)
+	var wanted: float = maxf(lowest, -max_hips_drop * s)
 	_hips_offset = lerpf(_hips_offset, wanted, 1.0 - exp(-hips_smoothing * delta))
 	if absf(_hips_offset) > 0.0005:
 		var hips_pose: Transform3D = skeleton.get_bone_global_pose(_hips)
-		hips_pose.origin.y += _hips_offset
+		hips_pose.origin.y += _hips_offset / s
 		skeleton.set_bone_global_pose(_hips, hips_pose)
 	for i in _legs.size():
 		if absf(_leg_amounts[i]) < 0.0005 and _leg_weights[i] < 0.001:
