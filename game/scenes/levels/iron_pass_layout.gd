@@ -374,7 +374,7 @@ func _build_fortress() -> void:
 		_box(at + Vector3(0.0, top + 0.6, 0.0), Vector3(1.2, 1.2, 1.2), WOOD)
 	_enemy(SOLDIER, Vector3(-6.0, top, -98.0), 180.0)
 	_enemy(SPEARMAN, Vector3(5.0, top, -104.0), 180.0)
-	# El lazareto (oeste) y su patio, con Bram en la puerta (Hito 9, paso 5.1: quieto, sin ataques).
+	# El lazareto (oeste) y su patio, con Bram en la puerta (Hito 9, paso 5.4: quieto hasta que Kael entra en el patio; entonces lanza su barrido).
 	_box(Vector3(-20.0, top + 2.5, -132.0), Vector3(18.0, 5.0, 12.0), HOUSE)
 	_box(Vector3(-20.0, top + 5.2, -132.0), Vector3(19.0, 0.4, 13.0), ROOF)
 	_cloth(Vector3(-20.0, top + 1.2, -125.95), Vector3(2.0, 2.4, 0.05))

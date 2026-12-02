@@ -54,6 +54,8 @@ signal danger_warned(kind: int)
 @export var damage_scale: float = 1.0
 ## Cuánto lo empujan los golpes (1 = normal; 0 = no se mueve, como un gigante).
 @export var knockback_scale: float = 1.0
+## Plantado en su sitio (gigantes como Bram): solo gira y golpea; ni la animación ni el castigo al curarse lo desplazan.
+@export var rooted: bool = false
 ## Metros extra que se aleja la cámara del jugador al fijar a este enemigo (0 = como siempre).
 ## Para gigantes como Bram, que con la distancia normal no caben en pantalla.
 @export var lock_camera_distance: float = 0.0
@@ -324,6 +326,10 @@ func move_horizontal(direction: Vector3, speed: float, delta: float, acceleratio
 func apply_root_motion(stop_distance: float = -1.0) -> void:
 	if stop_distance < 0.0:
 		stop_distance = strike_distance
+	if rooted:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		return
 	var motion := root_motion_velocity
 	if target:
 		var dir := direction_to_target()
@@ -813,7 +819,7 @@ func _watch_player_heal() -> void:
 
 
 func _can_punish_heal() -> bool:
-	if mind.predictable or not alerted or not has_target() or distance_to_target() > PUNISH_HEAL_RANGE:
+	if rooted or mind.predictable or not alerted or not has_target() or distance_to_target() > PUNISH_HEAL_RANGE:
 		return false
 	if Squad.is_busy_for(self):
 		return false

@@ -88,7 +88,7 @@ func _ready() -> void:
 	if bram != null:
 		var alto: float = ((bram.get_node("Collision") as CollisionShape3D).shape as CapsuleShape3D).height
 		_check("…y mide unos 3 m (%.2f)" % alto, alto > 2.8 and alto < 3.2 and bram.body.scale.y > 1.5)
-		_check("…quieto: no ataca ni se defiende", bram.state_name() == &"Scripted" and not bram.can_block)
+		_check("…en calma con Kael lejos, sin guardia y con su barrido", bram.state_name() == &"Scripted" and not bram.can_block and bram.rooted and bram.mind.normal_patterns == [&"bram_swing"] and bram.mind.danger_ratio == 0.0)
 		_check("…la cámara se aleja al fijarlo (%.1f m)" % bram.lock_camera_distance, bram.lock_camera_distance > 1.0)
 		_check("…los demás enemigos no alejan la cámara", enemies.all(func(e: Enemy) -> bool: return e == bram or is_zero_approx(e.lock_camera_distance)))
 	_check("Ya no está el cartel de «aún no está hecho»", find_children("*", "Label3D", true, false).all(func(l: Node) -> bool: return not (l as Label3D).text.contains("aún no está hecho")))

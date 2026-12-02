@@ -52,6 +52,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
   - 5.1 Bram, gigante de ~3 m, quieto en el lazareto con su barra de jefe: hecho; falta el OK del jugador.
   - 5.2 la cámara se aleja al fijar a Bram y sus pies pisan bien a 3 m (#58): hecho; falta el OK del jugador.
   - 5.3 Bram vencido queda guardado (`boss_bram`) y no reaparece: hecho; falta el OK del jugador.
+  - 5.4 Bram lanza un barrido amplio y lento con aviso largo cuando Kael entra en su patio: hecho; falta el OK del jugador.
   - Resto del Paso 5: falta.
 - Paso 6b · menú y opciones completos: falta.
 - Paso 7 · arte: falta.
@@ -568,7 +569,7 @@ objeciones.
    y sube los `.wav` de `soldier/` y `villager/`; luego se quitan de `AUDIO_PENDING`.
    **Gestos cotidianos (#29), parte:** barrer y tapar los ojos, hechos; falta el OK del jugador. Quedan sentarse y
    mirar a lo lejos.
-2. **Paso 5 — Bram**, gigante de unos 3 m (hueco ya preparado en el lazareto de la fortaleza). 5.1 hecho (quieto, sin ataques); 5.2 cámara y pies a escala hechos; 5.3 hecho (vencido, ya se guarda y no reaparece); falta: ataques a `.tres`, `BossArena`, golpes, cadena, Martillo y llave.
+2. **Paso 5 — Bram**, gigante de unos 3 m (hueco ya preparado en el lazareto de la fortaleza). 5.1 hecho (quieto, sin ataques); 5.2 cámara y pies a escala hechos; 5.3 hecho (vencido, ya se guarda y no reaparece); 5.4 hecho (un barrido amplio y lento; bloquearlo castiga la postura, desviarlo funciona); falta: ataques a `.tres`, `BossArena`, resto de golpes, cadena, Martillo y llave.
 3. **Paso 6b — menú y opciones completos** (gráficos, sangre, subtítulos, volumen por canal); el 6a (menú principal y `.exe`) ya está hecho.
 4. **Paso 7 — arte**: estilo, Kael, enemigos, jefes, Frank (mejorar su modelo), iluminación; vestir el nivel.
 
