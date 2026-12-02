@@ -277,12 +277,22 @@ Plan completo y orden de los pasos: `docs/12_PLAN_PASO_DE_HIERRO.md`.
 - [ ] **Paso 4: la gente de la aldea**: aldeanos con frases de antes y después de Varga, soldados que avisan
       antes de atacar, el desertor (perdonarlo → después aparece llevando agua), la carta de raciones; bus de
       eventos y lista de marcas de la historia; gestos cotidianos; voces y murmullo de la aldea.
-      **En curso (2026-11-19):** hechos 4.1 soldados que avisan (#7), 4.2 aldeanos con su frase y fuera el
-      cartel provisional (#8), 4.3 el desertor (#17), 4.4 la lista de raciones (#19), 4.5 la 2.ª frase tras Varga
-      (#20), 4.6 la promesa del prólogo cambia a la niña y la madre (#22) y los gestos de barrer y tapar los
-      ojos (#29), los aldeanos se apartan a su paso con «Acabaré con ellos» (#41), el crepitar de la hoguera de la ropa (#33) y la lista de marcas de la historia (#32); falta el OK del jugador. **Quedan**
-      (según `docs/15_PLAN_DEL_ESTUDIO.md` §D): el bus de eventos `Events`, el resto de los gestos cotidianos (sentarse, mirar a lo lejos), las voces Kokoro de soldados y aldeanos,
-      el murmullo de gente de la aldea y el grito de alerta.
+      **En curso (2026-12-01)**; en todo lo hecho falta el OK del jugador:
+      - Hecho: 4.1 soldados que avisan (#7).
+      - Hecho: 4.2 aldeanos con su frase y fuera el cartel provisional (#8).
+      - Hecho: 4.3 el desertor (#17).
+      - Hecho: 4.4 la lista de raciones (#19).
+      - Hecho: 4.5 la 2.ª frase tras Varga (#20).
+      - Hecho: 4.6 la promesa del prólogo cambia a la niña y la madre (#22).
+      - Hecho: los gestos de barrer y tapar los ojos (#29).
+      - Hecho: los aldeanos se apartan a su paso con «Acabaré con ellos» (#41).
+      - Hecho: el crepitar de la hoguera de la ropa (#33).
+      - Hecho: la lista de marcas de la historia (#32).
+      - Hecho: el bus de eventos `Events`, estrenado con el susto de los aldeanos ante un soldado en alerta (#46).
+      - Falta (según `docs/15_PLAN_DEL_ESTUDIO.md` §D): el resto de los gestos cotidianos (sentarse, mirar a lo lejos).
+      - Falta: las voces Kokoro de soldados y aldeanos (guion y generador listos, #43; falta generarlas).
+      - Falta: el murmullo de gente de la aldea.
+      - Falta: el grito de alerta.
 - [ ] **Paso 5: Bram**, gigante de unos 3 m: antes, los ataques pasan a archivos de datos (`.tres`) y se crea la
       base `BossArena`; golpes lentos que se esquivan mejor que se paran, cadena y grillete; 2–6 intentos;
       **da el Golpe de Martillo** y la llave.

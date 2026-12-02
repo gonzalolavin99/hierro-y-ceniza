@@ -3,9 +3,11 @@
 Resumen para retomar el trabajo en una sesión nueva. **Leer primero esto**, después
 [00_LEEME](00_LEEME.md), [05_ROADMAP](05_ROADMAP.md) y [08_MEJORAS](08_MEJORAS_FLUIDEZ_Y_ANIMACION.md).
 
-Última actualización: 2026-12-01 · Base de esta revisión: `9669363` en `main` (todo está subido a GitHub; el estado
+Última actualización: 2026-12-01 · Base de esta revisión: `2eabc0b` en `main` (todo está subido a GitHub; el estado
 al día es siempre `main`) · Repositorio público:
 https://github.com/gonzalolavin99/hierro-y-ceniza
+
+**Convención:** cada PR cambia o añade solo la línea de su paso; no reescribe las de otros.
 
 ---
 
@@ -17,13 +19,73 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
 | 1 · Movimiento | ✅ OK del jugador |
 | 2 · Combate básico | ✅ OK del jugador |
 | 3 · Pulido del combate I (sensación) | ✅ OK del jugador (incluye cámara al fijar con vista por encima del hombro) |
-| 4 · Pulido del combate II (opciones) | ✅ Repertorio de 9 movimientos. Ataques peligrosos (barrido, estocada, agarre) y pisotón hechos (OK del jugador). Armas secundarias hechas (OK del jugador). Técnicas Martillo y Ráfaga + desbloqueo y sistema de voces con subtítulos hechos (OK del jugador). Voces generadas en local con Kokoro. ✅ **OK del jugador: Hito 4 cerrado** (pulido fino de audio/diálogo, más adelante) |
-| 5 · IA inteligente y enemigos | ✅ **OK del jugador: Hito 5 cerrado.** IA que lee al jugador, pelea en grupo con turnos, patrulla y sigilo, bandido, lancero y arquero, grupo mixto. Caminar agachado fabricado a partir de caminar (sin descargas) |
-| 6 · El loop souls | ✅ **OK del jugador: Hito 6 cerrado.** Paso 1 (vendajes) hecho y probado (OK). Paso 2 (campamento) hecho y probado (OK). Paso 3 (experiencia y morral) hecho y probado (OK). Paso 4 (atributos) hecho y probado (OK). Paso 5 (guardado) hecho y probado (OK). Paso 6 (menú de pausa) hecho y probado (OK) |
-| 7 · Historia | ✅ **OK del jugador: Hito 7 cerrado.** Paso 1 (guion, `docs/11_GUION.md`) escrito y aprobado (OK); decisiones D18–D21 tomadas. Paso 2 (textos del narrador) hecho y probado (OK). Paso 3 (descripciones de objetos e inventario) hecho y probado (OK). Paso 4 (escena del prólogo) hecho y probado (OK) |
-| 8 · Primer jefe | ✅ **OK del jugador: Hito 8 cerrado.** Paso 1 (arena, rastrillo, barra de jefa y 2 golpes mortales) hecho y probado (OK). Pasos 2–3 (repertorio acrobático, cuchillos, fase 2 y voz propia) hechos y probados (OK). Paso 4 (reacciones a los golpes, escena previa, música, estandarte) hecho y probado (OK) |
-| 9 · Vertical slice | 🔨 Paso 1 (plan, `docs/12_PLAN_PASO_DE_HIERRO.md`) aprobado (OK). Paso 2 (prólogo nuevo) hecho (el jugador siguió adelante). Paso 3 (nivel en bloques, `scenes/levels/iron_pass.tscn`, escena principal) hecho, **falta la segunda prueba y el OK del jugador**. Cimientos hechos (falta el OK a la guía de estilo y el cuerpo base CC0). Paso 6a (menú principal, versión, registro de errores y `.exe`; Release v0.9.4 de prueba) hecho, falta dárselo a 3–5 personas. **Paso 4 en curso:** 4.1 soldados que avisan, 4.2 aldeanos con su frase, 4.3 el desertor, 4.4 la lista de raciones, 4.5 la 2.ª frase tras Varga y 4.6 la promesa del prólogo, la lista única de marcas de la historia (#32), hechos (falta el OK del jugador; guion y generador de las voces Kokoro listos, #43, falta generarlas); el bus de eventos `Events` estrenado con el susto de los aldeanos ante un soldado en alerta (#46, falta el OK del jugador); faltan los gestos cotidianos, el murmullo de gente de la aldea (la hoguera ya crepita, #33) y las voces. **Paso 5 en curso:** 5.1 Bram, gigante de ~3 m, quieto en el lazareto con su barra de jefe, hecho (falta el OK del jugador); 5.2 la cámara se aleja al fijar a Bram y sus pies pisan bien a 3 m, hecho (falta el OK del jugador); 5.3 Bram vencido queda guardado (`boss_bram`) y no reaparece (falta el OK del jugador); 5.4 Bram lanza un barrido amplio y lento con aviso largo cuando Kael entra en su patio, sin moverse de su sitio (falta el OK del jugador). Faltan el resto del 5, 6b (menú y opciones completos) y 7 (arte) |
-| Extra · Frank | Paso 1 (Frank, la red y su escena) hecho y probado (OK). Paso 2 (consejos y bromas) hecho y probado (OK). Paso 3 (avisos, escondites y la despensa) hecho y probado (OK). Paso 4 (fruta para distraer) hecho y probado (OK). **Frank completo** para el juego actual |
+| 4 · Pulido del combate II (opciones) | ✅ **OK del jugador: Hito 4 cerrado** (detalle abajo) |
+| 5 · IA inteligente y enemigos | ✅ **OK del jugador: Hito 5 cerrado** (detalle abajo) |
+| 6 · El loop souls | ✅ **OK del jugador: Hito 6 cerrado** (detalle abajo) |
+| 7 · Historia | ✅ **OK del jugador: Hito 7 cerrado** (detalle abajo) |
+| 8 · Primer jefe | ✅ **OK del jugador: Hito 8 cerrado** (detalle abajo) |
+| 9 · Vertical slice | 🔨 En curso: ver «Hito 9, paso a paso» justo debajo de la tabla |
+| Extra · Frank | **Frank completo** para el juego actual (detalle abajo) |
+
+### Hito 9, paso a paso
+
+- Paso 1 · plan (`docs/12_PLAN_PASO_DE_HIERRO.md`): ✅ aprobado (OK).
+- Paso 2 · prólogo nuevo: ✅ hecho (el jugador siguió adelante).
+- Paso 3 · nivel en bloques (`scenes/levels/iron_pass.tscn`, escena principal): hecho; **falta la segunda prueba y el OK del jugador**.
+- Cimientos: hechos; falta el OK a la guía de estilo y el cuerpo base CC0.
+- Paso 6a · menú principal, versión, registro de errores y `.exe` (Release v0.9.4 de prueba): hecho; falta dárselo a 3–5 personas.
+- **Paso 4 · en curso** (en todo lo hecho falta el OK del jugador):
+  - 4.1 soldados que avisan (#7): hecho.
+  - 4.2 aldeanos con su frase (#8): hecho.
+  - 4.3 el desertor (#17): hecho.
+  - 4.4 la lista de raciones (#19): hecho.
+  - 4.5 la 2.ª frase tras Varga (#20): hecho.
+  - 4.6 la promesa del prólogo (#22): hecho.
+  - Lista única de marcas de la historia (#32): hecha.
+  - Gestos de barrer y tapar los ojos (#29): hechos; faltan el resto de los gestos cotidianos.
+  - Los aldeanos se apartan a su paso con «Acabaré con ellos» (#41): hecho.
+  - Bus de eventos `Events`, estrenado con el susto de los aldeanos ante un soldado en alerta (#46): hecho.
+  - La hoguera crepita (#33): hecho.
+  - Voces Kokoro: guion y generador listos (#43); falta generarlas.
+  - Murmullo de gente de la aldea: falta.
+- **Paso 5 · en curso:**
+  - 5.1 Bram, gigante de ~3 m, quieto en el lazareto con su barra de jefe: hecho; falta el OK del jugador.
+  - 5.2 la cámara se aleja al fijar a Bram y sus pies pisan bien a 3 m (#58): hecho; falta el OK del jugador.
+  - 5.3 Bram vencido queda guardado (`boss_bram`) y no reaparece: hecho; falta el OK del jugador.
+  - 5.4 Bram lanza un barrido amplio y lento con aviso largo cuando Kael entra en su patio: hecho; falta el OK del jugador.
+  - Resto del Paso 5: falta.
+- Paso 6b · menú y opciones completos: falta.
+- Paso 7 · arte: falta.
+
+### Hitos cerrados, en detalle
+
+- **Hito 4 · Pulido del combate II:**
+  - Repertorio de 9 movimientos.
+  - Ataques peligrosos (barrido, estocada, agarre) y pisotón hechos (OK del jugador).
+  - Armas secundarias hechas (OK del jugador).
+  - Técnicas Martillo y Ráfaga + desbloqueo y sistema de voces con subtítulos hechos (OK del jugador).
+  - Voces generadas en local con Kokoro. Pulido fino de audio/diálogo, más adelante.
+- **Hito 5 · IA inteligente y enemigos:**
+  - IA que lee al jugador, pelea en grupo con turnos, patrulla y sigilo, bandido, lancero y arquero, grupo mixto.
+  - Caminar agachado fabricado a partir de caminar (sin descargas).
+- **Hito 6 · El loop souls**, todos hechos y probados (OK):
+  - Paso 1 (vendajes), paso 2 (campamento), paso 3 (experiencia y morral).
+  - Paso 4 (atributos), paso 5 (guardado), paso 6 (menú de pausa).
+- **Hito 7 · Historia:**
+  - Paso 1 (guion, `docs/11_GUION.md`) escrito y aprobado (OK); decisiones D18–D21 tomadas.
+  - Paso 2 (textos del narrador) hecho y probado (OK).
+  - Paso 3 (descripciones de objetos e inventario) hecho y probado (OK).
+  - Paso 4 (escena del prólogo) hecho y probado (OK).
+- **Hito 8 · Primer jefe:**
+  - Paso 1 (arena, rastrillo, barra de jefa y 2 golpes mortales) hecho y probado (OK).
+  - Pasos 2–3 (repertorio acrobático, cuchillos, fase 2 y voz propia) hechos y probados (OK).
+  - Paso 4 (reacciones a los golpes, escena previa, música, estandarte) hecho y probado (OK).
+- **Extra · Frank:**
+  - Paso 1 (Frank, la red y su escena) hecho y probado (OK).
+  - Paso 2 (consejos y bromas) hecho y probado (OK).
+  - Paso 3 (avisos, escondites y la despensa) hecho y probado (OK).
+  - Paso 4 (fruta para distraer) hecho y probado (OK).
+
 
 **Prioridad del jugador (D14):** combate y movimiento pulidos y variados → historia → diseño de personajes.
 El mundo: **El Paso de Hierro en bloques** (`scenes/levels/iron_pass.tscn`, escena principal; todo se construye

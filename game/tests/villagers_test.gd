@@ -243,16 +243,32 @@ func _dodge_case() -> void:
 	_teleport(_start)
 	await _wait(0.8)
 
-	# El muro frena: la barrendera, junto a la casa de tela gris, no entra en ella.
+	# El muro frena: la barrendera, junto a la casa de tela gris, no entra en ella. Todo se mide desde la cara
+	# del muro que la mira (sin posiciones fijas: si la casa se mueve, la prueba la sigue).
 	await _fresh()
 	Story.mark_heard(StoryMarks.VOW_END)
 	var sw: Villager = _villager(&"sweeper")
 	var sw_home: Vector3 = sw._home
-	await _place_villager(sw, Vector3(-7.5, 0.0, 42.0))
-	_teleport(Vector3(-6.5, 0.0, 42.0))
-	await _wait(0.8)
-	moved = _flat(sw).distance_to(Vector2(sw._home.x, sw._home.z))
-	_check("El muro frena a la barrendera (%.2f m)" % moved, moved < 0.35 and sw.global_position.x > -7.8)
+	var house: CollisionShape3D = _house_near(sw_home)
+	_check("Hay una casa junto a la barrendera", house != null)
+	if house != null:
+		var xf: Transform3D = house.global_transform
+		var half: Vector3 = (house.shape as BoxShape3D).size * 0.5
+		var local: Vector3 = xf.affine_inverse() * sw_home
+		_check("La barrendera está ante una cara ±X de la casa", absf(local.x) > absf(local.z))
+		var side: float = signf(local.x)
+		var normal: Vector3 = xf.basis * Vector3(side, 0.0, 0.0)
+		normal.y = 0.0
+		normal = normal.normalized()
+		var face: Vector3 = xf * Vector3(side * half.x, 0.0, clampf(local.z, -half.z + 0.5, half.z - 0.5))
+		face.y = 0.0
+		await _place_villager(sw, face + normal * 0.5)
+		_teleport(face + normal * 1.5)
+		await _wait(0.8)
+		moved = _flat(sw).distance_to(Vector2(sw._home.x, sw._home.z))
+		var wall_gap: float = (sw.global_position - face).dot(normal)
+		_check("El muro frena a la barrendera (se aparta %.2f m, queda a %.2f m del muro)" % [moved, wall_gap],
+				moved < 0.35 and wall_gap > Villager.BODY_RADIUS)
 	await _place_villager(sw, sw_home)
 	_teleport(_start)
 	await _wait(0.3)
@@ -266,6 +282,24 @@ func _place_villager(v: Villager, at: Vector3) -> void:
 	v.global_position = at
 	v.reset_physics_interpolation()
 	await _wait(0.1)
+
+
+## La caja de colisión de la casa (6 × 3,5 × 6 m) más cercana a `at`, en el suelo; null si no hay.
+func _house_near(at: Vector3) -> CollisionShape3D:
+	var layout := _level.get_node("Layout") as IronPassLayout
+	var best: CollisionShape3D = null
+	var best_d: float = INF
+	for child in layout.world.get_children():
+		var shape := child as CollisionShape3D
+		if shape == null or not (shape.shape is BoxShape3D):
+			continue
+		if not (shape.shape as BoxShape3D).size.is_equal_approx(Vector3(6.0, 3.5, 6.0)):
+			continue
+		var d: float = Vector2(shape.global_position.x, shape.global_position.z).distance_to(Vector2(at.x, at.z))
+		if d < best_d:
+			best_d = d
+			best = shape
+	return best
 
 
 # --- 6. El susto ante un soldado en alerta (#46) -----------------------------------------------------------
