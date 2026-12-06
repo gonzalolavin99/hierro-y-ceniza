@@ -6,6 +6,8 @@ extends EnemyState
 
 ## Cada tajo: preparación (windup), tajo activo, pausa tras el tajo, posturas del arma.
 ## anim/from/impact: animación, segundo en que empieza y segundo del impacto dentro de ella.
+## Claves opcionales: track (fracción de la preparación en que sigue girando hacia ti, 1.0 = toda), damage y
+## posture (pisan DAMAGE y POSTURE_DAMAGE en ese tajo).
 const PATTERNS: Dictionary[StringName, Array] = {
 	&"single": [
 		{"windup": 0.65, "active": 0.14, "after": 0.7, "anim": &"slash_c", "from": 0.1, "impact": 0.83},
@@ -121,6 +123,13 @@ const PATTERNS: Dictionary[StringName, Array] = {
 	&"counter": [
 		{"windup": 0.3, "active": 0.12, "after": 0.25, "anim": &"combo_one_hand", "from": 0.75, "impact": 1.00},
 		{"windup": 0.3, "active": 0.12, "after": 0.7, "anim": &"combo_one_hand", "from": 1.7, "impact": 1.95},
+	],
+	# --- Bram, el Carcelero (gigante de 3 m, paso 5.4) ---
+	# Barrido amplio y lento con los dos brazos: aviso largo para rodar a un lado. Bloquearlo castiga mucho
+	# la postura; desviarlo sí funciona (docs/15 §E). track: deja de girar hacia ti al 55 % de la preparación.
+	&"bram_swing": [
+		{"windup": 1.2, "active": 0.22, "after": 1.0, "anim": &"combo_two_hand", "from": 0.15, "impact": 0.63,
+			"track": 0.55, "damage": 32.0, "posture": 45.0},
 	],
 }
 
@@ -238,7 +247,9 @@ func physics_update(delta: float) -> void:
 	match _phase:
 		Phase.WINDUP:
 			# Sigue al jugador mientras se prepara; se lanza al final de la preparación.
-			enemy.face_target(delta, 1.5)
+			# Los gigantes dejan de girar antes ("track").
+			if _timer < swing["windup"] * float(swing.get("track", 1.0)):
+				enemy.face_target(delta, 1.5)
 			if _airborne:
 				pass  # En pleno salto: sigue la trayectoria.
 			elif swing.get("lunge", false) and _timer >= swing["windup"] * LUNGE_FROM:
@@ -310,7 +321,7 @@ func on_deflected() -> void:
 	enemy.hitbox.deactivate()
 	if state_is_active():
 		enemy.body.play_action(&"block_impact", 0.0, 1.6, 0.04)
-		enemy.push = -enemy.get_facing() * 2.2  # Choque de espadas: retrocede
+		enemy.push = -enemy.get_facing() * 2.2 * enemy.knockback_scale  # Choque de espadas: retrocede
 		_deflected_last = _index == _swings.size() - 1
 
 
@@ -462,7 +473,7 @@ func _set_phase(phase: Phase) -> void:
 			if swing.has("throw"):
 				_throw_knives(int(swing["throw"]))
 				return
-			var hit := HitData.create(enemy, DAMAGE, POSTURE_DAMAGE, DEFLECT_POSTURE)
+			var hit := HitData.create(enemy, float(swing.get("damage", DAMAGE)), float(swing.get("posture", POSTURE_DAMAGE)), DEFLECT_POSTURE)
 			hit.kind = swing.get("danger", HitData.Kind.NORMAL)
 			if hit.is_perilous():
 				hit.damage = DANGER_DAMAGE[hit.kind]
