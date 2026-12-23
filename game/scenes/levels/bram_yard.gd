@@ -13,6 +13,8 @@ const TRIGGER_SIZE: Vector3 = Vector3(20.0, 4.0, 16.0)
 const TRIGGER_OFFSET: Vector3 = Vector3(0.0, 2.0, -3.0)
 ## Hasta dónde "ve" a Kael mientras pelea (cubre la zona de la barra).
 const FIGHT_RANGE: float = 14.0
+## A esta distancia de su puerta ya está "en su sitio".
+const HOME_RADIUS: float = 0.3
 ## Estados en los que se le deja: quieto, de rodillas por la postura rota, o muerto.
 const CALM_STATES: Array[StringName] = [&"Scripted", &"Broken", &"Dead"]
 const DEFEATED_FLAG: StringName = StoryMarks.BOSS_BRAM
@@ -186,9 +188,23 @@ func _physics_process(_delta: float) -> void:
 	if _active:
 		if bram.state_name() == &"Scripted":
 			bram.state_machine.transition_to(&"Idle")
+	elif bram.state_name() == &"Scripted":
+		_walk_home()
 	elif not CALM_STATES.has(bram.state_name()):
 		# Tras un golpe, una bomba de humo, la pólvora o el reinicio al morir Kael, vuelve a quedarse quieto.
 		bram.state_machine.transition_to(&"Scripted")
+
+
+## En calma y lejos de la puerta: vuelve andando a su sitio y se queda mirando al patio.
+func _walk_home() -> void:
+	var scripted := bram.state_machine.current as EnemyScripted
+	var way: Vector3 = global_position - bram.global_position
+	way.y = 0.0
+	if way.length() > HOME_RADIUS:
+		scripted.walk_velocity = way.normalized() * bram.walk_speed
+	else:
+		scripted.walk_velocity = Vector3.ZERO
+		bram.face_direction(-global_basis.z, get_physics_process_delta_time())
 
 
 func _on_entered(body: Node3D) -> void:
