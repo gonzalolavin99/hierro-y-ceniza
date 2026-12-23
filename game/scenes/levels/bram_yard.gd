@@ -9,7 +9,8 @@ extends Node3D
 const BRAM: PackedScene = preload("res://scenes/enemies/bram.tscn")
 ## La zona delante del lazareto donde Kael ve la barra del jefe.
 const TRIGGER_SIZE: Vector3 = Vector3(20.0, 4.0, 16.0)
-const TRIGGER_OFFSET: Vector3 = Vector3(0.0, 2.0, 3.0)
+## −Z es hacia donde mira Bram: la zona queda delante de él (unos 11 m), no dentro del lazareto.
+const TRIGGER_OFFSET: Vector3 = Vector3(0.0, 2.0, -3.0)
 ## Hasta dónde "ve" a Kael mientras pelea (cubre la zona de la barra).
 const FIGHT_RANGE: float = 14.0
 ## Estados en los que se le deja: quieto, de rodillas por la postura rota, o muerto.
@@ -101,12 +102,11 @@ func _on_entered(body: Node3D) -> void:
 	if body is Player:
 		_player = body as Player
 		_start_fight()
-	if body is Player and is_instance_valid(bram) and not bram.is_dead():
-		_bar.show_boss(bram)
+		if is_instance_valid(bram) and not bram.is_dead():
+			_bar.show_boss(bram)
 
 
 func _on_exited(body: Node3D) -> void:
 	if body is Player:
 		_stop_fight()
-	if body is Player:
 		_bar.hide_boss()
