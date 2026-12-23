@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 1.3
+active = 0.32
+after = 1.1
+track = 0.6
+anim = &"sweep_low"
+impact = 0.45
+danger = 1
+damage = 32.0
+hit_size = Vector3(11, 0.9, 11)
+hit_offset = Vector3(0, 0.45, 0)
+hit_round = true
+chain = 1
+
+[resource]
+script = ExtResource("1")
+notes = "Cadena en círculo a la altura de los tobillos (rojo: salta). Alcanza 5,5 m a su alrededor: alejarse un poco no basta."
+swings = Array[ExtResource("2")]([SubResource("swing_1")])

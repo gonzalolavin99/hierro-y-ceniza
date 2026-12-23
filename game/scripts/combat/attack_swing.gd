@@ -31,6 +31,10 @@ extends Resource
 ## Zona que hiere: tamaño y centro delante del enemigo (−Z = hacia donde mira). Tamaño 0 = la de su escena.
 @export var hit_size: Vector3 = Vector3.ZERO
 @export var hit_offset: Vector3 = Vector3.ZERO
+## La zona es redonda (diámetro = hit_size.x, alto = hit_size.y): golpes en círculo.
+@export var hit_round: bool = false
+## Golpe con cadena (enemigos con EnemyChain): 1 = barrido en círculo, 2 = grillete lanzado al frente.
+@export_enum("No", "Barrido", "Grillete") var chain: int = 0
 ## Golpea el suelo: polvo, temblor y un golpe sordo en el centro de la zona que hiere.
 @export var slam: bool = false
 ## Si no alcanza a nadie, el arma se queda clavada estos segundos: expuesto (la postura le sube el doble).
