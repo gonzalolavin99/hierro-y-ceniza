@@ -26,6 +26,15 @@ extends Resource
 @export var posture: float = -1.0
 ## Tramo sin golpe (solo movimiento).
 @export var no_hit: bool = false
+## Golpe con todo el peso: quien lo recibe sale despedido.
+@export var heavy: bool = false
+## Zona que hiere: tamaño y centro delante del enemigo (−Z = hacia donde mira). Tamaño 0 = la de su escena.
+@export var hit_size: Vector3 = Vector3.ZERO
+@export var hit_offset: Vector3 = Vector3.ZERO
+## Golpea el suelo: polvo, temblor y un golpe sordo en el centro de la zona que hiere.
+@export var slam: bool = false
+## Si no alcanza a nadie, el arma se queda clavada estos segundos: expuesto (la postura le sube el doble).
+@export var stuck: float = 0.0
 ## Lanza N cuchillos en abanico en vez de tajar.
 @export var throw: int = 0
 

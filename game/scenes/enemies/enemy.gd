@@ -185,6 +185,9 @@ const RANGED_MIN: float = 4.5
 const RANGED_MAX: float = 14.0
 ## Momento (reloj de Squad) del último ataque a distancia.
 var last_ranged: float = -100.0
+## La zona de golpe de su escena (algunos ataques usan otra; ver shape_hitbox).
+var _own_hit_shape: Shape3D
+var _own_hit_offset: Vector3
 ## Golpes mortales que aún le faltan para caer.
 var deathblows_left: int = 1
 var _base_posture_regen: float
@@ -342,6 +345,27 @@ func apply_root_motion(stop_distance: float = -1.0) -> void:
 				motion += dir * forward * 0.4
 	velocity.x = motion.x
 	velocity.z = motion.z
+
+
+## Zona que hiere en el tajo que empieza (AttackSwing.hit_size). Tamaño 0 = la de su escena.
+func shape_hitbox(size: Vector3, offset: Vector3) -> void:
+	var node := hitbox.get_node("Shape") as CollisionShape3D
+	if _own_hit_shape == null:
+		_own_hit_shape = node.shape
+		_own_hit_offset = hitbox.position
+	if size == Vector3.ZERO:
+		node.shape = _own_hit_shape
+		hitbox.position = _own_hit_offset
+		return
+	var box := BoxShape3D.new()
+	box.size = size
+	node.shape = box
+	hitbox.position = offset
+
+
+## Centro (en el mundo) de la zona que hiere ahora.
+func hitbox_center() -> Vector3:
+	return hitbox.global_position
 
 
 func lock_point() -> Vector3:
@@ -559,6 +583,8 @@ func _on_hit_landed(result: int, _hurtbox: Hurtbox) -> void:
 	var attack := state_machine.current as EnemyAttackState
 	if result == HitData.Result.HIT:
 		mind.on_player_hit()
+	if attack and result != HitData.Result.IGNORED:
+		attack.on_connected()
 	if result == HitData.Result.DEFLECTED and attack:
 		attack.on_deflected()
 	elif result == HitData.Result.COUNTERED and attack:

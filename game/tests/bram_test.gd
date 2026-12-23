@@ -62,6 +62,25 @@ func _moves() -> void:
 		_check("%s hiere a quien se queda delante (−%.0f)" % [pattern, result["damage"]], result["damage"] > 25.0)
 		_check("%s termina y no lo mueve del sitio" % pattern, result["ended"] and bram.global_position.length() < 0.3)
 
+	var side: Dictionary = await _attack(&"bram_hammer", NEAR, 1.8)
+	_check("Un paso a un lado esquiva el martillazo (−%.0f)" % side["damage"], side["damage"] == 0.0)
+	_check("…y se queda clavado, expuesto (%s)" % bram.state_name(), bram.state_name() == &"Recoil")
+	bram.posture.reset()
+	bram.receive_hit(HitData.create(_player, 10.0, 20.0))
+	_check("…con la postura entera, no a medias (%.0f)" % bram.posture.current, bram.posture.current >= 19.0)
+	await _wait(1.8)
+	_check("…y luego se rehace (%s)" % bram.state_name(), bram.state_name() == &"Idle")
+	var back: Dictionary = await _attack(&"bram_hammer", 4.4)
+	_check("Desde más atrás tampoco llega (−%.0f)" % back["damage"], back["damage"] == 0.0)
+	var wide: Dictionary = await _attack(&"bram_swing", NEAR, 1.8)
+	_check("Ese paso corto no basta contra el barrido amplio (−%.0f)" % wide["damage"], wide["damage"] > 25.0)
+	# Con los dos golpes, los alterna.
+	bram.mind.predictable = false
+	var seen: Dictionary = {}
+	for i in 40:
+		seen[bram.mind.pick_pattern(NEAR)] = true
+	_check("Alterna los dos golpes %s" % [seen.keys()], seen.has(&"bram_swing") and seen.has(&"bram_hammer"))
+
 
 # --- Ayudantes ------------------------------------------------------------------------------
 

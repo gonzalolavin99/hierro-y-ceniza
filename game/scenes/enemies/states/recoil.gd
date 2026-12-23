@@ -1,5 +1,6 @@
 extends EnemyState
 ## Le desviaron el último tajo: retrocede desequilibrado. Momento ideal para contraatacar.
+## "stuck": segundos con el arma clavada en el suelo tras fallar un golpe (Bram); no retrocede.
 
 const DURATION: float = 0.7
 ## Tras pisarle la estocada queda expuesto más tiempo.
@@ -12,8 +13,12 @@ var _duration: float
 func enter(msg: Dictionary) -> void:
 	_elapsed = 0.0
 	_duration = LONG_DURATION if msg.get("long", false) else DURATION
-	enemy.push -= enemy.get_facing() * 2.0 * enemy.knockback_scale
 	enemy.body.set_blocking(false)
+	if msg.has("stuck"):
+		_duration = msg["stuck"]
+		enemy.body.set_action_speed(0.05)  # Se queda abajo, tirando del arma.
+		return
+	enemy.push -= enemy.get_facing() * 2.0 * enemy.knockback_scale
 	enemy.body.play_action(&"hit", 0.0, 1.3, 0.05)
 
 

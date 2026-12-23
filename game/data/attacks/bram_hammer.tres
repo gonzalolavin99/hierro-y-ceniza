@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 1.35
+active = 0.18
+after = 0.9
+track = 0.6
+anim = &"combo_two_hand"
+from = 1.8
+impact = 2.25
+damage = 42.0
+posture = 60.0
+heavy = true
+hit_size = Vector3(1.7, 2.8, 2.4)
+hit_offset = Vector3(0, 1.4, -2.1)
+slam = true
+stuck = 1.5
+
+[resource]
+script = ExtResource("1")
+notes = "Martillazo con los dos puños contra el suelo: estrecho y corto. Se esquiva rodando a un lado o hacia atrás; si falla, se queda clavado 1,5 s y la postura le sube el doble (el momento de castigarlo)."
+swings = Array[ExtResource("2")]([SubResource("swing_1")])
