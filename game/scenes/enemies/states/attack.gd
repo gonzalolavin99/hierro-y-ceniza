@@ -17,6 +17,9 @@ const DANGER_DAMAGE: Dictionary = {HitData.Kind.SWEEP: 28.0, HitData.Kind.THRUST
 ## Postura que sufre al pisarle la estocada.
 const COUNTER_POSTURE: float = 45.0
 
+## Golpe fallado contra el suelo: cuánto tarda en notarse que el arma se ha quedado clavada.
+const STUCK_AT: float = 0.12
+
 enum Phase { WINDUP, ACTIVE, AFTER }
 
 ## Embestida: desde qué fracción de la preparación se lanza, dónde se para y velocidad máxima.
@@ -48,6 +51,8 @@ var _index: int
 var _phase: Phase
 var _timer: float
 var _deflected_last: bool
+## Este tajo ha tocado a Kael (herido, bloqueado o desviado).
+var _connected: bool
 ## Retraso y amago del tajo actual: se deciden al empezar su preparación y ya no cambian.
 var _delay: float
 var _feint: bool
@@ -140,6 +145,8 @@ func physics_update(delta: float) -> void:
 				enemy.body.stop_action(SETTLE_FADE)
 			if last and _deflected_last:
 				machine.transition_to(&"Recoil")
+			elif last and swing.stuck > 0.0 and not _connected and _timer >= STUCK_AT:
+				machine.transition_to(&"Recoil", {"stuck": swing.stuck})
 			elif _timer >= swing.after:
 				if last:
 					machine.transition_to(&"Idle")
@@ -175,6 +182,20 @@ func on_countered() -> void:
 ## ¿Está haciendo ahora un barrido? (para que el pisotón lo interrumpa)
 func is_sweeping() -> bool:
 	return state_is_active() and _swings[_index].danger == HitData.Kind.SWEEP
+
+
+## Lo llama Enemy cuando este tajo alcanza a Kael, aunque lo bloquee o lo desvíe.
+func on_connected() -> void:
+	_connected = true
+
+
+## El golpe da en el suelo: polvo y temblor bajo la zona que hiere.
+func _slam_ground() -> void:
+	var at: Vector3 = enemy.hitbox_center()
+	at.y = enemy.global_position.y + 0.1
+	CombatFX.dust(at)
+	CombatFX.shake(0.45 * clampf(1.0 - enemy.distance_to_target() / 14.0, 0.0, 1.0))
+	Sfx.play(&"slam", at)
 
 
 ## Lo llama Enemy cuando el jugador desvía este tajo.
@@ -298,6 +319,7 @@ func _set_phase(phase: Phase) -> void:
 	match phase:
 		Phase.WINDUP:
 			_deflected_last = false
+			_connected = false
 			_holding = false
 			_held = false
 			# Los ataques peligrosos nunca se retrasan: su aviso rojo tiene que ser fiable. Los saltos y
@@ -337,10 +359,13 @@ func _set_phase(phase: Phase) -> void:
 			var hit := HitData.create(enemy, _damage_of(swing), swing.posture if swing.posture >= 0.0 else POSTURE_DAMAGE, DEFLECT_POSTURE)
 			hit.kind = swing.danger
 			hit.damage *= enemy.damage_scale
-			hit.heavy = swing.leap
+			hit.heavy = swing.leap or swing.heavy
+			enemy.shape_hitbox(swing.hit_size, swing.hit_offset)
 			enemy.hitbox.activate(hit)
 			enemy.body.set_trail(true)
 			Sfx.play(&"swing", enemy.lock_point())
+			if swing.slam:
+				_slam_ground()
 		Phase.AFTER:
 			enemy.hitbox.deactivate()
 			enemy.body.set_trail(false)

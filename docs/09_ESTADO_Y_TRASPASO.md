@@ -53,6 +53,8 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
   - 5.2 la cámara se aleja al fijar a Bram y sus pies pisan bien a 3 m (#58): hecho; falta el OK del jugador.
   - 5.3 Bram vencido queda guardado (`boss_bram`) y no reaparece: hecho; falta el OK del jugador.
   - 5.4 Bram lanza un barrido amplio y lento con aviso largo cuando Kael entra en su patio: hecho; falta el OK del jugador.
+  - Los ataques de todos los enemigos son archivos de datos (`game/data/attacks/*.tres`), con los mismos valores: hecho.
+  - 5.5 martillazo de Bram: estrecho y corto; si falla se queda clavado 1,5 s, expuesto (#68): hecho; falta el OK del jugador.
   - Resto del Paso 5: falta.
 - Paso 6b · menú y opciones completos: falta.
 - Paso 7 · arte: falta.

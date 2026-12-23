@@ -286,6 +286,39 @@ def pickup(variant):
     return reverb(x, 0.3, 0.1)
 
 
+def slam(variant):
+    """Puños de gigante contra el suelo: golpe muy grave, tierra y piedrecillas que caen."""
+    t = t_axis(1.1)
+    x = thump(t, 88 - variant * 6, 30, 0.22, 1.0)
+    x += thump(t, 170, 70, 0.05, 0.5)
+    x += noise_burst(t, 90, 900, 0.09, 0.6)
+    for _ in range(9):  # Piedrecillas.
+        at = rng.uniform(0.12, 0.6)
+        x += noise_burst(np.clip(t - at, 0, None), 1500, 5000, 0.012, rng.uniform(0.03, 0.1)) * (t >= at)
+    return reverb(fade_out(x, 0.1), 0.5, 0.15)
+
+
+def heavy_step(variant):
+    """Pisada de gigante: grave y blanda (se oye antes de verlo)."""
+    t = t_axis(0.55)
+    x = thump(t, 70 + variant * 5, 34, 0.12, 1.0)
+    x += noise_burst(t, 120, 700, 0.05, 0.25)
+    return reverb(fade_out(x, 0.08), 0.35, 0.12)
+
+
+def chain(variant):
+    """Cadena que corre y se tensa: muchos eslabones que chocan, cada vez más juntos."""
+    t = t_axis(0.75)
+    x = np.zeros(len(t))
+    for i in range(16):
+        at = 0.6 * (i / 16.0) ** 0.7 + rng.uniform(0, 0.02)
+        s = np.clip(t - at, 0, None)
+        f = rng.uniform(1500, 2700)
+        x += ring(s, f, [1.0, 1.83, 3.1], [0.16, 0.1, 0.05], [0.035, 0.025, 0.015]) * (t >= at)
+        x += noise_burst(s, 2500, 7000, 0.01, 0.08) * (t >= at)
+    return reverb(fade_out(x, 0.08), 0.3, 0.1)
+
+
 SOUNDS = {
     "deflect": (deflect, 3),
     "block": (block, 3),
@@ -304,6 +337,9 @@ SOUNDS = {
     "bandage": (bandage, 1),
     "fire": (fire, 1),
     "pickup": (pickup, 1),
+    "slam": (slam, 2),
+    "heavy_step": (heavy_step, 3),
+    "chain": (chain, 3),
 }
 
 if __name__ == "__main__":
