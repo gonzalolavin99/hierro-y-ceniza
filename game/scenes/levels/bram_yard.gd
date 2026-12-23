@@ -16,6 +16,13 @@ const FIGHT_RANGE: float = 14.0
 ## Estados en los que se le deja: quieto, de rodillas por la postura rota, o muerto.
 const CALM_STATES: Array[StringName] = [&"Scripted", &"Broken", &"Dead"]
 const DEFEATED_FLAG: StringName = StoryMarks.BOSS_BRAM
+const KEY_ITEM: StringName = &"bram_key"
+const ART: StringName = &"art_hammer"
+## Puerta del lazareto, a su espalda (la fachada está a 4 m): ancho de cada hoja, alto y cuánto se abren.
+const DOOR_WIDTH: float = 1.15
+const DOOR_HEIGHT: float = 3.4
+const DOOR_Z: float = 3.96
+const DOOR_OPEN: float = 1.9
 const MUSIC: Array[String] = ["res://assets/audio/music/bram_duel_1.wav", "res://assets/audio/music/bram_duel_2.wav"]
 ## Un solo golpe mortal, así que la fase 2 llega por la vida: desde esta fracción.
 const PHASE_2_AT: float = 0.5
@@ -30,12 +37,16 @@ var bram: Enemy:
 	get:
 		return boss if is_instance_valid(boss) else null
 var _phase: int = 1
+var _doors: Array[Node3D] = []
+var _door_tween: Tween
 var _player: Player
 
 
 func _ready() -> void:
 	_build_bar()
 	_build_music(MUSIC)
+	_build_doors()
+	_move_doors(DOOR_OPEN if Story.heard(DEFEATED_FLAG) else 0.0, 0.0)
 	if not Story.heard(DEFEATED_FLAG):
 		_spawn_bram()
 	var trigger: Area3D = _build_trigger("BramTrigger", TRIGGER_SIZE, TRIGGER_OFFSET)
@@ -62,8 +73,10 @@ func _sync() -> void:
 		reset_arena()
 		boss.queue_free()
 		boss = null
+		_move_doors(DOOR_OPEN, 0.0)
 	elif not defeated and bram == null:
 		_spawn_bram()
+		_move_doors(0.0, 0.0)
 
 
 ## Fase en la que está el duelo (1 o 2).
@@ -79,13 +92,58 @@ func _on_health_changed(current: float, maximum: float) -> void:
 		_play_music(1, 1.2)
 
 
+## Recompensas: su llave y su técnica, el Golpe de Martillo. Y el lazareto se abre.
 func _on_bram_died() -> void:
-	_active = false
-	Story.mark_heard(DEFEATED_FLAG)
-	_bar.hide_boss(2.5)
-	_stop_music(3.5)
-	SaveGame.save.call_deferred(get_tree().get_first_node_in_group("player") as Player)
-	boss_defeated.emit()
+	_win(DEFEATED_FLAG, KEY_ITEM, ART, &"story_bram_after")
+	Sfx.play(&"block", _doors[0].global_position + Vector3.UP * 1.5)
+	_move_doors(DOOR_OPEN, 2.2)
+
+
+func doors_open() -> bool:
+	return absf(_doors[0].rotation.y) > DOOR_OPEN * 0.9
+
+
+## Dos hojas de madera en la fachada del lazareto. Cerradas mientras Bram vive; al caer, se abren para siempre.
+func _build_doors() -> void:
+	var dark := _panel(Vector3(DOOR_WIDTH * 2.0, DOOR_HEIGHT, 0.04), Color(0.05, 0.045, 0.04))
+	dark.position = Vector3(0.0, DOOR_HEIGHT * 0.5, DOOR_Z)
+	add_child(dark)
+	for side: float in [-1.0, 1.0]:
+		var hinge := Node3D.new()
+		hinge.position = Vector3(side * DOOR_WIDTH, 0.0, DOOR_Z - 0.06)
+		add_child(hinge)
+		_doors.append(hinge)
+		var leaf := _panel(Vector3(DOOR_WIDTH - 0.03, DOOR_HEIGHT, 0.08), Color(0.27, 0.19, 0.12))
+		leaf.position = Vector3(-side * DOOR_WIDTH * 0.5, DOOR_HEIGHT * 0.5, 0.0)
+		hinge.add_child(leaf)
+		for y: float in [0.5, DOOR_HEIGHT - 0.5]:
+			var band := _panel(Vector3(DOOR_WIDTH - 0.03, 0.12, 0.1), Color(0.14, 0.14, 0.15))
+			band.position = Vector3(0.0, y - DOOR_HEIGHT * 0.5, 0.0)
+			leaf.add_child(band)
+
+
+func _panel(size: Vector3, color: Color) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.9
+	mesh.material = material
+	var panel := MeshInstance3D.new()
+	panel.mesh = mesh
+	return panel
+
+
+func _move_doors(angle: float, seconds: float) -> void:
+	if _door_tween:
+		_door_tween.kill()
+	if seconds <= 0.0:
+		_doors[0].rotation.y = angle
+		_doors[1].rotation.y = -angle
+		return
+	_door_tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	_door_tween.tween_property(_doors[0], "rotation:y", angle, seconds)
+	_door_tween.tween_property(_doors[1], "rotation:y", -angle, seconds)
 
 
 ## Kael entra en el patio: Bram lo ve y pelea.
@@ -96,6 +154,7 @@ func _start_fight() -> void:
 	bram.aggro_range = FIGHT_RANGE
 	_bar.show_boss(bram)
 	_play_music(_phase - 1, 1.5)
+	Story.narrate(&"story_bram_before")
 	fight_started.emit()
 
 
@@ -136,6 +195,9 @@ func _on_entered(body: Node3D) -> void:
 	if body is Player:
 		_player = body as Player
 		_start_fight()
+		# Partidas de antes de que Bram diera recompensa: la recoge al volver a su patio.
+		if Story.heard(DEFEATED_FLAG) and bram == null:
+			_reward(_player, KEY_ITEM, ART, 0.5)
 
 
 func _on_exited(body: Node3D) -> void:

@@ -11,7 +11,8 @@ const BANNED: Array[String] = ["soul", "spirit", "demon", "devil", "magic", "spe
 ## (tools/gen_voices.py). Al generarlo, quitarlas de aquí.
 const AUDIO_PENDING: Array[String] = ["soldier_warn_1", "villager_sweeper_1", "villager_old_man_1", "villager_child_1", "villager_road_man_1", "villager_mother_1", "soldier_surrender_1",
 	"villager_sweeper_after_1", "villager_old_man_after_1", "villager_child_after_1", "villager_road_man_after_1", "villager_mother_after_1",
-	"villager_child_vow_stop_1", "villager_mother_vow_stop_1", "villager_mother_vow_end_1"]
+	"villager_child_vow_stop_1", "villager_mother_vow_stop_1", "villager_mother_vow_end_1",
+	"bram_spot_1", "bram_spot_2", "bram_attack_1", "bram_attack_2", "bram_danger_1", "bram_hurt_1", "bram_broken_1", "bram_phase_1", "bram_death_1", "bram_victory_1"]
 
 var _player: Player
 var _enemy: Enemy

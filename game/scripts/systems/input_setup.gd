@@ -10,7 +10,7 @@ const LABELS: Dictionary = {
 	&"move": ["Stick izq.", "WASD"], &"camera": ["Stick der.", "Flechas"],
 	&"jump": ["A", "Espacio"], &"dodge": ["B", "Shift"], &"heal": ["X", "R"], &"interact": ["Y", "E"],
 	&"kick": ["Y", "F"], &"attack": ["RB", "J"], &"block": ["LB", "K"], &"lock_on": ["R3", "Tab"],
-	&"crouch": ["L3", "C"], &"heavy_attack": ["RT", "L"], &"item": ["LT", "Q"], &"art": ["LB+RB", "K+J"],
+	&"crouch": ["L3", "C"], &"heavy_attack": ["RT", "L"], &"item": ["LT", "Q"], &"art": ["LB+RB", "K+J"], &"art_next": ["Cruceta ↑", "3"],
 	&"frank_throw": ["Cruceta ↓", "G"], &"pause": ["Start", "Esc"],
 }
 
