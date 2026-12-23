@@ -96,16 +96,23 @@ func _win(flag: StringName, key_item: StringName, art: StringName, after: String
 	_active = false
 	Story.mark_heard(flag)
 	var player := get_tree().get_first_node_in_group("player") as Player
-	if player:
-		if not key_item in player.key_items:
-			player.key_items.append(key_item)
-		player.arts.unlock(art)
+	_reward(player, key_item, art, 1.5)
 	_bar.hide_boss(2.5)
 	_stop_music(3.5)
 	get_tree().create_timer(AFTER_DELAY, false).timeout.connect(Story.narrate.bind(after))
 	# Al final del fotograma: la experiencia del jefe se suma justo después de avisar de que ha muerto.
 	SaveGame.save.call_deferred(player)
 	boss_defeated.emit()
+
+
+## Da el objeto y la técnica (si aún no los tiene) y lo anuncia en pantalla.
+func _reward(player: Player, key_item: StringName, art: StringName, delay: float) -> void:
+	if player == null or (key_item in player.key_items and art in player.arts.unlocked):
+		return
+	if not key_item in player.key_items:
+		player.key_items.append(key_item)
+	player.arts.unlock(art)
+	RewardNotice.show_reward(self, key_item, art, delay)
 
 
 # --- Música ----------------------------------------------------------------------------------

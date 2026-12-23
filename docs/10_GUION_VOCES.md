@@ -172,6 +172,23 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `varga_victory_1.wav` | victory | Stay down. You don't know what you're doing. | Subtítulo: No te levantes. No sabes lo que haces. |
 | `varga_victory_2.wav` | victory | Go home. Tell him the Pass is closed. | Subtítulo: Vuelve a casa. Dile que el Paso está cerrado. |
 
+## Bram (`bram`)
+
+*Voz:* Bram, el Carcelero: hombre enorme de unos 50 años, bueno y agotado. Voz muy grave, lenta y cansada; no amenaza, avisa. Kokoro: `am_onyx`, más lenta y mucho más grave, con algo de aspereza.
+
+| Archivo | Cuándo suena | Lee | Cómo debería sonar / subtítulo |
+|---|---|---|---|
+| `bram_spot_1.wav` | spot | Closed. This door stays closed. Go back. | Subtítulo: Cerrado. Esta puerta no se abre. Vuélvete. |
+| `bram_spot_2.wav` | spot | Not one more step. They are sleeping. | Subtítulo: Ni un paso más. Están durmiendo. |
+| `bram_attack_1.wav` | attack | Hrrgh! | deep heavy grunt, huge man, slow massive swing |
+| `bram_attack_2.wav` | attack | Hnnh! | low strained effort, huge man, lifting a great weight |
+| `bram_danger_1.wav` | danger | Rraaah! | deep roaring shout, huge man, swinging a heavy chain |
+| `bram_hurt_1.wav` | hurt | Unh. | low pained grunt, huge man, barely flinching |
+| `bram_broken_1.wav` | broken | Hah... hahh... | heavy exhausted breathing, huge man falling to one knee |
+| `bram_phase_1.wav` | phase | I carried them here. One by one. You will not undo it. | Subtítulo: Yo los traje aquí. En brazos, uno a uno. No vas a deshacerlo. |
+| `bram_death_1.wav` | death | The key... don't let them out. You don't know what you're doing. | Subtítulo: La llave… no los dejes salir. No sabes lo que haces. |
+| `bram_victory_1.wav` | victory | Sleep. Better you than all of them. | Subtítulo: Duerme. Mejor tú que todos ellos. |
+
 ## Frank (`frank`)
 
 *Voz:* Frank, el tití: no habla, chilla. Chillidos sintetizados (tools/gen_frank.py, sin Kokoro): agudos, rápidos y tiernos. El subtítulo es lo que Kael entiende.

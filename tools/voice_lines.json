@@ -1,4 +1,66 @@
 {
+  "bram": [
+    {
+      "event": "spot",
+      "id": "bram_spot_1",
+      "phrase": true,
+      "text": "Closed. This door stays closed. Go back."
+    },
+    {
+      "event": "spot",
+      "id": "bram_spot_2",
+      "phrase": true,
+      "text": "Not one more step. They are sleeping."
+    },
+    {
+      "event": "attack",
+      "id": "bram_attack_1",
+      "phrase": false,
+      "text": "Hrrgh!"
+    },
+    {
+      "event": "attack",
+      "id": "bram_attack_2",
+      "phrase": false,
+      "text": "Hnnh!"
+    },
+    {
+      "event": "danger",
+      "id": "bram_danger_1",
+      "phrase": false,
+      "text": "Rraaah!"
+    },
+    {
+      "event": "hurt",
+      "id": "bram_hurt_1",
+      "phrase": false,
+      "text": "Unh."
+    },
+    {
+      "event": "broken",
+      "id": "bram_broken_1",
+      "phrase": false,
+      "text": "Hah... hahh..."
+    },
+    {
+      "event": "phase",
+      "id": "bram_phase_1",
+      "phrase": true,
+      "text": "I carried them here. One by one. You will not undo it."
+    },
+    {
+      "event": "death",
+      "id": "bram_death_1",
+      "phrase": true,
+      "text": "The key... don't let them out. You don't know what you're doing."
+    },
+    {
+      "event": "victory",
+      "id": "bram_victory_1",
+      "phrase": true,
+      "text": "Sleep. Better you than all of them."
+    }
+  ],
   "frank": [
     {
       "chars": 42,

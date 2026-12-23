@@ -24,7 +24,7 @@ const ITEMS: Dictionary[StringName, Dictionary] = {
 	&"art_whirlwind": {"name": "Torbellino", "kind": "Técnica",
 		"text": "Giro completo con la espada para quitarse de encima a quien rodea. Se enseña en los cuarteles del Regente a todos los reclutas. Kael lo aprendió antes de saber leer."},
 	&"art_hammer": {"name": "Golpe de Martillo", "kind": "Técnica",
-		"text": "Salto y tajo descendente con todo el peso del cuerpo. Los soldados de la frontera lo usaban para partir escudos… y puertas atrancadas. Quien se lo enseñó a Kael no quiso decirle su nombre."},
+		"text": "Salto y tajo descendente con todo el peso del cuerpo. Los soldados de la frontera lo usaban para partir escudos… y puertas atrancadas. Bram lo daba con los puños. Kael lo aprendió desde el otro lado del golpe."},
 	&"art_flurry": {"name": "Ráfaga", "kind": "Técnica",
 		"text": "Serie de tajos rápidos que no dejan respirar. Contra alguien que se cubre, es una invitación a que conteste. Varga la usaba así: para ver quién perdía antes la paciencia."},
 	# --- Objetos clave (se consiguen en la historia) ---

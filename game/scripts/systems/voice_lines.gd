@@ -12,7 +12,7 @@ extends RefCounted
 ## Cualquier línea puede llevar `name` (opcional): el nombre propio que sale en su subtítulo, en vez del del personaje.
 
 ## Nombre que aparece en los subtítulos.
-const SPEAKER_NAMES: Dictionary = {&"kael": "Kael", &"soldier": "Soldado", &"narrator": "El anciano", &"regent": "El Regente", &"kael_scene": "Kael", &"varga": "Varga", &"frank": "Frank", &"lira": "Lira", &"villager": "Aldeano"}
+const SPEAKER_NAMES: Dictionary = {&"kael": "Kael", &"soldier": "Soldado", &"narrator": "El anciano", &"regent": "El Regente", &"kael_scene": "Kael", &"varga": "Varga", &"bram": "Bram", &"frank": "Frank", &"lira": "Lira", &"villager": "Aldeano"}
 ## Voces que no salen de un personaje del nivel (el narrador; el Regente en las escenas): suenan igual en
 ## todas partes (no posicionales) y mandan sobre las demás.
 const NARRATORS: Array[StringName] = [&"narrator", &"regent", &"kael_scene", &"lira"]
@@ -331,6 +331,35 @@ const LINES: Dictionary = {
 		&"victory": {"chance": 1.0, "cooldown": 10.0, "lines": [
 			{"id": "varga_victory_1", "en": "Stay down. You don't know what you're doing.", "es": "No te levantes. No sabes lo que haces."},
 			{"id": "varga_victory_2", "en": "Go home. Tell him the Pass is closed.", "es": "Vuelve a casa. Dile que el Paso está cerrado."},
+		]},
+	},
+	# Bram, el Carcelero (mini-jefe). Un hombre enorme y bueno, agotado: no guarda presos, guarda enfermos.
+	&"bram": {
+		&"spot": {"chance": 1.0, "cooldown": 20.0, "lines": [
+			{"id": "bram_spot_1", "en": "Closed. This door stays closed. Go back.", "es": "Cerrado. Esta puerta no se abre. Vuélvete."},
+			{"id": "bram_spot_2", "en": "Not one more step. They are sleeping.", "es": "Ni un paso más. Están durmiendo."},
+		]},
+		&"attack": {"chance": 0.5, "cooldown": 1.5, "lines": [
+			{"id": "bram_attack_1", "say": "Hrrgh!", "effort": "deep heavy grunt, huge man, slow massive swing"},
+			{"id": "bram_attack_2", "say": "Hnnh!", "effort": "low strained effort, huge man, lifting a great weight"},
+		]},
+		&"danger": {"chance": 1.0, "cooldown": 1.0, "lines": [
+			{"id": "bram_danger_1", "say": "Rraaah!", "effort": "deep roaring shout, huge man, swinging a heavy chain"},
+		]},
+		&"hurt": {"chance": 0.4, "cooldown": 1.5, "lines": [
+			{"id": "bram_hurt_1", "say": "Unh.", "effort": "low pained grunt, huge man, barely flinching"},
+		]},
+		&"broken": {"chance": 1.0, "cooldown": 1.0, "lines": [
+			{"id": "bram_broken_1", "say": "Hah... hahh...", "effort": "heavy exhausted breathing, huge man falling to one knee"},
+		]},
+		&"phase": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "bram_phase_1", "en": "I carried them here. One by one. You will not undo it.", "es": "Yo los traje aquí. En brazos, uno a uno. No vas a deshacerlo."},
+		]},
+		&"death": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "bram_death_1", "en": "The key... don't let them out. You don't know what you're doing.", "es": "La llave… no los dejes salir. No sabes lo que haces."},
+		]},
+		&"victory": {"chance": 1.0, "cooldown": 10.0, "lines": [
+			{"id": "bram_victory_1", "en": "Sleep. Better you than all of them.", "es": "Duerme. Mejor tú que todos ellos."},
 		]},
 	},
 	# Frank, el tití: chilla; el subtítulo es lo que Kael entiende (D22). Suena desde su hombro.

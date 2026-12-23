@@ -1,13 +1,13 @@
 extends Node
 ## Prueba automática de Bram, el Carcelero (Hito 9, paso 5): en un suelo vacío con su patio, para que sea rápida.
 ## Quieto con Kael lejos; pelea al entrar; se calma al salir; cada golpe avisa, hiere si no se esquiva y termina.
-## Ejecutar: Godot --headless --path game res://tests/bram_test.tscn (y bram_chain_test.tscn, para la cadena)
+## Ejecutar: Godot --headless --path game res://tests/bram_test.tscn (y bram_chain_test.tscn y bram_end_test.tscn, para la cadena y la victoria)
 
 ## Kael delante de Bram a esta distancia (dentro de su alcance).
 const NEAR: float = 2.6
 const FAR := Vector3(0.0, 0.1, 30.0)
 
-## Qué parte prueba esta escena (bram_test: "golpes"; bram_chain_test: "cadena"), para lanzarlas a la vez.
+## Qué parte prueba esta escena (bram_test: "golpes"; bram_chain_test: "cadena"; bram_end_test: "final"), para lanzarlas a la vez.
 @export var part: String = "golpes"
 
 var _player: Player
@@ -40,6 +40,8 @@ func _run() -> void:
 		"golpes":
 			await _enter_and_leave()
 			await _moves()
+		"final":
+			await _victory()
 		"cadena":
 			await _chain()
 			await _shackle()
@@ -146,6 +148,44 @@ func _shackle() -> void:
 	_check("Saltando tampoco engancha (−%.0f)" % jump["damage"], jump["damage"] == 0.0)
 	await _wait(1.0)
 	_check("La cadena vuelve a su mano", bram.chain.current_move() == EnemyChain.Move.REST and bram.chain.tip().distance_to(bram.global_position) < 2.5)
+
+
+# --- 5. Vencerlo --------------------------------------------------------------------------
+
+func _victory() -> void:
+	var bram: Enemy = _yard.bram
+	await _teleport(Vector3(0.0, 0.1, 6.0))
+	await _wait(0.6)
+	_check("Al entrar por primera vez, el anciano lo presenta", Story.heard(&"story_bram_before"))
+	_check("Las puertas del lazareto, cerradas", not _yard.doors_open())
+	var xp: int = _player.xp
+	await _teleport(Vector3(0.0, 0.1, 1.6))
+	bram.posture.add(bram.posture.max_posture + 1.0)
+	await get_tree().physics_frame
+	_check("Con la postura rota queda de rodillas (%s)" % bram.state_name(), bram.can_be_deathblowed())
+	bram.receive_deathblow(_player)
+	await _wait(0.3)
+	_check("Un solo golpe mortal lo vence", bram.is_dead() and not _yard.is_active())
+	_check("Da su llave y enseña el Golpe de Martillo", &"bram_key" in _player.key_items and &"art_hammer" in _player.arts.unlocked)
+	_check("Da experiencia (+%d)" % (_player.xp - xp), _player.xp > xp)
+	var notices: Array[Node] = _yard.find_children("*", "RewardNotice", true, false)
+	_check("Un aviso en pantalla dice qué se ha ganado", notices.size() == 1 and (notices[0] as RewardNotice).text().contains("Golpe de Martillo"))
+	var saved: Dictionary = SaveGame.read()
+	_check("Todo queda guardado, también la experiencia", "boss_bram" in saved["story"]["heard"] and "bram_key" in saved["key_items"] and "art_hammer" in saved["arts"] and int(saved["xp"]) == _player.xp)
+	await _wait(3.6)
+	_check("Las puertas del lazareto se abren", _yard.doors_open())
+	_check("…y el anciano cuenta que salió gente", Story.heard(&"story_bram_after"))
+	_check("La música se apaga", _yard.music_track() == -1)
+	# Partida antigua: Bram ya vencido, pero sin la recompensa.
+	_player.key_items.clear()
+	_player.arts.reset_unlocked()
+	await _teleport(FAR)
+	await _wait(0.2)
+	bram.queue_free()
+	await _wait(0.2)
+	await _teleport(Vector3(0.0, 0.1, 6.0))
+	await _wait(0.3)
+	_check("Una partida antigua con Bram vencido recoge la recompensa al volver", &"bram_key" in _player.key_items and &"art_hammer" in _player.arts.unlocked)
 
 
 # --- Ayudantes ------------------------------------------------------------------------------
