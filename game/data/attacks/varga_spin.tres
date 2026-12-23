@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.34
+active = 0.12
+after = 0.05
+anim = &"spin"
+from = 0.25
+impact = 0.52
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("2")
+windup = 0.42
+after = 0.65
+anim = &"spin"
+from = 0.6
+impact = 1.12
+
+[resource]
+script = ExtResource("1")
+notes = "Torbellino: giro completo con dos tajos."
+swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2")])

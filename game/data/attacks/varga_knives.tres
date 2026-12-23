@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.42
+active = 0.02
+after = 0.05
+anim = &"dodge_back"
+from = 0.15
+impact = 0.85
+no_hit = true
+hop = true
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("2")
+windup = 0.3
+active = 0.04
+after = 0.08
+anim = &"slash_d"
+from = 0.2
+impact = 0.47
+throw = 1
+
+[sub_resource type="Resource" id="swing_3"]
+script = ExtResource("2")
+windup = 0.2
+active = 0.04
+after = 0.08
+anim = &"slash_d"
+from = 0.2
+impact = 0.47
+throw = 1
+
+[sub_resource type="Resource" id="swing_4"]
+script = ExtResource("2")
+windup = 0.24
+active = 0.04
+anim = &"slash_d"
+from = 0.2
+impact = 0.47
+throw = 1
+
+[resource]
+script = ExtResource("1")
+notes = "Salta hacia atrás y lanza tres cuchillos seguidos (se desvían como un tajo)."
+swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2"), SubResource("swing_3"), SubResource("swing_4")])

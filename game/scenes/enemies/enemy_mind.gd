@@ -4,7 +4,7 @@ extends RefCounted
 ## si esquiva, si se cubre, si ataca sin pausa) y adapta su estrategia AL EMPEZAR cada ataque.
 ## No hace trampas: nunca reacciona al botón que el jugador pulsa en mitad de un golpe.
 
-## Ataques normales y peligrosos que elige (ver EnemyAttackState.PATTERNS).
+## Ataques normales y peligrosos que elige (archivos de game/data/attacks/).
 const NORMAL: Array[StringName] = [&"single", &"double", &"double", &"thrust_combo", &"single", &"double"]
 const DANGER: Array[StringName] = [&"sweep", &"thrust", &"slash_thrust"]
 const THRUSTS: Array[StringName] = [&"thrust", &"slash_thrust", &"thrust_combo"]
@@ -102,7 +102,7 @@ func is_reckless() -> bool:
 
 
 ## Probabilidad de usar la versión RETRASADA del ataque elegido. Cada ataque tiene una sola versión
-## retrasada, siempre igual (mismo tajo, mismos segundos; ver EnemyAttackState.HOLDS), como en Sekiro:
+## retrasada, siempre igual (mismo tajo, mismos segundos; ver AttackPattern.hold_swing), como en Sekiro:
 ## se puede aprender. La IA solo decide si la usa, no deforma el ritmo al azar (revisión del estudio).
 func delay_chance() -> float:
 	if predictable:

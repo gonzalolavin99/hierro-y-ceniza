@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.8
+active = 0.16
+after = 0.8
+anim = &"slash_d"
+impact = 0.47
+danger = 2
+
+[resource]
+script = ExtResource("1")
+notes = "Estocada: pisar la hoja (paso rápido hacia él) o esquivar a un lado."
+swings = Array[ExtResource("2")]([SubResource("swing_1")])

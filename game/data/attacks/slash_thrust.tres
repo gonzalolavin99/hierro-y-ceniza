@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.55
+after = 0.25
+anim = &"slash_c"
+from = 0.1
+impact = 0.83
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("2")
+windup = 0.7
+active = 0.16
+after = 0.8
+anim = &"slash_d"
+impact = 0.47
+danger = 2
+
+[resource]
+script = ExtResource("1")
+notes = "Tajo normal que encadena una estocada (obliga a cambiar de la guardia al paso)."
+swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2")])
+hold_swing = 0
+hold_seconds = 0.35

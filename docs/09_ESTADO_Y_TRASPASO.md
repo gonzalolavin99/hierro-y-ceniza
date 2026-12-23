@@ -181,6 +181,10 @@ cambiar de objetivo con el stick derecho.
   (se guardan): `deserter_surrendered`, `deserter_spared` (Kael se alejó >20 m sin golpearlo, o murió o descansó con él rendido y vivo) y `deserter_killed`.
   `Camps.reset_world()` llama a `on_world_reset`: si fue perdonado, tras descansar está junto al pozo con un cubo,
   en silencio. `Deserter.is_spared()` es la variable del final bueno (hoy no la usa nadie). Prueba `villagers_test`.
+- **Ataques como datos** (`game/data/attacks/*.tres`; `scripts/combat/attack_pattern.gd` y `attack_swing.gd`): un archivo por
+  ataque, que se abre y se ajusta en el editor. `AttackPattern.find(&"single")` lo pide por su nombre de archivo;
+  `attack.gd` solo lo ejecuta. `attack_data_test` vigila que los datos sean lógicos y que existan todos los ataques
+  que usan los enemigos.
 - **Tipos de enemigo** (grupo "Tipo" en Enemy): `moveset`, `danger_moveset`, `danger_ratio`, `idle_wait`,
   `evade_chance`, `damage_scale`; la mente usa ese repertorio (`EnemyMind.configure`). Cada tipo es una escena que
   hereda de `training_soldier.tscn` y cambia esos valores, la vida, la postura y el color. **Bandido**
@@ -249,7 +253,7 @@ cambiar de objetivo con el stick derecho.
   `story_varga_before`). `Camps.reset_world()` llama a `reset_arena()`. Al caer: `Story` "boss_varga" (se
   guarda), rastrillo arriba, narración `story_varga_after`. Varga: `scenes/enemies/varga.tscn` (hereda del
   soldado). Prueba `varga_test`; capturas `tests/arena_shot` y `tests/varga_shot`.
-- **Varga, repertorio y fases**: patrones `varga_*` en `EnemyAttackState.PATTERNS` con claves nuevas:
+- **Varga, repertorio y fases**: archivos `varga_*` en `game/data/attacks/` (`AttackPattern` y `AttackSwing`), con los campos:
   `leap` (salta hacia ti y cae en el impacto), `hop` (salto atrás), `throw: N` (lanza N cuchillos en abanico
   en vez de tajar; `ThrowingKnife`, `scenes/weapons/knife.gd`, hereda de `Arrow`), `no_hit`. En `Enemy`:
   `voice` (personaje de voz), `evade_counters`, `counter_pattern`, `ranged_patterns` + `ranged_cooldown`
@@ -586,7 +590,7 @@ arte en partes (7) → prueba final → Hitos 10–13. **El juego no se va a
 vender** (proyecto personal): no se planifica marketing ni localización.
 Arreglos de 2026-11-09: guardado v2 seguro (`.tmp` + `.bak`, migración, validación), técnicas bloqueadas en el
 nivel real (`start_with_all_arts = false`; las técnicas se guardan) y retrasos de la IA fijos por ataque
-(`EnemyAttackState.HOLDS`; la racha cuenta ataques, `EnemyMind.begin_attack`).
+(`AttackPattern.hold_swing`; la racha cuenta ataques, `EnemyMind.begin_attack`).
 
 ### Historial
 

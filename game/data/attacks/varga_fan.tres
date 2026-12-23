@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.42
+active = 0.02
+after = 0.05
+anim = &"dodge_back"
+from = 0.15
+impact = 0.85
+no_hit = true
+hop = true
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("2")
+windup = 0.34
+active = 0.04
+after = 0.1
+anim = &"slash_d"
+from = 0.2
+impact = 0.47
+throw = 3
+
+[sub_resource type="Resource" id="swing_3"]
+script = ExtResource("2")
+windup = 0.65
+after = 0.65
+anim = &"leap"
+from = 0.3
+impact = 1.23
+leap = true
+
+[resource]
+script = ExtResource("1")
+notes = "Fase 2: abanico de tres cuchillos a la vez (hay que desviar o rodar a un lado), y luego salta."
+swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2"), SubResource("swing_3")])

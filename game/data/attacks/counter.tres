@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.3
+active = 0.12
+after = 0.25
+anim = &"combo_one_hand"
+from = 0.75
+impact = 1.0
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("2")
+windup = 0.3
+active = 0.12
+after = 0.7
+anim = &"combo_one_hand"
+from = 1.7
+impact = 1.95
+
+[resource]
+script = ExtResource("1")
+notes = "Contraataque tras bloquear varios golpes: más rápido."
+swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2")])

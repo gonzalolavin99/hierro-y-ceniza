@@ -130,14 +130,14 @@ func _run() -> void:
 			seen[snappedf(attack.current_delay(), 0.001)] = true
 		_enemy.state_machine.transition_to(&"Idle", {"wait": 100.0})
 		await get_tree().physics_frame
-	var fixed: float = EnemyAttackState.HOLDS[&"single"][1]
+	var fixed: float = AttackPattern.find(&"single").hold_seconds
 	_check("El tajo retrasado siempre aguanta lo mismo (%s; esperado %.2f)" % [str(seen.keys()), fixed],
 			seen.size() == 1 and is_equal_approx(seen.keys()[0], fixed))
 
 	# 10. Los ataques de Varga nunca se retrasan al azar: su ritmo está hecho a mano.
 	var varga_ok: bool = true
-	for p: StringName in EnemyAttackState.PATTERNS:
-		if String(p).begins_with("varga_") and EnemyAttackState.HOLDS.has(p):
+	for p: StringName in AttackPattern.all_names():
+		if String(p).begins_with("varga_") and AttackPattern.find(p).can_hold():
 			varga_ok = false
 	_check("Ningún ataque de Varga tiene versión retrasada", varga_ok)
 	_enemy.mind.deflect_streak = 0

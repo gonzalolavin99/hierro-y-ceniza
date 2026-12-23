@@ -30,19 +30,19 @@ func _ready() -> void:
 ## Kael lejos (los tajos no le llegan); se mira el clip del enemigo tras su último golpe.
 func _settle(pattern: StringName) -> void:
 	_place(8.0)
-	var swings: Array = EnemyAttackState.PATTERNS[pattern]
-	var last: Dictionary = swings[-1]
-	var strikes: Array = EnemyAttackState.CLIP_STRIKES.get(last["anim"], [])
+	var swings: Array[AttackSwing] = AttackPattern.find(pattern).swings
+	var last: AttackSwing = swings[-1]
+	var strikes: Array = EnemyAttackState.CLIP_STRIKES.get(last.anim, [])
 	var next_strike: float = INF
 	for at in strikes:
-		if at > last["impact"]:
+		if at > last.impact:
 			next_strike = minf(next_strike, at)
 	_enemy.state_machine.transition_to(&"Attack", {"pattern": pattern, "delay": 0.0})
 	var state := _enemy.state_machine.current as EnemyAttackState
 	var deepest: float = 0.0
 	var settled: bool = false
 	while _enemy.state_machine.current == state:
-		if _enemy.body.action_weight() > 0.5 and _enemy.body.action_name() == last["anim"]:
+		if _enemy.body.action_weight() > 0.5 and _enemy.body.action_name() == last.anim:
 			deepest = maxf(deepest, _enemy.body.action_time())
 		settled = settled or state.is_settled()
 		await get_tree().physics_frame
@@ -60,7 +60,7 @@ func _deflect_from_attack() -> void:
 	_enemy.target = _player
 	_player.lock_target = _enemy
 	_enemy.state_machine.transition_to(&"Attack", {"pattern": &"single", "delay": 0.0})
-	var hit_in: float = EnemyAttackState.PATTERNS[&"single"][0]["windup"]
+	var hit_in: float = AttackPattern.find(&"single").swings[0].windup
 	await _wait(hit_in - 0.35)
 	_player.state_machine.transition_to(&"Attack", {"move": &"heavy"})
 	await _wait(0.2)

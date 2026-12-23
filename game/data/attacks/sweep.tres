@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.75
+active = 0.2
+after = 0.8
+anim = &"sweep_low"
+impact = 0.45
+danger = 1
+
+[resource]
+script = ExtResource("1")
+notes = "Barrido bajo: hay que saltarlo."
+swings = Array[ExtResource("2")]([SubResource("swing_1")])
