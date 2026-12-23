@@ -1,7 +1,7 @@
 class_name MainMenu
 extends Control
 ## Menú principal (Hito 9, paso 6a: lo mínimo para dar el `.exe` a probar). Título, versión y:
-## Continuar (si hay partida guardada) · Partida nueva (si ya hay una, pide confirmación: se borra) · Salir.
+## Continuar (si hay partida guardada) · Partida nueva (si ya hay una, pide confirmación: se borra) · Opciones (Settings) · Salir.
 ## Con mando (cruceta/stick y A) o teclado (flechas e Intro). Se construye en código.
 
 const BG_COLOR := Color("1c1e21")
@@ -17,6 +17,8 @@ var chosen: StringName = &""
 var _buttons: Dictionary[StringName, Button] = {}
 var _main: VBoxContainer
 var _confirm: VBoxContainer
+var _options_page: VBoxContainer
+var _options: OptionsList
 var _music: AudioStreamPlayer
 
 
@@ -47,6 +49,13 @@ func press(id: StringName) -> void:
 			_start(true)
 		&"no":
 			_show_main()
+		&"options":
+			_main.visible = false
+			_options_page.visible = true
+			_options.focus_first()
+		&"options_back":
+			_show_main()
+			_buttons[&"options"].grab_focus()
 		&"quit":
 			chosen = &"quit"
 			if not dry_run:
@@ -63,13 +72,19 @@ func _start(new_game: bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and _confirm.visible:
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	if _options_page.visible:
+		get_viewport().set_input_as_handled()
+		press(&"options_back")
+	elif _confirm.visible:
 		get_viewport().set_input_as_handled()
 		_show_main()
 
 
 func _show_main() -> void:
 	_confirm.visible = false
+	_options_page.visible = false
 	_main.visible = true
 	_buttons[&"continue"].visible = has_save()
 	(_buttons[&"continue"] if has_save() else _buttons[&"new"]).grab_focus()
@@ -116,7 +131,7 @@ func _build() -> void:
 	_main = VBoxContainer.new()
 	_main.add_theme_constant_override("separation", 10)
 	column.add_child(_main)
-	for entry in [[&"continue", "Continuar"], [&"new", "Partida nueva"], [&"quit", "Salir"]]:
+	for entry in [[&"continue", "Continuar"], [&"new", "Partida nueva"], [&"options", "Opciones"], [&"quit", "Salir"]]:
 		_main.add_child(_button(entry[0], entry[1]))
 
 	_confirm = VBoxContainer.new()
@@ -126,6 +141,14 @@ func _build() -> void:
 	_confirm.add_child(warning)
 	_confirm.add_child(_button(&"no", "No, volver"))
 	_confirm.add_child(_button(&"yes", "Sí, borrar y empezar de nuevo"))
+
+	_options_page = VBoxContainer.new()
+	_options_page.add_theme_constant_override("separation", 10)
+	column.add_child(_options_page)
+	_options = OptionsList.new()
+	_options.setup(_option_row)
+	_options_page.add_child(_options)
+	_options_page.add_child(_button(&"options_back", "Volver"))
 
 	var hint := _label("A / Intro: elegir", 20, DIM_COLOR)
 	hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -158,6 +181,15 @@ func _label(text: String, size: int, color: Color) -> Label:
 	return label
 
 
+## Fila de la lista de opciones: como un botón del menú, pero no es una opción de `press`.
+func _option_row() -> Button:
+	var row := _button(&"", "")
+	_buttons.erase(&"")
+	row.custom_minimum_size = Vector2(620, 46)
+	row.add_theme_font_size_override("font_size", 26)
+	return row
+
+
 func _button(id: StringName, text: String) -> Button:
 	var button := Button.new()
 	button.text = text
@@ -167,7 +199,8 @@ func _button(id: StringName, text: String) -> Button:
 	button.add_theme_color_override("font_color", DIM_COLOR)
 	button.add_theme_color_override("font_focus_color", TITLE_COLOR)
 	button.add_theme_color_override("font_hover_color", TITLE_COLOR)
-	button.pressed.connect(press.bind(id))
+	if id != &"":
+		button.pressed.connect(press.bind(id))
 	button.mouse_entered.connect(button.grab_focus)
 	_buttons[id] = button
 	return button

@@ -57,9 +57,7 @@ func _update_duck(delta: float) -> void:
 	var target: float = AudioMix.DUCK_DB if anyone_speaking() else 0.0
 	_duck = move_toward(_duck, target, delta * (24.0 if target < _duck else 8.0))
 	for bus: StringName in [AudioMix.MUSIC, AudioMix.AMBIENT]:
-		var i: int = AudioMix.bus_index(bus)
-		if i >= 0:
-			AudioServer.set_bus_volume_db(i, _duck)
+		AudioMix.duck(bus, _duck)
 
 
 ## ¿Está sonando alguna voz ahora?
@@ -96,7 +94,9 @@ func say(speaker: StringName, event: StringName, at: Vector3 = Vector3.ZERO) -> 
 	var busy: float = seconds if seconds > 0.0 else (0.5 + String(line.get("es", "")).length() * 0.05)
 	last_seconds = busy
 	_active[speaker] = {"priority": priority, "until": _clock + busy, "player": played[1]}
-	if line.has("es"):
+	# Con los subtítulos apagados siguen saliendo los de lo que no se puede entender de oído: las frases que aún
+	# no tienen audio y los chillidos de Frank.
+	if line.has("es") and (Settings.subtitles_on() or seconds <= 0.0 or line.has("chirp")):
 		var text: String = line["es"]
 		subtitle.emit(text, line.get("name", VoiceLines.SPEAKER_NAMES.get(speaker, "")), maxf(seconds + 0.6, 1.5 + text.length() * 0.05))
 	spoken.emit(speaker, event, line["id"])
