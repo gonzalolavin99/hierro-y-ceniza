@@ -35,6 +35,9 @@ func _ready() -> void:
 		for id in VargaArena.PHASE_2[key]:
 			if not AttackPattern.has(id):
 				missing.append("Varga, fase 2 → %s" % id)
+	for id in BramYard.PHASE_2["moveset"]:
+		if not AttackPattern.has(id):
+			missing.append("Bram, fase 2 → %s" % id)
 	_check("Todos los ataques que usan los %d enemigos existen %s" % [enemies, missing], enemies >= 6 and missing.is_empty())
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
 	get_tree().quit(_failures)

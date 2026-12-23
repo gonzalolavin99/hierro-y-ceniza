@@ -6,7 +6,7 @@ func _ready() -> void:
 	var out: String = OS.get_cmdline_user_args()[0]
 	add_child(load("res://scenes/levels/test_level.tscn").instantiate())
 	var player := get_tree().get_first_node_in_group("player") as Player
-	var arena := get_tree().get_first_node_in_group("arenas") as VargaArena
+	var arena := VargaArena.of(get_tree())
 	DebugOverlay.visible = false
 	await get_tree().create_timer(0.5).timeout
 	var cam := Camera3D.new()

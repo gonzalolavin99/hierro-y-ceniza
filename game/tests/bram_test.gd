@@ -54,9 +54,20 @@ func _enter_and_leave() -> void:
 	await _teleport(Vector3(0.0, 0.1, 6.0))
 	await _wait(0.4)
 	_check("Al entrar en el patio despierta y sale su barra (%s)" % bram.state_name(), bram.state_name() != &"Scripted" and bram.has_target() and bar.is_showing())
+	_check("…y suena su música, fase 1 (%d)" % _yard.music_track(), _yard.is_active() and _yard.music_track() == 0)
 	await _teleport(FAR)
 	await _wait(0.4)
-	_check("Al salir se calma (%s)" % bram.state_name(), bram.state_name() == &"Scripted" and not bram.has_target())
+	_check("Al salir se calma (%s)" % bram.state_name(), bram.state_name() == &"Scripted" and not bram.has_target() and not _yard.is_active())
+	# Con la mitad de la vida, fase 2; al reiniciarse el mundo (Kael muere o descansa), otra vez la 1.
+	await _teleport(Vector3(0.0, 0.1, 9.0))
+	await _wait(0.4)
+	bram.health.take_damage(bram.health.max_health * 0.55)
+	await _wait(1.5)
+	_check("A media vida pasa a la fase 2 y cambia la música", _yard.phase() == 2 and _yard.music_track() == 1 and &"bram_double" in bram.mind.normal_patterns)
+	await _teleport(FAR)
+	Camps.reset_world()
+	await _wait(0.4)
+	_check("Al descansar o morir vuelve a la fase 1, curado", _yard.phase() == 1 and not &"bram_double" in bram.mind.normal_patterns and bram.health.ratio() == 1.0 and bram.idle_wait.x == 1.0)
 
 
 # --- 2. Sus golpes -------------------------------------------------------------------------

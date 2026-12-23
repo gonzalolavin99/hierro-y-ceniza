@@ -79,7 +79,7 @@ func _ready() -> void:
 	_check("La red de Frank está en el camino", get_tree().get_nodes_in_group("frank_snare").size() == 1)
 	_check("La despensa y las dos puertas del atajo", get_tree().get_nodes_in_group("latched_gates").size() == 3)
 	_check("Tres escondites: dos en el bosque y uno en la casa del pozo", get_tree().get_nodes_in_group("hidden_caches").size() == 3)
-	_check("El patio de Varga", get_tree().get_nodes_in_group("arenas").size() == 1)
+	_check("Dos duelos de jefe: el patio de Varga y el de Bram", get_tree().get_nodes_in_group("arenas").size() == 2 and VargaArena.of(get_tree()) != null)
 	var bram: Enemy = null
 	for enemy in enemies:
 		if enemy.display_name == "Bram, el Carcelero":

@@ -1,13 +1,10 @@
 class_name VargaArena
-extends Node3D
+extends BossArena
 ## Arena de la Capitana Varga: un patio de la fortaleza, con niebla baja y braseros, al que se entra por un
 ## pasillo desde el nivel. Al entrar, sus soldados bajan el rastrillo (portón de hierro) detrás de Kael y
 ## empieza el duelo (barra de jefa abajo). Si Kael muere, todo vuelve a empezar (rastrillo arriba); si
 ## Varga cae, el rastrillo sube para siempre (queda guardado en Story: "boss_varga").
 ## Todo se construye en código. El origen es el centro del patio; la entrada está al oeste (−X).
-
-signal fight_started
-signal boss_defeated
 
 const VARGA: PackedScene = preload("res://scenes/enemies/varga.tscn")
 const CAMPFIRE: PackedScene = preload("res://scenes/props/campfire.tscn")
@@ -21,8 +18,6 @@ const INTRO_FLAG: StringName = StoryMarks.SCENE_VARGA
 const PYRE_AT: Vector3 = Vector3(11.0, 0.0, 1.8)
 ## Música del duelo (tools/gen_music.py): fase 1 y fase 2, mismo ritmo y duración.
 const MUSIC: Array[String] = ["res://assets/audio/music/varga_duel_1.wav", "res://assets/audio/music/varga_duel_2.wav"]
-const MUSIC_DB: float = -9.0
-const SILENT_DB: float = -50.0
 ## Fase 2 (tras el primer golpe mortal): más rápida, más agresiva, con el abanico de cuchillos y el combo
 ## largo. Al reiniciar el duelo vuelve a la fase 1 (sus valores de la escena).
 const PHASE_2: Dictionary = {
@@ -34,26 +29,22 @@ const PHASE_2: Dictionary = {
 	"evade_chance": 0.6,
 	"danger_ratio": 0.33,
 	"ranged_cooldown": 2.2,
+	"posture_regen": 34.0,
 }
 
 ## ¿Pone su campamento a la entrada? (El Paso de Hierro no: su fogata 2 está en el bosque.)
 var with_campfire: bool = true
-var varga: Enemy
+var varga: Enemy:
+	get:
+		return boss
 ## Escena antes del duelo (mientras dura).
 var intro: VargaIntro
 var _gate: AnimatableBody3D
-var _bar: BossBar
-var _active: bool = false
 var _fog: Array[MeshInstance3D] = []
 var _time: float = 0.0
-## Valores de la fase 1 (los de la escena), para volver a ellos al reiniciar.
-var _phase_1: Dictionary = {}
-var _music: Array[AudioStreamPlayer] = []
-var _music_tween: Tween
 
 
 func _ready() -> void:
-	add_to_group("arenas")
 	_build_floor()
 	_build_walls()
 	_build_gate()
@@ -65,34 +56,25 @@ func _ready() -> void:
 		fire.camp_name = "Campamento de la fortaleza"
 		fire.position = Vector3(-31.0, 0.0, 5.0)
 		add_child(fire)
-	var trigger := Area3D.new()
-	trigger.name = "DuelTrigger"
-	trigger.collision_layer = 0
-	trigger.collision_mask = 2  # Jugador.
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(HALF * 2.0 - 5.0, 4.0, HALF * 2.0 - 2.0)
-	shape.shape = box
-	shape.position = Vector3(1.5, 2.0, 0.0)
-	trigger.add_child(shape)
-	add_child(trigger)
-	trigger.body_entered.connect(_on_trigger)
-	_bar = BossBar.new()
-	add_child(_bar)
-	_build_music()
+	_build_trigger("DuelTrigger", Vector3(HALF * 2.0 - 5.0, 4.0, HALF * 2.0 - 2.0), Vector3(1.5, 2.0, 0.0)).body_entered.connect(_on_trigger)
+	_build_bar()
+	_build_music(MUSIC)
 	if not Story.heard(DEFEATED_FLAG):
-		varga = VARGA.instantiate() as Enemy
+		boss = VARGA.instantiate() as Enemy
 		varga.position = Vector3(8.0, 0.0, 0.0)
 		varga.rotation.y = PI * 0.5  # Mira hacia la entrada (−X).
 		add_child(varga)
 		varga.died.connect(_on_varga_died)
 		varga.phase_changed.connect(_on_phase_changed)
-		for key in PHASE_2:
-			_phase_1[key] = varga.get(key)
+		_remember_phase_1(PHASE_2)
 
 
-func is_active() -> bool:
-	return _active
+## El patio de Varga del nivel (hay más arenas: la de Bram).
+static func of(tree: SceneTree) -> VargaArena:
+	for arena in tree.get_nodes_in_group("arenas"):
+		if arena is VargaArena:
+			return arena
+	return null
 
 
 func gate_closed() -> bool:
@@ -139,9 +121,7 @@ func _begin_duel() -> void:
 
 ## Kael murió (o descansó): el rastrillo sube y Varga vuelve a su puesto, sin pelea.
 func reset_arena() -> void:
-	_active = false
-	_bar.hide_boss()
-	_stop_music(1.5)
+	super.reset_arena()
 	_move_gate(GATE_OPEN_Y, 0.8)
 	if varga and not varga.is_dead():
 		varga.aggro_range = 0.0
@@ -160,38 +140,15 @@ func _on_phase_changed(phase: int) -> void:
 		_play_music(1, 1.2)
 
 
-func _apply_phase(values: Dictionary) -> void:
-	for key in values:
-		var value: Variant = values[key]
-		if value is Array:
-			var typed: Array[StringName] = []
-			typed.assign(value)
-			value = typed
-		varga.set(key, value)
-	varga.posture.regen_rate = 34.0 if values == PHASE_2 else 26.0
-	varga.mind.configure(varga.moveset, varga.danger_moveset, varga.danger_ratio)
-
-
 ## Fase en la que está el duelo (1 o 2).
 func phase() -> int:
 	return varga.phase() if varga else 0
 
 
+## Recompensas: su estandarte (lo que pidió el Regente) y su técnica, la Ráfaga.
 func _on_varga_died() -> void:
-	_active = false
-	Story.mark_heard(DEFEATED_FLAG)
-	# Recompensas: su estandarte (lo que pidió el Regente) y su técnica, la Ráfaga.
-	var player := get_tree().get_first_node_in_group("player") as Player
-	if player:
-		if not &"varga_banner" in player.key_items:
-			player.key_items.append(&"varga_banner")
-		player.arts.unlock(&"art_flurry")
-	_bar.hide_boss(2.5)
-	_stop_music(3.5)
 	_move_gate(GATE_OPEN_Y, 2.0)
-	get_tree().create_timer(3.0, false).timeout.connect(Story.narrate.bind(&"story_varga_after"))
-	SaveGame.save(get_tree().get_first_node_in_group("player") as Player)
-	boss_defeated.emit()
+	_win(DEFEATED_FLAG, &"varga_banner", &"art_flurry", &"story_varga_after")
 
 
 func _move_gate(y: float, seconds: float) -> void:
@@ -315,58 +272,6 @@ func _build_braziers() -> void:
 		light.omni_range = 8.0
 		light.position = at + Vector3(0.0, 1.8, 0.0)
 		add_child(light)
-
-
-## Pista de música que suena ahora (0 = fase 1, 1 = fase 2, -1 = ninguna).
-func music_track() -> int:
-	for i in _music.size():
-		if _music[i].playing and _music[i].volume_db > SILENT_DB + 1.0:
-			return i
-	return -1
-
-
-func _build_music() -> void:
-	for path in MUSIC:
-		var player := AudioStreamPlayer.new()
-		player.bus = AudioMix.MUSIC
-		if ResourceLoader.exists(path):
-			var stream := (load(path) as AudioStreamWAV).duplicate() as AudioStreamWAV
-			stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-			stream.loop_begin = 0
-			stream.loop_end = int(stream.get_length() * stream.mix_rate)
-			player.stream = stream
-		player.volume_db = SILENT_DB
-		add_child(player)
-		_music.append(player)
-
-
-## Pasa a la pista `index` en `seconds` (si ya sonaba otra, sigue en el mismo punto del compás).
-func _play_music(index: int, seconds: float) -> void:
-	var position: float = 0.0
-	for player in _music:
-		if player.playing:
-			position = player.get_playback_position()
-	var target: AudioStreamPlayer = _music[index]
-	if target.stream == null:
-		return
-	if not target.playing:
-		target.play(position)
-	if _music_tween:
-		_music_tween.kill()
-	_music_tween = create_tween().set_parallel()
-	for i in _music.size():
-		_music_tween.tween_property(_music[i], "volume_db", MUSIC_DB if i == index else SILENT_DB, seconds)
-
-
-func _stop_music(seconds: float) -> void:
-	if _music_tween:
-		_music_tween.kill()
-	_music_tween = create_tween().set_parallel()
-	for player in _music:
-		_music_tween.tween_property(player, "volume_db", SILENT_DB, seconds)
-	_music_tween.chain().tween_callback(func() -> void:
-		for player in _music:
-			player.stop())
 
 
 ## La ropa de los enfermos ardiendo: un montón de telas grises y llamas, con su humo (las capas de niebla

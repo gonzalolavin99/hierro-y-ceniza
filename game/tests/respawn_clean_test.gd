@@ -13,7 +13,7 @@ func _ready() -> void:
 	add_child(load("res://scenes/levels/test_level.tscn").instantiate())
 	await _wait(0.5)
 	_player = get_tree().get_first_node_in_group("player") as Player
-	_arena = get_tree().get_first_node_in_group("arenas") as VargaArena
+	_arena = VargaArena.of(get_tree())
 	for node in get_tree().get_nodes_in_group("enemies"):
 		(node as Enemy).aggro_range = 0.0
 	await _run()

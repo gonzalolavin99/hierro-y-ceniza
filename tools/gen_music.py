@@ -1,6 +1,7 @@
 """Genera la música del juego por síntesis (100 % original, sin licencias).
 Ejecutar: python tools/gen_music.py  ->  game/assets/audio/music/varga_duel_1.wav, varga_duel_2.wav,
-prologue_hall.wav (el salón del Regente) y prologue_sting.wav (la nota final que no cuadra)
+prologue_hall.wav (el salón del Regente) y prologue_sting.wav (la nota final que no cuadra), bram_duel_1/2.wav…
+`python tools/gen_music.py bram` genera solo la música de Bram.
 
 Mezcla de Europa y Japón (D3): tambores graves tipo taiko, un bordón grave de fondo y una melodía de
 cuerda pulsada en modo frigio (re, mi bemol, fa, sol, la, si bemol, do), tensa y oscura.
@@ -10,6 +11,7 @@ Las dos duran lo mismo y empiezan en el mismo compás: el juego pasa de una a ot
 Cada archivo es un bucle exacto (16 compases).
 """
 import os
+import sys
 import numpy as np
 from scipy import signal
 from scipy.io import wavfile
@@ -259,8 +261,88 @@ def build_tension():
     return mix / np.max(np.abs(mix)) * 0.6
 
 
+# --- Bram, el Carcelero: lento y pesado -------------------------------------------------------------------
+# 72 ppm, 12 compases (40 s). Un golpe enorme por compás, como un paso, eslabones que chocan y una línea muy
+# grave que arrastra. Fase 2: mismo compás, el doble de golpes y la melodía de laúd encima. Bucle exacto.
+BRAM_BEAT = 60.0 / 72.0
+BRAM_BARS = 12
+BRAM_LENGTH = int(round(SR * BRAM_BEAT * 4 * BRAM_BARS))
+# Línea grave (grado de la escala, compás); cada nota dura un compás.
+BRAM_BASS = [0, 0, 1, 0, -1, 0, 3, 1, 0, 0, 4, 1]
+# Melodía de la fase 2 (grado, pulso, compás).
+BRAM_MELODY = [(4, 0, 0), (3, 1.5, 0), (1, 3, 0), (0, 0, 1), (4, 0, 2), (5, 2, 2), (4, 0, 3), (1, 2, 3),
+               (0, 0, 4), (1, 1, 4), (3, 2, 4), (4, 0, 5), (7, 0, 6), (6, 1.5, 6), (5, 3, 6), (4, 0, 7), (1, 2, 7),
+               (0, 0, 8), (0, 2, 8), (1, 0, 9), (3, 2, 9), (4, 0, 10), (3, 1, 10), (1, 2, 10), (0, 0, 11)]
+
+
+def bram_drum(seconds=2.0):
+    """Golpe más grave y largo que el taiko de Varga: el paso de un gigante."""
+    t = t_axis(seconds)
+    freq = 36.0 + 44.0 * np.exp(-t / 0.06)
+    body = np.sin(2 * np.pi * np.cumsum(freq) / SR) * np.exp(-t / 0.55)
+    dust = lowpass(rng.standard_normal(len(t)), 500.0) * np.exp(-t / 0.08) * 0.8
+    return body + dust
+
+
+def links(count=4):
+    """Eslabones que chocan (metal corto y seco)."""
+    t = t_axis(0.6)
+    x = np.zeros(len(t))
+    for k in range(count):
+        s = np.clip(t - k * 0.055 - rng.uniform(0, 0.02), 0, None)
+        f = rng.uniform(1100, 2100)
+        for ratio, amp in ((1.0, 0.5), (2.31, 0.25), (3.9, 0.12)):
+            x += amp * np.sin(2 * np.pi * f * ratio * s) * np.exp(-s / 0.05) * (s > 0)
+    return x * 0.25
+
+
+def growl(freq, seconds):
+    """Cuerda grave frotada, casi un gruñido."""
+    t = t_axis(seconds)
+    x = np.zeros(len(t))
+    for k in range(1, 9):
+        x += np.sin(2 * np.pi * freq * k * (1 + 0.002 * np.sin(2 * np.pi * 0.7 * t + k)) * t) / k
+    env = np.minimum(1.0, t / 0.35) * np.minimum(1.0, (seconds - t) / 0.4)
+    return lowpass(x, 420.0) * env
+
+
+def build_bram(phase):
+    mix = np.zeros(BRAM_LENGTH)
+    bar_s = BRAM_BEAT * 4
+    for bar in range(BRAM_BARS):
+        at = bar * bar_s
+        place_in(mix, growl(note_freq(BRAM_BASS[bar], -1), bar_s + 0.3), at, BRAM_LENGTH, 0.42)
+        place_in(mix, bram_drum(), at, BRAM_LENGTH, 1.0)
+        place_in(mix, bram_drum(1.4), at + BRAM_BEAT * 2.5, BRAM_LENGTH, 0.55)
+        place_in(mix, links(), at + BRAM_BEAT * 3.0, BRAM_LENGTH, 0.8)
+        if phase == 2:
+            for beat in (1.0, 2.0, 3.0):
+                place_in(mix, taiko(True), at + BRAM_BEAT * beat, BRAM_LENGTH, 0.5)
+            for beat in (0.5, 1.5, 2.25, 3.5):
+                place_in(mix, taiko(False), at + BRAM_BEAT * beat, BRAM_LENGTH, 0.6)
+            place_in(mix, links(6), at + BRAM_BEAT * 1.0, BRAM_LENGTH, 0.8)
+    if phase == 2:
+        for degree, beat, bar in BRAM_MELODY:
+            at = (bar * 4 + beat) * BRAM_BEAT
+            place_in(mix, pluck(note_freq(degree, 2), 1.8), at, BRAM_LENGTH, 0.6)
+            place_in(mix, pluck(note_freq(degree, 1), 1.8), at, BRAM_LENGTH, 0.45)
+    # Sala de piedra: ecos que también dan la vuelta (el bucle no se nota).
+    mix = mix + np.roll(mix, int(SR * 0.23)) * 0.22 + np.roll(mix, int(SR * 0.41)) * 0.1
+    return mix / np.max(np.abs(mix)) * 0.85
+
+
+def write_bram():
+    for phase in (1, 2):
+        path = os.path.join(OUT, "bram_duel_%d.wav" % phase)
+        wavfile.write(path, SR, (build_bram(phase) * 32767).astype(np.int16))
+        print("  %s  %.1f s" % (os.path.basename(path), BRAM_LENGTH / SR))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    if "bram" in sys.argv[1:]:
+        write_bram()
+        return
     for phase in (1, 2):
         data = build(phase)
         path = os.path.join(OUT, "varga_duel_%d.wav" % phase)
@@ -271,6 +353,8 @@ def main():
         path = os.path.join(OUT, name + ".wav")
         wavfile.write(path, SR, (data * 32767).astype(np.int16))
         print("  %s  %.1f s" % (os.path.basename(path), len(data) / SR))
+
+    write_bram()
 
 
 if __name__ == "__main__":

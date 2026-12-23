@@ -11,7 +11,7 @@ func _ready() -> void:
 	_out = OS.get_cmdline_user_args()[0]
 	add_child(load("res://scenes/levels/test_level.tscn").instantiate())
 	_player = get_tree().get_first_node_in_group("player") as Player
-	_arena = get_tree().get_first_node_in_group("arenas") as VargaArena
+	_arena = VargaArena.of(get_tree())
 	DebugOverlay.visible = false
 	_player.health.max_health = 9999.0
 	await get_tree().create_timer(0.5).timeout
