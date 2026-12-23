@@ -55,7 +55,8 @@ signal danger_warned(kind: int)
 @export var damage_scale: float = 1.0
 ## Cuánto lo empujan los golpes (1 = normal; 0 = no se mueve, como un gigante).
 @export var knockback_scale: float = 1.0
-## Plantado en su sitio (gigantes como Bram): solo gira y golpea; ni la animación ni el castigo al curarse lo desplazan.
+## Pesado (gigantes como Bram): al golpear no se mueve del sitio; ni la animación ni el castigo al curarse lo
+## desplazan. Solo camina para acercarse.
 @export var rooted: bool = false
 ## Metros extra que se aleja la cámara del jugador al fijar a este enemigo (0 = como siempre).
 ## Para gigantes como Bram, que con la distancia normal no caben en pantalla.
@@ -67,6 +68,8 @@ signal danger_warned(kind: int)
 ## Si te acercas más que esto, recupera distancia (0 = no le importa). El lancero salta atrás;
 ## el que ataca a distancia retrocede caminando.
 @export var keep_away_range: float = 0.0
+## Metros entre pisadas que retumban, con polvo y temblor (0 = pisadas normales). Para gigantes.
+@export var heavy_step: float = 0.0
 ## Ataca a distancia (arquero): dispara cuando le toca atacar y estás lejos.
 @export var ranged: bool = false
 
@@ -185,6 +188,8 @@ var asleep: bool = false
 const FALL_LIMIT: float = 20.0
 ## Momento (reloj de Squad) del último ataque a distancia.
 var last_ranged: float = -100.0
+## Lo caminado desde la última pisada pesada.
+var _walked: float = 0.0
 ## La zona de golpe de su escena (algunos ataques usan otra; ver shape_hitbox).
 var _own_hit_shape: Shape3D
 var _own_hit_offset: Vector3
@@ -241,8 +246,22 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	velocity -= push
 	_slide_off_player(delta)
+	_stamp(delta)
 	push = push.move_toward(Vector3.ZERO, 14.0 * delta)
 	body.update_locomotion(velocity, get_facing())
+
+
+## Pisadas de gigante: se oyen y se notan, más cuanto más cerca está Kael.
+func _stamp(delta: float) -> void:
+	if heavy_step <= 0.0 or not is_on_floor():
+		return
+	_walked += Vector2(velocity.x, velocity.z).length() * delta
+	if _walked < heavy_step:
+		return
+	_walked = 0.0
+	Sfx.play(&"heavy_step", global_position)
+	CombatFX.dust(global_position + Vector3.UP * 0.05, 0.35)
+	CombatFX.shake(0.16 * clampf(1.0 - distance_to_target() / 14.0, 0.0, 1.0))
 
 
 ## ¿Puede dormirse ahora? Solo si está tranquilo (quieto, de ronda o muerto) y no es un jefe ni tiene el turno.

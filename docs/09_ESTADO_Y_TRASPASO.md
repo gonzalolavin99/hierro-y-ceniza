@@ -60,6 +60,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
   - 5.8 `BossArena`, base común de Varga y Bram; Bram tiene música propia y fase 2 a media vida (golpe doble): hecho; falta el OK del jugador.
   - 5.9 Bram vencido da su llave y el Golpe de Martillo, con aviso en pantalla; el lazareto se abre; frases de Bram
     (de momento solo subtítulos: falta generar su voz con Kokoro): hecho; falta el OK del jugador.
+  - 5.10 Bram camina despacio hacia Kael (pisadas que retumban) y, si Kael se va, vuelve a su puerta: hecho; falta el OK del jugador.
   - Resto del Paso 5: falta.
 - Paso 6b · menú y opciones completos: falta.
 - Paso 7 · arte: falta.

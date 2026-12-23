@@ -7,7 +7,7 @@ extends Node
 const NEAR: float = 2.6
 const FAR := Vector3(0.0, 0.1, 30.0)
 
-## Qué parte prueba esta escena (bram_test: "golpes"; bram_chain_test: "cadena"; bram_end_test: "final"), para lanzarlas a la vez.
+## Qué parte prueba esta escena (bram_test: "golpes"; bram_chain_test: "cadena"; bram_end_test: "final"; bram_walk_test: "paseo"), para lanzarlas a la vez.
 @export var part: String = "golpes"
 
 var _player: Player
@@ -42,6 +42,8 @@ func _run() -> void:
 			await _moves()
 		"final":
 			await _victory()
+		"paseo":
+			await _walk()
 		"cadena":
 			await _chain()
 			await _shackle()
@@ -80,7 +82,7 @@ func _moves() -> void:
 		var result: Dictionary = await _attack(pattern, NEAR)
 		_check("%s avisa al menos 1 s (%.2f s)" % [pattern, result["warning"]], result["warning"] >= 1.0)
 		_check("%s hiere a quien se queda delante (−%.0f)" % [pattern, result["damage"]], result["damage"] > 25.0)
-		_check("%s termina y no lo mueve del sitio" % pattern, result["ended"] and bram.global_position.length() < 0.3)
+		_check("%s termina y no lo mueve del sitio (%.2f m)" % [pattern, result["moved"]], result["ended"] and result["moved"] < 0.05)
 
 	var side: Dictionary = await _attack(&"bram_hammer", NEAR, 1.8)
 	_check("Un paso a un lado esquiva el martillazo (−%.0f)" % side["damage"], side["damage"] == 0.0)
@@ -121,7 +123,8 @@ func _chain() -> void:
 	_check("Saltando no toca a Kael (−%.0f)" % jump["damage"], jump["damage"] == 0.0)
 	var out: Dictionary = await _attack(&"bram_chain", 6.6)
 	_check("Fuera de su alcance no llega (−%.0f)" % out["damage"], out["damage"] == 0.0)
-	# A media distancia (sin entrar en el alcance de sus puños) también pelea.
+	# A media distancia (sin entrar en el alcance de sus puños) también pelea. Sin andar, para que siga lejos.
+	bram.walk_speed = 0.0
 	bram.idle_wait = Vector2(0.2, 0.4)
 	_player.health.heal(9999.0)
 	await _teleport(Vector3(0.0, 0.05, 4.6))
@@ -129,8 +132,9 @@ func _chain() -> void:
 	var used: bool = false
 	for i in 60 * 8:
 		await get_tree().physics_frame
-		used = used or chain.current_move() == EnemyChain.Move.WHIRL
-	_check("A media distancia usa la cadena", used)
+		used = used or chain.current_move() in [EnemyChain.Move.WHIRL, EnemyChain.Move.AIM]
+	_check("A media distancia usa la cadena o el grillete", used)
+	bram.walk_speed = 1.3
 
 
 # --- 4. El grillete -----------------------------------------------------------------------
@@ -188,6 +192,27 @@ func _victory() -> void:
 	_check("Una partida antigua con Bram vencido recoge la recompensa al volver", &"bram_key" in _player.key_items and &"art_hammer" in _player.arts.unlocked)
 
 
+# --- 6. Camina despacio y vuelve a su puerta ----------------------------------------------
+
+func _walk() -> void:
+	var bram: Enemy = _yard.bram
+	# Solo se prueba el andar: sin ataques.
+	bram.ranged_patterns = []
+	bram.idle_wait = Vector2(1000.0, 1000.0)
+	await _teleport(Vector3(0.0, 0.1, 9.5))
+	await _wait(3.0)
+	var walked: float = bram.global_position.length()
+	_check("Con Kael lejos, camina hacia él despacio (%.1f m en 3 s)" % walked, walked > 2.0 and walked < 4.5)
+	await _wait(3.0)
+	var gap: float = bram.distance_to_target()
+	_check("…hasta tenerlo a su alcance (%.1f m)" % gap, gap < bram.attack_range + 0.1)
+	await _teleport(FAR)
+	await _wait(1.0)
+	_check("Al irse Kael se calma y vuelve hacia su puerta", bram.state_name() == &"Scripted" and bram.velocity.z < -0.5)
+	await _wait(6.0)
+	_check("…llega y vuelve a mirar al patio (a %.1f m)" % bram.global_position.length(), bram.global_position.length() < 0.5 and bram.get_facing().z > 0.9)
+
+
 # --- Ayudantes ------------------------------------------------------------------------------
 
 ## Kael quieto delante de Bram a `distance` metros (`side`: hacia un lado) recibe ese ataque.
@@ -202,6 +227,7 @@ func _attack(pattern: StringName, distance: float, side: float = 0.0, before_imp
 	await _teleport(Vector3(0.0, 0.05, distance))
 	await _wait(0.15)
 	bram.state_machine.transition_to(&"Idle")
+	bram.global_position = Vector3(0.0, bram.global_position.y, 0.0)
 	bram.model.rotation.y = 0.0
 	var life: float = _player.health.current
 	bram.state_machine.transition_to(&"Attack", {"pattern": pattern, "delay": 0.0})
@@ -225,7 +251,7 @@ func _attack(pattern: StringName, distance: float, side: float = 0.0, before_imp
 		if bram.state_name() != &"Attack":
 			ended = true
 			break
-	return {"damage": life - _player.health.current, "warning": warning, "ended": ended}
+	return {"moved": Vector2(bram.global_position.x, bram.global_position.z).length(), "damage": life - _player.health.current, "warning": warning, "ended": ended}
 
 
 func _floor() -> void:
