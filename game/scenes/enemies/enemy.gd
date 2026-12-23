@@ -46,9 +46,10 @@ signal danger_warned(kind: int)
 @export var evade_counters: Array[StringName] = [&"lunge"]
 ## Ataque con el que responde tras bloquear varios golpes seguidos.
 @export var counter_pattern: StringName = &"counter"
-## Ataques a distancia (cuchillos, saltos): los usa a veces mientras se acerca, si estás entre
-## RANGED_MIN y RANGED_MAX metros.
+## Ataques a distancia (cuchillos, saltos): los usa a veces mientras se acerca, si estás a una distancia
+## dentro de ranged_range (metros: mínimo, máximo).
 @export var ranged_patterns: Array[StringName] = []
+@export var ranged_range: Vector2 = Vector2(4.5, 14.0)
 @export var ranged_cooldown: float = 3.0
 ## Multiplicador del daño de sus golpes.
 @export var damage_scale: float = 1.0
@@ -87,6 +88,8 @@ signal danger_warned(kind: int)
 @onready var health: Health = $Health
 @onready var posture: Posture = $Posture
 @onready var state_machine: StateMachine = $StateMachine
+## Cadena con grillete (solo Bram).
+@onready var chain: EnemyChain = get_node_or_null("Chain")
 @onready var _lock_point: Marker3D = $LockPoint
 @onready var _body_collision: CollisionShape3D = $Collision
 
@@ -180,9 +183,6 @@ var _off_player_left: float = 0.0
 var asleep: bool = false
 ## Si cae más que esto por debajo de su puesto (se salió del mapa), vuelve a él.
 const FALL_LIMIT: float = 20.0
-## Distancias para los ataques a distancia (ranged_patterns).
-const RANGED_MIN: float = 4.5
-const RANGED_MAX: float = 14.0
 ## Momento (reloj de Squad) del último ataque a distancia.
 var last_ranged: float = -100.0
 ## La zona de golpe de su escena (algunos ataques usan otra; ver shape_hitbox).
@@ -348,7 +348,7 @@ func apply_root_motion(stop_distance: float = -1.0) -> void:
 
 
 ## Zona que hiere en el tajo que empieza (AttackSwing.hit_size). Tamaño 0 = la de su escena.
-func shape_hitbox(size: Vector3, offset: Vector3) -> void:
+func shape_hitbox(size: Vector3, offset: Vector3, is_round: bool = false) -> void:
 	var node := hitbox.get_node("Shape") as CollisionShape3D
 	if _own_hit_shape == null:
 		_own_hit_shape = node.shape
@@ -357,9 +357,15 @@ func shape_hitbox(size: Vector3, offset: Vector3) -> void:
 		node.shape = _own_hit_shape
 		hitbox.position = _own_hit_offset
 		return
-	var box := BoxShape3D.new()
-	box.size = size
-	node.shape = box
+	if is_round:
+		var disc := CylinderShape3D.new()
+		disc.radius = size.x * 0.5
+		disc.height = size.y
+		node.shape = disc
+	else:
+		var box := BoxShape3D.new()
+		box.size = size
+		node.shape = box
 	hitbox.position = offset
 
 
@@ -814,7 +820,7 @@ func wants_ranged_attack() -> bool:
 	if ranged_patterns.is_empty() or not has_target():
 		return false
 	var d: float = distance_to_target()
-	return d >= RANGED_MIN and d <= RANGED_MAX and Squad.clock() - last_ranged >= ranged_cooldown
+	return d >= ranged_range.x and d <= ranged_range.y and Squad.clock() - last_ranged >= ranged_cooldown
 
 
 func too_close() -> bool:

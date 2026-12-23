@@ -254,7 +254,7 @@ func set_action_speed(speed: float) -> void:
 ## Estela del filo (solo durante el tajo).
 func set_trail(enabled: bool) -> void:
 	if _trail:
-		_trail.emitting = enabled
+		_trail.emitting = enabled and weapon != Weapon.NONE  # Los puños no dejan estela de espada.
 
 
 func stop_action(fade: float = 0.2) -> void:

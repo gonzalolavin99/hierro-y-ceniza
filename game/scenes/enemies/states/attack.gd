@@ -96,6 +96,8 @@ func enter(msg: Dictionary) -> void:
 func exit() -> void:
 	enemy.body.set_spear_thrust(0.0, Vector3.ZERO)
 	Squad.end_turn(enemy)
+	if enemy.chain:
+		enemy.chain.rest()
 	enemy.hitbox.deactivate()
 	enemy.body.set_trail(false)
 
@@ -187,6 +189,20 @@ func is_sweeping() -> bool:
 ## Lo llama Enemy cuando este tajo alcanza a Kael, aunque lo bloquee o lo desvíe.
 func on_connected() -> void:
 	_connected = true
+
+
+## La cadena acompaña al golpe: gira en alto durante el aviso y sale al llegar el impacto.
+func _move_chain(swing: AttackSwing) -> void:
+	if enemy.chain == null or swing.chain == 0:
+		return
+	var sweeping: bool = swing.chain == 1
+	if _phase == Phase.WINDUP:
+		enemy.chain.play(EnemyChain.Move.WHIRL if sweeping else EnemyChain.Move.AIM, swing.windup)
+	elif sweeping:
+		enemy.chain.play(EnemyChain.Move.SWEEP, swing.active, swing.hit_size.x * 0.5)
+	else:
+		enemy.chain.play(EnemyChain.Move.THROW, swing.active, swing.hit_size.z)
+	Sfx.play(&"chain", enemy.lock_point())
 
 
 ## El golpe da en el suelo: polvo y temblor bajo la zona que hiere.
@@ -339,6 +355,7 @@ func _set_phase(phase: Phase) -> void:
 				_leap_at_target(swing.windup + swing.active * 0.5)
 			elif swing.hop:
 				_jump(0.42, -enemy.get_facing() * 6.0)
+			_move_chain(swing)
 			var kind: HitData.Kind = swing.danger
 			if kind == HitData.Kind.NORMAL:
 				enemy.body.glint()
@@ -360,12 +377,13 @@ func _set_phase(phase: Phase) -> void:
 			hit.kind = swing.danger
 			hit.damage *= enemy.damage_scale
 			hit.heavy = swing.leap or swing.heavy
-			enemy.shape_hitbox(swing.hit_size, swing.hit_offset)
+			enemy.shape_hitbox(swing.hit_size, swing.hit_offset, swing.hit_round)
 			enemy.hitbox.activate(hit)
 			enemy.body.set_trail(true)
 			Sfx.play(&"swing", enemy.lock_point())
 			if swing.slam:
 				_slam_ground()
+			_move_chain(swing)
 		Phase.AFTER:
 			enemy.hitbox.deactivate()
 			enemy.body.set_trail(false)

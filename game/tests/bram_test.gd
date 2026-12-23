@@ -1,12 +1,14 @@
 extends Node
 ## Prueba automática de Bram, el Carcelero (Hito 9, paso 5): en un suelo vacío con su patio, para que sea rápida.
 ## Quieto con Kael lejos; pelea al entrar; se calma al salir; cada golpe avisa, hiere si no se esquiva y termina.
-## Ejecutar: Godot --headless --path game res://tests/bram_test.tscn
+## Ejecutar: Godot --headless --path game res://tests/bram_test.tscn (y bram_chain_test.tscn, para la cadena)
 
-const TEST_PATH: String = "user://save_bram_test.json"
 ## Kael delante de Bram a esta distancia (dentro de su alcance).
 const NEAR: float = 2.6
 const FAR := Vector3(0.0, 0.1, 30.0)
+
+## Qué parte prueba esta escena (bram_test: "golpes"; bram_chain_test: "cadena"), para lanzarlas a la vez.
+@export var part: String = "golpes"
 
 var _player: Player
 var _yard: BramYard
@@ -14,7 +16,7 @@ var _failures: int = 0
 
 
 func _ready() -> void:
-	SaveGame.path = TEST_PATH
+	SaveGame.path = "user://save_bram_test_%s.json" % part
 	SaveGame.force_active = true
 	SaveGame.erase()
 	_floor()
@@ -34,8 +36,12 @@ func _ready() -> void:
 
 
 func _run() -> void:
-	await _enter_and_leave()
-	await _moves()
+	match part:
+		"golpes":
+			await _enter_and_leave()
+			await _moves()
+		"cadena":
+			await _chain()
 
 
 # --- 1. Entrar y salir del patio ---------------------------------------------------------
@@ -80,6 +86,37 @@ func _moves() -> void:
 	for i in 40:
 		seen[bram.mind.pick_pattern(NEAR)] = true
 	_check("Alterna los dos golpes %s" % [seen.keys()], seen.has(&"bram_swing") and seen.has(&"bram_hammer"))
+
+
+# --- 3. La cadena -------------------------------------------------------------------------
+
+func _chain() -> void:
+	var bram: Enemy = _yard.bram
+	var chain: EnemyChain = bram.chain
+	_check("Lleva la cadena colgando", chain != null and chain.current_move() == EnemyChain.Move.REST)
+	_check("La cadena está entre sus golpes rojos", &"bram_chain" in bram.mind.danger_patterns and bram.mind.danger_ratio > 0.0)
+	var seen: Array = [-1.0]
+	var peek := func() -> void:
+		seen[0] = chain.tip().y - bram.global_position.y
+	var hit: Dictionary = await _attack(&"bram_chain", NEAR, 0.0, peek)
+	_check("Avisa girándola en alto (%.1f m) más de 1 s (%.2f s)" % [seen[0], hit["warning"]], seen[0] > 2.5 and hit["warning"] >= 1.0)
+	_check("Quieto, hiere (−%.0f)" % hit["damage"], hit["damage"] > 25.0)
+	var far: Dictionary = await _attack(&"bram_chain", 5.0)
+	_check("También a 5 m (−%.0f)" % far["damage"], far["damage"] > 25.0)
+	var jump: Dictionary = await _attack(&"bram_chain", 4.0, 0.0, func() -> void: _player.do_jump())
+	_check("Saltando no toca a Kael (−%.0f)" % jump["damage"], jump["damage"] == 0.0)
+	var out: Dictionary = await _attack(&"bram_chain", 6.6)
+	_check("Fuera de su alcance no llega (−%.0f)" % out["damage"], out["damage"] == 0.0)
+	# A media distancia (sin entrar en el alcance de sus puños) también pelea.
+	bram.idle_wait = Vector2(0.2, 0.4)
+	_player.health.heal(9999.0)
+	await _teleport(Vector3(0.0, 0.05, 4.6))
+	bram.state_machine.transition_to(&"Idle")
+	var used: bool = false
+	for i in 60 * 8:
+		await get_tree().physics_frame
+		used = used or chain.current_move() == EnemyChain.Move.WHIRL
+	_check("A media distancia usa la cadena", used)
 
 
 # --- Ayudantes ------------------------------------------------------------------------------
