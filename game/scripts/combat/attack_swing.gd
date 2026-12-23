@@ -35,6 +35,8 @@ extends Resource
 @export var hit_round: bool = false
 ## Golpe con cadena (enemigos con EnemyChain): 1 = barrido en círculo, 2 = grillete lanzado al frente.
 @export_enum("No", "Barrido", "Grillete") var chain: int = 0
+## Si hiere a Kael, lo arrastra hasta dejarlo a los pies del enemigo.
+@export var pull: bool = false
 ## Golpea el suelo: polvo, temblor y un golpe sordo en el centro de la zona que hiere.
 @export var slam: bool = false
 ## Si no alcanza a nadie, el arma se queda clavada estos segundos: expuesto (la postura le sube el doble).

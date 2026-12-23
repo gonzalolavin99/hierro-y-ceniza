@@ -590,7 +590,7 @@ func _on_hit_landed(result: int, _hurtbox: Hurtbox) -> void:
 	if result == HitData.Result.HIT:
 		mind.on_player_hit()
 	if attack and result != HitData.Result.IGNORED:
-		attack.on_connected()
+		attack.on_connected(result)
 	if result == HitData.Result.DEFLECTED and attack:
 		attack.on_deflected()
 	elif result == HitData.Result.COUNTERED and attack:

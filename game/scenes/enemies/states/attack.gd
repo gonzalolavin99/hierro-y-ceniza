@@ -19,6 +19,8 @@ const COUNTER_POSTURE: float = 45.0
 
 ## Golpe fallado contra el suelo: cuánto tarda en notarse que el arma se ha quedado clavada.
 const STUCK_AT: float = 0.12
+## Grillete: a qué distancia deja a Kael tras arrastrarlo.
+const PULL_STOP: float = 2.2
 
 enum Phase { WINDUP, ACTIVE, AFTER }
 
@@ -187,8 +189,22 @@ func is_sweeping() -> bool:
 
 
 ## Lo llama Enemy cuando este tajo alcanza a Kael, aunque lo bloquee o lo desvíe.
-func on_connected() -> void:
+func on_connected(result: int) -> void:
 	_connected = true
+	if result == HitData.Result.HIT and _swings[_index].pull:
+		_pull_target()
+
+
+## El grillete tira de Kael: sale arrastrado hacia el enemigo y se para a PULL_STOP metros.
+func _pull_target() -> void:
+	if enemy.target == null or enemy.target.is_dead():
+		return
+	var brake: float = PlayerHitstun.BRAKE[PlayerHitstun.Strength.HEAVY]
+	var gap: float = maxf(enemy.distance_to_target() - PULL_STOP, 0.0)
+	var drag: Vector3 = -enemy.direction_to_target() * sqrt(2.0 * brake * gap)
+	enemy.target.velocity.x = drag.x
+	enemy.target.velocity.z = drag.z
+	Sfx.play(&"chain", enemy.target.global_position)
 
 
 ## La cadena acompaña al golpe: gira en alto durante el aviso y sale al llegar el impacto.
