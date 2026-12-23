@@ -16,7 +16,7 @@ func _ready() -> void:
 
 	add_child(load("res://scenes/levels/iron_pass.tscn").instantiate())
 	await _wait(1.0)
-	var arena := get_tree().get_first_node_in_group("arenas") as VargaArena
+	var arena := VargaArena.of(get_tree())
 	_check("La música del duelo va al canal Música", arena._music.all(func(p: AudioStreamPlayer) -> bool: return p.bus == AudioMix.MUSIC))
 
 	# Ducking: el narrador habla → música y ambiente bajan; al callar, vuelven.

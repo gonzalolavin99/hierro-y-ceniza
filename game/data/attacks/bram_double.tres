@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 1.2
+active = 0.22
+after = 0.3
+track = 0.55
+anim = &"combo_two_hand"
+from = 0.15
+impact = 0.63
+damage = 32.0
+posture = 45.0
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("2")
+windup = 1.0
+active = 0.18
+after = 0.9
+track = 0.6
+anim = &"combo_two_hand"
+from = 1.8
+impact = 2.25
+damage = 42.0
+posture = 60.0
+heavy = true
+hit_size = Vector3(1.7, 2.8, 2.4)
+hit_offset = Vector3(0, 1.4, -2.1)
+slam = true
+stuck = 1.8
+
+[resource]
+script = ExtResource("1")
+notes = "Fase 2: barrido y, enseguida, martillazo. El segundo golpe castiga a quien ataca tras el primero; si falla, se queda clavado 1,8 s."
+swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2")])
