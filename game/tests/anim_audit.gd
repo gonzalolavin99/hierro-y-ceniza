@@ -130,7 +130,7 @@ func _run() -> void:
 
 	# Soldado: cada patrón de ataque contra un jugador quieto (invulnerable).
 	_enemy.aggro_range = 12.0
-	for pattern: StringName in EnemyAttackState.PATTERNS:
+	for pattern: StringName in AttackPattern.all_names():
 		await _setup(true)
 		_label = "S %s" % pattern
 		_player.invulnerable = true

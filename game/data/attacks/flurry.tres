@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.34
+active = 0.12
+after = 0.12
+anim = &"combo_one_hand"
+from = 0.75
+impact = 1.0
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("2")
+windup = 0.3
+active = 0.12
+after = 0.12
+anim = &"combo_one_hand"
+from = 1.7
+impact = 1.95
+
+[sub_resource type="Resource" id="swing_3"]
+script = ExtResource("2")
+windup = 0.36
+active = 0.12
+after = 0.75
+anim = &"combo_one_hand"
+from = 2.7
+impact = 2.98
+
+[resource]
+script = ExtResource("1")
+notes = "Ráfaga de tres tajos seguidos (todos se desvían; desviar los tres le hace mucho daño de postura)."
+swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2"), SubResource("swing_3")])
+hold_swing = 2
+hold_seconds = 0.3

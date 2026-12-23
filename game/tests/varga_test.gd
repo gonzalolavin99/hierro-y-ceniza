@@ -112,7 +112,7 @@ func _run() -> void:
 ## pueden bloquear.
 func _moves(varga: Enemy) -> void:
 	var names: Array[StringName] = []
-	for key in EnemyAttackState.PATTERNS:
+	for key in AttackPattern.all_names():
 		if String(key).begins_with("varga_"):
 			names.append(key)
 	_check("Tiene su repertorio propio (%d ataques)" % names.size(), names.size() >= 7)

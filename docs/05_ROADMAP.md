@@ -253,7 +253,7 @@ Plan completo y orden de los pasos: `docs/12_PLAN_PASO_DE_HIERRO.md`.
       rápido fuera del impacto; los soldados **bajan el arma** tras su último golpe en vez de seguir el clip
       hasta el tajo siguiente (`EnemyAttackState.CLIP_STRIKES`).
       Tras la revisión del estudio (2026-11-09): guardado v2 seguro, técnicas bloqueadas en el nivel real (solo
-      Torbellino; la Ráfaga, al vencer a Varga) y retrasos de la IA fijos por ataque (`EnemyAttackState.HOLDS`).
+      Torbellino; la Ráfaga, al vencer a Varga) y retrasos de la IA fijos por ataque (`AttackPattern.hold_swing`).
 
 **Orden nuevo del Hito 9 (aprobado por el jugador, 2026-11-09).** El detalle de cada paso, con lo que hace cada
 área y cuándo está "hecho", está en `docs/15_PLAN_DEL_ESTUDIO.md`.

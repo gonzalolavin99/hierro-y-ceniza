@@ -1,5 +1,5 @@
 extends Node
-## Prueba automática de la pose de "aguantar la espada" (versión retrasada fija de cada ataque, HOLDS): mientras
+## Prueba automática de la pose de "aguantar la espada" (versión retrasada fija de cada ataque, AttackPattern.hold_swing): mientras
 ## el enemigo aguanta, la punta del arma casi no se mueve (< 5 cm) y está ARRIBA (por encima del hombro), para
 ## que el jugador aprenda a leer esa pose; al soltarla, el golpe llega como siempre.
 ## Ejecutar: Godot --headless --path game res://tests/hold_pose_test.tscn

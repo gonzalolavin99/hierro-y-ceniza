@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.36
+active = 0.04
+after = 0.1
+anim = &"slash_d"
+from = 0.2
+impact = 0.47
+throw = 1
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("2")
+windup = 0.24
+active = 0.04
+after = 0.55
+anim = &"slash_d"
+from = 0.2
+impact = 0.47
+throw = 1
+
+[resource]
+script = ExtResource("1")
+notes = "A distancia: dos cuchillos sin saltar."
+swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2")])

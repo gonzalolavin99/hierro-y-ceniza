@@ -32,7 +32,7 @@ signal danger_warned(kind: int)
 @export var respawn_delay: float = 0.0
 
 @export_group("Tipo")
-## Ataques normales de este tipo (vacío = los del soldado). Ver EnemyAttackState.PATTERNS.
+## Ataques normales de este tipo (vacío = los del soldado). Ver game/data/attacks/.
 @export var moveset: Array[StringName] = []
 ## Ataques peligrosos (aviso rojo). &"grab" solo se usa de cerca.
 @export var danger_moveset: Array[StringName] = [&"sweep", &"thrust", &"slash_thrust", &"grab"]

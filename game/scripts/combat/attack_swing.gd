@@ -1,0 +1,48 @@
+class_name AttackSwing
+extends Resource
+## Un tajo dentro de un ataque de enemigo (ver AttackPattern): preparación (aviso), tajo activo y pausa.
+
+@export_group("Ritmo")
+## Segundos de preparación: el aviso que ve el jugador.
+@export var windup: float = 0.6
+## Segundos en que el arma hiere.
+@export var active: float = 0.14
+## Pausa tras el tajo (en el último, el momento de castigar).
+@export var after: float = 0.6
+## Fracción de la preparación en que sigue girando hacia Kael (1 = toda). Los gigantes dejan de girar antes.
+@export_range(0.0, 1.0) var track: float = 1.0
+
+@export_group("Animación")
+@export var anim: StringName = &"slash_c"
+## Segundo de la animación en que empieza, y segundo del impacto dentro de ella.
+@export var from: float = 0.0
+@export var impact: float = 0.5
+
+@export_group("Golpe")
+## Normal, o peligroso (aviso rojo: no se bloquea ni se desvía): barrido, estocada o agarre.
+@export var danger: HitData.Kind = HitData.Kind.NORMAL
+## Daño y postura. −1 = los de siempre (EnemyAttackState.DAMAGE, POSTURE_DAMAGE y DANGER_DAMAGE).
+@export var damage: float = -1.0
+@export var posture: float = -1.0
+## Tramo sin golpe (solo movimiento).
+@export var no_hit: bool = false
+## Lanza N cuchillos en abanico en vez de tajar.
+@export var throw: int = 0
+
+@export_group("Movimiento")
+## Se lanza hacia Kael al final de la preparación.
+@export var lunge: bool = false
+## Salta hacia Kael y cae con el tajo.
+@export var leap: bool = false
+## Salto hacia atrás.
+@export var hop: bool = false
+
+
+## ¿Es un ataque peligroso (aviso rojo)?
+func is_danger() -> bool:
+	return danger != HitData.Kind.NORMAL
+
+
+## Los saltos, lanzamientos y ataques rojos nunca se retrasan: su aviso tiene que ser fiable.
+func can_be_delayed() -> bool:
+	return not is_danger() and not leap and not hop and throw == 0

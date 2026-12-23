@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.3
+active = 0.12
+after = 0.08
+anim = &"combo_one_hand"
+from = 0.75
+impact = 1.0
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("2")
+windup = 0.2
+active = 0.12
+after = 0.08
+anim = &"combo_one_hand"
+from = 1.7
+impact = 1.95
+
+[sub_resource type="Resource" id="swing_3"]
+script = ExtResource("2")
+windup = 0.22
+active = 0.12
+after = 0.1
+anim = &"combo_one_hand"
+from = 2.7
+impact = 2.98
+
+[sub_resource type="Resource" id="swing_4"]
+script = ExtResource("2")
+windup = 0.55
+anim = &"slash_b"
+impact = 0.33
+lunge = true
+
+[resource]
+script = ExtResource("1")
+notes = "leap: salta hacia ti y cae con el tajo · hop: salto hacia atrás (sin golpe) · throw: lanza N cuchillos (en abanico) en vez de tajar · no_hit: tramo sin golpe. Combo de cuatro: tres tajos muy seguidos y un cuarto que se hace esperar y se lanza hacia ti."
+swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2"), SubResource("swing_3"), SubResource("swing_4")])

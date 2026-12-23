@@ -85,7 +85,7 @@ func _attack(pattern: StringName, distance: float, side: float = 0.0, before_imp
 	var elapsed: float = 0.0
 	var called: bool = false
 	var ended: bool = false
-	var windup: float = float(EnemyAttackState.PATTERNS[pattern][0]["windup"])
+	var windup: float = AttackPattern.find(pattern).swings[0].windup
 	while elapsed < 9.0:
 		await get_tree().physics_frame
 		elapsed += get_physics_process_delta_time()

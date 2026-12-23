@@ -89,10 +89,10 @@ func _run() -> void:
 
 	# 6. Ráfaga: tres tajos seguidos que se pueden desviar uno a uno.
 	await _reset(bandit, 1.8)
-	var swings: Array = EnemyAttackState.PATTERNS[&"flurry"]
+	var swings: Array[AttackSwing] = AttackPattern.find(&"flurry").swings
 	_check("La ráfaga tiene tres tajos", swings.size() == 3)
 	_check("Ningún tajo de la ráfaga es peligroso (todos se desvían)",
-		swings.all(func(s: Dictionary) -> bool: return s.get("danger", HitData.Kind.NORMAL) == HitData.Kind.NORMAL))
+		swings.all(func(s: AttackSwing) -> bool: return not s.is_danger()))
 	bandit.aggro_range = 0.0
 	bandit.global_position = Vector3(-20.0, 0.0, -20.0)
 	bandit.reset_physics_interpolation()

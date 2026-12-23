@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 1.2
+active = 0.22
+after = 1.0
+track = 0.55
+anim = &"combo_two_hand"
+from = 0.15
+impact = 0.63
+damage = 32.0
+posture = 45.0
+
+[resource]
+script = ExtResource("1")
+notes = "Barrido amplio y lento con los dos brazos: aviso largo para rodar a un lado. Bloquearlo castiga mucho la postura; desviarlo sí funciona (docs/15 §E). track: deja de girar hacia ti al 55 % de la preparación."
+swings = Array[ExtResource("2")]([SubResource("swing_1")])
