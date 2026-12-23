@@ -109,6 +109,8 @@ func _run() -> void:
 	_check("Hay una partida guardada", SaveGame.exists())
 	_check("Al volver queda señalado Controles (%s)" % _menu.focused_option(), _menu.focused_option() == &"controls")
 	await _press("ui_down")
+	_check("Abajo baja a Opciones (%s)" % _menu.focused_option(), _menu.focused_option() == &"options")
+	await _press("ui_down")
 	_check("Abajo llega a Empezar de nuevo (%s)" % _menu.focused_option(), _menu.focused_option() == &"restart")
 	await _press("ui_accept")
 	_check("Pide confirmación (%s)" % _menu.showing(), _menu.showing() == &"confirm")

@@ -1,7 +1,7 @@
 class_name PauseMenu
 extends CanvasLayer
 ## Menú de pausa (Start / Esc): congela el juego. Continuar · Inventario (objetos y sus descripciones,
-## ItemLore) · Controles · Empezar de nuevo (pide
+## ItemLore) · Controles · Opciones (Settings) · Empezar de nuevo (pide
 ## confirmación y borra la partida guardada) · Salir. Start o B / Esc vuelve atrás o cierra.
 ## Lo crea el autoload Camps (siempre existe, oculto). Se construye en código.
 
@@ -37,6 +37,7 @@ var _root: Control
 var _pages: Dictionary[StringName, Control] = {}
 var _buttons: Dictionary[StringName, Button] = {}
 var _controls_label: Label
+var _options: OptionsList
 var _item_list: VBoxContainer
 var _item_buttons: Dictionary[StringName, Button] = {}
 var _item_name: Label
@@ -52,6 +53,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	_root.visible = false
+	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 
 
 func is_open() -> bool:
@@ -121,11 +123,21 @@ func _unpause() -> void:
 		get_tree().paused = false
 
 
+## ¿Se puede abrir ahora? No en el menú principal, ni en una escena, ni subiendo de nivel.
+func can_open() -> bool:
+	return not _open and get_tree().get_first_node_in_group("player") != null and not Camps.level_menu.is_open() \
+		and get_tree().get_node_count_in_group("cutscene") == 0
+
+
+## Si se apaga o desconecta el mando con el que se jugaba, el juego se pausa solo.
+func _on_joy_connection_changed(_device: int, connected: bool) -> void:
+	if not connected and InputSetup.using_pad and can_open():
+		open()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not _open:
-		var in_cutscene: bool = get_tree().get_node_count_in_group("cutscene") > 0
-		var playing: bool = get_tree().get_first_node_in_group("player") != null  # No en el menú principal.
-		if event.is_action_pressed("pause") and playing and not Camps.level_menu.is_open() and not in_cutscene:
+		if event.is_action_pressed("pause") and can_open():
 			get_viewport().set_input_as_handled()
 			open()
 		return
@@ -135,7 +147,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _page == &"main":
 			close()
 		else:
-			_show(&"main", {&"controls": &"controls", &"inventory": &"inventory"}.get(_page, &"restart"))
+			_show(&"main", {&"controls": &"controls", &"inventory": &"inventory", &"options": &"options"}.get(_page, &"restart"))
 	elif event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		close()
@@ -147,6 +159,9 @@ func _show(page: StringName, focus: StringName = &"") -> void:
 	_page = page
 	for key in _pages:
 		_pages[key].visible = key == page
+	if page == &"options":
+		_options.focus_first()
+		return
 	var first: StringName = focus
 	if first == &"":
 		first = {&"main": &"continue", &"controls": &"back", &"confirm": &"no", &"inventory": &"inv_back"}[page]
@@ -168,6 +183,12 @@ func _on_option(option: StringName) -> void:
 			_show(&"controls")
 		&"back":
 			_show(&"main", &"controls")
+		&"options":
+			_show(&"options")
+		&"options_back":
+			_show(&"main", &"options")
+		&"options_reset":
+			Settings.reset()
 		&"restart":
 			_show(&"confirm")
 		&"no":
@@ -202,7 +223,7 @@ func _build() -> void:
 	var main := _panel(Vector2(560, 0))
 	main.add_child(_label("Pausa", 40, TITLE_COLOR))
 	main.add_child(HSeparator.new())
-	for entry in [[&"continue", "Continuar"], [&"inventory", "Inventario"], [&"controls", "Controles"], [&"restart", "Empezar de nuevo"], [&"quit", "Salir del juego"]]:
+	for entry in [[&"continue", "Continuar"], [&"inventory", "Inventario"], [&"controls", "Controles"], [&"options", "Opciones"], [&"restart", "Empezar de nuevo"], [&"quit", "Salir del juego"]]:
 		main.add_child(_button(entry[0], entry[1]))
 	main.add_child(HSeparator.new())
 	main.add_child(_label("A / Intro: elegir     ·     B / Esc: volver", 20, DIM_COLOR))
@@ -219,6 +240,18 @@ func _build() -> void:
 	controls.add_child(HSeparator.new())
 	controls.add_child(_button(&"back", "Volver"))
 	_pages[&"controls"] = controls.get_meta("page")
+
+	var options := _panel(Vector2(700, 0))
+	options.add_child(_label("Opciones", 34, TITLE_COLOR))
+	options.add_child(HSeparator.new())
+	_options = OptionsList.new()
+	_options.setup(_button.bind(&"", ""))
+	options.add_child(_options)
+	options.add_child(HSeparator.new())
+	options.add_child(_button(&"options_reset", "Dejar todo como venía"))
+	options.add_child(_button(&"options_back", "Volver"))
+	options.add_child(_label("← →: cambiar     ·     B / Esc: volver", 20, DIM_COLOR))
+	_pages[&"options"] = options.get_meta("page")
 
 	var inventory := _panel(Vector2(1180, 0))
 	inventory.add_child(_label("Inventario", 34, TITLE_COLOR))

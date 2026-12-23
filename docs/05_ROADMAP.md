@@ -297,8 +297,10 @@ Plan completo y orden de los pasos: `docs/12_PLAN_PASO_DE_HIERRO.md`.
       base `BossArena`; golpes lentos que se esquivan mejor que se paran, cadena y grillete; 2–6 intentos;
       **da el Golpe de Martillo** y la llave.
       **5.1 hecho, falta el OK del jugador:** Bram (escena `bram.tscn`, ~3 m) está quieto en el lazareto con su barra de jefe; sin ataques ni IA.
+      **5.4–5.10 hechos, falta el OK del jugador:** ataques en `.tres`, `BossArena`, barrido, martillazo, cadena,
+      grillete, fase 2 con música, llave y Golpe de Martillo. Falta su voz (Kokoro) y sus animaciones propias.
 - [ ] **Paso 6b: menú y opciones completos**: gráficos, sangre, subtítulos, volumen por canal (`settings.cfg`);
-      pausa automática al desconectar el mando.
+      pausa automática al desconectar el mando. **Hecho, falta el OK del jugador.**
 - [ ] **Paso 7: arte, en partes**: 7b prueba de belleza (una esquina) → 7c Kael (y reacciones nuevas a los
       golpes) → 7d enemigos, Varga y Bram (silueta reconocible a 15 m) → 7e Frank → 7f vestir el nivel por zonas
       (cada zona en su escena) → 7g iluminación y efectos; y el audio del 7 (gritos y acero CC0, sin

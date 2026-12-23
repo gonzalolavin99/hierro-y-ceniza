@@ -61,8 +61,11 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
   - 5.9 Bram vencido da su llave y el Golpe de Martillo, con aviso en pantalla; el lazareto se abre; frases de Bram
     (de momento solo subtítulos: falta generar su voz con Kokoro): hecho; falta el OK del jugador.
   - 5.10 Bram camina despacio hacia Kael (pisadas que retumban) y, si Kael se va, vuelve a su puerta: hecho; falta el OK del jugador.
-  - Resto del Paso 5: falta.
-- Paso 6b · menú y opciones completos: falta.
+  - Falta: que el jugador lo pruebe y diga cuántos intentos le costó (objetivo: 2–6), la voz de Bram y sus
+    animaciones propias.
+- Paso 6b · opciones (volumen por canal, subtítulos, sangre, gráficos, pantalla completa) en la pausa y en el menú
+  principal, guardadas en `user://settings.cfg`; pausa sola al desconectarse el mando: hecho; falta el OK del jugador
+  y medir los FPS con gráficos bajos en su PC (objetivo: ≥ 45 en la peor zona).
 - Paso 7 · arte: falta.
 
 ### Hitos cerrados, en detalle
@@ -480,9 +483,10 @@ Archivos usados: Great Sword Pack + One/Two Hand Sword Combo + Sword Fight One +
   0,005; prueba `hold_pose_test`).
 - `Camps.reset_world()` también borra los proyectiles de Kael y la fruta de Frank.
 - Pruebas nuevas: `tutorial_hints`, `hold_pose`, `save_iron_pass` y `respawn_clean`.
-- **Ejecutor nuevo**: `bash game/tests/run_all.sh` (todas —hoy 38—, 4 a la vez, ≈ 4,5 min, termina con "N/N OK";
+- **Ejecutor nuevo**: `bash game/tests/run_all.sh` (todas —hoy 45—, 4 a la vez, ≈ 4,5 min, termina con "N/N OK";
   encuentra solas las pruebas `*_test.tscn`). `run_all.sh rapido` lanza 6 pruebas en unos 30 s, y
-  `run_all.sh ai save` solo esas dos.
+  `run_all.sh ai save` solo esas dos. En otro PC: `GODOT=/ruta/a/godot bash game/tests/run_all.sh`; sin las
+  animaciones de Mixamo se salta, avisando, las pruebas que las necesitan.
 - **FPS del Paso** medidos con `perf_probe.tscn -- iron_pass`: la peor zona, la aldea, da 82 FPS (ver doc 01).
 - Alcance congelado de la slice y lista de cambios: doc 12, §7–8. Lista de comprobación del paso 3 para
   probar con F5: doc 15, sección A.
@@ -581,8 +585,8 @@ objeciones.
    y sube los `.wav` de `soldier/` y `villager/`; luego se quitan de `AUDIO_PENDING`.
    **Gestos cotidianos (#29), parte:** barrer y tapar los ojos, hechos; falta el OK del jugador. Quedan sentarse y
    mirar a lo lejos.
-2. **Paso 5 — Bram**, gigante de unos 3 m (hueco ya preparado en el lazareto de la fortaleza). 5.1 hecho (quieto, sin ataques); 5.2 cámara y pies a escala hechos; 5.3 hecho (vencido, ya se guarda y no reaparece); 5.4 hecho (un barrido amplio y lento; bloquearlo castiga la postura, desviarlo funciona); falta: ataques a `.tres`, `BossArena`, resto de golpes, cadena, Martillo y llave.
-3. **Paso 6b — menú y opciones completos** (gráficos, sangre, subtítulos, volumen por canal); el 6a (menú principal y `.exe`) ya está hecho.
+2. **Paso 5 — Bram**, gigante de unos 3 m (hueco ya preparado en el lazareto de la fortaleza). 5.1 hecho (quieto, sin ataques); 5.2 cámara y pies a escala hechos; 5.3 hecho (vencido, ya se guarda y no reaparece); 5.4 hecho (un barrido amplio y lento; bloquearlo castiga la postura, desviarlo funciona); ataques en `.tres`, `BossArena`, martillazo, cadena, grillete, Martillo y llave hechos (5.5–5.10); falta: el OK del jugador, su voz y sus animaciones.
+3. **Paso 6b — menú y opciones completos**: hecho (`Settings`, `OptionsList`); falta el OK del jugador.
 4. **Paso 7 — arte**: estilo, Kael, enemigos, jefes, Frank (mejorar su modelo), iluminación; vestir el nivel.
 
 **Pendiente de decidir por el jugador:** ¿se mantiene la revelación final "Yo fui ese guerrero"? (ver
