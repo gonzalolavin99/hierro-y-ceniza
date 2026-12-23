@@ -30,10 +30,10 @@ lock_camera_distance = 1.8
 attack_range = 3.4
 rooted = true
 moveset = Array[StringName]([&"bram_swing", &"bram_hammer"])
-danger_moveset = Array[StringName]([&"bram_chain"])
-danger_ratio = 0.3
-ranged_patterns = Array[StringName]([&"bram_chain"])
-ranged_range = Vector2(3.2, 5.5)
+danger_moveset = Array[StringName]([&"bram_chain", &"bram_shackle"])
+danger_ratio = 0.35
+ranged_patterns = Array[StringName]([&"bram_chain", &"bram_shackle"])
+ranged_range = Vector2(3.2, 6.3)
 ranged_cooldown = 2.5
 idle_wait = Vector2(1.0, 1.8)
 

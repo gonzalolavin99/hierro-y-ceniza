@@ -42,6 +42,7 @@ func _run() -> void:
 			await _moves()
 		"cadena":
 			await _chain()
+			await _shackle()
 
 
 # --- 1. Entrar y salir del patio ---------------------------------------------------------
@@ -117,6 +118,23 @@ func _chain() -> void:
 		await get_tree().physics_frame
 		used = used or chain.current_move() == EnemyChain.Move.WHIRL
 	_check("A media distancia usa la cadena", used)
+
+
+# --- 4. El grillete -----------------------------------------------------------------------
+
+func _shackle() -> void:
+	var bram: Enemy = _yard.bram
+	var hit: Dictionary = await _attack(&"bram_shackle", 5.5)
+	_check("El grillete avisa más de 1 s (%.2f s) y hiere a 5,5 m (−%.0f)" % [hit["warning"], hit["damage"]], hit["warning"] >= 1.0 and hit["damage"] > 20.0)
+	var gap: float = bram.distance_to_target()
+	_check("…y arrastra a Kael a sus pies (%.1f m)" % gap, gap > 1.4 and gap < 3.2)
+	var side: Dictionary = await _attack(&"bram_shackle", 4.5, 1.8)
+	_check("Un paso a un lado lo esquiva (−%.0f)" % side["damage"], side["damage"] == 0.0)
+	_check("…y Bram queda expuesto mientras lo recoge (%s)" % bram.state_name(), bram.state_name() == &"Recoil")
+	var jump: Dictionary = await _attack(&"bram_shackle", 4.0, 0.0, func() -> void: _player.do_jump())
+	_check("Saltando tampoco engancha (−%.0f)" % jump["damage"], jump["damage"] == 0.0)
+	await _wait(1.0)
+	_check("La cadena vuelve a su mano", bram.chain.current_move() == EnemyChain.Move.REST and bram.chain.tip().distance_to(bram.global_position) < 2.5)
 
 
 # --- Ayudantes ------------------------------------------------------------------------------
