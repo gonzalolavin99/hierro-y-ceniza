@@ -1,0 +1,67 @@
+class_name ZoneAir
+extends Node3D
+## Lo que flota en el aire de cada zona del Paso de Hierro: en la aldea, ceniza de la ropa quemada; en el bosque,
+## alguna hoja que cae; en la fortaleza, polvo que arrastra el viento. Poco y pequeño: es aire, no un efecto, y no
+## tapa los avisos del combate. Va alrededor de la cámara y cambia al pasar de una zona a otra (ZoneMood).
+
+## [cuántas, tamaño (m), color, viento (m/s), caída (m/s)]
+const KINDS: Dictionary[StringName, Array] = {
+	&"aldea": [46, Vector3(0.028, 0.004, 0.022), Color("9a958c"), Vector3(0.5, 0.0, 0.2), 0.35],
+	&"bosque": [14, Vector3(0.07, 0.004, 0.045), Color("7a6a3f"), Vector3(0.4, 0.0, 0.3), 0.8],
+	&"fortaleza": [40, Vector3(0.016, 0.004, 0.016), Color("8c8a84"), Vector3(1.8, 0.0, 0.5), 0.12],
+}
+const BOX: Vector3 = Vector3(11.0, 5.0, 11.0)
+const LIFE: float = 7.0
+
+var mood: ZoneMood
+var clouds: Dictionary[StringName, CPUParticles3D] = {}
+
+
+func _ready() -> void:
+	top_level = true
+	for zone in KINDS:
+		clouds[zone] = _cloud(KINDS[zone])
+		add_child(clouds[zone])
+
+
+func _process(_delta: float) -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null or mood == null:
+		return
+	global_position = camera.global_position
+	for zone in clouds:
+		var here: bool = zone == mood.zone
+		if clouds[zone].emitting != here:  # Al apagarse, lo que ya flota termina de caer.
+			clouds[zone].emitting = here
+
+
+static func _cloud(kind: Array) -> CPUParticles3D:
+	var cloud := CPUParticles3D.new()
+	cloud.amount = kind[0]
+	cloud.lifetime = LIFE
+	cloud.preprocess = LIFE
+	cloud.emitting = false
+	cloud.local_coords = false
+	cloud.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	cloud.emission_box_extents = BOX
+	var drift: Vector3 = kind[3] + Vector3.DOWN * float(kind[4])
+	cloud.direction = drift.normalized()
+	cloud.spread = 22.0
+	cloud.gravity = Vector3.ZERO
+	cloud.initial_velocity_min = drift.length() * 0.6
+	cloud.initial_velocity_max = drift.length() * 1.3
+	cloud.particle_flag_rotate_y = true
+	cloud.angle_max = 360.0
+	cloud.angular_velocity_min = -60.0
+	cloud.angular_velocity_max = 60.0
+	cloud.scale_amount_min = 0.6
+	cloud.scale_amount_max = 1.3
+	var flake := BoxMesh.new()
+	flake.size = kind[1]
+	var material := StandardMaterial3D.new()
+	material.albedo_color = kind[2]
+	material.roughness = 1.0
+	flake.material = material
+	cloud.mesh = flake
+	cloud.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return cloud

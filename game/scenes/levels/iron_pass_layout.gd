@@ -89,6 +89,10 @@ func _ready() -> void:
 	var mood := ZoneMood.new()
 	mood.name = "ZoneMood"
 	add_child(mood)
+	var air := ZoneAir.new()
+	air.name = "ZoneAir"
+	air.mood = mood
+	add_child(air)
 	ambience.river_points = PackedVector3Array([Vector3(43.0, 0.5, 30.0), Vector3(43.0, 0.5, -5.0), Vector3(43.0, 0.5, -40.0)])
 	# Casas habitadas: se oye hablar bajo dentro (paso 4).
 	ambience.murmur_points = PackedVector3Array([Vector3(-11.0, 1.4, 42.0), Vector3(13.0, 1.4, 66.0), Vector3(13.0, 1.4, 33.0)])
