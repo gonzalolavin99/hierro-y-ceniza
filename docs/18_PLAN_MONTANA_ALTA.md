@@ -4,7 +4,7 @@ Cómo es el Acto II, en bloques y sin arte. Lo abrió el jugador el 2026-12-24: 
 excepto el arte"**; cuando dé el OK, se hace el arte de los actos I y II juntos. Los textos y nombres nuevos llevan
 🔶 hasta que el jugador los apruebe. La historia de fondo está en [11_GUION](11_GUION.md).
 
-> **Estado (2026-12-24):** los 14 pasos están hechos en bloques, sin arte. Falta que el jugador lo juegue y dé el OK a los
+> **Estado (2026-12-24):** los 14 pasos están hechos y la montaña tiene su primera capa de arte (doc 09, «Arte de los actos I y II»). Falta que el jugador lo juegue y dé el OK a los
 > textos y a la dificultad. Lo que sale distinto de este plan se apunta en §9.
 
 ## 1. Las reglas del acto
