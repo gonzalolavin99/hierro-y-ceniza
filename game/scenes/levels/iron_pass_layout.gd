@@ -89,6 +89,9 @@ func _ready() -> void:
 	var mood := ZoneMood.new()
 	mood.name = "ZoneMood"
 	add_child(mood)
+	mood.mountains = MountainRing.new()
+	mood.mountains.position = Vector3(15.0, 0.0, 0.0)
+	add_child(mood.mountains)
 	var air := ZoneAir.new()
 	air.name = "ZoneAir"
 	air.mood = mood

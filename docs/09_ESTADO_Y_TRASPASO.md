@@ -80,6 +80,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
   - 7f patio de Varga vestido (`VargaArena._dress`): hecho; falta el OK del jugador.
   - 7g humo de verdad en las hogueras de ropa (`SmokeColumn`): hecho; falta el OK del jugador.
   - 7f pinos de montaña en el bosque (`_pine_crown`): hecho; falta el OK del jugador.
+  - 7g montañas de fondo del color de la niebla (`MountainRing`): hecho; falta el OK del jugador.
   - 7d siluetas provisionales: yelmo, casco cónico, capucha y aljaba, pañuelo, capa de Varga y collar con la llave de
     Bram (`Outfit`): hecho; falta verlas sobre el maniquí de Mixamo (hechas con uno provisional).
 

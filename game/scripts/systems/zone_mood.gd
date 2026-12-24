@@ -16,6 +16,8 @@ var zone: StringName = &"aldea"
 var _environment: Environment
 var _sun: DirectionalLight3D
 var _player: Player
+## Las montañas del fondo, que toman el color de la niebla.
+var mountains: MountainRing
 
 
 func _ready() -> void:
@@ -53,3 +55,5 @@ func _blend(weight: float) -> void:
 	_environment.fog_light_color = _environment.fog_light_color.lerp(mood[0], weight)
 	_environment.fog_density = lerpf(_environment.fog_density, mood[1], weight)
 	_sun.light_color = _sun.light_color.lerp(mood[2], weight)
+	if mountains:
+		mountains.tint(_environment.fog_light_color)
