@@ -64,6 +64,8 @@ const SCARE_SPEED: float = 3.0  # fracción de encogido por segundo (≈0,3 s en
 ## Evento en VoiceLines.LINES[&"villager"]. Vacío = no habla.
 @export var event: StringName = &""
 @export var robe: Color = StylePalette.EARTH
+## Bufanda de lana (la gente de la montaña). Transparente = no lleva.
+@export var scarf: Color = Color.TRANSPARENT
 ## Escala de lo que se ve (la colisión no cambia).
 @export var size: float = 1.0
 ## Objeto que lleva: &"broom", &"drawing" o vacío.
@@ -172,6 +174,16 @@ func _sew(sleeves: Array) -> void:
 	var shawl := _tube(0.1, 0.285, 0.26)
 	for part: Array in [[skirt, 0.46, robe], [waist, 1.14, robe], [shawl, 1.36, shade], [_tube(0.195, 0.2, 0.05), 0.92, StylePalette.LEATHER]]:
 		parts.append([part[0], Transform3D(Basis().scaled(Vector3(1.0, 1.0, 0.8)), Vector3(0.0, float(part[1]) - 0.725, 0.0)), part[2]])
+	if scarf.a > 0.0:
+		var wool := TorusMesh.new()
+		wool.inner_radius = 0.07
+		wool.outer_radius = 0.165
+		wool.rings = 10
+		wool.ring_segments = 6
+		parts.append([wool, Transform3D(Basis(), Vector3(0.0, 1.47 - 0.725, 0.0)), scarf])
+		var tail := BoxMesh.new()
+		tail.size = Vector3(0.09, 0.32, 0.03)
+		parts.append([tail, Transform3D(Basis(Vector3.RIGHT, -0.12), Vector3(0.08, 1.31 - 0.725, 0.22)), scarf])
 	for side: float in sleeves:
 		var shoulder := Vector3(0.21 * side, 1.3 - 0.725, 0.02)
 		var hand := Vector3(0.045 * side, 1.0 - 0.725, 0.27)

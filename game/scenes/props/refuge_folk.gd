@@ -20,6 +20,9 @@ const PEOPLE: Array = [
 	[Vector3(6.5, 5.0, -27.0), 3, StylePalette.SLATE, 1.0, &""],
 ]
 
+## Lana de colores: aquí nadie viste de gris.
+const SCARVES: Array[Color] = [StylePalette.MOSS, StylePalette.WOOD, StylePalette.BONE, StylePalette.MOSS, StylePalette.EARTH]
+
 ## El muchacho, si Kael lo dejó ir: junto al pozo, y dice una cosa.
 const BOY_AT: Vector3 = Vector3(1.8, 5.0, -18.6)
 const TALK_RANGE: float = 4.0
@@ -36,9 +39,11 @@ var _shout_pending: bool = false
 
 func _ready() -> void:
 	add_to_group("refuge_folk")
-	for person: Array in PEOPLE:
+	for i in PEOPLE.size():
+		var person: Array = PEOPLE[i]
 		var villager := Villager.new()
 		villager.robe = person[2]
+		villager.scarf = SCARVES[i]
 		villager.size = person[3]
 		villager.prop = person[4]
 		villager.position = person[0]
@@ -48,7 +53,8 @@ func _ready() -> void:
 		_targets.append(HighMountainLayout.door_of(house[0], house[1], 0.4))
 		_running.append(false)
 	boy = Villager.new()
-	boy.robe = StylePalette.BONE
+	boy.robe = StylePalette.EARTH
+	boy.scarf = StylePalette.WOOD  # La misma que llevaba en el Colladito.
 	boy.size = 0.88
 	boy.position = BOY_AT
 	add_child(boy)

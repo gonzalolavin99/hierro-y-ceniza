@@ -24,6 +24,7 @@ func _ready() -> void:
 	body = MANNEQUIN.instantiate() as Mannequin
 	body.weapon = Mannequin.Weapon.NONE
 	body.body_color = COLOR
+	body.outfit = Outfit.DOV
 	add_child(body)
 	body.play_action.call_deferred(&"kneel", 0.0, 1.0, 0.0)
 	var wall := StaticBody3D.new()

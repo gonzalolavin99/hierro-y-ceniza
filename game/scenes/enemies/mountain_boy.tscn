@@ -21,6 +21,7 @@ damage_scale = 0.6
 
 [node name="Mannequin" parent="Model"]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
+outfit = &"boy"
 
 [node name="Health" parent="."]
 max_health = 70.0
