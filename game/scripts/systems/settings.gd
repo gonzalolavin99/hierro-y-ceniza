@@ -1,5 +1,5 @@
 extends Node
-## Opciones del jugador (Hito 9, paso 6b): volumen por canal, cámara, vibración, subtítulos, sangre y gráficos. Se guardan en
+## Opciones del jugador (Hito 9, paso 6b): volumen por canal, cámara, vibración, subtítulos, temblor, sangre y gráficos. Se guardan en
 ## user://settings.cfg (aparte de la partida: "Empezar de nuevo" no las toca), con una copia por si se rompe.
 ## Uso: Settings.value(&"music") · Settings.change(&"music", 1) · Settings.changed
 
@@ -16,6 +16,8 @@ const OPTIONS: Dictionary[StringName, Dictionary] = {
 	&"invert": {"name": "Cámara vertical", "values": ["Normal", "Invertida"], "default": 0},
 	&"vibration": {"name": "Vibración del mando", "values": ["No", "Sí"], "default": 1},
 	&"subtitles": {"name": "Subtítulos", "values": ["No", "Normales", "Grandes"], "default": 1},
+	&"subtitle_box": {"name": "Fondo de los subtítulos", "values": ["No", "Sí"], "default": 0},
+	&"shake": {"name": "Temblor de la cámara", "values": ["No", "Suave", "Normal"], "default": 2},
 	&"blood": {"name": "Sangre", "values": ["No", "Sí"], "default": 1},
 	&"graphics": {"name": "Gráficos", "values": ["Bajos", "Medios", "Altos"], "default": 1},
 	&"fullscreen": {"name": "Pantalla completa", "values": ["No", "Sí"], "default": 0},
@@ -150,6 +152,33 @@ func camera_speed() -> float:
 
 func subtitles_on() -> bool:
 	return value(&"subtitles") > 0
+
+
+## Cuánto tiembla la cámara con los golpes (la vibración del mando va aparte).
+func shake_scale() -> float:
+	return [0.0, 0.4, 1.0][value(&"shake")]
+
+
+## Prepara un subtítulo (ya con su texto) según las opciones: tamaño de letra y, si se quiere, un fondo oscuro que
+## se ajusta a la frase. `half` = medio ancho máximo; el rótulo va anclado al centro.
+func style_subtitle(label: Label, base: int, half: float = 700.0) -> void:
+	var font_size: int = subtitle_size(base)
+	label.add_theme_font_size_override("font_size", font_size)
+	if value(&"subtitle_box") == 0:
+		label.remove_theme_stylebox_override("normal")
+	else:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(0.0, 0.0, 0.0, 0.72)
+		box.set_corner_radius_all(6)
+		box.content_margin_left = 22.0
+		box.content_margin_right = 22.0
+		box.content_margin_top = 8.0
+		box.content_margin_bottom = 8.0
+		label.add_theme_stylebox_override("normal", box)
+		var long: float = label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		half = minf(half, long * 0.5 + 30.0)
+	label.offset_left = -half
+	label.offset_right = half
 
 
 ## Tamaño de letra de un subtítulo, según la opción.
