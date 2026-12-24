@@ -106,6 +106,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
 - 11.4 la zona en bloques, de la entrada a la Atalaya de Ilse, con dos puentes (caerse mata), dos fogatas, atajo y puerta desde el patio de Varga: hecho; falta que el jugador la recorra. De paso: en el Paso, Kael empieza mirando al camino (miraba a la roca).
 - 11.5 los cepos: sujetan a Kael 1,1 s sin matarlo; se saltan, se cruzan con el paso rápido o se desarman de un tajo; también atrapan enemigos: hecho; falta que el jugador los sienta.
 - 11.6 enemigos nuevos: el trampero (deja cepos al retirarse) y el guardia con escudo (se abre con patada, por la espalda o desviando el remate); los enemigos no saltan solos a los barrancos, pero empujados caen: hecho; falta que el jugador los pelee.
+- 11.7 Alto Refugio: la gente huye de Kael a sus casas y solo quedan las voces tras las puertas (cambian cuando Ilse ya no está): hecho; falta que el jugador lo vea.
 
 ### Hitos cerrados, en detalle
 

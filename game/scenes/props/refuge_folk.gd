@@ -1,0 +1,128 @@
+class_name RefugeFolk
+extends Node3D
+## La gente de Alto Refugio (Acto II, docs/18 §2 C): sana, con sus cosas, y huye DE KAEL. Al acercarse él, alguien
+## grita, todos corren a sus casas y cierran. Después solo quedan las voces detrás de las puertas: cada una dice una
+## cosa, una vez, y otra distinta cuando Ilse ya no está. Nadie pelea ni se le puede hacer daño.
+## Huyen una sola vez por partida: descansar en la fogata del pueblo no los saca otra vez a la calle.
+
+## Distancia a la que alguien lo ve, y a la que se le oye detrás de una puerta.
+const FLEE_RANGE: float = 15.0
+const DOOR_RANGE: float = 3.6
+const RUN_SPEED: float = 4.4
+const DOORS: int = 3
+
+## [dónde está, en qué casa se mete, color, tamaño, objeto]. Van en línea recta, sin nada en medio.
+const PEOPLE: Array = [
+	[Vector3(5.6, 5.0, -16.0), 1, StylePalette.EARTH, 1.0, &""],
+	[Vector3(-5.0, 5.0, -10.0), 0, StylePalette.MOSS, 1.05, &""],
+	[Vector3(-4.0, 5.0, -21.0), 2, StylePalette.LEATHER, 1.0, &"broom"],
+	[Vector3(-3.2, 5.0, -20.0), 2, StylePalette.ASH, 0.62, &""],
+	[Vector3(6.5, 5.0, -27.0), 3, StylePalette.SLATE, 1.0, &""],
+]
+
+var people: Array[Villager] = []
+var fled: bool = false
+var _targets: Array[Vector3] = []
+var _running: Array[bool] = []
+var _player: Player
+var _shout_pending: bool = false
+
+
+func _ready() -> void:
+	add_to_group("refuge_folk")
+	for person: Array in PEOPLE:
+		var villager := Villager.new()
+		villager.robe = person[2]
+		villager.size = person[3]
+		villager.prop = person[4]
+		villager.position = person[0]
+		add_child(villager)
+		people.append(villager)
+		var house: Array = HighMountainLayout.HOUSES[person[1]]
+		_targets.append(HighMountainLayout.door_of(house[0], house[1], 0.4))
+		_running.append(false)
+	Story.changed.connect(_sync)
+	_sync.call_deferred()
+
+
+## Partida nueva o cargada: si ya huyeron, siguen dentro.
+func _sync() -> void:
+	_player = get_tree().get_first_node_in_group("player") as Player
+	if fled == has_fled():
+		return
+	fled = has_fled()
+	for i in people.size():
+		_running[i] = false
+		_show(i, not fled)
+		if not fled:
+			people[i].walk_to(PEOPLE[i][0], 0.0)
+
+
+static func has_fled() -> bool:
+	return Story.heard(StoryMarks.villager(&"mountain_flee"))
+
+
+## Lo que se oye ahora detrás de la puerta `i`.
+static func door_event(i: int) -> StringName:
+	var event: String = "mountain_door_%d" % (i + 1)
+	return StringName(event + "_after") if Story.heard(StoryMarks.BOSS_ILSE) else StringName(event)
+
+
+func is_anyone_outside() -> bool:
+	return people.any(func(v: Villager) -> bool: return v.visible)
+
+
+func _physics_process(delta: float) -> void:
+	if _player == null or not is_instance_valid(_player) or _player.is_dead():
+		return
+	if not fled:
+		for villager in people:
+			if villager.global_position.distance_to(_player.global_position) < FLEE_RANGE:
+				_flee()
+				break
+	for i in people.size():
+		if _running[i]:
+			_run(i, delta)
+	if fled:
+		if _shout_pending:
+			_shout_pending = not Voice.say(&"villager", &"mountain_flee", people[0].global_position + Vector3.UP * 1.5)
+		_talk_through_doors()
+
+
+func _flee() -> void:
+	fled = true
+	_shout_pending = true
+	for i in people.size():
+		_running[i] = true
+		people[i].set_solid(false)
+	Story.mark_heard(StoryMarks.villager(&"mountain_flee"))
+	SaveGame.save(_player)
+
+
+func _run(i: int, delta: float) -> void:
+	var villager: Villager = people[i]
+	var to: Vector3 = _targets[i] - villager.global_position
+	to.y = 0.0
+	if to.length() < 0.3:
+		_running[i] = false
+		_show(i, false)
+		Sfx.play(&"block", _targets[i] + Vector3.UP, -10.0)  # El portazo.
+		return
+	villager.walk_to(villager.global_position + to.normalized() * minf(RUN_SPEED * delta, to.length()), atan2(to.x, to.z))
+
+
+func _show(i: int, on: bool) -> void:
+	people[i].visible = on
+	people[i].set_solid(on)
+
+
+func _talk_through_doors() -> void:
+	for i in DOORS:
+		var event: StringName = door_event(i)
+		if Story.heard(StoryMarks.villager(event)):
+			continue
+		var house: Array = HighMountainLayout.HOUSES[i]
+		var door: Vector3 = HighMountainLayout.door_of(house[0], house[1])
+		if door.distance_to(_player.global_position) < DOOR_RANGE and Voice.say(&"villager", event, door + Vector3.UP * 1.4):
+			Story.mark_heard(StoryMarks.villager(event))
+			SaveGame.save(_player)
