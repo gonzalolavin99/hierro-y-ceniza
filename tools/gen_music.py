@@ -1,7 +1,7 @@
 """Genera la música del juego por síntesis (100 % original, sin licencias).
 Ejecutar: python tools/gen_music.py  ->  game/assets/audio/music/varga_duel_1.wav, varga_duel_2.wav,
 prologue_hall.wav (el salón del Regente) y prologue_sting.wav (la nota final que no cuadra), bram_duel_1/2.wav…
-`python tools/gen_music.py bram` genera solo la música de Bram.
+`python tools/gen_music.py bram` genera solo la música de Bram; `… montana`, la de la Montaña Alta (Ilse y exploración).
 
 Mezcla de Europa y Japón (D3): tambores graves tipo taiko, un bordón grave de fondo y una melodía de
 cuerda pulsada en modo frigio (re, mi bemol, fa, sol, la, si bemol, do), tensa y oscura.
@@ -338,8 +338,73 @@ def write_bram():
         print("  %s  %.1f s" % (os.path.basename(path), BRAM_LENGTH / SR))
 
 
+# --- Ilse, la Cazadora: frío y espera ------------------------------------------------------------------------
+# 84 ppm, 12 compases. Fase 1: casi vacía: una quinta abierta que respira, una flauta lejana, notas pulsadas sueltas y
+# un tambor pequeño, como pasos en la nieve. Fase 2: mismo compás, con pulso corrido de tambores y la cuerda repetida.
+ILSE_BEAT = 60.0 / 84.0
+ILSE_BARS = 12
+ILSE_LENGTH = int(round(SR * ILSE_BEAT * 4 * ILSE_BARS))
+# Flauta (grado, pulso, compás, pulsos que dura).
+ILSE_FLUTE = [(4, 0, 0, 3), (5, 3, 0, 1), (4, 0, 1, 4), (1, 0, 3, 2), (0, 2, 3, 4), (4, 0, 5, 2), (6, 2, 5, 2), (7, 0, 6, 4),
+              (5, 0, 8, 2), (4, 2, 8, 2), (1, 0, 9, 3), (0, 0, 10, 5)]
+ILSE_PLUCK = [0, 4, 1, 4, 0, 5, 4, 1, 3, 1, 0, -1]
+
+
+def build_ilse(phase):
+    mix = np.zeros(ILSE_LENGTH)
+    bar_s = ILSE_BEAT * 4
+    for bar in range(ILSE_BARS):
+        at = bar * bar_s
+        root = -4 if bar % 6 == 3 else 0
+        place_in(mix, soft_pad([semi(D3 / 2, root), semi(D3, root - 5), semi(D3, root)], bar_s + 0.9), at, ILSE_LENGTH, 0.5)
+        place_in(mix, taiko(False), at, ILSE_LENGTH, 0.8)
+        place_in(mix, taiko(False), at + ILSE_BEAT * 0.5, ILSE_LENGTH, 0.45)
+        place_in(mix, rim(), at + ILSE_BEAT * 2.5, ILSE_LENGTH, 1.2)
+        place_in(mix, pluck(note_freq(ILSE_PLUCK[bar], 1), 2.4), at + ILSE_BEAT * 2.0, ILSE_LENGTH, 0.55)
+        if phase == 2:
+            for beat in (0.0, 1.5, 2.0, 3.5):
+                place_in(mix, taiko(True), at + ILSE_BEAT * beat, ILSE_LENGTH, 0.75)
+            for k in range(8):  # La cuerda corre: corcheas sobre dos notas.
+                degree = ILSE_PLUCK[bar] if k % 2 == 0 else 4
+                place_in(mix, pluck(note_freq(degree, 2), 0.7, 0.99), at + ILSE_BEAT * 0.5 * k, ILSE_LENGTH, 0.42 if k % 4 else 0.6)
+            place_in(mix, rim(), at + ILSE_BEAT * 0.75, ILSE_LENGTH, 1.2)
+    for degree, beat, bar, long in ILSE_FLUTE:
+        place_in(mix, flute(note_freq(degree, 2 if phase == 1 else 3), ILSE_BEAT * long + 0.5), (bar * 4 + beat) * ILSE_BEAT, ILSE_LENGTH, 0.3 if phase == 1 else 0.2)
+    # Eco largo de montaña, que también da la vuelta.
+    mix = mix + np.roll(mix, int(SR * 0.36)) * 0.28 + np.roll(mix, int(SR * 0.74)) * 0.14
+    return mix / np.max(np.abs(mix)) * 0.85
+
+
+# --- Exploración de la Montaña Alta: mismo tempo y duración que la del Paso (así sirve la misma capa de tensión).
+# Quintas abiertas, casi nada de laúd y una flauta sola muy de vez en cuando.
+MOUNTAIN_FLUTE = [(7, 0, 2, 3), (5, 3, 2, 1), (4, 0, 3, 4), (1, 0, 7, 2), (3, 2, 7, 2), (4, 0, 8, 5), (6, 0, 12, 2), (4, 2, 12, 2), (0, 0, 13, 5)]
+
+
+def build_mountain():
+    mix = np.zeros(EXPLORE_LENGTH)
+    bar_s = EXPLORE_BEAT * 4
+    for i, root in enumerate([0, 0, -4, -5, 0, -2, -4, 0]):
+        at = i * 2 * bar_s
+        place_in(mix, soft_pad([semi(D3 / 2, root), semi(D3 / 2, root + 7), semi(D3, root + 2)], bar_s * 2 + 0.9), at, EXPLORE_LENGTH, 0.4)
+        place_in(mix, pluck(semi(D3, root), 2.6, 0.997), at + 4.0 * EXPLORE_BEAT, EXPLORE_LENGTH, 0.2)
+    for degree, beat, bar, long in MOUNTAIN_FLUTE:
+        place_in(mix, flute(note_freq(degree, 2), EXPLORE_BEAT * long + 0.4), (bar * 4 + beat) * EXPLORE_BEAT, EXPLORE_LENGTH, 0.13)
+    mix = mix + np.roll(mix, int(SR * 0.5)) * 0.35 + np.roll(mix, int(SR * 1.0)) * 0.15
+    mix = lowpass(mix, 2400.0)
+    return mix / np.max(np.abs(mix)) * 0.55
+
+
+def write_mountain():
+    for name, data in (("ilse_duel_1", build_ilse(1)), ("ilse_duel_2", build_ilse(2)), ("mountain_explore", build_mountain())):
+        wavfile.write(os.path.join(OUT, name + ".wav"), SR, (data * 32767).astype(np.int16))
+        print("  %s  %.1f s" % (name, len(data) / SR))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    if "montana" in sys.argv[1:]:
+        write_mountain()
+        return
     if "bram" in sys.argv[1:]:
         write_bram()
         return
@@ -355,6 +420,7 @@ def main():
         print("  %s  %.1f s" % (os.path.basename(path), len(data) / SR))
 
     write_bram()
+    write_mountain()
 
 
 if __name__ == "__main__":

@@ -111,6 +111,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
 - 11.9 Dov junto al fuego: la escena, su pregunta (se guarda la respuesta, sin avisar) y lo que dice después: hecho; falta que el jugador la vea y dé el OK a los textos.
 - 11.10 Ilse: tiro sencillo, doble, abanico y rasante (se salta), cepos al saltar atrás, se esconde con humo y cambia de peñasco, y fase 2: hecho en bloques; falta que el jugador la pruebe y diga si es justa.
 - 11.11 Ilse: escena antes del duelo, escucharla (3 s sin rematarla en la última postura rota; solo se apunta si se la deja llegar al final), muerte con otra frase y la bolsa de los mensajeros: hecho; falta que el jugador lo vea.
+- 11.12 sonidos (cepo que salta y que se monta, arco, pisada en nieve) y música (duelo de Ilse en dos fases y exploración de la montaña), todo sintético: hecho; falta que el jugador lo oiga.
 
 ### Hitos cerrados, en detalle
 

@@ -38,6 +38,8 @@ const TENSION_RANGE: float = 16.0
 
 ## ¿Suena la fortaleza (lona, cadenas, martillo) en lo alto? En la montaña no hay fortaleza.
 @export var fortress_above: bool = true
+## Música de exploración del nivel (todas duran lo mismo: la capa de tensión encaja con cualquiera).
+@export var explore_track: String = "pass_explore.wav"
 ## Dónde suena el arroyo.
 @export var river_points: PackedVector3Array = PackedVector3Array()
 ## Casas con gente dentro.
@@ -73,7 +75,7 @@ func _ready() -> void:
 	fortress.volume_db = SILENT_DB
 	fortress.autoplay = true
 	add_child(fortress)
-	explore = _music_player("pass_explore.wav", EXPLORE_DB)
+	explore = _music_player(explore_track, EXPLORE_DB)
 	tension = _music_player("pass_tension.wav", SILENT_DB)
 	for at in river_points:
 		var river := AudioStreamPlayer3D.new()
