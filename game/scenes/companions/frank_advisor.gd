@@ -42,6 +42,8 @@ var _frank: Frank
 var _player: Player
 var _time: float = 0.0
 var _quiet_until: float = 0.0
+## Segundos descansando hasta que se queda dormido.
+var doze_after: float = 6.0
 var _still: float = 0.0
 var _killer: String = ""
 var _was_dead: bool = false
@@ -140,7 +142,8 @@ func _process(delta: float) -> void:
 	if _still >= idle_long_after:
 		_still = 0.0
 		if can_talk() and not is_quiet():
-			_frank.say(&"idle_long")
+			if _frank.say(&"idle_long"):
+				_frank.gesture(Frank.Pose.SCRATCH, 2.4)
 
 
 func _on_state_changed(state_name: StringName) -> void:
@@ -161,6 +164,7 @@ func _on_state_changed(state_name: StringName) -> void:
 				_later(1.5, &"rest_first")
 			else:
 				_later(1.5, &"rest")
+			_doze()
 		&"Dead":
 			var winner: Enemy = _player.engaged_enemy
 			_killer = winner.display_name if winner else ""
@@ -169,6 +173,7 @@ func _on_state_changed(state_name: StringName) -> void:
 			if _frank.mode == Frank.Mode.PERCHED:
 				_frank.gesture(Frank.Pose.COVER_EYES, 3.2)
 		&"Ground":
+			_frank.end_gesture(Frank.Pose.DOZE)
 			if _was_dead:
 				_was_dead = false
 				_after_respawn()
@@ -194,8 +199,8 @@ func _after_respawn() -> void:
 		await get_tree().create_timer(0.2, false).timeout
 		waited += 0.2
 	await get_tree().create_timer(0.4, false).timeout
-	if can_talk():
-		_frank.say(event)
+	if can_talk() and _frank.say(event) and event in [&"death_first", &"death_again"]:
+		_frank.gesture(Frank.Pose.CHEER, 1.8)
 
 
 func _on_bandages_changed(count: int) -> void:
@@ -214,7 +219,7 @@ func _on_spoken(speaker: StringName, event: StringName, _id: String) -> void:
 		if can_talk() and not is_quiet():
 			_later(1.6, &"kill", Frank.Pose.SAD, 3.0)
 	elif speaker == &"narrator" and ZONES.has(event):
-		_later(Voice.last_seconds + 0.6, ZONES[event])
+		_later(Voice.last_seconds + 0.6, ZONES[event], Frank.Pose.LOOK_OUT, 3.0)
 	elif speaker == &"varga" and event == &"death":
 		_quiet_until = _time + QUIET_AFTER_SAD
 		if _frank.mode == Frank.Mode.PERCHED:
@@ -228,6 +233,13 @@ func _later(seconds: float, event: StringName, pose: int = -1, pose_seconds: flo
 		return
 	if _frank.say(event) and pose >= 0:
 		_frank.gesture(pose as Frank.Pose, pose_seconds)
+
+
+## Si Kael se queda un rato junto al fuego, Frank da cabezadas hasta que se levanta.
+func _doze() -> void:
+	await get_tree().create_timer(doze_after, false).timeout
+	if can_talk() and _player.state_machine.current.name == &"Rest" and _frank.pose == Frank.Pose.IDLE:
+		_frank.gesture(Frank.Pose.DOZE, 600.0)
 
 
 func _enemy_watching() -> bool:

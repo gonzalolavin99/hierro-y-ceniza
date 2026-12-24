@@ -45,8 +45,8 @@ func _run() -> void:
 	_check("Frank está dentro de la red", _frank.global_position.distance_to(_snare.bag_position()) < 0.4)
 	Story.mark_heard(&"story_prologue")
 	Voice.reset()
-	var curls: int = _count_curls(_frank)
-	_check("Tiene el pelo lleno de rulos (%d)" % curls, curls >= 15)
+	var hair := _frank.find_child("Curls", true, false) as MeshInstance3D
+	_check("Tiene el pelo lleno de rulos", hair != null and hair.mesh.get_faces().size() / 3 >= 15 * 120)
 	var size: AABB = _bounds(_frank)
 	var head_top: float = _frank.head_position().y - _frank.global_position.y
 	_check("Es pequeñito (cabeza a %.2f m; con la cola colgando, %.2f m)" % [head_top, size.size.y], head_top > 0.15 and head_top < 0.32 and size.size.y < 0.8)
@@ -154,15 +154,6 @@ func _check_on_shoulder(when: String) -> void:
 	var gap: float = _frank.global_position.distance_to(left)
 	var high: float = _frank.global_position.y - _player.global_position.y
 	_check("Frank va sobre el hombro izquierdo %s (a %.2f m del hombro, a %.2f m del suelo)" % [when, gap, high], gap < 0.2 and high > 1.2 and high < 1.7)
-
-
-func _count_curls(node: Node) -> int:
-	var count: int = 0
-	for child in node.get_children():
-		if child is MeshInstance3D and (child as MeshInstance3D).mesh is TorusMesh:
-			count += 1
-		count += _count_curls(child)
-	return count
 
 
 func _bounds(root: Node3D) -> AABB:

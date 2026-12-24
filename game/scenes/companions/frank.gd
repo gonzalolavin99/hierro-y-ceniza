@@ -9,7 +9,7 @@ extends Node3D
 ## largo, Frank lo siguió igual, ofendido).
 
 enum Mode { HIDDEN, TRAPPED, GROUND, RUNNING, HOPPING, PERCHED }
-enum Pose { IDLE, CLING, COVER_EYES, POINT, SAD, TOUCH_CURLS }
+enum Pose { IDLE, CLING, COVER_EYES, POINT, SAD, TOUCH_CURLS, LOOK_OUT, DOZE, CHEER, SCRATCH }
 
 signal perched
 
@@ -183,6 +183,12 @@ func run_to_kael(from: Vector3) -> void:
 	visible = true
 
 
+## Deja el gesto si es `which` (al levantarse Kael, Frank deja de dormitar).
+func end_gesture(which: Pose) -> void:
+	if pose == which:
+		_gesture_until = _time
+
+
 ## Gesto durante unos segundos (taparse los ojos, cabizbajo…); luego vuelve a estar tranquilo.
 func gesture(which: Pose, seconds: float) -> void:
 	pose = which
@@ -320,6 +326,8 @@ func _animate(delta: float) -> void:
 	var bob: float = sin(_time * 3.2) * 0.004
 	if running:
 		bob = absf(sin(_time * 16.0)) * 0.07
+	elif pose == Pose.CHEER:
+		bob = absf(sin(_time * 11.0)) * 0.018
 	elif mode == Mode.TRAPPED:
 		bob = sin(_time * 7.0) * 0.012  # Forcejea.
 	_rig.position.y = bob
@@ -341,10 +349,14 @@ func _animate(delta: float) -> void:
 	var aim: Vector2 = _head_aim()
 	if pose == Pose.SAD:
 		aim = Vector2(-0.45, aim.y * 0.3)
+	elif pose == Pose.DOZE:  # Da cabezadas.
+		aim = Vector2(-0.4 - 0.12 * maxf(sin(_time * 1.3), 0.0), 0.15)
+	elif pose == Pose.LOOK_OUT:  # Otea de lado a lado.
+		aim = Vector2(0.1, sin(_time * 1.6) * 0.7)
 	if talking:
 		aim += Vector2(sin(_time * 28.0) * 0.08, sin(_time * 13.0) * 0.06)
 	_head_angles = _head_angles.lerp(aim, minf(delta * 9.0, 1.0))
-	_head.rotation = Vector3(_head_angles.x, _head_angles.y, sin(_time * 1.1) * 0.06 if pose != Pose.TOUCH_CURLS else 0.25)
+	_head.rotation = Vector3(_head_angles.x, _head_angles.y, sin(_time * 1.1) * 0.06 if pose not in [Pose.TOUCH_CURLS, Pose.SCRATCH] else 0.25)
 	_mouth.scale.y = MOUTH_SIZE.y * ((0.6 + absf(sin(_time * 30.0)) * 2.2) if talking else 0.4)
 	# Parpadeo.
 	if _time >= _blink_at:
@@ -355,6 +367,7 @@ func _animate(delta: float) -> void:
 	_lids = lerpf(_lids, face.z, minf(delta * 8.0, 1.0))
 	for eye in _eyes:
 		eye.scale.y = maxf(0.15, 0.0 if _time < _blink_end else _lids)
+		(eye.get_child(1) as Node3D).visible = eye.scale.y > 0.3  # Cerrado, sin brillo.
 	for i in 2:
 		_brows[i].position.y = 0.026 + 0.008 * _brow.x + (absf(sin(_time * 9.0)) * 0.002 if talking else 0.0)
 		_brows[i].rotation.z = (-1.0 if i == 0 else 1.0) * -_brow.y
@@ -382,6 +395,14 @@ func _expression(which: Pose) -> Vector3:
 			return Vector3(0.2, 0.6, 0.65)
 		Pose.TOUCH_CURLS:
 			return Vector3(0.6, 0.15, 0.9)
+		Pose.LOOK_OUT:
+			return Vector3(0.7, -0.1, 0.8)
+		Pose.DOZE:
+			return Vector3(-0.2, 0.2, 0.0)
+		Pose.CHEER:
+			return Vector3(1.0, 0.0, 1.05)
+		Pose.SCRATCH:
+			return Vector3(0.5, -0.2, 0.85)
 	return Vector3(0.0, 0.0, 1.0)
 
 
@@ -391,7 +412,7 @@ func _pose_arms(which: Pose) -> Array[Vector2]:
 		Pose.CLING:
 			return [Vector2(2.7, -0.45), Vector2(2.7, 0.45)]
 		Pose.COVER_EYES:
-			return [Vector2(2.35, 0.55), Vector2(2.35, -0.55)]
+			return [Vector2(2.2, 0.38), Vector2(2.2, -0.38)]
 		Pose.POINT:
 			# Brazo derecho estirado hacia el objetivo (más arriba si está alto: un arquero en un muro).
 			var flat: float = Vector2(point_direction.x, point_direction.z).length()
@@ -401,6 +422,15 @@ func _pose_arms(which: Pose) -> Array[Vector2]:
 			return [Vector2(0.9, 0.7), Vector2(0.9, -0.7)]
 		Pose.TOUCH_CURLS:
 			return [Vector2(0.35, -0.15), Vector2(2.9, -0.35)]
+		Pose.LOOK_OUT:  # La mano de visera.
+			return [Vector2(0.4, -0.15), Vector2(2.55, -0.22)]
+		Pose.DOZE:  # Las manos en la barriga.
+			return [Vector2(0.75, 0.45), Vector2(0.75, -0.45)]
+		Pose.CHEER:  # Los dos puños arriba, a botes.
+			var pump: float = sin(_time * 11.0) * 0.35
+			return [Vector2(2.6 + pump, -0.3), Vector2(2.6 + pump, 0.3)]
+		Pose.SCRATCH:  # Se rasca detrás de la oreja.
+			return [Vector2(0.4, -0.15), Vector2(2.75 + sin(_time * 19.0) * 0.16, 0.12)]
 	return [Vector2(0.4, -0.15), Vector2(0.4, 0.15)]
 
 
