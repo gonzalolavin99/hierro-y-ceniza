@@ -64,6 +64,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
   - 5.10 Bram camina despacio hacia Kael (pisadas que retumban) y, si Kael se va, vuelve a su puerta: hecho; falta el OK del jugador.
   - Falta: que el jugador lo pruebe y diga cuántos intentos le costó (objetivo: 2–6), la voz de Bram y sus
     animaciones propias.
+- Vibración del mando en golpes, desvíos y pisadas de Bram, con su opción (`InputSetup.rumble`): hecho; falta el OK del jugador.
 - Paso 6b · opciones (volumen por canal, subtítulos, sangre, gráficos, pantalla completa) en la pausa y en el menú
   principal, guardadas en `user://settings.cfg`; pausa sola al desconectarse el mando: hecho; falta el OK del jugador
   y medir los FPS con gráficos bajos en su PC (objetivo: ≥ 45 en la peor zona).

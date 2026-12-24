@@ -73,8 +73,10 @@ func _on_row_input(event: InputEvent, key: StringName) -> void:
 	_sample(key)
 
 
-## Al mover el volumen de los efectos, suena uno para oír cómo queda.
+## Al mover el volumen de los efectos, suena uno para oír cómo queda; al poner la vibración, vibra.
 func _sample(key: StringName) -> void:
+	if key == &"vibration":
+		InputSetup.rumble(0.5, 0.5, 0.2)
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if key == &"sfx" and camera:
 		Sfx.play(&"deflect", camera.global_position)
