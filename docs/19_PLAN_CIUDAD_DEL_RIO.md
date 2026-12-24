@@ -4,7 +4,7 @@ Cómo será el Acto III, en bloques y sin arte. Sale del guion ([11_GUION](11_GU
 que la Montaña Alta ([18](18_PLAN_MONTANA_ALTA.md)). Lo que no estaba en el guion lleva 🔶: es una propuesta hasta que el
 jugador dé el OK.
 
-> **Estado (2026-12-24):** solo está escrito el plan. No hay nada construido.
+> **Estado (2026-12-24):** hecho el paso 2 (textos y marcas de historia; las frases son 🔶 y van solo con subtítulo).
 
 ## 1. Las reglas del acto
 
@@ -107,8 +107,8 @@ esconde, ocupa el patio entero.
 
 ## 9. Pasos (un commit cada uno)
 
-1. Este plan.
-2. Los textos del acto (🔶) y sus marcas de historia.
+1. ✅ Este plan.
+2. ✅ Los textos del acto (🔶) y sus marcas de historia.
 3. La zona en bloques, la puerta desde la garganta de Ilse y la prueba de "se llega a pie".
 4. Las compuertas: rueda, nivel del agua, empuje y guardado.
 5. El ballestero.

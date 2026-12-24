@@ -9,10 +9,12 @@ const SCENE_PROLOGUE: StringName = &"scene_prologue"
 const SCENE_VARGA: StringName = &"scene_varga"
 const SCENE_DOV: StringName = &"scene_dov"
 const SCENE_ILSE: StringName = &"scene_ilse"
+const SCENE_ORME: StringName = &"scene_orme"
 # Jefes vencidos.
 const BOSS_VARGA: StringName = &"boss_varga"
 const BOSS_BRAM: StringName = &"boss_bram"
 const BOSS_ILSE: StringName = &"boss_ilse"
+const BOSS_ORME: StringName = &"boss_orme"
 # Qué hizo Kael con la llave de Bram (Acto I).
 const LAZARET_OPENED: StringName = &"lazaret_opened"
 const LAZARET_KEY_LEFT: StringName = &"lazaret_key_left"
@@ -21,6 +23,10 @@ const ILSE_LISTENED: StringName = &"ilse_listened"
 # Lo que Kael le contestó a Dov (Acto II).
 const DOV_TRUTH: StringName = &"dov_truth"
 const DOV_ORDERS: StringName = &"dov_orders"
+# La carta de la oficina de Orme (Acto III): guardada, dejada en su sitio, o perdida (llegaron los notarios).
+const ORME_LETTER: StringName = &"orme_letter"
+const ORME_LETTER_LEFT: StringName = &"orme_letter_left"
+const ORME_LETTER_LOST: StringName = &"orme_letter_lost"
 # Promesa del prólogo (paso 4.6).
 const VOW_STOP: StringName = &"vow_stop"
 const VOW_END: StringName = &"vow_end"
@@ -45,6 +51,7 @@ const FIXED: Array[StringName] = [
 	SCENE_DOV, SCENE_ILSE, BOSS_ILSE, ILSE_LISTENED, DOV_TRUTH, DOV_ORDERS,
 	BOY_SURRENDERED, BOY_SPARED, BOY_KILLED,
 	LAZARET_OPENED, LAZARET_KEY_LEFT,
+	SCENE_ORME, BOSS_ORME, ORME_LETTER, ORME_LETTER_LEFT, ORME_LETTER_LOST,
 ]
 
 # Marcas que se arman con un id: prefijo + id.
@@ -53,7 +60,8 @@ const PREFIX_HINT: String = "hint_"  # Carteles de ayuda aprendidos (tutorial_hi
 const PREFIX_VILLAGER: String = "villager_"  # Frase de un aldeano ya dicha (villager).
 const PREFIX_GATE: String = "gate_"  # Puertas con pestillo abiertas (latched_gate).
 const PREFIX_CACHE: String = "cache_"  # Escondites ya saqueados (hidden_cache).
-const PREFIXES: Array[String] = [PREFIX_NARRATION, PREFIX_HINT, PREFIX_VILLAGER, PREFIX_GATE, PREFIX_CACHE]
+const PREFIX_SLUICE: String = "sluice_"  # Compuertas del Acto III que están abiertas (sluice_wheel).
+const PREFIXES: Array[String] = [PREFIX_NARRATION, PREFIX_HINT, PREFIX_VILLAGER, PREFIX_GATE, PREFIX_CACHE, PREFIX_SLUICE]
 
 
 static func hint(id: StringName) -> StringName:
@@ -80,6 +88,10 @@ static func gate(id: StringName) -> StringName:
 
 static func cache(id: StringName) -> StringName:
 	return StringName(PREFIX_CACHE + String(id))
+
+
+static func sluice(id: StringName) -> StringName:
+	return StringName(PREFIX_SLUICE + String(id))
 
 
 ## ¿Es una marca de la lista: fija, o con uno de los prefijos y un id detrás?

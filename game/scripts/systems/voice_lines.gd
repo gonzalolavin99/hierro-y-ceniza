@@ -12,7 +12,7 @@ extends RefCounted
 ## Cualquier línea puede llevar `name` (opcional): el nombre propio que sale en su subtítulo, en vez del del personaje.
 
 ## Nombre que aparece en los subtítulos.
-const SPEAKER_NAMES: Dictionary = {&"kael": "Kael", &"soldier": "Soldado", &"narrator": "El anciano", &"regent": "El Regente", &"kael_scene": "Kael", &"varga": "Varga", &"bram": "Bram", &"frank": "Frank", &"lira": "Lira", &"villager": "Aldeano", &"ilse": "Ilse", &"dov": "Dov", &"boy": "El muchacho"}
+const SPEAKER_NAMES: Dictionary = {&"kael": "Kael", &"soldier": "Soldado", &"narrator": "El anciano", &"regent": "El Regente", &"kael_scene": "Kael", &"varga": "Varga", &"bram": "Bram", &"frank": "Frank", &"lira": "Lira", &"villager": "Aldeano", &"ilse": "Ilse", &"dov": "Dov", &"boy": "El muchacho", &"orme": "Orme", &"worker": "Obrero"}
 ## Voces que no salen de un personaje del nivel (el narrador; el Regente en las escenas): suenan igual en
 ## todas partes (no posicionales) y mandan sobre las demás.
 const NARRATORS: Array[StringName] = [&"narrator", &"regent", &"kael_scene", &"lira"]
@@ -31,6 +31,7 @@ const EVENT_PRIORITY: Dictionary = {
 	&"warn_archer": 3, &"warn_behind": 3, &"warn_suspicious": 3, &"find_item": 2, &"gate_go": 3, &"gate_locked": 3, &"gate_done": 3,
 	&"surrender": 3, &"hide": 3, &"phase": 3, &"listen_1": 2, &"listen_2": 2, &"listen_3": 2, &"death_heard": 3,
 	&"hint_trapper": 3, &"hint_shield": 3, &"hint_ilse": 3, &"warn_trap": 3, &"find_ilse": 3,
+	&"hint_crossbow": 3, &"hint_sapper": 3, &"hint_orme": 3, &"seal_seen": 3, &"leg": 2,
 	&"poacher_note": 3, &"throw_go": 2, &"throw_hit": 3, &"throw_distract": 3, &"throw_boss": 3,
 }
 
@@ -226,6 +227,16 @@ const LINES: Dictionary = {
 		&"story_ending_trial": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_ending_trial", "en": "I was that warrior. And at the end, I did the only thing left to me. I stopped obeying.", "es": "Yo fui ese guerrero. Y al final hice lo único que me quedaba: dejé de obedecer."},
 		]},
+		# Acto III: lo que se ve por el camino.
+		&"story_river_work": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_river_work", "en": "Everything worked in that city. The mills, the canals, the bells for the water. He found it... suspicious.", "es": "En aquella ciudad todo funcionaba. Los molinos, los canales, la campana del agua. A él le pareció… sospechoso."},
+		]},
+		&"story_river_wells": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_river_wells", "en": "Clean water, the signs said. Do not touch. He thought it was a threat. It was... no. Let me go on.", "es": "Agua limpia, decían los carteles. No tocar. Él creyó que era una amenaza. Era… no. Déjame seguir."},
+		]},
+		&"story_river_water": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_river_water", "en": "The water came down brown that afternoon. From the rain, they said. It had not rained.", "es": "Aquella tarde el agua bajó marrón. Por la lluvia, dijeron. No había llovido."},
+		]},
 	},
 	# El Regente Malcor: solo habla en las escenas (no está en el nivel).
 	# El Regente (prólogo, versión 2): cálido, cercano, nunca dice "curar".
@@ -269,6 +280,13 @@ const LINES: Dictionary = {
 		]},
 		&"prologue_vow_end": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "regent_prologue_vow_end", "en": "Let them suffer no more than they must. I trust you, Kael.", "es": "Que no sufran más de lo necesario. Confío en ti, Kael."},
+		]},
+		# Acto III: la carta tras Orme, y la que le escribió a él (está en su oficina).
+		&"letter_orme": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "regent_letter_orme", "en": "Kael. Is his banner down?", "es": "Kael: ¿ha caído ya su estandarte?"},
+		]},
+		&"orme_offer": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "regent_orme_offer", "en": "Orme. Open the dam and go. There is gold for you and for your people. The city will have to manage.", "es": "Orme: abre la presa y márchate. Hay oro para ti y para los tuyos. La ciudad tendrá que arreglárselas."},
 		]},
 	},
 	# Kael en las escenas (voz no posicional, como el narrador).
@@ -327,6 +345,13 @@ const LINES: Dictionary = {
 		]},
 		&"frank_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_scene_frank_2", "en": "...Do as you like.", "es": "…Haz lo que quieras."},
+		]},
+		# Acto III: con Orme.
+		&"orme_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_orme_1", "en": "That machine is aimed at the capital.", "es": "Esa máquina apunta a la capital."},
+		]},
+		&"orme_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_orme_2", "en": "Open the dam.", "es": "Abre la presa."},
 		]},
 	},
 	# Lira, la hermana de Kael, de niña (el recuerdo del prólogo).
@@ -472,6 +497,79 @@ const LINES: Dictionary = {
 			{"id": "ilse_victory_2", "en": "One less. Tomorrow there will be another.", "es": "Uno menos. Mañana subirá otro."},
 		]},
 	},
+	# Tobías Orme, el Ingeniero (jefe de la Ciudad del Río). Mayor, cansado, habla de agua como otros hablan de sus hijos.
+	&"orme": {
+		&"spot": {"chance": 1.0, "cooldown": 20.0, "lines": [
+			{"id": "orme_spot_1", "en": "Mind the wheels! ...And you, stay where you are.", "es": "¡Cuidado con las ruedas! …Y tú, quieto ahí."},
+			{"id": "orme_spot_2", "en": "Again? I have a city drinking. Be quick.", "es": "¿Otra vez? Tengo una ciudad bebiendo. Sé breve."},
+		]},
+		&"attack": {"chance": 0.4, "cooldown": 0.7, "lines": [
+			{"id": "orme_attack_1", "say": "Hnn!", "effort": "strained effort, old man swinging a heavy mallet"},
+			{"id": "orme_attack_2", "say": "Hah!", "effort": "short breathless exhale, old man"},
+		]},
+		&"danger": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "orme_danger_1", "say": "Rraah!", "effort": "hoarse shout of effort, old man bringing a mallet down"},
+		]},
+		&"hurt": {"chance": 0.8, "cooldown": 0.6, "lines": [
+			{"id": "orme_hurt_1", "say": "Ugh!", "effort": "pained grunt, old man"},
+			{"id": "orme_hurt_2", "say": "Ah!", "effort": "gasp of pain, old man"},
+		]},
+		&"broken": {"chance": 1.0, "cooldown": 1.0, "lines": [
+			{"id": "orme_broken_1", "say": "Hah... hah...", "effort": "out of breath, old man leaning on a wheel"},
+		]},
+		&"intro_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "orme_intro_1", "en": "I saw you coming along the dam. You were looking at the machine. Everyone looks at the machine.", "es": "Te vi venir por la presa. Mirabas la máquina. Todos miran la máquina."},
+		]},
+		&"intro_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "orme_intro_2", "en": "It is aimed at the road. You came by the road.", "es": "Apunta al camino. Tú has venido por el camino."},
+		]},
+		&"intro_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "orme_intro_3", "en": "Do you know what is under us? Eleven clean wells. It took me two winters to find them.", "es": "¿Sabes qué hay debajo de nosotros? Once pozos limpios. Tardé dos inviernos en encontrarlos."},
+		]},
+		&"intro_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "orme_intro_4", "en": "No. I already answered that once.", "es": "No. Eso ya lo contesté una vez."},
+		]},
+		&"leg": {"chance": 1.0, "cooldown": 6.0, "lines": [
+			{"id": "orme_leg_1", "en": "The leg! Prop it up, prop it up!", "es": "¡La pata! ¡Calzadla, calzadla!"},
+		]},
+		&"phase": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "orme_phase_1", "en": "Leave it! All of you, home! That is an order. The first one I ever gave you.", "es": "¡Dejadlo! ¡Todos a casa! Es una orden. La primera que os doy."},
+		]},
+		&"death": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "orme_death_1", "en": "The water... someone has to look after the water.", "es": "El agua… alguien tiene que cuidar el agua."},
+		]},
+		&"victory": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "orme_victory_1", "en": "Clear the canal. And give him some water, if he wakes.", "es": "Despejad el canal. Y dadle agua, si despierta."},
+		]},
+		&"letter_back": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "orme_letter_back", "en": "No.", "es": "No."},
+		]},
+	},
+	# Los obreros de Orme: el ballestero y el zapador. No son soldados, y se nota.
+	&"worker": {
+		&"spot": {"chance": 1.0, "cooldown": 20.0, "lines": [
+			{"id": "worker_spot_1", "en": "He is on the canal! Get off the canal!", "es": "¡Está en el canal! ¡Fuera del canal!"},
+			{"id": "worker_spot_2", "en": "Go back. We are working.", "es": "Vuélvete. Aquí se trabaja."},
+		]},
+		&"attack": {"chance": 0.4, "cooldown": 0.7, "lines": [
+			{"id": "worker_attack_1", "say": "Hup!", "effort": "work-gang effort, adult man lifting a heavy mallet"},
+		]},
+		&"danger": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "worker_danger_1", "say": "Heeave!", "effort": "long shout of effort, adult man swinging a mallet at the ground"},
+		]},
+		&"hurt": {"chance": 0.8, "cooldown": 0.6, "lines": [
+			{"id": "worker_hurt_1", "say": "Ugh!", "effort": "pained grunt, adult man"},
+		]},
+		&"broken": {"chance": 1.0, "cooldown": 1.0, "lines": [
+			{"id": "worker_broken_1", "say": "Hah... agh...", "effort": "out of breath, adult man"},
+		]},
+		&"death": {"chance": 1.0, "cooldown": 2.0, "lines": [
+			{"id": "worker_death_1", "say": "Aah...", "effort": "last breath, adult man"},
+		]},
+		&"victory": {"chance": 1.0, "cooldown": 10.0, "lines": [
+			{"id": "worker_victory_1", "en": "Shut the gate again. Come on, the water.", "es": "Cierra otra vez la compuerta. Venga, el agua."},
+		]},
+	},
 	# El sargento Dov, compañero de Kael desde hace años. Le trae las órdenes y empieza a no creerlas.
 	&"dov": {
 		&"scene_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
@@ -507,6 +605,9 @@ const LINES: Dictionary = {
 		]},
 		&"after_orders": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "dov_after_orders_1", "en": "We follow orders, you said. Well. There they come, up the road.", "es": "Cumplimos órdenes, dijiste. Pues mira. Ahí suben."},
+		]},
+		&"river_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "dov_river_1", "en": "I looked inside the wagons. Paper, Kael. Paper and ink. Not one bandage.", "es": "Miré dentro de los carros. Papel, Kael. Papel y tinta. Ni una venda."},
 		]},
 	},
 	# El muchacho: un trampero de quince o dieciséis años que se rinde en mitad de la pelea.
@@ -741,6 +842,25 @@ const LINES: Dictionary = {
 			{"id": "frank_scared_1", "chirp": "alarm", "effort": "sharp startled shriek of a small monkey"},
 			{"id": "frank_scared_2", "chirp": "squeak", "effort": "frightened squeak"},
 		]},
+		# Acto III: la Ciudad del Río.
+		&"zone_river": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_zone_river_1", "chirp": "chatter", "es": "«Agua. Mucha agua. Frank no nada. Que conste.»"},
+		]},
+		&"hint_crossbow": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_hint_crossbow_1", "chirp": "chatter", "es": "«Tarda en cargar. Cuenta hasta tres y corre.»"},
+			{"id": "frank_hint_crossbow_2", "chirp": "chatter", "es": "«Ese virote no lo pares quieto. O lo desvías o te apartas.»"},
+		]},
+		&"hint_sapper": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_hint_sapper_1", "chirp": "chatter", "es": "«Cuando la maza se queda clavada, es tu turno.»"},
+			{"id": "frank_hint_sapper_2", "chirp": "chatter", "es": "«¡El suelo! ¡Salta cuando pegue al suelo!»"},
+		]},
+		&"hint_orme": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_hint_orme_1", "chirp": "chatter", "es": "«Las patas. Todo lo que tiene patas se cae.»"},
+			{"id": "frank_hint_orme_2", "chirp": "chatter", "es": "«Hay dos ruedas. Con agua debajo, resbala.»"},
+		]},
+		&"seal_seen": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_seal_seen_1", "chirp": "sad", "es": "«Ese sello. Ahí. Ese papel.»"},
+		]},
 	},
 	# Aldeanos (pasos 4.2 y 4.5): cada uno tiene su frase de antes de Varga (`<x>`) y la de después (`<x>_after`,
 	# solo si Story tiene "boss_varga"). Cada frase se dice una vez por partida (Story "villager_<evento>").
@@ -830,6 +950,35 @@ const LINES: Dictionary = {
 		]},
 		&"mother_vow_end": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_mother_vow_end_1", "name": "Madre", "en": "Come, girl. Away from him.", "es": "Ven, hija. Lejos de él."},
+		]},
+		# Acto III: la cola del agua en la Plaza de los Pozos, antes y después de Orme.
+		&"river_queue_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_river_queue_1", "name": "Aguadora", "en": "Two buckets each. The bell rings at noon. Do not push.", "es": "Dos cubos por casa. A mediodía suena la campana. No empuje."},
+		]},
+		&"river_queue_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_river_queue_2", "name": "Viejo", "en": "The Engineer tastes it every morning, before anyone. Every morning.", "es": "El Ingeniero la prueba cada mañana, antes que nadie. Cada mañana."},
+		]},
+		&"river_queue_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_river_queue_3", "name": "Muchacha", "en": "That well is shut because of my brother. Nobody else got sick after that.", "es": "Ese pozo se tapió por mi hermano. Después no enfermó nadie más."},
+		]},
+		&"river_queue_1_after": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_river_queue_1_after", "name": "Aguadora", "en": "It smells of mud. Nobody has rung the bell.", "es": "Huele a barro. Nadie ha tocado la campana."},
+		]},
+		&"river_queue_2_after": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_river_queue_2_after", "name": "Viejo", "en": "They wrote down my house. I asked about the water. They wrote that down too.", "es": "Apuntaron mi casa. Pregunté por el agua. También lo apuntaron."},
+		]},
+		&"river_queue_3_after": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_river_queue_3_after", "name": "Muchacha", "en": "And who will taste it tomorrow?", "es": "¿Y mañana quién la prueba?"},
+		]},
+		&"river_notary": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_river_notary_1", "name": "Notario", "en": "Empty. Empty. Occupied... for now. Next one.", "es": "Vacía. Vacía. Ocupada… de momento. La siguiente."},
+		]},
+		# Lo que se pregunta, al volver, en la aldea del Paso y en la montaña.
+		&"river_ask_pass": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_river_ask_pass_1", "name": "Barrendera", "en": "The stream comes down cloudy. Did something happen up the river?", "es": "El arroyo baja turbio. ¿Ha pasado algo en el río?"},
+		]},
+		&"river_ask_mountain": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_river_ask_mountain_1", "name": "Aldeana", "en": "You came from below. Is the water still good there?", "es": "Usted viene de abajo. ¿Allí el agua sigue buena?"},
 		]},
 	},
 }
