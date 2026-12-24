@@ -32,6 +32,11 @@ func mark_heard(event: StringName) -> void:
 	_heard[event] = true
 
 
+## Quita una marca: solo para lo que se puede deshacer (una compuerta que se vuelve a girar).
+func unmark(event: StringName) -> void:
+	_heard.erase(event)
+
+
 ## ¿Toca la escena del prólogo? Solo en la partida real (la escena principal) y si aún no se vio.
 func should_play_prologue() -> bool:
 	var scene: Node = get_tree().current_scene

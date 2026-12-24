@@ -24,6 +24,7 @@
 [ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="17_hitbox"]
 [ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="18_hurtbox"]
 [ext_resource type="Script" path="res://scenes/player/states/snared.gd" id="95_snared"]
+[ext_resource type="Script" path="res://scenes/player/states/swept.gd" id="97_swept"]
 
 [sub_resource type="SphereShape3D" id="camera_probe"]
 radius = 0.3
@@ -142,6 +143,9 @@ script = ExtResource("11_attack")
 
 [node name="Block" type="Node" parent="StateMachine"]
 script = ExtResource("12_block")
+
+[node name="Swept" type="Node" parent="StateMachine"]
+script = ExtResource("97_swept")
 
 [node name="Snared" type="Node" parent="StateMachine"]
 script = ExtResource("95_snared")
