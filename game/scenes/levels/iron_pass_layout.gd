@@ -427,7 +427,7 @@ func _build_fortress() -> void:
 	_enemy(SOLDIER, Vector3(-6.0, top, -98.0), 180.0)
 	_enemy(SPEARMAN, Vector3(5.0, top, -104.0), 180.0)
 	# El lazareto (oeste) y su patio, con Bram en la puerta (Hito 9, paso 5: quieto hasta que Kael entra en el patio).
-	_box(Vector3(-20.0, top + 2.5, -132.0), Vector3(18.0, 5.0, 12.0), HOUSE)
+	_build_lazaret(Vector3(-20.0, top, -132.0))
 	_box(Vector3(-20.0, top + 5.2, -132.0), Vector3(19.0, 0.4, 13.0), ROOF)
 	_cloth(Vector3(-20.0, top + 4.1, -125.95), Vector3(2.4, 1.1, 0.05))  # Sobre las puertas (las pone BramYard).
 	_sign(Vector3(-20.0, top + 6.5, -132.0), "Lazareto")
@@ -436,6 +436,21 @@ func _build_fortress() -> void:
 	yard.position = Vector3(-20.0, top, -122.0)
 	yard.rotation.y = PI  # Mira al sur, hacia por donde llega Kael.
 	add_child(yard)
+
+
+## Por dentro se puede entrar cuando Kael abre las puertas (aviso del jugador: antes era un bloque macizo). Las puertas
+## y lo que las cierra son de BramYard; `at` es el centro de la casa, en el suelo.
+func _build_lazaret(at: Vector3) -> void:
+	var half := Vector2(9.0, 6.0)
+	var thick: float = 0.4
+	var door: float = BramYard.DOOR_WIDTH
+	_box(at + Vector3(0.0, 2.5, -half.y + thick * 0.5), Vector3(half.x * 2.0, 5.0, thick), HOUSE)
+	for side: float in [-1.0, 1.0]:
+		_box(at + Vector3(side * (half.x - thick * 0.5), 2.5, 0.0), Vector3(thick, 5.0, half.y * 2.0 - thick * 2.0), HOUSE)
+		_box(at + Vector3(side * (door + (half.x - door) * 0.5), 2.5, half.y - thick * 0.5), Vector3(half.x - door, 5.0, thick), HOUSE)
+	_box(at + Vector3(0.0, BramYard.DOOR_HEIGHT + (5.0 - BramYard.DOOR_HEIGHT) * 0.5, half.y - thick * 0.5), Vector3(door * 2.0, 5.0 - BramYard.DOOR_HEIGHT, thick), HOUSE)
+	PassDressing.lazaret_inside(self, at)
+	_cache(&"lazaret", at + Vector3(7.4, 0.0, -4.4), 150)
 
 
 # --- El atajo: portón este y sendero hasta la aldea -----------------------------

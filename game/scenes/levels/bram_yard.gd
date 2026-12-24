@@ -45,6 +45,8 @@ var people: LazaretPeople
 var _phase: int = 1
 var _doors: Array[Node3D] = []
 var _door_tween: Tween
+## Lo que impide pasar con las puertas cerradas.
+var _closed: CollisionShape3D
 var _player: Player
 
 
@@ -123,9 +125,15 @@ func doors_open() -> bool:
 
 ## Dos hojas de madera en la fachada del lazareto. Cerradas hasta que Kael usa la llave.
 func _build_doors() -> void:
-	var dark := _panel(Vector3(DOOR_WIDTH * 2.0, DOOR_HEIGHT, 0.04), Color(0.05, 0.045, 0.04))
-	dark.position = Vector3(0.0, DOOR_HEIGHT * 0.5, DOOR_Z)
-	add_child(dark)
+	var body := StaticBody3D.new()
+	body.name = "ClosedDoors"
+	var box := BoxShape3D.new()
+	box.size = Vector3(DOOR_WIDTH * 2.0, DOOR_HEIGHT, 0.3)
+	_closed = CollisionShape3D.new()
+	_closed.shape = box
+	_closed.position = Vector3(0.0, DOOR_HEIGHT * 0.5, DOOR_Z + 0.1)
+	body.add_child(_closed)
+	add_child(body)
 	for side: float in [-1.0, 1.0]:
 		var hinge := Node3D.new()
 		hinge.position = Vector3(side * DOOR_WIDTH, 0.0, DOOR_Z - 0.06)
@@ -153,6 +161,8 @@ func _panel(size: Vector3, color: Color) -> MeshInstance3D:
 
 
 func _move_doors(angle: float, seconds: float) -> void:
+	# Abiertas, se pasa: las hojas no estorban.
+	_closed.set_deferred("disabled", angle != 0.0)
 	if _door_tween:
 		_door_tween.kill()
 	if seconds <= 0.0:
