@@ -342,7 +342,7 @@ func _plant_trees() -> void:
 	trunk_mesh.bottom_radius = 0.4
 	trunk_mesh.height = 7.0
 	trunk_mesh.radial_segments = 8
-	trunk_mesh.material = _mat(StylePalette.LEATHER)
+	trunk_mesh.material = Surface.painted(StylePalette.LEATHER, Surface.Kind.WOOD_UP)
 	trunks.mesh = trunk_mesh
 	trunks.instance_count = spots.size()
 	var crowns := MultiMesh.new()
@@ -370,23 +370,12 @@ func _plant_trees() -> void:
 		add_child(node)
 
 
-## Copa de un pino: cuatro faldas de ramas, cada una más estrecha. Empieza a 3,4 m: por debajo se ve y pasa la cámara.
+## Copa de un pino: cinco faldas de ramas, cada una más estrecha. Empieza a 3,4 m: por debajo se ve y pasa la cámara.
 func _pine_crown() -> ArrayMesh:
 	var tool := SurfaceTool.new()
-	for i in 4:
-		var skirt := CylinderMesh.new()
-		skirt.top_radius = 0.12
-		skirt.bottom_radius = 2.3 - i * 0.48
-		skirt.height = 2.3
-		skirt.radial_segments = 8
-		skirt.rings = 1
-		skirt.cap_bottom = true
-		tool.append_from(skirt, 0, Transform3D(Basis(Vector3.UP, i * 0.4), Vector3(0.0, 1.0 + i * 1.35, 0.0)))
-	var material := StandardMaterial3D.new()
-	material.roughness = 1.0
-	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
-	tool.set_material(material)
+	for i in 5:
+		tool.append_from(BranchMesh.skirt(2.35 - i * 0.42, 2.1), 0, Transform3D(Basis(Vector3.UP, i * 1.1), Vector3(0.0, 0.95 + i * 1.1, 0.0)))
+	tool.set_material(Surface.painted(Color.WHITE, Surface.Kind.MOSS))
 	return tool.commit()
 
 

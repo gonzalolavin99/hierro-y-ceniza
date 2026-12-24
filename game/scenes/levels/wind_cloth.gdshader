@@ -11,6 +11,6 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = pow(COLOR.rgb, vec3(2.2)) * (0.94 + 0.06 * sin(UV.x * 14.0));
+	ALBEDO = (OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2))) * (0.94 + 0.06 * sin(UV.x * 14.0));
 	ROUGHNESS = 1.0;
 }

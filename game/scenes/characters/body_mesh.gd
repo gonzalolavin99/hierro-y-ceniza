@@ -76,6 +76,7 @@ var _weights := PackedFloat32Array()
 ## Cuánto mueve cada gesto a cada punto: lo dice `_morph` (punto → {gesto: desplazamiento}) mientras se hace esa parte.
 var _morph: Callable = Callable()
 var _shifts: Array[Dictionary] = []
+var _on_head := PackedByteArray()
 ## Los anillos del tronco, para coser encima lo que lo rodea (_on_torso).
 var _trunk: Array = []
 
@@ -191,18 +192,48 @@ func _sew() -> ArrayMesh:
 	surface.resize(Mesh.ARRAY_MAX)
 	surface[Mesh.ARRAY_VERTEX] = _points
 	surface[Mesh.ARRAY_NORMAL] = _normals
+	var places := PackedVector2Array()  # Dónde está en reposo cada punto, visto desde el lado al que mira su cara.
+	places.resize(_points.size())
+	for i in range(0, _points.size(), 3):
+		var out: Vector3 = (_points[i + 1] - _points[i]).cross(_points[i + 2] - _points[i]).abs()
+		for k in range(i, i + 3):
+			var p: Vector3 = _points[k]
+			places[k] = Vector2(p.x, p.z) if out.y > maxf(out.x, out.z) else (Vector2(p.z, p.y) if out.x > out.z else Vector2(p.x, p.y))
+	surface[Mesh.ARRAY_TEX_UV] = places
+	var made_of: Array[Surface.Kind] = []
+	for i in _colors.size():
+		made_of.append(_kind(_colors[i], _on_head[i] == 1))
 	for i in _points.size():  # Sombra pintada: lo que mira al suelo, más oscuro; y un poco de grano, que no parezca plástico.
 		var under: float = clampf(-_normals[i].y, 0.0, 1.0) * 0.3 - maxf(_normals[i].y, 0.0) * 0.05
 		var grain: float = 0.05 * (absf(fmod(_points[i].dot(Vector3(127.1, 311.7, 74.7)) * 43.7, 1.0)) - 0.5)
 		_colors[i] = _colors[i].darkened(under + grain) if under + grain > 0.0 else _colors[i].lightened(-under - grain)
+		_colors[i] = Surface.tag(_colors[i], made_of[i])
 	surface[Mesh.ARRAY_COLOR] = _colors
 	if _skeleton:
 		surface[Mesh.ARRAY_BONES] = _bones
 		surface[Mesh.ARRAY_WEIGHTS] = _weights
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface, _shapes(mesh) if _acts else [])
-	mesh.surface_set_material(0, BlockBatch.paint())
+	mesh.surface_set_material(0, Surface.material(true))
 	return mesh
+
+
+## De qué es cada color del cuerpo: la piel y el pelo los dice su `look`; el cuero es pardo oscuro; lo demás, tela.
+func _kind(color: Color, on_head: bool) -> Surface.Kind:
+	var skin: Color = _look.get("skin", StylePalette.SKIN)
+	if color.v > 0.8 or color.v < 0.09:
+		return Surface.Kind.PLAIN  # Los ojos.
+	if absf(color.h - skin.h) < 0.035 and color.s > skin.s * 0.75 and color.v > skin.v * 0.62:
+		return Surface.Kind.SKIN
+	for tone: Variant in [_look.get("hair"), _look.get("beard")]:
+		if on_head and tone != null and _same_paint(color, tone):
+			return Surface.Kind.HAIR
+	return Surface.Kind.LEATHER if Surface.worn(color) == Surface.Kind.LEATHER else Surface.Kind.CLOTH
+
+
+## ¿Es `color` el mismo que `tone`, más claro o más oscuro?
+func _same_paint(color: Color, tone: Color) -> bool:
+	return absf(color.h - tone.h) < 0.012 and absf(color.s - tone.s) < 0.07 and absf(color.v - tone.v) < 0.16
 
 
 ## Una copia de los puntos por cada gesto, con los suyos movidos.
@@ -818,6 +849,7 @@ func _triangle(p: Array, normals: Array, weights: Array, color: Color, inside: V
 		_points.append(p[i])
 		_normals.append(out.normalized() if normals.is_empty() else normals[i])
 		_colors.append(color)
+		_on_head.append(1 if (weights[i] as Dictionary).has(&"Head") else 0)
 		_shifts.append(_morph.call(p[i]) if _morph.is_valid() else {})
 		if _skeleton == null:
 			continue

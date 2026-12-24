@@ -867,8 +867,7 @@ func _build_ribbon() -> void:
 
 ## Lanza: asta larga sujeta por un tercio, con la punta de hierro hacia delante.
 func _build_spear(sword: Node3D) -> void:
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.36, 0.25, 0.15)
+	var wood: Material = Surface.painted(Color(0.36, 0.25, 0.15), Surface.Kind.WOOD_UP)
 	var shaft := CylinderMesh.new()
 	shaft.top_radius = 0.018
 	shaft.bottom_radius = 0.022
@@ -901,8 +900,7 @@ func _build_bow(sword: Node3D) -> void:
 	bow.name = "Bow"
 	hand.add_child(bow)
 	bow.transform = BOW_GRIP
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.3, 0.2, 0.12)
+	var wood: Material = Surface.painted(Color(0.3, 0.2, 0.12), Surface.Kind.WOOD_UP)
 	# Palas del arco: segmentos a lo largo de un arco de circunferencia (el centro, en la empuñadura).
 	var segments: int = 8
 	var radius: float = 0.85

@@ -32,11 +32,13 @@ var _last_delta: float = 1.0 / 60.0
 
 
 ## `anchor`: de dónde cuelga. `cloth`: el mismo material que la vuelta de la muñeca.
-func setup(anchor: Node3D, cloth: StandardMaterial3D) -> void:
+func setup(anchor: Node3D, cloth: Material) -> void:
 	_anchor = anchor
-	var both_sides := cloth.duplicate() as StandardMaterial3D
-	both_sides.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material_override = both_sides
+	material_override = cloth
+	if cloth is StandardMaterial3D:
+		var both_sides := cloth.duplicate() as StandardMaterial3D
+		both_sides.cull_mode = BaseMaterial3D.CULL_DISABLED
+		material_override = both_sides
 
 
 ## La misma tela, pero ancha como una capa: a lo ancho de los hombros y siempre por detrás de la espalda.
@@ -144,8 +146,11 @@ func _draw_cape() -> void:
 			var d: Vector3 = grid[i + 1][f]
 			var normal: Vector3 = (c - a).cross(b - a).normalized()
 			_mesh.surface_set_normal(normal)
-			for point: Vector3 in [a, b, c, a, c, d]:
-				_mesh.surface_add_vertex(point)
+			var ua := Vector2(f * 0.07, 1.4 - i * spacing)  # Metros de tela: para su dibujo (Surface).
+			var uc := Vector2(ua.x + 0.07, ua.y - spacing)
+			for point: Array in [[a, ua], [b, Vector2(uc.x, ua.y)], [c, uc], [a, ua], [c, uc], [d, Vector2(ua.x, uc.y)]]:
+				_mesh.surface_set_uv(point[1])
+				_mesh.surface_add_vertex(point[0])
 	_mesh.surface_end()
 
 

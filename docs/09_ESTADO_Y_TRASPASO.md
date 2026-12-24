@@ -144,6 +144,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.23 Aviso del jugador (las puertas se abrían y algo invisible no dejaba entrar): el lazareto ya no es un bloque; tiene interior (camas, mesa de curas, brasero y un escondite) y se entra en cuanto se abren. Cerradas siguen bloqueando.
 - A.24 Escenas naturales: posturas por código (`BodyActing`), gestos al hablar, caras con párpados, cejas y boca (`BodyMesh.SHAPES`), espada envainada en las conversaciones y Dov sentado en un tocón. El reparto de cada escena lo lleva `SceneCast`.
 - A.25 Bram rehecho: postura propia (encorvado, brazos colgando), cada golpe animado por código (`BramMoves`), la cadena hiere justo al pasar por Kael, el grillete se ve enganchado mientras lo arrastra. Más difícil: dos golpes mortales (la fase 2 llega con el primero), espera menos, responde con un manotazo si le pegan seguido y, en la fase 2, doble vuelta de cadena.
+- A.26 Fuera la plasticina: superficies con dibujo y relieve en personajes y escenarios (`Surface`, texturas de `tools/gen_surfaces.py`), muros de sillares y pinos con ramas en punta (`BranchMesh`).
 
 ### Hitos cerrados, en detalle
 

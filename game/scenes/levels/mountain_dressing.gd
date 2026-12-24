@@ -434,8 +434,8 @@ static func pine(l: LevelLayout, at: Vector3, size: float) -> void:
 		var wide: float = 1.35 - i * 0.27
 		var y: float = 1.35 + i * 0.85
 		var turn := (lean * Basis(Vector3.UP, i * 0.5)).scaled(Vector3.ONE * size)
-		l._batch.add(_cone(0.08, wide, 1.35), Transform3D(turn, at + lean * Vector3(0.0, y * size, 0.0)), StylePalette.MOSS.darkened(0.22 + 0.04 * (i % 2)))
-		l._batch.add(_cone(0.05, wide * 0.7, 0.92), Transform3D(turn, at + lean * Vector3(0.0, (y + 0.28) * size, 0.0)), SNOW_CAP)
+		l._batch.add(BranchMesh.skirt(wide, 1.2), Transform3D(turn, at + lean * Vector3(0.0, y * size, 0.0)), StylePalette.MOSS.darkened(0.22 + 0.04 * (i % 2)))
+		l._batch.add(BranchMesh.skirt(wide * 0.8, 0.8), Transform3D(turn, at + lean * Vector3(0.0, (y + 0.28) * size, 0.0)), SNOW_CAP)
 
 
 ## Caballete de guardia: dos aspas y un travesaño.
