@@ -194,8 +194,37 @@ func _build_plaza() -> void:
 	for well: Array in WELLS:
 		_well(well[0], well[1])
 	_campfire(PLAZA_FIRE, "Plaza de los Pozos")
+	_noon_bell(Vector3(7.4, y, 114.6))
+	var folk := PlazaFolk.new()
+	folk.name = "PlazaFolk"
+	add_child(folk)
 	_zone(&"story_river_wells", Vector3(0.0, y, 104.0), Vector3(12.0, 4.0, 3.0))
 	_cache(&"river_plaza", Vector3(24.0, y, 101.4), 200)
+
+
+## La campana de mediodía: dos postes, un travesaño y la campana.
+func _noon_bell(at: Vector3) -> void:
+	for side: float in [-0.7, 0.7]:
+		_box(at + Vector3(side, 1.3, 0.0), Vector3(0.14, 2.6, 0.14), WOOD)
+	_box(at + Vector3.UP * 2.55, Vector3(1.8, 0.14, 0.18), WOOD, false)
+	_cylinder(at + Vector3.UP * 2.15, 0.24, 0.42, StylePalette.SLATE_DARK)
+	_box(at + Vector3.UP * 1.6, Vector3(0.03, 0.8, 0.03), StylePalette.STRAW, false)
+
+
+## Cartel de un pozo, para quien llega del norte (y, por detrás, para quien vuelve).
+func _well_sign(at: Vector3, words: String) -> void:
+	_box(at + Vector3(0.0, 0.9, 0.06), Vector3(0.1, 1.8, 0.1), WOOD)
+	_box(at + Vector3(0.0, 1.5, 0.0), Vector3(1.3, 0.6, 0.05), StylePalette.BONE, false)
+	var text := Label3D.new()
+	text.text = words
+	text.font_size = 64
+	text.pixel_size = 0.0028
+	text.modulate = StylePalette.SLATE_DARK
+	text.outline_size = 0
+	text.shaded = true
+	text.position = at + Vector3(0.0, 1.5, -0.035)
+	text.rotation.y = PI
+	add_child(text)
 
 
 func _house(at: Vector3, yaw: float) -> void:
@@ -213,8 +242,13 @@ func _well(at: Vector3, shut: bool) -> void:
 	if shut:
 		for i in 4:
 			_box(at + Vector3((i - 1.5) * 0.5, 1.0, 0.0), Vector3(0.46, 0.08, 2.1), WOOD, false)
-		_box(at + Vector3(0.0, 0.9, -1.5), Vector3(0.1, 1.8, 0.1), WOOD)
-		_box(at + Vector3(0.0, 1.5, -1.57), Vector3(1.3, 0.6, 0.05), StylePalette.BONE, false)
+		_well_sign(at + Vector3(0.0, 0.0, -1.57), "POZO CERRADO")
+	else:
+		_well_sign(at + Vector3(-1.9, 0.0, -0.4), "AGUA LIMPIA\nNO TOCAR")
+		for side: float in [-1.0, 1.0]:  # El torno, con su cuerda.
+			_box(at + Vector3(side * 1.15, 1.1, 0.0), Vector3(0.14, 2.2, 0.14), WOOD, false)
+		_box(at + Vector3.UP * 1.95, Vector3(2.5, 0.16, 0.16), WOOD, false)
+		_box(at + Vector3.UP * 1.4, Vector3(0.03, 1.1, 0.03), StylePalette.STRAW, false)
 
 
 # --- D. Los Talleres ------------------------------------------------------------------------

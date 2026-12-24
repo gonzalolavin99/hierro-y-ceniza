@@ -68,7 +68,11 @@ const SCARE_SPEED: float = 3.0  # fracción de encogido por segundo (≈0,3 s en
 @export var scarf: Color = Color.TRANSPARENT
 ## Escala de lo que se ve (la colisión no cambia).
 @export var size: float = 1.0
-## Objeto que lleva: &"broom", &"drawing" o vacío.
+## Marca de la historia que cambia lo que dice (evento "<evento>_after"). La de la aldea del Paso es la de Varga.
+@export var after: StringName = VargaArena.DEFEATED_FLAG
+## Se aparta de Kael siempre, sea cual sea la promesa del prólogo (la gente de la Ciudad del Río).
+@export var shy: bool = false
+## Objeto que lleva: &"broom", &"drawing", &"bucket" o vacío.
 @export var prop: StringName = &""
 ## Gesto cotidiano: &"sit", &"gaze" o vacío.
 @export var gesture: StringName = &""
@@ -115,7 +119,7 @@ func _ready() -> void:
 func current_event() -> StringName:
 	if event == &"":
 		return &""
-	if Story.heard(VargaArena.DEFEATED_FLAG):
+	if Story.heard(after):
 		return StringName("%s_after" % event)
 	return event
 
@@ -270,7 +274,7 @@ func set_solid(solid: bool) -> void:
 
 ## Hacia dónde apartarse ahora. Entre DODGE_RANGE y RETURN_RANGE se queda donde iba (sin temblar en el borde).
 func _dodge_target() -> Vector3:
-	if not wants_dodge() or _player == null or not is_instance_valid(_player) or _player.is_dead():
+	if not (shy or wants_dodge()) or _player == null or not is_instance_valid(_player) or _player.is_dead():
 		return Vector3.ZERO
 	var d: Vector3 = _player.global_position - global_position
 	var flat := Vector2(d.x, d.z)
@@ -426,6 +430,8 @@ func _build() -> void:
 		var paper := BoxMesh.new()
 		paper.size = Vector3(0.24, 0.17, 0.01)
 		_paper = _box(self, paper, StylePalette.ASH, PAPER_UP * size)
+	elif prop == &"bucket":
+		_build_bucket()
 	# Colisión (capa 1, mundo): no gira con la cabeza.
 	_wall = StaticBody3D.new()
 	var shape := CollisionShape3D.new()
@@ -436,3 +442,28 @@ func _build() -> void:
 	shape.position.y = BODY_HEIGHT * 0.5
 	_wall.add_child(shape)
 	add_child(_wall)
+
+
+## El cubo del agua, colgando de las manos.
+func _build_bucket() -> void:
+	var at := Vector3(0.0, 0.74, 0.34) * size
+	var pail := CylinderMesh.new()
+	pail.top_radius = 0.15
+	pail.bottom_radius = 0.115
+	pail.height = 0.26
+	pail.radial_segments = 10
+	pail.rings = 1
+	_box(self, pail, StylePalette.WOOD, at)
+	var hoop := TorusMesh.new()
+	hoop.inner_radius = 0.135
+	hoop.outer_radius = 0.155
+	hoop.rings = 12
+	hoop.ring_segments = 4
+	_box(self, hoop, StylePalette.SLATE_DARK, at + Vector3.UP * 0.07)
+	for side: float in [-1.0, 1.0]:
+		var rope := CylinderMesh.new()
+		rope.top_radius = 0.01
+		rope.bottom_radius = 0.01
+		rope.height = 0.27
+		rope.radial_segments = 5
+		_box(self, rope, StylePalette.STRAW, at + Vector3(side * 0.07, 0.24, 0.0)).rotation.z = side * 0.55

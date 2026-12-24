@@ -149,6 +149,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.28 Acto III, paso 4: las compuertas. Cada canal tiene dos ruedas de su color; lleno, la corriente devuelve a Kael a su orilla sin daño y se lleva a los enemigos; se guarda.
 - A.29 Acto III, paso 5: el ballestero. Escudo de pie que se tira de una patada (o se lo lleva el agua), virote pesado que casi rompe la guardia y una recarga larga, que es su momento débil.
 - A.30 Acto III, paso 6: el zapador. Maza a dos manos con posturas propias; si falla, levanta una onda que se salta y la maza queda clavada 1,7 s.
+- A.31 Acto III, paso 7: la Plaza de los Pozos. Cola con cubos ante el único pozo abierto; se apartan de Kael, hablan tres, y tras Orme la cola se deshace al descansar.
 
 ### Hitos cerrados, en detalle
 
