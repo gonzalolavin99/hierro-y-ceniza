@@ -99,6 +99,19 @@ visto a alguno envenenar un pozo?"**
 - **"No. No lo he visto."** → Dov calla un momento. Queda apuntado (final bueno, 1 de 6). No se avisa.
 - **"Cumplimos órdenes."** 🔶 → Dov asiente y no insiste.
 
+- **Después de Ilse**: a quien se le dijo la verdad, Dov le dice que baja a ver qué llevan los carros; a quien contestó
+  con las órdenes, se las recuerda.
+
+### Lo que se cuenta alrededor (añadido el 2026-12-24, textos 🔶)
+
+- **Cartas del Regente**, clavadas en un poste junto a la fogata: la primera en el Puerto (tras Varga), cálida; la
+  segunda en Alto Refugio (tras Ilse), más corta y más fría. Frank se agarra a Kael al ver el sello.
+- **La promesa del prólogo**: en la rampa del Colladito, el anciano recuerda qué le dijo Kael al Regente.
+- **Escondites**: la Tablilla del Mirador (Ilse hacía esperar diez noches a todo el que subía) y la Cuenta de Alto
+  Refugio (en el pueblo no ha muerto nadie). El del Colladito solo da experiencia.
+- **La cuarta puerta** es la de la madre del muchacho: pregunta por él, da las gracias o lo espera para cenar.
+- **Los carros del Regente** ocupan la calle del pueblo cuando Ilse ya no está.
+
 ## 7. Textos nuevos 🔶
 
 Están todos en `game/scripts/systems/voice_lines.gd` y, para leerlos cómodamente, en [10_GUION_VOCES](10_GUION_VOCES.md)
@@ -132,5 +145,5 @@ subtítulos: las voces se generan con Kokoro en el PC del jugador.
 - Si Kael sale de la Atalaya, el duelo termina e Ilse se cura entera.
 - La pregunta de Dov no se puede saltar; lo de antes y lo de después, sí.
 
-**No entra ahora:** el arte (pueblo, nieve, ropa, pelo), animaciones propias de Ilse, voces grabadas, cartas del
-Regente por mensajero, misiones, los actos III y IV.
+**No entra ahora:** el arte (pueblo, nieve, ropa, pelo), animaciones propias de Ilse, voces grabadas,
+misiones, los actos III y IV.
