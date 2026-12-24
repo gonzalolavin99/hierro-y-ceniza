@@ -65,6 +65,7 @@ var _lamp_mesh: SphereMesh
 
 
 func _ready() -> void:
+	Footsteps.refine = _ground_at
 	Squad.sleep_distance = Squad.SLEEP_DISTANCE  # Los enemigos lejanos duermen (rendimiento).
 	world = StaticBody3D.new()
 	world.name = "World"
@@ -498,6 +499,7 @@ func _mat(color: Color) -> StandardMaterial3D:
 
 
 func _exit_tree() -> void:
+	Footsteps.refine = Callable()
 	Squad.sleep_distance = 0.0
 	Squad.update_sleep()
 
@@ -522,6 +524,12 @@ static func _surface_of(color: Color) -> StringName:
 	if color == WOOD:
 		return &"wood"
 	return &"earth" if color in [DIRT, PATH, FOREST] else &"stone"
+
+
+## El suelo del bosque es hierba menos en el sendero.
+func _ground_at(at: Vector3) -> StringName:
+	var forest: bool = at.x > -41.0 and at.x < 30.0 and at.z > -51.0 and at.z < 19.0
+	return &"grass" if forest and _distance_to_path(at) > 1.4 else &"earth"
 
 
 ## Farolillo en un poste: marca el camino principal.

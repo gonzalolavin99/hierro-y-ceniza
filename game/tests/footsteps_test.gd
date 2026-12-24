@@ -28,6 +28,10 @@ func _ready() -> void:
 	_player.crouching = false
 	await _place(Vector3(25.0, 1.9, 37.0))
 	_check("La rampa del arquero suena a madera", _steps.surface_under() == &"wood")
+	await _place(Vector3(-15.0, 0.1, -14.0))
+	_check("El bosque, a hierba", _steps.surface_under() == &"grass")
+	await _place(Vector3(5.0, 0.1, -18.0))
+	_check("…y su sendero, a tierra", _steps.surface_under() == &"earth")
 	await _place(Vector3(0.0, 4.1, -90.0))
 	_check("La fortaleza suena a piedra", _steps.surface_under() == &"stone")
 	await _place(IronPassLayout.ARENA_AT + Vector3(0, 0.1, 0))
