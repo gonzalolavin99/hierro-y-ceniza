@@ -21,6 +21,8 @@ const WELL_CENTER := Vector3(-17.0, 0.0, 30.0)
 const BODY_HEIGHT: float = 1.9
 
 const STORY_SURRENDERED: StringName = StoryMarks.DESERTER_SURRENDERED
+const SILENCE: float = 12.0
+## Segundos de silencio cuando Kael lo perdona.
 const STORY_SPARED: StringName = StoryMarks.DESERTER_SPARED
 const STORY_KILLED: StringName = StoryMarks.DESERTER_KILLED
 
@@ -202,7 +204,17 @@ func _process(_delta: float) -> void:
 	# Perdonado: Kael se fue sin golpearlo. No se mueve hasta el próximo reinicio del mundo.
 	if not Story.heard(STORY_SPARED) and not Story.heard(STORY_KILLED) and flat > SPARE_RANGE:
 		Story.mark_heard(STORY_SPARED)
+		_hush()
 		SaveGame.save(_player)
+
+
+## Nadie celebra el perdón: el mundo se calla un momento, y Frank también.
+func _hush() -> void:
+	var ambience := get_tree().get_first_node_in_group("ambience") as Ambience
+	if ambience:
+		ambience.hold_silence(SILENCE)
+	if _player.frank and _player.frank.advisor:
+		_player.frank.advisor.keep_quiet(SILENCE)
 
 
 func _surrender(d: Vector3) -> void:
