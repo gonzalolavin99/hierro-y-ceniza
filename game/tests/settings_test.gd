@@ -99,6 +99,24 @@ func _run() -> void:
 	InputSetup.last_rumble = Vector3.ZERO
 	CombatFX.shake(0.5)
 	_check("Lo que tiembla en pantalla vibra en el mando", InputSetup.last_rumble.y > 0.4 and InputSetup.last_rumble.z < 0.5)
+	# El temblor de la cámara se quita aparte.
+	var rig := get_tree().root.find_children("*", "CameraRig", true, false)[0] as CameraRig
+	Settings.set_value(&"shake", 0)
+	CombatFX.shake(0.8)
+	rig._apply_shake(0.0)
+	_check("Sin temblor, la cámara no se mueve", is_zero_approx(rig.camera.h_offset) and is_zero_approx(rig.camera.v_offset))
+	Settings.set_value(&"shake", 2)
+	rig._apply_shake(0.0)
+	_check("…y con temblor, sí", absf(rig.camera.h_offset) + absf(rig.camera.v_offset) > 0.001)
+	# Fondo de los subtítulos, del ancho de la frase.
+	var hud := get_tree().get_first_node_in_group("hud")
+	Settings.set_value(&"subtitle_box", 1)
+	hud._on_subtitle("Corto.", "Kael", 1.0)
+	var label: Label = hud._subtitle_label
+	_check("Los subtítulos pueden llevar fondo, ajustado a la frase (%.0f de ancho)" % label.size.x, label.has_theme_stylebox_override("normal") and label.size.x < 400.0)
+	Settings.set_value(&"subtitle_box", 0)
+	hud._on_subtitle("Corto.", "Kael", 1.0)
+	_check("…o no llevarlo", not label.has_theme_stylebox_override("normal") and is_equal_approx(label.size.x, 1400.0))
 	Settings.set_value(&"vibration", 0)
 	InputSetup.last_rumble = Vector3.ZERO
 	CombatFX.shake(0.5)

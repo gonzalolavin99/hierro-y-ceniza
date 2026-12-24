@@ -169,7 +169,7 @@ func _follow_lock_target(delta: float) -> void:
 
 func _apply_shake(delta: float) -> void:
 	_shake = maxf(_shake - delta * 2.5, 0.0)
-	var amount: float = _shake * _shake * 0.25
+	var amount: float = _shake * _shake * 0.25 * Settings.shake_scale()
 	var t: float = Time.get_ticks_msec() * 0.05
 	camera.h_offset = sin(t * 1.7) * amount
 	camera.v_offset = cos(t * 2.3) * amount

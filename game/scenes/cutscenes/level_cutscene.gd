@@ -167,7 +167,7 @@ func _on_subtitle(text: String, speaker_name: String, seconds: float) -> void:
 	if _done:
 		return
 	_subtitle.text = "%s:  %s" % [speaker_name, text]
-	_subtitle.add_theme_font_size_override("font_size", Settings.subtitle_size(28))
+	Settings.style_subtitle(_subtitle, 28)
 	_subtitle.modulate.a = 1.0
 	if _sub_tween:
 		_sub_tween.kill()

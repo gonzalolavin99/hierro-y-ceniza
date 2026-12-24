@@ -93,6 +93,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
   - 7 (rendimiento) los muros, casas y riscos tapan: lo que queda detrás no se dibuja (`Occluders`): hecho.
   - 7 (rendimiento) la ropa y la utilería pequeña no se dibujan de lejos (`FarDetail`) y la sombra del sol usa 2 tramos: hecho.
   - 7 el aviso rojo, comprobado con la luz de las 4 zonas; el destello de la espada ya no se ve rosa (`StylePalette.DANGER`): hecho; falta el OK del jugador.
+  - Opciones nuevas: temblor de la cámara (No / Suave / Normal) y fondo de los subtítulos: hecho; falta el OK del jugador.
   - 7d siluetas provisionales: yelmo, casco cónico, capucha y aljaba, pañuelo, capa de Varga y collar con la llave de
     Bram (`Outfit`): hecho; falta verlas sobre el maniquí de Mixamo (hechas con uno provisional).
 

@@ -471,7 +471,7 @@ func _on_subtitle(text: String, speaker_name: String, seconds: float) -> void:
 	if _done:
 		return
 	_subtitle.text = "%s:  %s" % [speaker_name, text]
-	_subtitle.add_theme_font_size_override("font_size", Settings.subtitle_size(30))
+	Settings.style_subtitle(_subtitle, 30)
 	_subtitle.modulate.a = 1.0
 	# Un solo desvanecido a la vez: si no, el de la frase anterior borraba la nueva a medias.
 	if _sub_tween:
