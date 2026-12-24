@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.95
+active = 0.05
+after = 0.5
+anim = &"bow_draw"
+from = 0.0
+impact = 1.0
+arrows = 1
+
+[resource]
+script = ExtResource("1")
+notes = "Tiro sencillo de Ilse: saca, tensa y suelta. Se desvía, se bloquea o se esquiva de lado."
+swings = Array[ExtResource("2")]([SubResource("swing_1")])

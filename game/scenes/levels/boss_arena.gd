@@ -107,11 +107,12 @@ func _win(flag: StringName, key_item: StringName, art: StringName, after: String
 
 ## Da el objeto y la técnica (si aún no los tiene) y lo anuncia en pantalla.
 func _reward(player: Player, key_item: StringName, art: StringName, delay: float) -> void:
-	if player == null or (key_item in player.key_items and art in player.arts.unlocked):
+	if player == null or (key_item in player.key_items and (art == &"" or art in player.arts.unlocked)):
 		return
 	if not key_item in player.key_items:
 		player.key_items.append(key_item)
-	player.arts.unlock(art)
+	if art != &"":  # Ilse no enseña nada: deja una prueba.
+		player.arts.unlock(art)
 	RewardNotice.show_reward(self, key_item, art, delay)
 
 

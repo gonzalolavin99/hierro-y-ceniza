@@ -15,6 +15,8 @@ var velocity: Vector3
 ## Daño y postura que hace (los cuchillos de Varga usan otros valores).
 var damage: float = DAMAGE
 var posture_damage: float = POSTURE
+## Tiro rasante de Ilse: barrido (no se bloquea; se salta).
+var kind: HitData.Kind = HitData.Kind.NORMAL
 var _age: float = 0.0
 
 
@@ -76,6 +78,7 @@ func _physics_process(delta: float) -> void:
 	if hurtbox and is_instance_valid(shooter) and hurtbox.target != shooter:
 		var data := HitData.create(shooter, damage, posture_damage, 0.0)
 		data.ranged = true
+		data.kind = kind
 		var result: int = hurtbox.receive(data)
 		if result == HitData.Result.IGNORED:
 			global_position = to  # Lo esquivó (invulnerable): la flecha sigue de largo.

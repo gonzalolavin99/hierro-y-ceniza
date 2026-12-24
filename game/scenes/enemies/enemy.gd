@@ -939,6 +939,11 @@ func too_close() -> bool:
 	return keep_away_range > 0.0 and distance_to_target() < keep_away_range
 
 
+## Hacia dónde retrocede quien pelea de lejos (Ilse evita arrinconarse).
+func retreat_direction() -> Vector3:
+	return -direction_to_target()
+
+
 ## ¿Hay línea de tiro limpia hasta el jugador? (para disparar)
 func has_clear_shot() -> bool:
 	return _can_see_target()
@@ -954,8 +959,10 @@ func _watch_player_heal() -> void:
 	var healing: bool = target.state_machine.current.name == &"Heal"
 	if healing and not _saw_player_heal and _can_punish_heal():
 		Squad.take_turn(self)
-		if ranged:
+		if ranged and ranged_patterns.is_empty():
 			state_machine.transition_to(&"Shoot")
+		elif ranged:
+			state_machine.transition_to(&"Attack", {"pattern": counter_pattern})
 		else:
 			var pattern: StringName = &"lunge" if distance_to_target() > 2.6 else &"quick"
 			state_machine.transition_to(&"Attack", {"pattern": pattern})

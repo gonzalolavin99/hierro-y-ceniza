@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.95
+active = 0.05
+after = 0.06
+anim = &"bow_draw"
+from = 0.0
+impact = 1.0
+arrows = 1
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("2")
+windup = 0.5
+active = 0.05
+after = 0.6
+anim = &"bow_draw"
+from = 0.45
+impact = 1.0
+arrows = 1
+
+[resource]
+script = ExtResource("1")
+notes = "Dos flechas seguidas; la segunda llega pronto. Dos desvíos."
+swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2")])

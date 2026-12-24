@@ -22,6 +22,10 @@ const STUCK_AT: float = 0.12
 ## Grillete: a qué distancia deja a Kael tras arrastrarlo.
 const PULL_STOP: float = 2.2
 
+## Flechas de un jefe: separación en abanico y altura de las rasantes.
+const ARROW_SPREAD: float = deg_to_rad(9.0)
+const LOW_ARROW: float = 0.35
+
 enum Phase { WINDUP, ACTIVE, AFTER }
 
 ## Embestida: desde qué fracción de la preparación se lanza, dónde se para y velocidad máxima.
@@ -286,6 +290,22 @@ func _throw_knives(count: int) -> void:
 	Sfx.play(&"swing", enemy.lock_point(), -1.0, 0.2)
 
 
+## Suelta las flechas de este tramo, al pecho de Kael o, si es un tiro rasante (peligroso), a los tobillos.
+func _shoot_arrows(swing: AttackSwing) -> void:
+	enemy.body.play_action(&"bow_shoot", 0.0, 1.0, 0.06)
+	Sfx.play(&"crossbow", enemy.lock_point(), -3.0)
+	if enemy.target == null:
+		return
+	var low: bool = swing.danger == HitData.Kind.SWEEP
+	var from: Vector3 = enemy.global_position + Vector3.UP * (LOW_ARROW if low else 1.45) + enemy.get_facing() * 0.6
+	var goal: Vector3 = enemy.target.global_position + Vector3.UP * (LOW_ARROW if low else 1.2)
+	for i in swing.arrows:
+		var angle: float = (i - (swing.arrows - 1) * 0.5) * ARROW_SPREAD
+		var arrow: Arrow = Arrow.spawn(enemy.get_parent(), from, from + (goal - from).rotated(Vector3.UP, angle), enemy)
+		arrow.kind = swing.danger
+		arrow.damage = (swing.damage if swing.damage >= 0.0 else Arrow.DAMAGE) * enemy.damage_scale
+
+
 ## Embestida: avanza lo justo para llegar a distancia de golpe en `time_left` segundos.
 func _lunge(time_left: float) -> void:
 	var dist: float = enemy.distance_to_target()
@@ -390,6 +410,9 @@ func _set_phase(phase: Phase) -> void:
 				return
 			if swing.throw > 0:
 				_throw_knives(swing.throw)
+				return
+			if swing.arrows > 0:
+				_shoot_arrows(swing)
 				return
 			var hit := HitData.create(enemy, _damage_of(swing), swing.posture if swing.posture >= 0.0 else POSTURE_DAMAGE, DEFLECT_POSTURE)
 			hit.kind = swing.danger

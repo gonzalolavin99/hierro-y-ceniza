@@ -35,6 +35,10 @@ func _ready() -> void:
 		for id in VargaArena.PHASE_2[key]:
 			if not AttackPattern.has(id):
 				missing.append("Varga, fase 2 → %s" % id)
+	for key in ["moveset", "danger_moveset", "ranged_patterns", "evade_counters"]:
+		for id in IlseArena.PHASE_2[key]:
+			if not AttackPattern.has(id):
+				missing.append("Ilse, fase 2 → %s" % id)
 	for id in BramYard.PHASE_2["moveset"]:
 		if not AttackPattern.has(id):
 			missing.append("Bram, fase 2 → %s" % id)

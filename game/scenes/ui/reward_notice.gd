@@ -12,6 +12,9 @@ var _text: String = ""
 static func show_reward(parent: Node, key_item: StringName, art: StringName, delay: float) -> RewardNotice:
 	var notice := RewardNotice.new()
 	parent.add_child(notice)
+	if art == &"":
+		notice._start(ItemLore.ITEMS[key_item]["name"], "%s para leerla en el inventario" % InputSetup.label(&"pause"), delay)
+		return notice
 	notice._start("%s\nNueva técnica: %s" % [ItemLore.ITEMS[key_item]["name"], PlayerArts.NAMES[art]],
 		"%s para cambiar de técnica · %s para usarla" % [InputSetup.label(&"art_next"), InputSetup.label(&"art")], delay)
 	return notice
