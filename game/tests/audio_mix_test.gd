@@ -62,6 +62,7 @@ func _ready() -> void:
 		_check("Un soldado da la alarma: silba", Sfx._pool.any(func(p: AudioStreamPlayer3D) -> bool: return p.playing and p.stream in Sfx._streams[&"whistle"]))
 		await _wait(0.8)
 		_check("…y en las casas se callan", ambience.murmurs.all(func(m: AudioStreamPlayer3D) -> bool: return m.volume_db <= Ambience.SILENT_DB + 0.1))
+		_check("En la aldea no se oye la fortaleza", ambience.fortress.volume_db <= Ambience.SILENT_DB + 0.1)
 		var windows: Array[Node] = get_tree().get_nodes_in_group("lit_windows")
 		_check("…y apagan las velas de las ventanas (%d)" % windows.size(), windows.size() == 6 and windows.all(func(w: Node) -> bool: return (w as LitWindow).level <= 0.0))
 		ambience._hush_left = 0.0
@@ -85,6 +86,10 @@ func _ready() -> void:
 		await _wait(2.5)
 		_check("Un enemigo te descubre cerca: entra la capa de tensión (%.0f dB)" % ambience.tension.volume_db, ambience.in_danger() and ambience.tension.volume_db > -20.0)
 		_check("…en el mismo punto del compás que la exploración", absf(ambience.tension.get_playback_position() - ambience.explore.get_playback_position()) < 0.15)
+		player.set_spawn(Vector3(0.0, 4.1, -90.0), 0.0)
+		player.respawn()
+		await _wait(2.0)
+		_check("Arriba se oye la fortaleza, en bucle y en el canal Ambiente (%.0f dB)" % ambience.fortress.volume_db, ambience.fortress.playing and ambience.fortress.volume_db > -20.0 and ambience.fortress.bus == AudioMix.AMBIENT)
 		var before: int = ambience.birds_sung
 		arena.start_fight()
 		ambience._bird_left = 0.0
@@ -92,6 +97,7 @@ func _ready() -> void:
 		_check("En el duelo con un jefe no cantan pájaros", ambience.birds_sung == before)
 		await _wait(2.0)
 		_check("…y calla la música de exploración (la pone el jefe)", ambience.explore.volume_db < -40.0)
+		_check("…y la fortaleza", ambience.fortress.volume_db < -40.0)
 	Voice.always_speak = false
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
 	get_tree().quit(_failures)
