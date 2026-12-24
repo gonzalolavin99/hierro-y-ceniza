@@ -2,7 +2,7 @@ class_name Frank
 extends Node3D
 ## Frank, el tití con rulos (guion §12, D22): el compañero de Kael. No habla, chilla; los subtítulos dicen
 ## lo que Kael entiende. Es un animal de verdad: no es un enemigo ni tiene nada sobrenatural.
-## Todo él se construye en código con piezas sencillas y se anima por código (respira, mueve la cola,
+## Todo él se construye en código (FrankFur: pelaje por capas y rulos) y se anima por código (respira, mueve la cola,
 ## parpadea, mira, gesticula). Lo crea el jugador (Player._ready) y empieza oculto: hasta que Kael lo
 ## encuentra en la red (FrankSnare) no aparece. Después va siempre en el hombro izquierdo de Kael.
 ## Su estado se guarda en Story: STORY_MET (ya va con Kael) y STORY_FREED (Kael lo soltó; si pasó de
@@ -457,126 +457,144 @@ static func _basis_facing(direction: Vector3) -> Basis:
 # --- Construcción (piezas simples) --------------------------------------------------------------
 
 func _build() -> void:
-	var fur: StandardMaterial3D = _material(FUR)
-	var fur_dark: StandardMaterial3D = _material(FUR_DARK)
 	var hands: StandardMaterial3D = _material(HANDS)
-	var eye_mat: StandardMaterial3D = _material(Color(0.04, 0.03, 0.03))
-	eye_mat.roughness = 0.15
-	eye_mat.metallic_specular = 0.9
+	var pupil: StandardMaterial3D = _material(Color(0.03, 0.02, 0.02))
+	pupil.roughness = 0.12
+	pupil.metallic_specular = 0.9
+	var iris: StandardMaterial3D = _material(Color(0.42, 0.22, 0.07))
+	iris.roughness = 0.2
 	var glint := StandardMaterial3D.new()
 	glint.albedo_color = Color.WHITE
 	glint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_rig = Node3D.new()
 	_rig.name = "Rig"
 	add_child(_rig)
-	# Cuerpo (un huevo sentado) y la barriga clara.
-	_rig.add_child(_blob([[Vector3(0.0, 0.095, 0.01), Vector3(0.07, 0.095, 0.065), FUR], [Vector3(0.0, 0.09, -0.03), Vector3(0.05, 0.07, 0.04), FACE]]))
-	# Patas dobladas (sentado) con los pies oscuros.
-	for side in [-1.0, 1.0]:
+	# Cuerpo sentado: cadera, barriga clara, pecho, lomo y hombros, todo fundido.
+	_part(_rig, FrankFur.melt("body", [
+		[Vector3(0.0, 0.055, 0.015), Vector3(0.062, 0.05, 0.06), FUR, 0.013], [Vector3(0.0, 0.115, 0.008), Vector3(0.045, 0.065, 0.044), FUR, 0.014],
+		[Vector3(0.0, 0.1, 0.034), Vector3(0.042, 0.075, 0.034), FUR_DARK, 0.015], [Vector3(0.0, 0.088, -0.028), Vector3(0.036, 0.05, 0.03), FACE, 0.009],
+		[Vector3(0.036, 0.158, -0.004), Vector3(0.026, 0.022, 0.024), FUR, 0.013], [Vector3(-0.036, 0.158, -0.004), Vector3(0.026, 0.022, 0.024), FUR, 0.013],
+		[Vector3(0.0, 0.178, -0.006), Vector3(0.032, 0.026, 0.03), FUR, 0.015]], Vector3(0.0, 0.1, 0.0)))
+	# Patas dobladas (sentado): muslo, pantorrilla y pie largo con sus dedos.
+	for side: float in [-1.0, 1.0]:
 		var hip := Node3D.new()
 		hip.position = Vector3(0.04 * side, 0.05, -0.01)
 		_rig.add_child(hip)
-		var foot: Array = [[Vector3(0.0, -0.035, 0.0), Vector3(0.026, 0.045, 0.026), FUR], [Vector3(0.0, -0.075, -0.008), Vector3(0.019, 0.012, 0.024), HANDS]]
-		for toe in 3:
-			foot.append([Vector3(0.012 * (toe - 1), -0.077, -0.033), Vector3(0.0055, 0.006, 0.012), HANDS])
-		hip.add_child(_blob(foot))
+		_part(hip, FrankFur.melt("leg%d" % side, [
+			[Vector3(0.004 * side, -0.018, 0.004), Vector3(0.026, 0.04, 0.028), FUR, 0.011], [Vector3(0.003 * side, -0.05, 0.0), Vector3(0.015, 0.026, 0.016), FUR, 0.007],
+			[Vector3(0.0, -0.074, -0.01), Vector3(0.0125, 0.0085, 0.024), HANDS, 0.0]], Vector3(0.003 * side, -0.035, 0.0), 14, 14, 0.008))
+		_part(hip, _fingers(4, Vector3(0.0, -0.077, -0.03), Vector3(0.0, -0.1, -1.0), 0.0056, 0.0036, 0.017))
 		_legs.append(hip)
 	# Brazos: pivote en el hombro, el brazo cuelga hacia -Y.
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		var shoulder := Node3D.new()
-		shoulder.position = Vector3(0.055 * side, 0.16, -0.01)
+		shoulder.position = Vector3(0.05 * side, 0.16, -0.01)
 		_rig.add_child(shoulder)
-		var arm: Array = [[Vector3(0.0, -0.045, 0.0), Vector3(0.017, 0.05, 0.017), FUR], [Vector3(0.0, -0.094, 0.0), Vector3(0.013, 0.012, 0.011), HANDS]]
-		for finger in 3:
-			arm.append([Vector3(0.0085 * (finger - 1), -0.108, 0.0), Vector3(0.0042, 0.011, 0.0045), HANDS])
-		shoulder.add_child(_blob(arm))
+		_part(shoulder, FrankFur.melt("arm%d" % side, [
+			[Vector3(0.0, -0.018, 0.0), Vector3(0.017, 0.03, 0.017), FUR, 0.012], [Vector3(0.002 * side, -0.056, 0.002), Vector3(0.0125, 0.033, 0.013), FUR, 0.01],
+			[Vector3(0.0, -0.094, 0.0), Vector3(0.0105, 0.012, 0.0075), HANDS, 0.0]], Vector3(0.0, -0.05, 0.0), 14, 14, 0.008))
+		_part(shoulder, _fingers(4, Vector3(0.0, -0.103, 0.0), Vector3(0.0, -1.0, -0.12), 0.0048, 0.0031, 0.016))
+		_part(shoulder, _fingers(1, Vector3(-0.009 * side, -0.093, -0.003), Vector3(-0.7 * side, -0.7, -0.3), 0.0, 0.0031, 0.011))
 		_arms.append(shoulder)
-	# Cabeza: redonda, cara clara, ojos grandes con brillo, orejitas y los rulos.
+	# Cabeza: cráneo, mofletes peludos, antifaz claro, hocico corto y mechones claros en las orejas, como los titíes.
 	_head = Node3D.new()
 	_head.name = "Head"
 	_head.position = Vector3(0.0, 0.215, -0.005)
 	_rig.add_child(_head)
-	var skull: Array = [[Vector3.ZERO, Vector3(0.062, 0.058, 0.06), FUR], [Vector3(0.0, -0.012, -0.04), Vector3(0.045, 0.04, 0.03), FACE],
-		[Vector3(0.0, -0.026, -0.064), Vector3(0.024, 0.018, 0.016), FACE], [Vector3(0.0, -0.018, -0.079), Vector3(0.008, 0.005, 0.004), HANDS]]
-	for side in [-1.0, 1.0]:  # Orejas, con su parte clara, y los mofletes peludos.
-		skull.append([Vector3(0.061 * side, 0.004, 0.005), Vector3(0.012, 0.02, 0.014), FUR_DARK])
-		skull.append([Vector3(0.065 * side, 0.003, -0.003), Vector3(0.0085, 0.013, 0.009), FACE.darkened(0.2)])
-		skull.append([Vector3(0.045 * side, -0.026, -0.022), Vector3(0.014, 0.021, 0.02), FUR])
-	_head.add_child(_blob(skull))
-	_mouth = _ball(Vector3(0.0, -0.036, -0.075), MOUTH_SIZE, hands)
+	_part(_head, FrankFur.melt("head", [
+		[Vector3(0.0, 0.006, 0.008), Vector3(0.055, 0.051, 0.052), FUR, 0.013],
+		[Vector3(0.04, -0.022, -0.012), Vector3(0.02, 0.024, 0.024), FUR, 0.016], [Vector3(-0.04, -0.022, -0.012), Vector3(0.02, 0.024, 0.024), FUR, 0.016],
+		[Vector3(0.0, 0.03, -0.034), Vector3(0.036, 0.013, 0.017), FUR_DARK, 0.008],
+		[Vector3(0.021, 0.0, -0.041), Vector3(0.022, 0.023, 0.018), FACE, 0.0025], [Vector3(-0.021, 0.0, -0.041), Vector3(0.022, 0.023, 0.018), FACE, 0.0025],
+		[Vector3(0.0, -0.024, -0.052), Vector3(0.0215, 0.0155, 0.021), FACE, 0.0], [Vector3(0.0, -0.008, -0.058), Vector3(0.0085, 0.013, 0.011), FACE.darkened(0.08), 0.0],
+		[Vector3(0.0, -0.038, -0.038), Vector3(0.022, 0.01, 0.018), FACE, 0.005]], Vector3(0.0, 0.0, -0.005), 26, 32, 0.009))
+	for side: float in [-1.0, 1.0]:
+		_part(_head, FrankFur.melt("ear%d" % side, [
+			[Vector3(0.058 * side, 0.006, 0.006), Vector3(0.007, 0.02, 0.015), FACE.darkened(0.3), 0.003]], Vector3(0.058 * side, 0.006, 0.006), 8, 10))
+		_part(_head, FrankFur.melt("tuft%d" % side, [
+			[Vector3(0.062 * side, 0.014, 0.014), Vector3(0.008, 0.016, 0.012), FACE, 0.024]], Vector3(0.062 * side, 0.014, 0.014), 8, 10))
+		_head.add_child(_ball(Vector3(0.0042 * side, -0.0165, -0.0715), Vector3(0.0024, 0.0018, 0.0016), hands))  # Narinas.
+	_head.add_child(_ball(Vector3(0.0, -0.0125, -0.0682), Vector3(0.0072, 0.0045, 0.0042), _material(Color(0.5, 0.33, 0.27))))
+	_mouth = _ball(Vector3(0.0, -0.0315, -0.0695), MOUTH_SIZE, hands)
 	_head.add_child(_mouth)
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		var eye := Node3D.new()
-		eye.position = Vector3(0.023 * side, 0.004, -0.058)
+		eye.position = Vector3(0.0215 * side, 0.003, -0.0535)
 		_head.add_child(eye)
-		eye.add_child(_ball(Vector3.ZERO, Vector3(0.0155, 0.0165, 0.012), eye_mat))
-		eye.add_child(_ball(Vector3(0.005 * side, 0.006, -0.009), Vector3(0.0045, 0.0045, 0.003), glint))
+		eye.add_child(_ball(Vector3.ZERO, Vector3(0.0135, 0.0142, 0.0085), iris))
+		eye.add_child(_ball(Vector3(0.004 * side, 0.0052, -0.0085), Vector3(0.0034, 0.0034, 0.002), glint))
+		eye.add_child(_ball(Vector3(0.0, 0.0, -0.0028), Vector3(0.0088, 0.0098, 0.0067), pupil))
 		_eyes.append(eye)
 		var brow := Node3D.new()
-		brow.position = Vector3(0.022 * side, 0.026, -0.064)
+		brow.position = Vector3(0.022 * side, 0.026, -0.058)
 		_head.add_child(brow)
-		brow.add_child(_ball(Vector3.ZERO, Vector3(0.012, 0.0032, 0.004), fur_dark))
+		brow.add_child(_ball(Vector3.ZERO, Vector3(0.0125, 0.0034, 0.0045), _material(FUR_DARK)))
 		_brows.append(brow)
 	_build_curls()
-	# Cola: cadena de articulaciones que nace detrás, abajo.
-	var parent: Node3D = _rig
+	# Cola: larga, peluda y a anillos (como la de los titíes); una cadena de articulaciones que nace detrás, abajo.
 	var base := Node3D.new()
 	base.position = Vector3(0.0, 0.04, 0.06)
 	base.rotation.x = -1.0  # Hacia atrás y abajo.
 	_rig.add_child(base)
-	parent = base
+	var parent: Node3D = base
 	for i in TAIL_SEGMENTS:
 		var joint := Node3D.new()
 		if i > 0:
 			joint.position = Vector3(0.0, -TAIL_SEGMENT_LENGTH, 0.0)
 		parent.add_child(joint)
-		var radius: float = lerpf(0.013, 0.008, float(i) / TAIL_SEGMENTS)
-		joint.add_child(_ball(Vector3(0.0, -TAIL_SEGMENT_LENGTH * 0.5, 0.0),
-			Vector3(radius, TAIL_SEGMENT_LENGTH * 0.62, radius), fur_dark if i >= TAIL_SEGMENTS - 3 else fur))
+		var dark: bool = i % 2 == 1 or i == TAIL_SEGMENTS - 1
+		var tone: Color = FUR_DARK if dark else FUR.lightened(0.12)
+		var thick: float = lerpf(0.0085, 0.0055, float(i) / TAIL_SEGMENTS)
+		var last: bool = i == TAIL_SEGMENTS - 1
+		_part(joint, FrankFur.tube("tail%d" % i, [Vector3(0, 0.006, 0), Vector3(0, -TAIL_SEGMENT_LENGTH * 0.5, 0), Vector3(0, -TAIL_SEGMENT_LENGTH - (0.0 if last else 0.004), 0)],
+			[thick, thick, 0.001 if last else thick * 0.97], [tone, tone, tone], 0.011))
 		_tail.append(joint)
 		parent = joint
 
 
-## Rulos: anillitos (toros) sobre la coronilla, la nuca y los lados; ninguno en la cara.
+func _part(parent: Node3D, mesh: Mesh) -> void:
+	var part := MeshInstance3D.new()
+	part.mesh = mesh
+	parent.add_child(part)
+
+
+## Dedos en fila: `count` desde `at`, hacia `way`, separados `gap`.
+func _fingers(count: int, at: Vector3, way: Vector3, gap: float, thick: float, long: float) -> ArrayMesh:
+	var capsule := CapsuleMesh.new()
+	capsule.radius = thick
+	capsule.height = long
+	capsule.radial_segments = 6
+	capsule.rings = 2
+	var up: Vector3 = -way.normalized()
+	var turn := Basis(Quaternion(Vector3.UP, up))
+	var parts: Array = []
+	for i in count:
+		var x: float = (i - (count - 1) * 0.5) * gap
+		parts.append([capsule, Transform3D(turn, at + Vector3(x, 0.0, 0.0) + way.normalized() * long * (0.3 - absf(x) * 14.0)), HANDS, Surface.Kind.SKIN])
+	return BlockBatch.merge(parts)
+
+
+## Rulos: tirabuzones sobre la coronilla, la nuca y los lados, repartidos por igual; ninguno tapa la cara.
 func _build_curls() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	var torus := TorusMesh.new()
-	torus.inner_radius = 0.006
-	torus.outer_radius = 0.016
-	torus.rings = 10
-	torus.ring_segments = 6
-	var curls: Array = []
-	var placed: int = 0
-	while placed < 22:
-		var dir := Vector3(rng.randf_range(-1, 1), rng.randf_range(0.1, 1), rng.randf_range(-0.55, 1)).normalized()
-		if dir.z < -0.3 and dir.y < 0.6:
-			continue  # Deja la cara despejada.
-		var at := Vector3(dir.x * 0.06, dir.y * 0.056 + 0.006, dir.z * 0.058)
-		var up: Vector3 = dir.cross(Vector3(rng.randf(), rng.randf(), rng.randf()).normalized()).normalized()
-		var turn: Basis = Basis(up, dir, up.cross(dir)).orthonormalized().scaled(Vector3.ONE * rng.randf_range(0.8, 1.15))
-		curls.append([torus, Transform3D(turn, at), CURLS.darkened(rng.randf_range(0.0, 0.16))])
-		placed += 1
+	var spots: Array = []
+	const TRIES: int = 190
+	for i in TRIES:
+		var y: float = 1.0 - 2.0 * (i + 0.5) / TRIES
+		var angle: float = i * 2.399963 + rng.randf_range(-0.15, 0.15)
+		var flat: float = sqrt(1.0 - y * y)
+		var dir := Vector3(cos(angle) * flat, y, sin(angle) * flat)
+		if y < -0.12 or (dir.z < -0.25 and dir.y < 0.6) or (absf(dir.x) > 0.8 and dir.y < 0.4 and dir.z < 0.45):
+			continue  # Deja despejadas la cara y las orejas.
+		var at := Vector3(dir.x * 0.055, dir.y * 0.052 + 0.006, dir.z * 0.053 + 0.008)
+		var way: Vector3 = (dir + Vector3(rng.randf_range(-0.35, 0.35), 0.25, rng.randf_range(-0.25, 0.35))).normalized()
+		spots.append([at, way, rng.randf_range(0.036, 0.05), CURLS.darkened(rng.randf_range(0.05, 0.4))])
 	var hair := MeshInstance3D.new()
 	hair.name = "Curls"
-	hair.mesh = BlockBatch.merge(curls)
+	hair.mesh = FrankFur.ringlets(spots)
 	hair.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_head.add_child(hair)
-
-
-## Varias bolas en una sola malla (se dibuja de una vez): cada una, [centro, radios, color].
-func _blob(balls: Array) -> MeshInstance3D:
-	var sphere := SphereMesh.new()
-	sphere.radius = 1.0
-	sphere.height = 2.0
-	sphere.radial_segments = 12
-	sphere.rings = 6
-	var parts: Array = []
-	for ball: Array in balls:
-		parts.append([sphere, Transform3D(Basis().scaled(ball[1]), ball[0]), ball[2]])
-	var body := MeshInstance3D.new()
-	body.mesh = BlockBatch.merge(parts)
-	return body
 
 
 func _ball(at: Vector3, radii: Vector3, material: Material) -> MeshInstance3D:
