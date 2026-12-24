@@ -562,6 +562,17 @@ func receive_blast(origin: Vector3, damage: float) -> void:
 		state_machine.transition_to(&"Hitstun", {"from": -away})
 
 
+## Pisó un cepo (Snare): algo de daño, que nunca lo mata, y se queda sujeto un momento.
+func receive_snare(damage: float) -> void:
+	health.take_damage(minf(damage, health.current - 1.0))
+	CombatFX.blood(global_position + Vector3.UP * 0.3)
+	CombatFX.hitstop(0.06)
+	CombatFX.shake(0.4)
+	InputSetup.rumble(0.8, 0.6, 0.2)
+	if state_machine.current.name != &"Stagger":
+		state_machine.transition_to(&"Snared")
+
+
 func _on_thrust_countered(to_attacker: Vector3) -> void:
 	var contact: Vector3 = global_position + to_attacker * 0.8 + Vector3.UP * 0.2
 	Sfx.play(&"counter", contact)
