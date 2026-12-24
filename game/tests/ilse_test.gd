@@ -61,6 +61,7 @@ func _run() -> void:
 	var ilse: Ilse = _arena.ilse
 	var bar: BossBar = _arena.find_children("*", "BossBar", true, false)[0]
 	_check("Ilse espera en su sitio, tranquila", ilse != null and not _arena.is_active() and not ilse.has_target() and ilse.deathblows_left == 2)
+	await _intro()
 	await _put(Vector3(0.0, 0.0, 12.0))
 	await _until(func() -> bool: return _arena.is_active(), 2.0)
 	_check("Al entrar en el rellano empieza el duelo, con su barra", _arena.is_active() and bar.is_showing() and ilse.has_target())
@@ -101,8 +102,9 @@ func _run() -> void:
 	await _until(func() -> bool: return _arena.is_active(), 2.0)
 	await _deathblow(ilse)
 	await _until(func() -> bool: return ilse.state_name() != &"Rally", 4.0)
-	await _deathblow(ilse)
+	await _listen(ilse)
 	await _wait(0.4)
+	_check("Muere igual, con otra frase", _spoken.has("ilse/death_heard") and not _spoken.has("ilse/death"))
 	_check("El segundo la vence", ilse.is_dead() and not _arena.is_active())
 	_check("Queda guardado", Story.heard(StoryMarks.BOSS_ILSE) and "boss_ilse" in SaveGame.read().get("story", {}).get("heard", []))
 	_check("Deja la bolsa de los mensajeros y ninguna técnica", &"messenger_bag" in _player.key_items and _arena.find_children("*", "RewardNotice", true, false).size() == 1)
@@ -111,6 +113,38 @@ func _run() -> void:
 	Camps.reset_world()
 	await _wait(0.3)
 	_check("Descansar no la devuelve", ilse.is_dead())
+
+
+## En la última postura rota, Kael no la remata.
+func _listen(ilse: Ilse) -> void:
+	ilse.posture.add(ilse.posture.max_posture + 10.0)
+	await _wait(0.1)
+	_player.state_machine.transition_to(&"Ground")
+	await _put(_arena.to_local(ilse.global_position) + Vector3(0.0, 0.0, 1.6))
+	await _wait(1.8)
+	_check("A los dos segundos aún no dice nada", not _arena.is_listening())
+	await _until(func() -> bool: return _arena.is_listening(), 2.0)
+	_check("A los tres, habla", _arena.is_listening() and _spoken.has("ilse/listen_1"))
+	_check("…y aún no cuenta como escuchada", not Story.heard(StoryMarks.ILSE_LISTENED))
+	await _until(func() -> bool: return _spoken.has("ilse/listen_3"), 16.0)
+	_check("Hasta la última frase: queda apuntado, y ella sigue de rodillas", Story.heard(StoryMarks.ILSE_LISTENED) and ilse.state_name() == &"Broken")
+	await _wait(1.0)
+	_check("Se la puede rematar", _player.try_deathblow())
+	await _wait(0.8)
+
+
+## La primera vez, la escena; saltarla deja todo listo para pelear.
+func _intro() -> void:
+	Story.reset()
+	await _put(Vector3(0.0, 0.0, 12.0))
+	await _until(func() -> bool: return _arena.intro != null, 2.0)
+	_check("La primera vez hablan antes", _arena.intro != null and _arena.ilse.state_name() == &"Scripted")
+	_arena.intro._finish()
+	await _wait(0.2)
+	_check("Al terminar (o saltarla) empieza el duelo", _arena.intro == null and _arena.is_active() and Story.heard(StoryMarks.SCENE_ILSE) and _player.state_machine.current.name != &"Scripted")
+	_arena.reset_arena()
+	await _put(Vector3(0.0, 0.0, 30.0))
+	await _wait(0.2)
 
 
 ## Rompe su postura y le da el golpe mortal, como lo haría Kael.

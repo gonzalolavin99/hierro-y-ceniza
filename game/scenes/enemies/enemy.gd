@@ -16,6 +16,8 @@ signal danger_warned(kind: int)
 @export var deathblows: int = 1
 ## Voz (personaje de VoiceLines): "soldier" para la tropa; los jefes tienen la suya.
 @export var voice: StringName = &"soldier"
+## Lo que dice al caer (evento de su voz).
+var death_line: StringName = &"death"
 ## Experiencia que da al morir.
 @export var xp_reward: int = 40
 @export var walk_speed: float = 3.0
