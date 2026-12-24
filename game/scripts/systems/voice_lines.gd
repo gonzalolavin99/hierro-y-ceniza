@@ -12,7 +12,7 @@ extends RefCounted
 ## Cualquier línea puede llevar `name` (opcional): el nombre propio que sale en su subtítulo, en vez del del personaje.
 
 ## Nombre que aparece en los subtítulos.
-const SPEAKER_NAMES: Dictionary = {&"kael": "Kael", &"soldier": "Soldado", &"narrator": "El anciano", &"regent": "El Regente", &"kael_scene": "Kael", &"varga": "Varga", &"bram": "Bram", &"frank": "Frank", &"lira": "Lira", &"villager": "Aldeano"}
+const SPEAKER_NAMES: Dictionary = {&"kael": "Kael", &"soldier": "Soldado", &"narrator": "El anciano", &"regent": "El Regente", &"kael_scene": "Kael", &"varga": "Varga", &"bram": "Bram", &"frank": "Frank", &"lira": "Lira", &"villager": "Aldeano", &"ilse": "Ilse", &"dov": "Dov", &"boy": "El muchacho"}
 ## Voces que no salen de un personaje del nivel (el narrador; el Regente en las escenas): suenan igual en
 ## todas partes (no posicionales) y mandan sobre las demás.
 const NARRATORS: Array[StringName] = [&"narrator", &"regent", &"kael_scene", &"lira"]
@@ -29,6 +29,8 @@ const EVENT_PRIORITY: Dictionary = {
 	&"hint_soldier": 3, &"hint_spear": 3, &"hint_archer": 3, &"hint_bandit": 3, &"hint_varga": 3, &"hint_danger": 3,
 	&"death_first": 3, &"death_again": 3, &"heal_danger": 2, &"bandages_out": 2,
 	&"warn_archer": 3, &"warn_behind": 3, &"warn_suspicious": 3, &"find_item": 2, &"gate_go": 3, &"gate_locked": 3, &"gate_done": 3,
+	&"surrender": 3, &"hide": 3, &"phase": 3, &"listen_1": 3, &"listen_2": 3, &"listen_3": 3, &"death_heard": 3,
+	&"hint_trapper": 3, &"hint_shield": 3, &"hint_ilse": 3, &"warn_trap": 3, &"find_ilse": 3,
 	&"poacher_note": 3, &"throw_go": 2, &"throw_hit": 3, &"throw_distract": 3, &"throw_boss": 3,
 }
 
@@ -175,6 +177,15 @@ const LINES: Dictionary = {
 		&"story_mountain": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_mountain", "en": "The High Mountain. The villagers ran when they saw him. Fear of the war, I suppose.", "es": "La Montaña Alta. Los aldeanos huían al verlo. Miedo a la guerra, supongo."},
 		]},
+		&"story_mountain_start": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_mountain_start", "en": "After Varga, the warrior climbed. The smoke did not reach that high. Nobody told him why.", "es": "Después de Varga, el guerrero subió. Hasta allí no llegaba el humo. Nadie le explicó por qué."},
+		]},
+		&"story_mountain_bridge": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_mountain_bridge", "en": "They say she mended those bridges herself. Plank by plank. A strange thing for someone who wants nobody to cross.", "es": "Dicen que los puentes los arreglaba ella. Tabla por tabla. Raro, para alguien que no quiere que pase nadie."},
+		]},
+		&"story_mountain_healthy": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_mountain_healthy", "en": "There were no grey cloths on the doors. Kael thought they had hidden them. Yes... that is what he thought.", "es": "No había telas grises en las puertas. Kael pensó que las habían escondido. Sí… eso pensó."},
+		]},
 		&"story_ilse_before": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_ilse_before", "en": "Ilse the Huntress guarded the mountain road. Against whom, he never asked.", "es": "Ilse, la Cazadora, vigilaba el camino de la montaña. Contra quién, él nunca lo preguntó."},
 		]},
@@ -272,6 +283,28 @@ const LINES: Dictionary = {
 		&"varga_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_scene_varga_2", "en": "I have my orders.", "es": "Tengo mis órdenes."},
 		]},
+		# Acto II: con Dov, junto al fuego, y con Ilse.
+		&"dov_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_dov_1", "en": "Did you bring the order?", "es": "¿Traes la orden?"},
+		]},
+		&"dov_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_dov_2", "en": "They must be hiding the sick.", "es": "Estarán escondiendo a los enfermos."},
+		]},
+		&"dov_truth": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_dov_truth", "en": "No. I have not seen it.", "es": "No. No lo he visto."},
+		]},
+		&"dov_orders": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_dov_orders", "en": "We follow orders.", "es": "Cumplimos órdenes."},
+		]},
+		&"ilse_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_ilse_1", "en": "Where are they?", "es": "¿Dónde están?"},
+		]},
+		&"ilse_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_ilse_2", "en": "The Regent says you hunt them.", "es": "El Regente dice que los cazas."},
+		]},
+		&"ilse_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_ilse_3", "en": "Step away from the road.", "es": "Apártate del camino."},
+		]},
 		&"frank_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_scene_frank_1", "en": "Go on. Back to your own kind.", "es": "Anda, vete. Vuelve con los tuyos."},
 		]},
@@ -362,6 +395,117 @@ const LINES: Dictionary = {
 			{"id": "bram_victory_1", "en": "Sleep. Better you than all of them.", "es": "Duerme. Mejor tú que todos ellos."},
 		]},
 	},
+	# Ilse, la Cazadora (jefa de la Montaña Alta). Seca, paciente, acostumbrada a estar sola.
+	&"ilse": {
+		&"spot": {"chance": 1.0, "cooldown": 5.0, "lines": [
+			{"id": "ilse_spot_1", "en": "Slowly, soldier. I heard you two bridges ago.", "es": "Despacio, soldado. Te oigo desde hace dos puentes."},
+			{"id": "ilse_spot_2", "en": "You again. The mountain is patient. So am I.", "es": "Otra vez tú. La montaña tiene paciencia. Yo también."},
+		]},
+		&"attack": {"chance": 0.35, "cooldown": 1.0, "lines": [
+			{"id": "ilse_attack_1", "say": "Hsst!", "effort": "short sharp breath through the teeth, adult woman, releasing a bowstring"},
+			{"id": "ilse_attack_2", "say": "Hah!", "effort": "quick dry exhale, adult woman, knife slash"},
+		]},
+		&"danger": {"chance": 1.0, "cooldown": 1.0, "lines": [
+			{"id": "ilse_danger_1", "say": "Haah!", "effort": "tense effort cry, adult woman, low sweeping kick"},
+		]},
+		&"hurt": {"chance": 0.7, "cooldown": 0.6, "lines": [
+			{"id": "ilse_hurt_1", "say": "Ngh!", "effort": "short stifled grunt of pain, adult woman"},
+			{"id": "ilse_hurt_2", "say": "Ah!", "effort": "sharp gasp of pain, adult woman"},
+		]},
+		&"broken": {"chance": 1.0, "cooldown": 1.0, "lines": [
+			{"id": "ilse_broken_1", "say": "Hah... hah...", "effort": "out of breath, adult woman on one knee in the snow"},
+		]},
+		&"hide": {"chance": 1.0, "cooldown": 8.0, "lines": [
+			{"id": "ilse_hide_1", "en": "Go on. Look for me.", "es": "Anda. Búscame."},
+			{"id": "ilse_hide_2", "en": "You make a lot of noise.", "es": "Haces mucho ruido."},
+			{"id": "ilse_hide_3", "en": "That is how they all look. Straight ahead.", "es": "Así miran todos. Al frente."},
+		]},
+		&"intro_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "ilse_intro_1", "en": "Four messengers came before you. None of them brought a sword. At least you do not pretend.", "es": "Antes de ti vinieron cuatro mensajeros. Ninguno traía espada. Tú, al menos, no disimulas."},
+		]},
+		&"intro_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "ilse_intro_2", "en": "Down there. I sent them back with an empty bag. Did he not tell you?", "es": "Abajo. Los devolví con la bolsa vacía. ¿No te lo contó?"},
+		]},
+		&"intro_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "ilse_intro_3", "en": "I hunt whoever climbs up to steal. Nothing else has climbed up this winter.", "es": "Cazo a los que suben a robar. Este invierno no ha subido otra cosa."},
+		]},
+		&"intro_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "ilse_intro_4", "en": "Did you see one grey cloth in that village? Just one? ...Then the road stays shut.", "es": "¿Viste una tela gris en ese pueblo? ¿Una sola? …Pues el camino sigue cerrado."},
+		]},
+		&"phase": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "ilse_phase_1", "en": "Behind you there are others who also know the way now. You showed it to them.", "es": "Detrás de ti hay otros que ahora también saben subir. Se lo enseñaste tú."},
+		]},
+		&"listen_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "ilse_listen_1", "en": "...You are not finishing it. How strange.", "es": "…No rematas. Qué raro."},
+		]},
+		&"listen_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "ilse_listen_2", "en": "There are eleven villages up here. Not one sick. Nobody comes up, nobody goes down. That was all my war.", "es": "Aquí arriba hay once aldeas. Ni un enfermo. Nadie sube, nadie baja. Esa era toda mi guerra."},
+		]},
+		&"listen_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "ilse_listen_3", "en": "When you go through, close it behind you. I do not need you to believe me. Just close it.", "es": "Cuando pases, cierra detrás de ti. No hace falta que me creas. Solo cierra."},
+		]},
+		&"death": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "ilse_death_1", "en": "The road... do not leave it open...", "es": "El camino… no lo dejes abierto…"},
+		]},
+		&"death_heard": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "ilse_death_heard_1", "en": "Good. At least... someone heard it.", "es": "Bien. Al menos… alguien lo oyó."},
+		]},
+		&"victory": {"chance": 1.0, "cooldown": 10.0, "lines": [
+			{"id": "ilse_victory_1", "en": "Go down. I do not chase anyone who goes down.", "es": "Baja. Yo no persigo a nadie que baje."},
+			{"id": "ilse_victory_2", "en": "One less. Tomorrow there will be another.", "es": "Uno menos. Mañana subirá otro."},
+		]},
+	},
+	# El sargento Dov, compañero de Kael desde hace años. Le trae las órdenes y empieza a no creerlas.
+	&"dov": {
+		&"scene_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "dov_scene_1", "en": "You took less than I did to get up here. Sit down, man. The fire is free.", "es": "Tardaste menos que yo en subir. Siéntate, hombre. El fuego es gratis."},
+		]},
+		&"scene_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "dov_scene_2", "en": "The same as always. Ilse, up there, past the second bridge. After that, the river.", "es": "La de siempre. Ilse, arriba, pasado el segundo puente. Después, el río."},
+		]},
+		&"scene_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "dov_scene_3", "en": "Kael... have you noticed? Nobody coughs in this village.", "es": "Kael… ¿te has fijado? En este pueblo no tose nadie."},
+		]},
+		&"scene_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "dov_scene_4", "en": "Yes. They must be.", "es": "Sí. Será eso."},
+		]},
+		&"scene_5": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "dov_scene_5", "en": "We were told they poisoned the wells. I have been on this road for a year. Have you ever seen one of them poison a well?", "es": "Nos dijeron que envenenaban los pozos. Llevo un año en este camino. ¿Tú has visto a alguno envenenar un pozo?"},
+		]},
+		&"truth": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "dov_truth_1", "en": "...Neither have I. Go on. I will stay a while, watching the fire.", "es": "…Yo tampoco. Anda, ve. Yo me quedo un rato mirando el fuego."},
+		]},
+		&"orders": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "dov_orders_1", "en": "That is what I tell myself. Every night.", "es": "Eso mismo me digo yo. Todas las noches."},
+		]},
+		&"wait": {"chance": 1.0, "cooldown": 60.0, "lines": [
+			{"id": "dov_wait_1", "en": "Past the second bridge. And do not run on the planks.", "es": "Pasado el segundo puente. Y no corras por las tablas."},
+		]},
+		&"after": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "dov_after_1", "en": "People are coming up, Kael. People with carts. Is that an order too?", "es": "Está subiendo gente, Kael. Gente con carros. ¿Eso también es una orden?"},
+		]},
+	},
+	# El muchacho: un trampero de quince o dieciséis años que se rinde en mitad de la pelea.
+	&"boy": {
+		&"spot": {"chance": 1.0, "cooldown": 20.0, "lines": [
+			{"id": "boy_spot_1", "en": "Stop! I... I have a knife!", "es": "¡Quieto! ¡Que… que tengo un cuchillo!"},
+		]},
+		&"attack": {"chance": 0.4, "cooldown": 1.0, "lines": [
+			{"id": "boy_attack_1", "say": "Hah!", "effort": "nervous clumsy effort, teenage boy, knife slash"},
+		]},
+		&"hurt": {"chance": 0.8, "cooldown": 0.6, "lines": [
+			{"id": "boy_hurt_1", "say": "Ow!", "effort": "frightened gasp of pain, teenage boy"},
+		]},
+		&"surrender": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "boy_surrender_1", "en": "No, no, wait! I give up! I only watch the bridge. My mother is down there. Please.", "es": "¡No, no, espera! ¡Me rindo! Yo solo vigilo el puente. Mi madre está ahí abajo. Por favor."},
+		]},
+		&"death": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "boy_death_1", "say": "Ah...", "effort": "short quiet breath out, teenage boy"},
+		]},
+		&"home": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "boy_home_1", "en": "I have not told anyone it was you.", "es": "No le he dicho a nadie que eras tú."},
+		]},
+	},
 	# Frank, el tití: chilla; el subtítulo es lo que Kael entiende (D22). Suena desde su hombro.
 	&"frank": {
 		# Atrapado en la red, cuando Kael se acerca.
@@ -431,8 +575,40 @@ const LINES: Dictionary = {
 			{"id": "frank_hint_varga_2", "chirp": "chatter", "es": "«Sus cuchillos se paran con la espada. Como un golpe más.»"},
 			{"id": "frank_hint_varga_3", "chirp": "chatter", "es": "«Cuando gira y barre en rojo… ¡salta!»"},
 		]},
+		&"hint_trapper": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_hint_trapper_1", "chirp": "chatter", "es": "«Ese deja los dientes de hierro donde vas a pisar. Hazlo pisar a él.»"},
+		]},
+		&"hint_shield": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_hint_shield_1", "chirp": "chatter", "es": "«De frente es una puerta. A las puertas se les da una patada.»"},
+			{"id": "frank_hint_shield_2", "chirp": "chatter", "es": "«Detrás no tiene escudo. Lo he mirado bien.»"},
+		]},
+		&"hint_ilse": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_hint_ilse_1", "chirp": "chatter", "es": "«Cuando se esconde, busca el brillo del arco. Y corre.»"},
+			{"id": "frank_hint_ilse_2", "chirp": "chatter", "es": "«Las flechas también se paran con la espada. Una a una.»"},
+			{"id": "frank_hint_ilse_3", "chirp": "chatter", "es": "«Mira al suelo. Ella siempre mira al suelo.»"},
+		]},
 		&"hint_danger": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "frank_hint_danger_1", "chirp": "chatter", "es": "«Rojo es que no se para. Si barre, salta; si pincha, ve hacia él.»"},
+		]},
+		# La Montaña Alta (Acto II).
+		&"zone_mountain": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_zone_mountain_1", "chirp": "sad", "es": "«Frío. Frío. Frío. ¿Lo he dicho ya? Frío.»"},
+		]},
+		&"zone_refuge": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_zone_refuge_1", "chirp": "sad", "es": "«Se esconden de ti, no de mí. Yo soy pequeño.»"},
+		]},
+		&"zone_bridge": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_zone_bridge_1", "chirp": "sad", "es": "«No mires abajo. Ya miré yo por los dos.»"},
+		]},
+		&"warn_trap": {"chance": 1.0, "cooldown": 30.0, "lines": [
+			{"id": "frank_warn_trap_1", "chirp": "alarm_talk", "es": "«¡Eso muerde! ¡No lo pises!»"},
+		]},
+		&"trap_held": {"chance": 0.6, "cooldown": 45.0, "lines": [
+			{"id": "frank_trap_held_1", "chirp": "indignant", "es": "«¡Te dije que mordía!»"},
+		]},
+		&"find_ilse": {"chance": 1.0, "cooldown": 6.0, "lines": [
+			{"id": "frank_find_ilse_1", "chirp": "chatter", "es": "«¡Allí! ¡Allí brilla!»"},
+			{"id": "frank_find_ilse_2", "chirp": "chatter", "es": "«¡Detrás de esa roca!»"},
 		]},
 		# Lugares (después del anciano).
 		&"zone_village": {"chance": 1.0, "cooldown": 0.0, "lines": [
@@ -574,6 +750,30 @@ const LINES: Dictionary = {
 		]},
 		&"mother_after": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_mother_after_1", "name": "Madre", "en": "Don't look, girl. He's leaving.", "es": "No mires, hija. Ya se va."},
+		]},
+		# Alto Refugio (Acto II): huyen de Kael y hablan desde dentro de las casas.
+		&"mountain_flee": {"chance": 1.0, "cooldown": 2.5, "lines": [
+			{"id": "villager_mountain_flee_1", "name": "Aldeana", "en": "It is one from below! Inside!", "es": "¡Es uno de los de abajo! ¡Adentro!"},
+			{"id": "villager_mountain_flee_2", "name": "Aldeano", "en": "The door, the door!", "es": "¡La puerta, la puerta!"},
+			{"id": "villager_mountain_flee_3", "name": "Madre", "en": "Leave the bucket! Run!", "es": "¡Deja el cubo! ¡Corre!"},
+		]},
+		&"mountain_door_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_mountain_door_1", "name": "Aldeana", "en": "Nobody is sick here. Go away. Please.", "es": "Aquí no hay nadie enfermo. Váyase. Por favor."},
+		]},
+		&"mountain_door_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_mountain_door_2", "name": "Viejo", "en": "Did you come to count us? The last one also came to count us.", "es": "¿Viene a contarnos? El último también venía a contarnos."},
+		]},
+		&"mountain_door_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_mountain_door_3", "name": "Niño", "en": "Mama, is that the one with the sword?", "es": "Mamá, ¿ese es el de la espada?"},
+		]},
+		&"mountain_door_1_after": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_mountain_door_1_after", "name": "Aldeana", "en": "And who watches the road now?", "es": "¿Y ahora quién vigila el camino?"},
+		]},
+		&"mountain_door_2_after": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_mountain_door_2_after", "name": "Viejo", "en": "Carts are coming up. I had never seen carts up here.", "es": "Suben carros. Yo nunca había visto carros aquí arriba."},
+		]},
+		&"mountain_door_3_after": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_mountain_door_3_after", "name": "Niño", "en": "Mama, when is the lady with the bow coming?", "es": "Mamá, ¿cuándo viene la señora del arco?"},
 		]},
 		&"child_vow_stop": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_child_vow_stop_1", "name": "Niño", "en": "Are you here to stop them? The bad ones, I mean?", "es": "¿Usted viene a detenerlos? ¿A los malos, digo?"},

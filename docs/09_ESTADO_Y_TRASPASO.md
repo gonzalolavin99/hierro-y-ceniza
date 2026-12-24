@@ -101,6 +101,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
 ### Hito 11, paso a paso (Acto II, sin arte)
 
 - 11.1 plan del acto ([18_PLAN_MONTANA_ALTA](18_PLAN_MONTANA_ALTA.md)): hecho; falta el OK del jugador.
+- 11.2 textos del acto: Ilse, Dov, el muchacho, el pueblo, el anciano y Frank (solo subtítulos; faltan las voces de Kokoro): hecho; falta el OK del jugador.
 
 ### Hitos cerrados, en detalle
 

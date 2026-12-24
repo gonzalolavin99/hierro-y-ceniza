@@ -12,7 +12,14 @@ const BANNED: Array[String] = ["soul", "spirit", "demon", "devil", "magic", "spe
 const AUDIO_PENDING: Array[String] = ["soldier_warn_1", "villager_sweeper_1", "villager_old_man_1", "villager_child_1", "villager_road_man_1", "villager_mother_1", "soldier_surrender_1",
 	"villager_sweeper_after_1", "villager_old_man_after_1", "villager_child_after_1", "villager_road_man_after_1", "villager_mother_after_1",
 	"villager_child_vow_stop_1", "villager_mother_vow_stop_1", "villager_mother_vow_end_1",
-	"bram_spot_1", "bram_spot_2", "bram_attack_1", "bram_attack_2", "bram_danger_1", "bram_hurt_1", "bram_broken_1", "bram_phase_1", "bram_death_1", "bram_victory_1"]
+	"bram_spot_1", "bram_spot_2", "bram_attack_1", "bram_attack_2", "bram_danger_1", "bram_hurt_1", "bram_broken_1", "bram_phase_1", "bram_death_1", "bram_victory_1",
+	"narrator_story_mountain_start", "narrator_story_mountain_bridge", "narrator_story_mountain_healthy",
+	"kael_dov_1", "kael_dov_2", "kael_dov_truth", "kael_dov_orders", "kael_ilse_1", "kael_ilse_2", "kael_ilse_3",
+	"villager_mountain_flee_1", "villager_mountain_flee_2", "villager_mountain_flee_3",
+	"villager_mountain_door_1", "villager_mountain_door_2", "villager_mountain_door_3",
+	"villager_mountain_door_1_after", "villager_mountain_door_2_after", "villager_mountain_door_3_after"]
+## Personajes del Acto II: todavía no tienen ninguna voz generada.
+const SPEAKERS_PENDING: Array[StringName] = [&"ilse", &"dov", &"boy"]
 
 var _player: Player
 var _enemy: Enemy
@@ -76,7 +83,7 @@ func _run() -> void:
 	for speaker: StringName in VoiceLines.LINES:
 		for event: StringName in VoiceLines.LINES[speaker]:
 			for line: Dictionary in VoiceLines.LINES[speaker][event]["lines"]:
-				if line["id"] in AUDIO_PENDING:
+				if line["id"] in AUDIO_PENDING or speaker in SPEAKERS_PENDING:
 					continue
 				var path: String = "res://assets/audio/voice/%s/%s.wav" % [speaker, line["id"]]
 				if not ResourceLoader.exists(path):
