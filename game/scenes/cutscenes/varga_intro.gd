@@ -17,6 +17,8 @@ func setup(arena: Node3D, player: Player, varga: Enemy) -> void:
 
 func _begin() -> void:
 	_varga.state_machine.transition_to(&"Scripted")
+	_cast.add(&"kael_scene", _player.body)
+	_cast.add(&"varga", _varga.body, &"proud")
 	# La ropa de los enfermos ardiendo: Frank no bromea, se queda cabizbajo.
 	if _player.frank and _player.frank.mode == Frank.Mode.PERCHED:
 		_player.frank.pose = Frank.Pose.SAD
@@ -81,9 +83,11 @@ func _run() -> void:
 	# 4. Desenvaina: "Entonces ven."
 	shot = &"draw"
 	_varga.body.play_action(&"draw", 0.0, 1.0, 0.15)
+	_cast.dismiss(&"varga")
 	var head: Vector3 = _varga.global_position + Vector3.UP * 1.5
 	_place(head - across * 3.4 + side * 1.2 + Vector3.DOWN * 0.5, head)
 	_push(head - across * 2.8 + side * 1.0 + Vector3.DOWN * 0.45, 4.0)
+	_cast.dismiss(&"kael_scene")
 	if not await _say_varga(&"intro_3"):
 		return
 	_finish()
