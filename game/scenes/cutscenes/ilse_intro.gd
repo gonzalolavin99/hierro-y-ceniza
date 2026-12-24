@@ -17,6 +17,8 @@ func _begin() -> void:
 	var to: Vector3 = _ilse.global_position - _player.global_position
 	_player.snap_facing(to)
 	_ilse.model.global_rotation.y = atan2(to.x, to.z)
+	_player.body.look_at_point(_ilse.global_position + Vector3.UP * 1.6)
+	_ilse.body.look_at_point(_player.global_position + Vector3.UP * 1.6)
 
 
 func _run() -> void:

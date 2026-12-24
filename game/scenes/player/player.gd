@@ -193,6 +193,7 @@ func _physics_process(delta: float) -> void:
 	dash_cooldown_timer = maxf(dash_cooldown_timer - delta, 0.0)
 	deflect_timer = maxf(deflect_timer - delta, 0.0)
 	counter_timer = maxf(counter_timer - delta, 0.0)
+	_look()
 	if is_on_floor():
 		can_stomp = true
 		_last_floor_position = global_position
@@ -456,6 +457,21 @@ func try_deathblow() -> bool:
 	consume_attack()
 	state_machine.transition_to(&"Deathblow", {"target": best})
 	return true
+
+
+## Mira al enemigo fijado; quieto, hacia donde mira la cámara.
+func _look() -> void:
+	body.life.amount = 0.0 if is_dead() else 1.0
+	body.life.tired = clampf(1.0 - health.ratio() * 1.4, 0.0, 1.0)
+	if state_machine.current.name == &"Scripted":  # La escena decide.
+		return
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if lock_target:
+		body.look_at_point(lock_target.lock_point() + Vector3.UP * 0.3)
+	elif camera and state_machine.current.name == &"Ground" and Vector2(velocity.x, velocity.z).length() < 0.5:
+		body.look_at_point(global_position + Vector3.UP * 1.6 - camera.global_basis.z * Vector3(6.0, 2.0, 6.0))
+	else:
+		body.look_ahead()
 
 
 func is_dead() -> bool:

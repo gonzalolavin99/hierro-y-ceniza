@@ -40,8 +40,39 @@ func _ready() -> void:
 					worst = maxf(worst, _growth(skeleton, body))
 			_check("…al moverse no se deforma (lo que más crece una arista: %.3f m)" % worst, worst < MAX_GROWTH)
 		who.queue_free()
+	await _life()
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
 	get_tree().quit(_failures)
+
+
+## Vida (BodyLife): mira a los lados, no a su espalda, y durante un golpe el brazo apenas se mueve de su sitio.
+func _life() -> void:
+	var who := (load("res://scenes/characters/mannequin.tscn") as PackedScene).instantiate() as Mannequin
+	who.outfit = &"kael"
+	add_child(who)
+	var skeleton := who.get_node("YBot/Skeleton3D") as Skeleton3D
+	var head: int = skeleton.find_bone(Bones.name(&"Head"))
+	var hold: BoneAttachment3D = who.bone_attachment(Bones.name(&"Head"))  # Ya con BodyLife aplicado.
+	var turned: Array[float] = []
+	for x: float in [-3.0, 3.0]:
+		who.look_at_point(Vector3(x, 1.6, -3.0))  # El cuerpo mira a −Z.
+		await get_tree().create_timer(0.8).timeout
+		var turn: Basis = hold.global_basis * (skeleton.global_transform * skeleton.get_bone_global_rest(head)).basis.inverse()
+		turned.append((turn * Vector3.FORWARD).x)
+	_check("Gira la cabeza hacia lo que mira (%.2f y %.2f)" % turned, turned[0] < -0.3 and turned[1] > 0.3)
+	who.look_at_point(Vector3(0.2, 1.6, 4.0))
+	await get_tree().create_timer(0.8).timeout
+	_check("…pero no hacia atrás", absf(who.life.head_yaw()) < 0.05)
+	who.life.amount = 1.0
+	who.look_at_point(Vector3(3.0, 1.6, -1.0))
+	var tip: Array[Vector3] = []
+	for alive: float in [0.0, 1.0]:
+		who.life.amount = alive
+		who.play_action(&"slash_a", 0.4, 0.0, 0.0)
+		await get_tree().create_timer(0.6).timeout
+		tip.append(who.weapon_tip())
+	_check("Durante un golpe la punta de la espada se aparta poco (%.2f m)" % tip[0].distance_to(tip[1]), tip[0].distance_to(tip[1]) < 0.2)
+	who.queue_free()
 
 
 ## Coloca los puntos como lo hace la gráfica y mide cuánto crece la arista que más crece.
