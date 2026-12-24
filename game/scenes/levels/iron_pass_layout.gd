@@ -264,6 +264,7 @@ func _build_forest() -> void:
 			Vector3(-3, 0, -24), Vector3(-26, 0, -26), Vector3(20, 0, -36), Vector3(-12, 0, -40),
 			Vector3(4, 0, -42), Vector3(24, 0, 4)]:
 		_box(at + Vector3(0.0, 0.65, 0.0), Vector3(2.6, 1.3, 1.8), ROCK)
+		PassDressing.rock(self, at, Vector3(2.6, 1.3, 1.8), true)
 	for i in FOREST_PATH.size() - 1:
 		_strip(FOREST_PATH[i], FOREST_PATH[i + 1], 2.6, PATH)
 	_plant_trees()
