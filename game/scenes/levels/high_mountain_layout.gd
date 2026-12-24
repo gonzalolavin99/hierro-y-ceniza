@@ -20,6 +20,8 @@ const REFUGE_FIRE: Vector3 = Vector3(-8.0, REFUGE_Y, -37.0)
 ## Centro de la Atalaya, el sitio de Ilse, y medio lado.
 const CRAG_AT: Vector3 = Vector3(0.0, HIGH_Y, -152.0)
 const CRAG_HALF: float = 20.0
+## Medio ancho del paso que hay detrás de ella.
+const GATE_HALF: float = 1.6
 ## Portón del atajo (en el lado este del rellano).
 const SHORTCUT_AT: Vector3 = Vector3(17.8, HIGH_Y, -122.0)
 const BRIDGE_WIDTH: float = 3.2
@@ -307,7 +309,19 @@ func _build_crag() -> void:
 	_mesa(-CRAG_HALF, CRAG_HALF, north, south, y)
 	_rock_x(-CRAG_HALF - 0.5, north, south, y, 9.0)
 	_rock_x(CRAG_HALF + 0.5, north, south, y, 9.0)
-	_rock_z(north - 0.5, -CRAG_HALF, CRAG_HALF, y, 9.0)
+	_rock_z(north - 0.5, -CRAG_HALF, -GATE_HALF, y, 9.0)
+	_rock_z(north - 0.5, GATE_HALF, CRAG_HALF, y, 9.0)
+	# El camino que ella cerraba: un portón y la garganta que baja hacia el río (Acto III).
+	_mesa(-GATE_HALF - 1.0, GATE_HALF + 1.0, north - 16.0, north, y)
+	_rock_x(-GATE_HALF - 0.5, north - 16.0, north - 1.0, y, 9.0)
+	_rock_x(GATE_HALF + 0.5, north - 16.0, north - 1.0, y, 9.0)
+	var gate := TravelPoint.new()
+	gate.name = "ToRiver"
+	gate.needs = StoryMarks.BOSS_ILSE
+	gate.locked_text = "Atrancado. Ilse guarda este camino"
+	gate.coming_text = "El camino baja hacia el río. Continuará en el Acto III"
+	gate.position = Vector3(0.0, y, north - 0.4)
+	add_child(gate)
 	_rock_z(south + 0.5, -CRAG_HALF, -2.5, y, 9.0)
 	_rock_z(south + 0.5, 2.5, CRAG_HALF, y, 9.0)
 	var arena := IlseArena.new()

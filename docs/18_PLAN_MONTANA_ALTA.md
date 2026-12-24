@@ -74,6 +74,9 @@ excepto el arte"**; cuando dé el OK, se hace el arte de los actos I y II juntos
 | **Guardia con escudo** | Bloquea todo de frente, ni la postura le sube apenas. Empuja con el escudo y remata | Patada (le abre la guardia), un golpe por detrás, o desviarle el remate |
 | **El muchacho** (trampero joven) | Pelea mal. Con poca vida suelta el cuchillo, se arrodilla y suplica | Elegir: rematarlo o irse. El juego no dice nada |
 
+**El final del acto**: detrás de Ilse, en el muro del norte, está el portón del camino que ella guardaba. Con ella viva
+está atrancado; vencida, queda abierto hacia la garganta que baja al río, y un aviso dice que sigue en el Acto III.
+
 ## 5. Ilse, la Cazadora
 
 Arquera y trampera. No quiere acercarse: es la pelea contraria a la de Varga.

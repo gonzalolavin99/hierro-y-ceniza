@@ -70,7 +70,7 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 			_piece(&"Neck", _ring(0.075, 0.15), StylePalette.ASH, Vector3(0, 0.05, 0.01))
 			_piece(&"Neck", _block(Vector3(0.12, 0.3, 0.03)), StylePalette.ASH, Vector3(0.05, -0.08, -0.16), Vector3(0.25, 0, 0.2))
 			_piece(&"Spine2", _ball(0.115), StylePalette.LEATHER, Vector3(0.18, 0.12, 0))
-			_piece(&"Spine2", _block(Vector3(0.06, 0.5, 0.02)), StylePalette.LEATHER, Vector3(0, 0, 0.135), Vector3(0, 0, -0.6))
+			_piece(&"Spine2", _block(Vector3(0.045, 0.44, 0.02)), StylePalette.LEATHER, Vector3(0, 0, 0.122), Vector3(-0.04, 0, -0.6))
 			_piece(&"Hips", _block(Vector3(0.12, 0.13, 0.08)), StylePalette.EARTH, Vector3(0.17, 0.0, -0.05))
 			_limbs(body, StylePalette.BONE, StylePalette.LEATHER)
 		&"varga":  # Capa óxido, peto oscuro y hombreras iguales: la única con uniforme completo.
@@ -93,7 +93,7 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 		&"ilse":  # Capucha y capa corta del color de la nieve vieja, cuello de piel y la aljaba en la cadera.
 			_piece(&"Neck", _ring(0.07, 0.17), StylePalette.BONE, Vector3(0, 0.0, 0))
 			_piece(&"Spine2", _tube(0.09, 0.22, 0.17), StylePalette.ASH, Vector3(0, 0.13, 0), Vector3.ZERO, Vector3(1, 1, 0.82))
-			_piece(&"Spine2", _block(Vector3(0.05, 0.5, 0.02)), StylePalette.LEATHER, Vector3(0, -0.04, 0.135), Vector3(0, 0, 0.6))
+			_piece(&"Spine2", _block(Vector3(0.04, 0.42, 0.02)), StylePalette.LEATHER, Vector3(0, -0.04, 0.114), Vector3(-0.04, 0, 0.6))
 			_piece(&"Hips", _tube(0.055, 0.045, 0.42), StylePalette.LEATHER, Vector3(-0.21, -0.06, -0.06), Vector3(-0.45, 0, 0))
 			_piece(&"Hips", _tube(0.04, 0.04, 0.12), StylePalette.BONE, Vector3(-0.21, 0.16, -0.17), Vector3(-0.45, 0, 0))
 			_limbs(body, StylePalette.LEATHER, StylePalette.BONE)
@@ -111,7 +111,7 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 		KAEL:
 			_piece(&"Neck", _ring(0.07, 0.125), StylePalette.SLATE, Vector3(0, 0.02, 0))
 			_piece(&"Spine2", _ball(0.105), StylePalette.SLATE_DARK, Vector3(-0.17, 0.13, 0))
-			_piece(&"Spine2", _block(Vector3(0.07, 0.52, 0.02)), StylePalette.LEATHER, Vector3(0.0, 0.0, 0.135), Vector3(0, 0, 0.62))
+			_piece(&"Spine2", _block(Vector3(0.045, 0.44, 0.02)), StylePalette.LEATHER, Vector3(0.0, 0.0, 0.122), Vector3(-0.04, 0, 0.62))
 			_piece(&"Hips", _block(Vector3(0.09, 0.11, 0.06)), StylePalette.EARTH, Vector3(-0.15, 0.0, 0.08))
 			_limbs(body, StylePalette.LEATHER, StylePalette.SLATE_DARK)
 		&"bram":  # Collar de hierro con la llave, delantal de cuero y grilletes.
