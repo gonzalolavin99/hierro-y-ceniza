@@ -79,6 +79,11 @@ var _root_motion: Vector3 = Vector3.ZERO
 var _turn_left: float = 0.0
 var _turn_speed: float = 0.0
 const TURN_SECONDS: float = 0.1
+## Inclinación por un golpe (eje × ángulo, en el mundo) y tambaleo de la postura rota.
+var _lean: Vector3 = Vector3.ZERO
+var _wobble_left: float = 0.0
+var _wobble_total: float = 1.0
+var _has_offset: bool = false
 
 
 ## Estocada con lanza en curso: 0 = la animación manda; 1 = lanza apuntada y estirada hacia `_thrust_dir`.
@@ -110,6 +115,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_wobble_left = maxf(_wobble_left - delta, 0.0)
+	_apply_offsets()
 	if _tree == null:
 		return
 	_loco_pos = _loco_pos.lerp(_loco_target, 1.0 - exp(-10.0 * delta))
@@ -287,14 +294,14 @@ func play_reaction(anim: StringName, duration: float, from: float = 0.0, speed: 
 func ease_turn(from_angle: float) -> void:
 	_turn_left = wrapf(_turn_left + from_angle, -PI, PI)
 	_turn_speed = absf(_turn_left) / TURN_SECONDS
-	rotation.y = _turn_left
+	_apply_offsets()
 
 
 func _advance_turn(delta: float) -> void:
 	if _turn_left == 0.0:
 		return
 	_turn_left = move_toward(_turn_left, 0.0, _turn_speed * delta)
-	rotation.y = _turn_left
+	_apply_offsets()
 
 
 ## Inclina solo el cuerpo visual para acompañar el suelo sin girar la cápsula de colisión.
@@ -401,15 +408,40 @@ func action_name() -> StringName:
 
 ## Inclinación breve al recibir un golpe, alejándose de donde vino (reacción según dirección).
 func flinch(from_direction: Vector3, strength: float = 1.0) -> void:
-	var local := global_basis.inverse() * from_direction
-	# El maniquí mira hacia -Z de su padre: golpe de frente = inclinarse hacia atrás.
-	var tilt := Vector3(-local.z * 0.22, 0.0, local.x * 0.22) * strength
+	var flat := Vector3(from_direction.x, 0.0, from_direction.z)
+	if flat.length() < 0.01:
+		return
+	# En el mundo, no en el cuerpo: aunque se gire a la vez hacia quien le pega, se dobla alejándose de él.
+	var target: Vector3 = Vector3.UP.cross(-flat.normalized()) * 0.22 * strength
 	if _flinch_tween:
 		_flinch_tween.kill()
 	_flinch_tween = create_tween()
 	# 0,09 s: rápido, pero sin saltar de pose en uno o dos fotogramas.
-	_flinch_tween.tween_property(self, "rotation", tilt, 0.09).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
-	_flinch_tween.tween_property(self, "rotation", Vector3.ZERO, 0.35).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+	_flinch_tween.tween_property(self, "_lean", target, 0.09).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	_flinch_tween.tween_property(self, "_lean", Vector3.ZERO, 0.35).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+
+
+## Tambaleo de quien ha perdido el equilibrio: el cuerpo oscila cada vez menos durante `seconds`.
+func wobble(seconds: float) -> void:
+	_wobble_total = seconds
+	_wobble_left = seconds
+
+
+## Junta el giro suavizado, la inclinación del golpe y el tambaleo en la rotación del cuerpo (conserva su escala).
+func _apply_offsets() -> void:
+	var lean: Vector3 = (get_parent_node_3d().global_basis.orthonormalized().inverse() * _lean) if get_parent_node_3d() else _lean
+	if _wobble_left > 0.0:
+		var fade: float = _wobble_left / _wobble_total
+		var t: float = _wobble_total - _wobble_left
+		lean += Vector3(sin(t * 7.0) * 0.1, 0.0, sin(t * 4.6 + 0.6) * 0.13) * fade
+	if lean.is_zero_approx() and is_zero_approx(_turn_left):
+		if _has_offset:
+			_has_offset = false
+			quaternion = Quaternion.IDENTITY
+		return
+	_has_offset = true
+	var tilt := Quaternion(lean.normalized(), lean.length()) if lean.length() > 0.0001 else Quaternion.IDENTITY
+	quaternion = tilt * Quaternion(Vector3.UP, _turn_left)
 
 
 func current_action() -> StringName:

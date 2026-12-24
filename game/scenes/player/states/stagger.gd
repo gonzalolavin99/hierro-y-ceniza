@@ -8,6 +8,7 @@ func enter(_msg: Dictionary) -> void:
 	_elapsed = 0.0
 	player.body.set_blocking(false)
 	player.body.play_action(&"hit", 0.0, 0.9, 0.05)
+	player.body.wobble(player.stagger_duration)  # Se ve de lejos que ha perdido el equilibrio.
 
 
 func exit() -> void:
