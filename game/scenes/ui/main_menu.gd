@@ -67,7 +67,7 @@ func _start(new_game: bool) -> void:
 	if dry_run:
 		return
 	Camps.fade_to(1.0, 0.0)
-	get_tree().change_scene_to_file(GameInfo.GAME_SCENE)
+	get_tree().change_scene_to_file(GameInfo.GAME_SCENE if new_game else SaveGame.saved_scene())
 	Camps.fade_to(0.0, 0.8)
 
 

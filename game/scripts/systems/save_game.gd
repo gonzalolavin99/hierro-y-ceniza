@@ -3,7 +3,9 @@ extends Node
 ## del juego). Se guarda al descansar, al subir atributos, al morir y al recoger el morral; se carga al abrir
 ## el juego (cuando aparece Kael). Qué se guarda: atributos, experiencia, último campamento, el morral,
 ## las técnicas aprendidas y la historia (acto y narraciones ya oídas).
-## Solo actúa en la partida real (la escena principal); las pruebas usan otro archivo con `force_active`.
+## Hay un nivel por acto (GameInfo.LEVELS). La partida es una sola: al viajar (`travel`) Kael se lleva todo y solo
+## cambian el nivel y el punto de reaparición. El morral que quedó en otro nivel sigue allí, esperando.
+## Solo actúa en los niveles de la partida; las pruebas usan otro archivo con `force_active`.
 ##
 ## Guardado seguro (revisión del estudio, 2026-11-09):
 ## - Se escribe primero en "save.json.tmp" y solo al terminar sustituye al bueno: si el juego se cierra a
@@ -20,6 +22,10 @@ var path: String = "user://save.json"
 var force_active: bool = false
 ## Qué pasó en la última lectura: "", "backup" (se usó la copia) o "newer" (archivo de una versión futura).
 var last_read_note: String = ""
+## Para las pruebas: el nivel que se está jugando (vacío = el de la escena actual).
+var force_level: String = ""
+## El morral que se quedó en otro nivel ({"at", "amount", "level"}), o vacío.
+var _far_satchel: Dictionary = {}
 
 
 ## ¿Es la partida real (o una prueba que lo pide)?
@@ -27,7 +33,7 @@ func active() -> bool:
 	if force_active:
 		return true
 	var scene: Node = get_tree().current_scene
-	return scene != null and scene.scene_file_path == GameInfo.GAME_SCENE
+	return scene != null and GameInfo.is_level(scene.scene_file_path)
 
 
 func exists() -> bool:
@@ -53,6 +59,26 @@ func erase() -> void:
 func save(player: Player) -> void:
 	if not active() or player == null:
 		return
+	write_safely(JSON.stringify(_snapshot(player), "\t"))
+
+
+## Kael pasa a otro nivel: se guarda ya con el nivel nuevo y su punto de llegada. Quien llama cambia de escena.
+## Devuelve false (y no guarda nada) si ese nivel no existe.
+func travel(player: Player, to: StringName, at: Vector3, facing_degrees: float) -> bool:
+	if not active() or player == null or not GameInfo.LEVELS.has(to):
+		return false
+	var data: Dictionary = _snapshot(player)
+	data["level"] = String(to)
+	data["spawn"] = _vec(at) + [facing_degrees]
+	return write_safely(JSON.stringify(data, "\t"))
+
+
+## La escena de la partida guardada (sin partida, o si su nivel no se conoce, la primera).
+func saved_scene() -> String:
+	return GameInfo.LEVELS.get(StringName(str(read().get("level", ""))), GameInfo.GAME_SCENE)
+
+
+func _snapshot(player: Player) -> Dictionary:
 	var data: Dictionary = {
 		"version": VERSION,
 		"level": level_id(),
@@ -67,8 +93,11 @@ func save(player: Player) -> void:
 	for node in get_tree().get_nodes_in_group("xp_satchels"):
 		var bag := node as XpSatchel
 		if bag and not bag.is_queued_for_deletion():
-			data["satchel"] = {"at": _vec(bag.global_position), "amount": bag.amount}
-	write_safely(JSON.stringify(data, "\t"))
+			_far_satchel = {}  # Solo hay un morral: el nuevo reemplaza al que quedó lejos.
+			data["satchel"] = {"at": _vec(bag.global_position), "amount": bag.amount, "level": level_id()}
+	if not _far_satchel.is_empty():
+		data["satchel"] = _far_satchel
+	return data
 
 
 ## Escribe el texto en el archivo temporal y, si todo fue bien, lo pone en lugar del bueno
@@ -140,12 +169,13 @@ func _migrate(data: Dictionary, from_version: int) -> Dictionary:
 func on_player_ready(player: Player) -> void:
 	Squad.reset()
 	Story.reset()
+	_far_satchel = {}
 	if not active():
 		return
 	var data: Dictionary = read()
 	if data.is_empty():
 		return
-	# Una partida de otro nivel (por ejemplo, del patio de pruebas de antes): se empieza de cero.
+	# Una partida de otro nivel (al abrir este suelto desde el editor): se empieza de cero.
 	if str(data.get("level", "")) != level_id():
 		return
 	Story.from_dict(_dict(data.get("story")))
@@ -170,12 +200,17 @@ func on_player_ready(player: Player) -> void:
 	var satchel: Dictionary = _dict(data.get("satchel"))
 	var at: Array = _array(satchel.get("at"))
 	if at.size() == 3 and at.all(_is_number) and _is_number(satchel.get("amount")) and int(satchel["amount"]) > 0:
+		if str(satchel.get("level", level_id())) != level_id():
+			_far_satchel = satchel
+			return
 		XpSatchel.spawn(player.get_parent(), Vector3(at[0], at[1], at[2]), int(satchel["amount"]))
 
 
 ## El nivel de esta partida: el nombre de la escena actual sin carpeta ni extensión ("iron_pass").
 ## Así mover la escena de carpeta no borra las partidas.
 func level_id() -> String:
+	if force_level != "":
+		return force_level
 	var scene: Node = get_tree().current_scene
 	return _id_from(scene.scene_file_path) if scene else ""
 
