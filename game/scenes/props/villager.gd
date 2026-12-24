@@ -93,7 +93,7 @@ var _dodge_goal: Vector3 = Vector3.ZERO
 ## La hija: copia el desplazamiento de su madre en vez de calcular el suyo. null = se mueve sola.
 var _leader: Villager
 var _wall: StaticBody3D
-var _body: MeshInstance3D  # el cuerpo (cápsula), para encogerlo
+var _body: MeshInstance3D  # el cuerpo, para encogerlo
 var _scare_left: float = 0.0  # s de susto restantes (0 = tranquilo)
 var _scare_from: Vector3  # dónde estaba el enemigo (se guarda la posición, no el nodo: puede morir)
 var _cower: float = 0.0  # 0 = de pie, 1 = encogido del todo
@@ -161,8 +161,43 @@ func cover_eyes_of(other: Villager) -> void:
 	_build_arm(-1.0 if to_local(other.global_position).x < 0.0 else 1.0)
 
 
+## El cuerpo en una sola malla: faldón, torso, manto sobre los hombros, cordón y las mangas de `sleeves` (−1 izquierda,
+## 1 derecha) con las manos juntas delante. La manga que falta es la del brazo que gesticula (_build_arm).
+func _sew(sleeves: Array) -> void:
+	var parts: Array = []
+	var shade: Color = robe.darkened(0.18)
+	var skirt := _tube(0.18, 0.31, 0.92)
+	var waist := _tube(0.21, 0.18, 0.5)
+	var shawl := _tube(0.1, 0.285, 0.26)
+	for part: Array in [[skirt, 0.46, robe], [waist, 1.14, robe], [shawl, 1.36, shade], [_tube(0.195, 0.2, 0.05), 0.92, StylePalette.LEATHER]]:
+		parts.append([part[0], Transform3D(Basis().scaled(Vector3(1.0, 1.0, 0.8)), Vector3(0.0, float(part[1]) - 0.725, 0.0)), part[2]])
+	for side: float in sleeves:
+		var shoulder := Vector3(0.21 * side, 1.3 - 0.725, 0.02)
+		var hand := Vector3(0.045 * side, 1.0 - 0.725, 0.27)
+		var down: Vector3 = (shoulder - hand).normalized()
+		var turn := Basis(Quaternion(Vector3.UP, down))
+		parts.append([_tube(0.06, 0.08, shoulder.distance_to(hand)), Transform3D(turn, (shoulder + hand) * 0.5), shade])
+		var fist := BoxMesh.new()
+		fist.size = Vector3(0.07, 0.07, 0.08)
+		parts.append([fist, Transform3D(turn, hand - down * 0.02), StylePalette.ASH])
+	for part: Array in parts:
+		part[1] = Transform3D(Basis().scaled(Vector3.ONE * size), Vector3.ZERO) * (part[1] as Transform3D)
+	_body.mesh = BlockBatch.merge(parts)
+
+
+static func _tube(top: float, bottom: float, height: float) -> CylinderMesh:
+	var tube := CylinderMesh.new()
+	tube.top_radius = top
+	tube.bottom_radius = bottom
+	tube.height = height
+	tube.radial_segments = 9
+	tube.rings = 1
+	return tube
+
+
 ## Un brazo con su mano, que _place_arm estira del hombro a _hand_pos.
 func _build_arm(side: float) -> void:
+	_sew([-side])
 	_shoulder = Vector3(SHOULDER.x * side, SHOULDER.y, SHOULDER.z) * size
 	_hand_rest = Vector3(HAND_REST.x * side, HAND_REST.y, HAND_REST.z) * size
 	_hand_pos = _hand_rest
@@ -358,10 +393,10 @@ func _box(parent: Node3D, mesh: PrimitiveMesh, color: Color, at: Vector3) -> Mes
 
 
 func _build() -> void:
-	var body := CapsuleMesh.new()
-	body.radius = 0.26 * size
-	body.height = 1.45 * size
-	_body = _box(self, body, robe, Vector3(0.0, 0.725 * size, 0.0))
+	_body = MeshInstance3D.new()
+	_body.position.y = 0.725 * size
+	add_child(_body)
+	_sew([-1.0, 1.0] if gesture != &"gaze" else [-1.0])
 	_head = Node3D.new()
 	_head.position = Vector3(0.0, 1.6 * size, 0.0)
 	add_child(_head)
