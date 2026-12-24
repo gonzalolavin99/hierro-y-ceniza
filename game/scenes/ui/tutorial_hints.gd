@@ -87,7 +87,7 @@ func show_hint(id: StringName) -> bool:
 	if shown[id] >= int(TIMES.get(id, 1)):
 		Story.mark_heard(StoryMarks.hint(id))
 	last_id = id
-	text = IronPassLayout.tip_text(TEXTS[id])
+	text = LevelLayout.tip_text(TEXTS[id])
 	if _tween:
 		_tween.kill()
 	modulate.a = 1.0

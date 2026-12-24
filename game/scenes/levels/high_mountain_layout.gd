@@ -1,0 +1,268 @@
+class_name HighMountainLayout
+extends LevelLayout
+## La Montaña Alta (Acto II) "en bloques", sin arte: el mapa entero con cajas y rampas para probar el camino, las
+## distancias y los combates (docs/18_PLAN_MONTANA_ALTA.md). Sube de sur a norte (norte = −Z):
+## A. el Puerto (fogata 1, primeros cepos) → B. el Mirador → puente 1 → C. Alto Refugio, el pueblo (fogata 2, Dov) →
+## D. el Colladito (el muchacho) → puente 2 → E. el rellano, con el atajo que baja al pueblo → F. la Atalaya (Ilse).
+## Los barrancos son de verdad: caerse mata (FallZone).
+## Todo se construye en código: cambiar una medida es cambiar un número aquí.
+
+const START: Vector3 = Vector3(0.0, 0.0, 96.0)
+const START_FACING: float = 0.0
+## Alturas: el Puerto está a 0; el Mirador y el pueblo, a REFUGE_Y; el Colladito, el rellano y la Atalaya, a HIGH_Y.
+const REFUGE_Y: float = 5.0
+const HIGH_Y: float = 11.0
+## Fondo de los barrancos, y a qué altura se da por perdido a Kael.
+const DEEP: float = -28.0
+const FALL_Y: float = -9.0
+## Fogata 2, junto a la que espera Dov.
+const REFUGE_FIRE: Vector3 = Vector3(-8.0, REFUGE_Y, -37.0)
+## Centro de la Atalaya, el sitio de Ilse, y medio lado.
+const CRAG_AT: Vector3 = Vector3(0.0, HIGH_Y, -152.0)
+const CRAG_HALF: float = 20.0
+## Portón del atajo (en el lado este del rellano).
+const SHORTCUT_AT: Vector3 = Vector3(17.8, HIGH_Y, -122.0)
+const BRIDGE_WIDTH: float = 3.2
+const BRIDGE_2_X: float = 6.0
+
+const LANTERNS: PackedVector3Array = [
+	Vector3(-3.4, 0, 62), Vector3(3.4, 0, 62),  # Al pie de la primera rampa.
+	Vector3(-2.6, REFUGE_Y, 23.2), Vector3(2.6, REFUGE_Y, 23.2),  # Puente 1.
+	Vector3(-2.6, REFUGE_Y, 0.8), Vector3(2.6, REFUGE_Y, 0.8),
+	Vector3(-3.4, REFUGE_Y, -42), Vector3(3.4, REFUGE_Y, -42),  # Salida del pueblo.
+	Vector3(BRIDGE_2_X - 2.6, HIGH_Y, -90.8), Vector3(BRIDGE_2_X + 2.6, HIGH_Y, -90.8),  # Puente 2.
+	Vector3(BRIDGE_2_X - 2.6, HIGH_Y, -113.2), Vector3(BRIDGE_2_X + 2.6, HIGH_Y, -113.2),
+	Vector3(-3.4, HIGH_Y, -130), Vector3(3.4, HIGH_Y, -130),  # La entrada de la Atalaya.
+]
+## Las casas de Alto Refugio: sitio y giro. La puerta mira a la calle.
+const HOUSES: Array = [
+	[Vector3(-15.0, REFUGE_Y, -8.0), 0.12], [Vector3(14.0, REFUGE_Y, -9.0), -0.1],
+	[Vector3(-16.0, REFUGE_Y, -24.0), -0.08], [Vector3(15.0, REFUGE_Y, -26.0), 0.14],
+]
+
+
+func _ready() -> void:
+	_start_world()
+	_box(Vector3(0.0, DEEP - 0.5, -30.0), Vector3(420.0, 1.0, 420.0), StylePalette.SLATE_DARK)
+	var fall := FallZone.new()
+	fall.size = Vector3(420.0, 4.0, 420.0)
+	fall.position = Vector3(0.0, FALL_Y, -30.0)
+	add_child(fall)
+	_build_port()
+	_build_lookout()
+	_build_bridge(Vector3(0.0, REFUGE_Y, 22.0), 20.0)
+	_build_refuge()
+	_build_pass()
+	_build_bridge(Vector3(BRIDGE_2_X, HIGH_Y, -92.0), 20.0)
+	_build_landing()
+	_build_shortcut()
+	_build_crag()
+	for at in LANTERNS:
+		_lantern(at)
+	_finish_world()
+	_build_air()
+
+
+## Bloque macizo de roca con la nieve encima, desde el fondo del barranco hasta `top`.
+func _mesa(x0: float, x1: float, z0: float, z1: float, top: float) -> void:
+	var size := Vector3(x1 - x0, 1.0, absf(z1 - z0))
+	var middle := Vector3((x0 + x1) * 0.5, top - 0.5, (z0 + z1) * 0.5)
+	_box(middle, size, SNOW)
+	var deep: float = top - 1.0 - DEEP
+	_box(Vector3(middle.x, DEEP + deep * 0.5, middle.z), Vector3(size.x, deep, size.z), CLIFF)
+
+
+## Pared de roca apoyada en `y` (las de LevelLayout salen del suelo 0).
+func _rock_x(x: float, z0: float, z1: float, y: float, height: float = 7.0) -> void:
+	_box(Vector3(x, y + height * 0.5, (z0 + z1) * 0.5), Vector3(1.0, height, absf(z1 - z0)), CLIFF)
+
+
+func _rock_z(z: float, x0: float, x1: float, y: float, height: float = 7.0) -> void:
+	_box(Vector3((x0 + x1) * 0.5, y + height * 0.5, z), Vector3(absf(x1 - x0), height, 1.0), CLIFF)
+
+
+## Peñasco suelto: sirve para cubrirse de las flechas.
+func _boulder(at: Vector3, size: Vector3, yaw: float) -> void:
+	_box(at + Vector3.UP * size.y * 0.5, size, ROCK, true, Basis(Vector3.UP, yaw))
+
+
+# --- A. El Puerto ----------------------------------------------------------------
+
+func _build_port() -> void:
+	_mesa(-14.0, 14.0, 60.0, 100.0, 0.0)
+	_rock_x(-14.5, 60.0, 101.0, 0.0)
+	_rock_x(14.5, 60.0, 101.0, 0.0)
+	_rock_z(100.5, -14.0, 14.0, 0.0)
+	_rock_z(59.5, -14.0, -4.0, 0.0, 12.0)
+	_rock_z(59.5, 4.0, 14.0, 0.0, 12.0)
+	_strip(Vector3(0.0, 0.0, 99.0), Vector3(0.0, 0.0, 61.0), 3.0, SNOW_PATH)
+	_campfire(Vector3(-8.0, 0.0, 91.0), "Refugio del Puerto")
+	var back := TravelPoint.new()
+	back.name = "ToIronPass"
+	back.action_text = "Volver al Paso de Hierro"
+	back.to_level = &"iron_pass"
+	back.arrival = IronPassLayout.MOUNTAIN_DOOR_AT + Vector3(0.0, 0.0, 3.0)
+	back.arrival_facing = 180.0
+	back.position = Vector3(0.0, 0.0, 99.6)
+	back.rotation.y = PI
+	add_child(back)
+	_zone(&"story_mountain_start", Vector3(0.0, 0.0, 84.0), Vector3(28.0, 4.0, 4.0), 2)
+	# Un estrechamiento: aquí se ven los primeros cepos.
+	_boulder(Vector3(-9.0, 0.0, 78.0), Vector3(10.0, 3.2, 3.0), 0.05)
+	_boulder(Vector3(9.5, 0.0, 78.0), Vector3(9.0, 3.6, 3.0), -0.06)
+	# La rampa al Mirador.
+	_ramp(Vector3(0.0, 0.0, 61.0), Vector3(0.0, REFUGE_Y, 43.4), 8.0, SNOW_PATH)
+	_rock_x(-4.5, 44.0, 60.0, 0.0, 13.0)
+	_rock_x(4.5, 44.0, 60.0, 0.0, 13.0)
+
+
+# --- B. El Mirador ----------------------------------------------------------------
+
+func _build_lookout() -> void:
+	_mesa(-12.0, 12.0, 22.0, 44.0, REFUGE_Y)
+	_rock_x(-12.5, 21.0, 45.0, REFUGE_Y)
+	_rock_x(12.5, 21.0, 45.0, REFUGE_Y)
+	_rock_z(44.5, -12.0, -4.0, REFUGE_Y)
+	_rock_z(44.5, 4.0, 12.0, REFUGE_Y)
+	_strip(Vector3(0.0, REFUGE_Y, 43.0), Vector3(0.0, REFUGE_Y, 23.0), 3.0, SNOW_PATH)
+	_boulder(Vector3(-5.0, REFUGE_Y, 27.0), Vector3(3.4, 1.8, 1.6), 0.2)
+	_boulder(Vector3(5.5, REFUGE_Y, 26.0), Vector3(3.0, 2.2, 1.6), -0.3)
+	_cache(&"mountain_lookout", Vector3(10.4, REFUGE_Y, 42.6), 120)
+	_zone(&"story_mountain_bridge", Vector3(0.0, REFUGE_Y, 24.5), Vector3(8.0, 4.0, 3.0))
+
+
+# --- Los puentes --------------------------------------------------------------------
+
+## Puente colgante de tablas, de `from` hacia el norte. Sin barandilla que sujete: las cuerdas solo se ven.
+func _build_bridge(from: Vector3, length: float) -> void:
+	_box(from + Vector3(0.0, -0.15, -length * 0.5), Vector3(BRIDGE_WIDTH, 0.3, length + 0.6), WOOD)
+	for i in int(length / 0.8):  # Las juntas de las tablas.
+		_box(from + Vector3(0.0, 0.005, -0.4 - i * 0.8), Vector3(BRIDGE_WIDTH, 0.01, 0.07), StylePalette.LEATHER, false)
+	for side: float in [-1.0, 1.0]:
+		var x: float = side * (BRIDGE_WIDTH * 0.5 + 0.05)
+		for z: float in [0.6, -length - 0.6]:
+			_box(from + Vector3(x, 0.8, z), Vector3(0.22, 1.6, 0.22), WOOD)
+		_box(from + Vector3(x, 1.05, -length * 0.5), Vector3(0.05, 0.05, length + 1.2), StylePalette.LEATHER, false)
+
+
+# --- C. Alto Refugio ------------------------------------------------------------------
+
+func _build_refuge() -> void:
+	var y: float = REFUGE_Y
+	_mesa(-26.0, 34.0, -44.0, 2.0, y)
+	_rock_x(-26.5, -45.0, 3.0, y)
+	_rock_x(34.5, -45.0, 3.0, y)
+	_rock_z(-44.5, -26.0, -4.0, y)
+	_rock_z(-44.5, 4.0, 26.5, y)
+	_strip(Vector3(0.0, y, 1.0), Vector3(0.0, y, -43.0), 3.4, SNOW_PATH)
+	_strip(Vector3(0.0, y, -37.0), Vector3(30.0, y, -41.0), 2.6, SNOW_PATH)
+	for house: Array in HOUSES:
+		_house(house[0], house[1])
+	# El pozo, en medio del pueblo.
+	_cylinder(Vector3(3.6, y + 0.45, -17.0), 1.0, 0.9, StylePalette.STONE)
+	_ring(Vector3(3.6, y + 0.91, -17.0), 0.75, 0.02, StylePalette.SLATE_DARK)
+	_campfire(REFUGE_FIRE, "Alto Refugio")
+	_zone(&"story_mountain", Vector3(0.0, y, -5.0), Vector3(14.0, 4.0, 4.0))
+	_zone(&"story_mountain_healthy", Vector3(0.0, y, -30.0), Vector3(12.0, 4.0, 3.0))
+	_cache(&"mountain_refuge", Vector3(-22.6, y, -16.0), 120)
+
+
+## Casa maciza, con el tejado a dos aguas y la puerta hacia la calle.
+func _house(at: Vector3, yaw: float) -> void:
+	var basis := Basis(Vector3.UP, yaw)
+	_box(at + Vector3(0.0, 1.75, 0.0), Vector3(6.0, 3.5, 6.0), HOUSE, true, basis)
+	for side: float in [-1.0, 1.0]:
+		_box(at + basis * Vector3(side * 1.55, 4.4, 0.0), Vector3(3.8, 0.25, 6.6), ROOF, false, basis * Basis(Vector3.FORWARD, side * 0.6))
+	_box(door_of(at, yaw) + Vector3.UP * 1.1, Vector3(0.05, 2.2, 1.2), StylePalette.LEATHER, false, basis)
+
+
+## Delante de la puerta de una casa (en el suelo, pegado a la pared).
+static func door_of(at: Vector3, yaw: float, out: float = 0.03) -> Vector3:
+	var face: float = -1.0 if at.x > 0.0 else 1.0
+	return at + Basis(Vector3.UP, yaw) * Vector3(face * (3.0 + out), 0.0, 0.0)
+
+
+# --- D. El Colladito -------------------------------------------------------------------
+
+func _build_pass() -> void:
+	var y: float = HIGH_Y
+	_ramp(Vector3(0.0, REFUGE_Y, -43.0), Vector3(0.0, y, -62.6), 8.0, SNOW_PATH)
+	_rock_x(-4.5, -62.0, -44.0, REFUGE_Y, 14.0)
+	_rock_x(4.5, -62.0, -44.0, REFUGE_Y, 14.0)
+	_mesa(-20.0, 20.0, -92.0, -62.0, y)
+	_rock_x(-20.5, -93.0, -61.0, y)
+	_rock_x(20.5, -93.0, -61.0, y)
+	_rock_z(-61.5, -20.0, -4.0, y)
+	_rock_z(-61.5, 4.0, 20.0, y)
+	_strip(Vector3(0.0, y, -62.0), Vector3(0.0, y, -76.0), 3.0, SNOW_PATH)
+	_strip(Vector3(0.0, y, -76.0), Vector3(BRIDGE_2_X, y, -91.0), 3.0, SNOW_PATH)
+	_boulder(Vector3(-7.0, y, -70.0), Vector3(4.0, 3.0, 2.4), 0.3)
+	_boulder(Vector3(9.0, y, -74.0), Vector3(3.6, 2.6, 2.2), -0.4)
+	_boulder(Vector3(-8.5, y, -84.0), Vector3(1.8, 3.2, 6.0), 0.1)
+	_cache(&"mountain_pass", Vector3(18.4, y, -64.0), 160)
+
+
+# --- E. El rellano y el atajo -------------------------------------------------------------
+
+func _build_landing() -> void:
+	var y: float = HIGH_Y
+	_mesa(-14.0, 16.0, -132.0, -112.0, y)
+	_rock_x(-14.5, -132.0, -111.0, y)
+	_rock_x(16.5, -132.0, -123.8, y)
+	_rock_x(16.5, -120.2, -111.0, y)
+	_box(Vector3(16.5, y + 5.0, -122.0), Vector3(1.0, 4.0, 3.6), CLIFF)
+	_strip(Vector3(BRIDGE_2_X, y, -113.0), Vector3(0.0, y, -131.0), 3.0, SNOW_PATH)
+	_boulder(Vector3(-7.0, y, -119.0), Vector3(3.4, 2.4, 2.0), 0.4)
+
+
+func _build_shortcut() -> void:
+	var gate := LatchedGate.new()
+	gate.name = "ShortcutGate"
+	gate.gate_id = &"mountain_shortcut"
+	gate.passage = true
+	gate.needs_frank = false
+	gate.position = SHORTCUT_AT
+	gate.rotation.y = PI * 0.5  # Se abre desde el rellano (oeste).
+	add_child(gate)
+	# Una repisa por el este, y la bajada larga hasta el pueblo.
+	_mesa(16.0, 34.0, -128.0, -116.0, HIGH_Y)
+	_rock_z(-128.5, 16.0, 34.0, HIGH_Y)
+	_rock_z(-115.5, 16.0, 26.5, HIGH_Y)
+	_ramp(Vector3(30.0, REFUGE_Y, -59.0), Vector3(30.0, HIGH_Y, -116.6), 6.0, SNOW_PATH)
+	_mesa(26.0, 34.0, -60.0, -43.9, REFUGE_Y)
+	_rock_x(26.5, -116.0, -44.0, REFUGE_Y, 13.0)
+	_rock_x(33.5, -128.0, -44.0, REFUGE_Y, 13.0)
+
+
+# --- F. La Atalaya ---------------------------------------------------------------------------
+
+func _build_crag() -> void:
+	var y: float = HIGH_Y
+	var north: float = CRAG_AT.z - CRAG_HALF
+	var south: float = CRAG_AT.z + CRAG_HALF
+	_mesa(-CRAG_HALF, CRAG_HALF, north, south, y)
+	_rock_x(-CRAG_HALF - 0.5, north, south, y, 9.0)
+	_rock_x(CRAG_HALF + 0.5, north, south, y, 9.0)
+	_rock_z(north - 0.5, -CRAG_HALF, CRAG_HALF, y, 9.0)
+	_rock_z(south + 0.5, -CRAG_HALF, -2.5, y, 9.0)
+	_rock_z(south + 0.5, 2.5, CRAG_HALF, y, 9.0)
+
+
+# --- Aire ---------------------------------------------------------------------------------------
+
+func _build_air() -> void:
+	var mood := ZoneMood.new()
+	mood.name = "ZoneMood"
+	mood.finder = mood_at
+	add_child(mood)
+	mood.mountains = MountainRing.new()
+	mood.mountains.position = Vector3(0.0, -10.0, -30.0)
+	add_child(mood.mountains)
+	var ambience := Ambience.new()
+	ambience.name = "Ambience"
+	ambience.fortress_above = false
+	add_child(ambience)
+
+
+static func mood_at(at: Vector3) -> StringName:
+	return &"atalaya" if at.z < -111.0 else &"montana"

@@ -16,6 +16,8 @@ var zone: StringName = &"aldea"
 var _environment: Environment
 var _sun: DirectionalLight3D
 var _player: Player
+## Qué zona hay en cada sitio (recibe la posición, devuelve la zona). Cada nivel pone la suya; la del Paso, si no.
+var finder: Callable = zone_at
 ## Las montañas del fondo, que toman el color de la niebla.
 var mountains: MountainRing
 
@@ -43,10 +45,10 @@ func _process(delta: float) -> void:
 		_player = get_tree().get_first_node_in_group("player") as Player
 		if _player == null:
 			return
-		zone = zone_at(_player.global_position)
+		zone = finder.call(_player.global_position)
 		_blend(1.0)  # Al cargar, ya con el color de la zona.
 		return
-	zone = zone_at(_player.global_position)
+	zone = finder.call(_player.global_position)
 	_blend(1.0 - exp(-SPEED * delta))
 
 
