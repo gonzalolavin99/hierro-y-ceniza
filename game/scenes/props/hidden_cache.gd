@@ -39,10 +39,15 @@ func is_taken() -> bool:
 	return Story.heard(story_flag())
 
 
+## ¿Está ahí para recogerlo?
+func is_here() -> bool:
+	return not is_taken()
+
+
 func _sync() -> void:
 	_player = get_tree().get_first_node_in_group("player") as Player
 	revealed = false
-	visible = not is_taken()
+	visible = is_here()
 
 
 ## Frank lo ha encontrado: brilla para que se vea.
@@ -56,7 +61,7 @@ func offers_interaction(player: Player) -> bool:
 
 
 func can_pick(player: Player) -> bool:
-	if is_taken() or player == null:
+	if not is_here() or player == null:
 		return false
 	var d: Vector3 = player.global_position - global_position
 	return Vector2(d.x, d.z).length() <= PICKUP_RANGE and absf(d.y) < 1.5 \
@@ -88,13 +93,18 @@ func pick(player: Player) -> void:
 	if reward_item != &"" and not player.key_items.has(reward_item):
 		player.key_items.append(reward_item)
 	_show_reward_text()
+	_react(player)
+	SaveGame.save(player)
+
+
+## Lo que hace Frank al recogerlo.
+func _react(player: Player) -> void:
 	# Con la lista de raciones, Frank calla (D21).
 	if player.frank and player.frank.mode == Frank.Mode.PERCHED and reward_item != &"ration_list":
 		# La nota de los cazadores le toca de cerca: no hay broma.
 		player.frank.say(&"poacher_note" if reward_item == &"poacher_note" else &"found_item")
 		if reward_item == &"poacher_note":
 			player.frank.gesture(Frank.Pose.SAD, 4.0)
-	SaveGame.save(player)
 
 
 func _show_reward_text() -> void:
@@ -123,6 +133,17 @@ func _show_reward_text() -> void:
 func _build() -> void:
 	_visual = Node3D.new()
 	add_child(_visual)
+	_build_visual()
+	_glint = OmniLight3D.new()
+	_glint.light_color = Color(1.0, 0.85, 0.55)
+	_glint.omni_range = 1.4
+	_glint.position = Vector3(0.1, 0.5, 0.0)
+	_glint.visible = false
+	add_child(_glint)
+	_build_prompt()
+
+
+func _build_visual() -> void:
 	var cloth := StandardMaterial3D.new()
 	cloth.albedo_color = Color(0.45, 0.38, 0.3)
 	cloth.roughness = 1.0
@@ -156,12 +177,9 @@ func _build() -> void:
 	basket.mesh = cylinder
 	basket.position = Vector3(0.32, 0.11, 0.05)
 	_visual.add_child(basket)
-	_glint = OmniLight3D.new()
-	_glint.light_color = Color(1.0, 0.85, 0.55)
-	_glint.omni_range = 1.4
-	_glint.position = Vector3(0.1, 0.5, 0.0)
-	_glint.visible = false
-	add_child(_glint)
+
+
+func _build_prompt() -> void:
 	_prompt = Label3D.new()
 	_prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_prompt.no_depth_test = true

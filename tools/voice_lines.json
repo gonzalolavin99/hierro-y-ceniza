@@ -1401,6 +1401,18 @@
   ],
   "regent": [
     {
+      "event": "letter_varga",
+      "id": "regent_letter_varga",
+      "phrase": true,
+      "text": "Kael. I knew I could count on you. The Pass is open, and I will sleep better tonight thanks to you. Ilse remains, in the mountains. Keep warm."
+    },
+    {
+      "event": "letter_ilse",
+      "id": "regent_letter_ilse",
+      "phrase": true,
+      "text": "Kael. The mountain is open. Good. The wagons are already climbing. Go on to the river, and do not delay."
+    },
+    {
       "event": "prologue_rise",
       "id": "regent_prologue_rise",
       "phrase": true,

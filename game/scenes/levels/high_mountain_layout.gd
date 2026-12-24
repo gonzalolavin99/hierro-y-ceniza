@@ -136,6 +136,7 @@ func _build_port() -> void:
 	_rock_z(59.5, 4.0, 14.0, 0.0, 12.0)
 	_trail(Vector3(0.0, 0.0, 99.0), Vector3(0.0, 0.0, 61.0), 3.0)
 	_campfire(Vector3(-8.0, 0.0, 91.0), "Refugio del Puerto")
+	_letter(&"letter_varga", StoryMarks.BOSS_VARGA, Vector3(-4.0, 0.0, 91.8))
 	var back := TravelPoint.new()
 	back.name = "ToIronPass"
 	back.action_text = "Volver al Paso de Hierro"
@@ -175,6 +176,19 @@ func _build_lookout() -> void:
 	_zone(&"story_mountain_bridge", Vector3(0.0, REFUGE_Y, 24.5), Vector3(8.0, 4.0, 3.0))
 
 
+## Una carta del Regente: el objeto, su lectura y su marca se llaman igual.
+func _letter(id: StringName, after: StringName, at: Vector3) -> void:
+	var letter := SealedLetter.new()
+	letter.name = String(id).to_pascal_case()
+	letter.cache_id = id
+	letter.reward_item = id
+	letter.reward_xp = 0
+	letter.reading = id
+	letter.after = after
+	letter.position = at
+	add_child(letter)
+
+
 # --- Los puentes --------------------------------------------------------------------
 
 ## Puente colgante de tablas, de `from` hacia el norte. Sin barandilla que sujete: las cuerdas solo se ven.
@@ -210,6 +224,7 @@ func _build_refuge() -> void:
 	var watcher := _enemy(ARCHER, Vector3(4.5, y, -1.0), 180.0)
 	watcher.aggro_range = 24.0
 	_campfire(REFUGE_FIRE, "Alto Refugio")
+	_letter(&"letter_ilse", StoryMarks.BOSS_ILSE, REFUGE_FIRE + Vector3(3.8, 0.0, -2.6))
 	# El cubo que se quedó en el suelo, junto al pozo.
 	_cylinder(Vector3(5.0, y + 0.15, -15.4), 0.17, 0.3, StylePalette.WOOD)
 	var folk := RefugeFolk.new()

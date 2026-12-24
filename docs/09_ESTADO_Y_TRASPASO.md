@@ -131,6 +131,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.10 el final del acto se ve: detrás de Ilse está el portón del camino que guardaba y la garganta que baja al río (`TravelPoint` sin nivel todavía: «Continuará en el Acto III»).
 - A.11 soltura (`BodyLife`): todos respiran (más hondo si están heridos), giran la cabeza hacia quien les importa y acompañan con el tronco al arrancar, frenar y girar. Durante un golpe se aparta: la punta de la espada cambia menos de 10 cm y los tiempos no se tocan. Kael y Dov, y Kael e Ilse, se miran en sus escenas.
 - A.12 capas con pliegues que caen por los hombros (Varga, Ilse, Dov), hombreras de placas y cascos que dejan ver la cara. Capturas: `docs/estilo/personajes_acto2.png` y `escena_dov.png` (con animaciones provisionales). Prueba nueva `body_test`; las 65 pruebas pasan.
+- A.13 (historia) cartas del Regente en las fogatas: una tras Varga y otra, más corta y más fría, tras Ilse. Frank le tiene miedo al sello. Prueba `act2_story_test`. Textos 🔶.
 
 ### Hitos cerrados, en detalle
 
