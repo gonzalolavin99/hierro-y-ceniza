@@ -30,6 +30,22 @@ func _ready() -> void:
 			var back: Vector3 = enemy.model.global_basis.z.normalized()  # El modelo mira a −Z.
 			_check("La capa cuelga por la espalda y no llega al suelo (%.2f m)" % cape.points[-1].y,
 					cape.points[-1].y > 0.05 and cape.points[-1].y < 0.8 and (cape.points[-1] - enemy.global_position).dot(back) > 0.1)
+	# Kael: brazales y botas entre las articulaciones, no en el muslo ni en el hombro.
+	var kael := (load("res://scenes/player/player.tscn") as PackedScene).instantiate() as Player
+	kael.position.x = x
+	add_child(kael)
+	await get_tree().create_timer(0.3).timeout
+	var worn: Array[Node] = kael.body.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return n.is_in_group("outfit"))
+	_check("Kael va vestido (%d piezas) con la paleta" % worn.size(), worn.size() >= 9 and worn.all(func(n: Node) -> bool: return StylePalette.has((((n as MeshInstance3D).mesh as PrimitiveMesh).material as StandardMaterial3D).albedo_color)))
+	for pair: Array in [[&"LeftLeg", &"LeftFoot"], [&"RightForeArm", &"RightHand"]]:
+		var from: Node3D = kael.body.bone_attachment(Bones.name(pair[0]))
+		var to: Vector3 = kael.body.bone_attachment(Bones.name(pair[1])).global_position
+		await get_tree().process_frame
+		await get_tree().process_frame
+		to = kael.body.bone_attachment(Bones.name(pair[1])).global_position
+		var piece := from.get_children().filter(func(n: Node) -> bool: return n.is_in_group("outfit"))[0] as Node3D
+		var length: float = from.global_position.distance_to(to)
+		_check("…%s: la pieza va entre las dos articulaciones" % pair[0], piece.global_position.distance_to(from.global_position) + piece.global_position.distance_to(to) < length * 1.1)
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
 	get_tree().quit(_failures)
 
