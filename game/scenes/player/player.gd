@@ -180,6 +180,7 @@ func _ready() -> void:
 	frank.name = "Frank"
 	frank.setup(self)
 	add_child(frank)
+	add_child(Footsteps.new())
 
 
 func _physics_process(delta: float) -> void:
