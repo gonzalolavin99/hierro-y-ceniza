@@ -268,10 +268,46 @@ static func cliff(l: LevelLayout, from: Vector3, to: Vector3, height: float) -> 
 		var foot: Vector3 = from + along * at
 		l._box(foot + Vector3.UP * (tall * 0.5 - 0.1), Vector3(wide, tall, deep), LevelLayout.CLIFF.lightened(rng.randf_range(0.0, 0.12)), false, turn)
 		l._box(foot + turn * Vector3(0.0, tall - 0.06, 0.0), Vector3(wide * 0.94, 0.2, deep * 0.96), SNOW_CAP, false, turn)
-		# El ventisquero del pie: una cuña baja a cada lado.
-		var drift := Basis(Vector3.UP, yaw + rng.randf_range(-0.2, 0.2))
-		l._box(foot + Vector3.UP * 0.02, Vector3(wide * 1.2, rng.randf_range(0.3, 0.6), deep + rng.randf_range(0.5, 1.0)), LevelLayout.SNOW, false, drift)
+		# El ventisquero del pie: un montón redondeado, que la pared no corte la nieve en línea recta.
+		drift(l, foot, Vector3(wide * rng.randf_range(1.2, 1.9), rng.randf_range(0.3, 0.75), deep + rng.randf_range(1.0, 2.2)), yaw + rng.randf_range(-0.15, 0.15))
 		at += wide * rng.randf_range(0.75, 1.3)
+	# Pinos asomados en lo alto: rompen la línea del borde contra el cielo.
+	at = rng.randf_range(1.5, 6.0)
+	while at < run.length() - 1.0:
+		pine(l, from + along * at + Vector3.UP * (height - 0.1), rng.randf_range(0.8, 1.45))
+		at += rng.randf_range(1.6, 2.6) if rng.randf() < 0.4 else rng.randf_range(5.0, 11.0)
+
+
+## Montón de nieve a medio enterrar, de `size` a la vista. Solo de adorno: pegado a paredes y rocas, sin pasar del tobillo donde se pisa.
+static func drift(l: LevelLayout, at: Vector3, size: Vector3, yaw: float) -> void:
+	var dome := SphereMesh.new()
+	dome.radius = 0.5
+	dome.height = 1.0
+	dome.radial_segments = 10
+	dome.rings = 5
+	l._batch.add(dome, Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(size.x, size.y * 2.0, size.z)), at), LevelLayout.SNOW)
+
+
+## Una rampa entre paredes: la nieve se come los lados, con piedras, huellas y varas que marcan la subida.
+static func slope(l: LevelLayout, from: Vector3, to: Vector3, width: float) -> void:
+	var rng := _rng(from, to)
+	var run: Vector3 = to - from
+	var side: Vector3 = run.normalized().cross(Vector3.UP).normalized()
+	var basis := Basis(side, side.cross(run.normalized()), -run.normalized())
+	var at: float = 0.6
+	while at < run.length() - 0.6:
+		var spot: Vector3 = from + run.normalized() * at
+		for s: float in [-1.0, 1.0]:
+			var wide: float = rng.randf_range(1.0, 2.5)
+			l._box(spot + side * s * (width * 0.5 - wide * 0.4) + basis.y * 0.02, Vector3(wide, 0.02, rng.randf_range(1.4, 2.6)), LevelLayout.SNOW, false, basis * Basis(Vector3.UP, rng.randf_range(-0.5, 0.5)))
+		if rng.randf() < 0.5:
+			var size: float = rng.randf_range(0.15, 0.45)
+			var stone: Vector3 = spot + side * (width * 0.5 - rng.randf_range(0.5, 1.2)) * (1.0 if rng.randf() < 0.5 else -1.0)
+			l._box(stone + Vector3.UP * size * 0.2, Vector3(size * 1.5, size * 0.8, size), LevelLayout.ROCK, false, Basis(Vector3.UP, rng.randf() * TAU))
+		l._box(spot + side * (0.17 * (1.0 if int(at * 10.0) % 2 == 0 else -1.0) + 0.6 * sin(at * 0.25)) + basis.y * 0.03, Vector3(0.12, 0.01, 0.3), LevelLayout.SNOW_PATH.darkened(0.22), false, basis)
+		at += rng.randf_range(0.8, 1.4)
+	for i in int(run.length() / 7.0):
+		_snow_pole(l, from + run.normalized() * (3.0 + i * 7.0) + side * (width * 0.5 - 0.7) * (1.0 if i % 2 == 0 else -1.0))
 
 
 ## El borde de un barranco visto desde fuera: rocas que bajan y una cornisa de nieve. `out` mira hacia el vacío.
