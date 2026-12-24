@@ -4,7 +4,7 @@ extends Node
 ## Ejecutar: Godot --headless --path game res://tests/outfit_test.tscn
 
 const SCENES: Dictionary = {&"soldier": "training_soldier", &"spearman": "spearman", &"archer": "archer",
-	&"bandit": "bandit", &"varga": "varga", &"bram": "bram", &"trapper": "trapper", &"shield_guard": "shield_guard"}
+	&"bandit": "bandit", &"varga": "varga", &"bram": "bram", &"trapper": "trapper", &"shield_guard": "shield_guard", &"ilse": "ilse", &"boy": "mountain_boy"}
 
 var _failures: int = 0
 
@@ -23,7 +23,7 @@ func _ready() -> void:
 		var look: String = str(pieces.map(func(n: Node) -> String: return "%s%s" % [(n as MeshInstance3D).mesh.get_class(), (n as MeshInstance3D).mesh.get_aabb().size]))
 		_check("%s: %d piezas, distintas de los demás" % [kind, pieces.size()], enemy.body.outfit == kind and not pieces.is_empty() and look not in seen)
 		seen.append(look)
-		_check("…con colores de la paleta", pieces.all(func(n: Node) -> bool: return StylePalette.has((((n as MeshInstance3D).mesh as PrimitiveMesh).material as StandardMaterial3D).albedo_color)))
+		_check("…con colores de la paleta", pieces.all(func(n: Node) -> bool: return _colors(n).all(func(c: Color) -> bool: return StylePalette.has(c))))
 		if kind == &"varga":
 			await get_tree().create_timer(1.0).timeout
 			var cape := enemy.body.find_child("Cape", true, false) as RibbonTail
@@ -36,7 +36,8 @@ func _ready() -> void:
 	add_child(kael)
 	await get_tree().create_timer(0.3).timeout
 	var worn: Array[Node] = kael.body.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return n.is_in_group("outfit"))
-	_check("Kael va vestido (%d piezas) con la paleta" % worn.size(), worn.size() >= 9 and worn.all(func(n: Node) -> bool: return StylePalette.has((((n as MeshInstance3D).mesh as PrimitiveMesh).material as StandardMaterial3D).albedo_color)))
+	var sewn: int = worn.reduce(func(sum: int, n: Node) -> int: return sum + _colors(n).size(), 0)
+	_check("Kael va vestido (%d piezas en %d mallas) con la paleta" % [sewn, worn.size()], sewn >= 9 and worn.all(func(n: Node) -> bool: return _colors(n).all(func(c: Color) -> bool: return StylePalette.has(c))))
 	for pair: Array in [[&"LeftLeg", &"LeftFoot"], [&"RightForeArm", &"RightHand"]]:
 		var from: Node3D = kael.body.bone_attachment(Bones.name(pair[0]))
 		var to: Vector3 = kael.body.bone_attachment(Bones.name(pair[1])).global_position
@@ -48,6 +49,13 @@ func _ready() -> void:
 		_check("…%s: la pieza va entre las dos articulaciones" % pair[0], piece.global_position.distance_to(from.global_position) + piece.global_position.distance_to(to) < length * 1.1)
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
 	get_tree().quit(_failures)
+
+
+## Los colores con los que se cosió una pieza; el escudo, que va suelto, el de su material.
+static func _colors(piece: Node) -> Array:
+	if piece.has_meta("colors"):
+		return piece.get_meta("colors")
+	return [(((piece as MeshInstance3D).mesh as PrimitiveMesh).material as StandardMaterial3D).albedo_color]
 
 
 func _check(label: String, ok: bool) -> void:
