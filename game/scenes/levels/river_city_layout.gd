@@ -24,6 +24,8 @@ const DEEP: float = -20.0
 const RIVER_Y: float = -8.0
 const PLAZA_FIRE: Vector3 = Vector3(-8.0, TOWN_Y, 108.0)
 const OFFICE_AT: Vector3 = Vector3(-39.0, TOWN_Y, 168.0)
+## La carta, en el borde de la mesa (respecto a la oficina).
+const LETTER_AT: Vector3 = Vector3(-2.3, 0.9, 0.0)
 const SHORTCUT_AT: Vector3 = Vector3(5.2, DAM_Y, 202.5)
 const YARD_AT: Vector3 = Vector3(0.0, DAM_Y, 256.0)
 const YARD_HALF: float = 20.0
@@ -39,7 +41,7 @@ const LANTERNS: PackedVector3Array = [
 	Vector3(-3.0, AQUEDUCT_Y, 18.5), Vector3(3.0, AQUEDUCT_Y, 18.5), Vector3(-3.4, AQUEDUCT_Y, 32.6), Vector3(3.4, AQUEDUCT_Y, 32.6),
 	Vector3(-3.0, MILLS_Y, 58.5), Vector3(3.0, MILLS_Y, 58.5), Vector3(-3.4, MILLS_Y, 86.0), Vector3(3.4, MILLS_Y, 86.0),
 	Vector3(-3.4, TOWN_Y, 134.5), Vector3(3.4, TOWN_Y, 134.5), Vector3(-3.4, TOWN_Y, 184.5), Vector3(3.4, TOWN_Y, 184.5),
-	Vector3(-3.0, DAM_Y, 234.0), Vector3(3.0, DAM_Y, 234.0),
+	Vector3(-3.0, DAM_Y, 234.0), Vector3(3.0, DAM_Y, 234.0), OFFICE_AT + Vector3(-3.0, 0.0, 2.6),
 ]
 const HOUSES: Array = [[Vector3(-19.0, TOWN_Y, 106.0), 0.05], [Vector3(19.0, TOWN_Y, 107.0), -0.06], [Vector3(-19.0, TOWN_Y, 126.0), -0.04], [Vector3(18.0, TOWN_Y, 121.0), 0.08]]
 ## Los pozos de la plaza: sitio y si está tapiado.
@@ -303,6 +305,10 @@ func _build_office() -> void:
 	_box(OFFICE_AT + Vector3(0.0, 3.35, 0.0), Vector3(8.8, 0.3, 8.8), ROOF)
 	_box(OFFICE_AT + Vector3(-2.6, 0.45, 0.0), Vector3(1.2, 0.9, 2.4), WOOD)
 	_box(OFFICE_AT + Vector3(-1.0, 1.0, -3.5), Vector3(3.0, 2.0, 0.5), WOOD)
+	var letter := OrmeLetter.new()
+	letter.name = "OrmeLetter"
+	letter.position = OFFICE_AT + LETTER_AT
+	add_child(letter)
 
 
 # --- E. La Coronación de la presa, y el atajo ----------------------------------------------------

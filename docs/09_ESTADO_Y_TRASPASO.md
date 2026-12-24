@@ -150,6 +150,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.29 Acto III, paso 5: el ballestero. Escudo de pie que se tira de una patada (o se lo lleva el agua), virote pesado que casi rompe la guardia y una recarga larga, que es su momento débil.
 - A.30 Acto III, paso 6: el zapador. Maza a dos manos con posturas propias; si falla, levanta una onda que se salta y la maza queda clavada 1,7 s.
 - A.31 Acto III, paso 7: la Plaza de los Pozos. Cola con cubos ante el único pozo abierto; se apartan de Kael, hablan tres, y tras Orme la cola se deshace al descansar.
+- A.32 Acto III, paso 8: la carta de la oficina de Orme. Frank la señala; se lee, se le da la vuelta y se elige guardarla o dejarla; sin Orme, al descansar se la llevan los notarios.
 
 ### Hitos cerrados, en detalle
 

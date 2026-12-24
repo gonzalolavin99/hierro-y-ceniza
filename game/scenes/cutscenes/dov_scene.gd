@@ -1,14 +1,11 @@
 class_name DovScene
-extends LevelCutscene
+extends AskScene
 ## Dov junto al fuego de Alto Refugio (Acto II, docs/18 §6): trae la orden siguiente, y una pregunta. Lo que Kael
 ## contesta queda apuntado (dov_truth / dov_orders) y no se comenta. Una sola vez.
-## Mantener A salta hasta la pregunta, nunca la pregunta: es una decisión del jugador. Después, salta el final.
 
 const ANSWERS: Array[String] = ["«No. No lo he visto.»", "«Cumplimos órdenes.»"]
 
-var box: ChoiceBox
 var _dov: Dov
-var _rush: bool = false
 
 
 func setup(dov: Dov, player: Player) -> void:
@@ -17,8 +14,7 @@ func setup(dov: Dov, player: Player) -> void:
 
 
 func _begin() -> void:
-	box = ChoiceBox.new()
-	add_child(box)
+	super()
 	_cast.add(&"kael_scene", _player.body)
 	_cast.add(&"dov", _dov.body, &"sit")
 	# Uno a cada lado del fuego.
@@ -51,16 +47,12 @@ func _run() -> void:
 		return
 	if not await _dov_says(&"scene_5"):
 		return
-	shot = &"choice"
-	_rush = false
-	_hold = 0.0
 	_close_up(_player.body, 1.6, 1.4)
-	_hold_question()
-	var answer: int = await box.ask(ANSWERS)
-	if _done or answer < 0:
+	var question: Dictionary = VoiceLines.LINES[&"dov"][&"scene_5"]["lines"][0]
+	var answer: int = await _ask(ANSWERS, "Dov:  %s" % question["es"])
+	if answer < 0:
 		return
 	Story.mark_heard(StoryMarks.DOV_TRUTH if answer == 0 else StoryMarks.DOV_ORDERS)
-	shot = &"answer"
 	if not await _kael_says(&"dov_truth" if answer == 0 else &"dov_orders"):
 		return
 	if not await _wait(1.4):  # Dov calla un momento.
@@ -68,16 +60,6 @@ func _run() -> void:
 	if not await _dov_says(&"truth" if answer == 0 else &"orders", true):
 		return
 	_finish()
-
-
-## La pregunta se queda escrita mientras se elige (también si se saltó lo anterior).
-func _hold_question() -> void:
-	var line: Dictionary = VoiceLines.LINES[&"dov"][&"scene_5"]["lines"][0]
-	if _sub_tween:
-		_sub_tween.kill()
-	_subtitle.text = "Dov:  %s" % line["es"]
-	Settings.style_subtitle(_subtitle, 28)
-	_subtitle.modulate.a = 1.0
 
 
 func _dov_says(event: StringName, close: bool = false) -> bool:
@@ -92,28 +74,8 @@ func _kael_says(event: StringName) -> bool:
 	return await _line(&"kael_scene", event)
 
 
-func _line(speaker: StringName, event: StringName, pause: float = 0.5, at: Vector3 = Vector3.ZERO) -> bool:
-	return await super(speaker, event, pause, at) if not _rush else not _done
-
-
-func _wait(seconds: float) -> bool:
-	var left: float = seconds
-	while left > 0.0 and not _rush and not _done:
-		await get_tree().process_frame
-		left -= get_process_delta_time()
-	return not _done
-
-
-func _skip() -> void:
-	if shot == &"answer":
-		_finish()
-	elif shot != &"choice":
-		_rush = true
-		Voice.reset()
-
-
 func _end() -> void:
-	box.choose(-1)
+	super()
 	_dov.body.at_ease(&"sit")
 	Story.mark_heard(StoryMarks.SCENE_DOV)
 	SaveGame.save(_player)
