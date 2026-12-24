@@ -112,6 +112,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
 - 11.10 Ilse: tiro sencillo, doble, abanico y rasante (se salta), cepos al saltar atrás, se esconde con humo y cambia de peñasco, y fase 2: hecho en bloques; falta que el jugador la pruebe y diga si es justa.
 - 11.11 Ilse: escena antes del duelo, escucharla (3 s sin rematarla en la última postura rota; solo se apunta si se la deja llegar al final), muerte con otra frase y la bolsa de los mensajeros: hecho; falta que el jugador lo vea.
 - 11.12 sonidos (cepo que salta y que se monta, arco, pisada en nieve) y música (duelo de Ilse en dos fases y exploración de la montaña), todo sintético: hecho; falta que el jugador lo oiga.
+- 11.13 Frank en la montaña: comenta las zonas, avisa de los cepos que hay delante, encuentra a Ilse por el brillo, da pistas de los enemigos nuevos y calla cuando ella cae: hecho; falta que el jugador lo vea.
 
 ### Hitos cerrados, en detalle
 

@@ -24,16 +24,23 @@ const QUIET_AFTER_SAD: float = 25.0
 const HINTS: Dictionary = {
 	"Soldado": &"hint_soldier", "Soldado de práctica": &"hint_soldier", "Lancero": &"hint_spear",
 	"Arquero": &"hint_archer", "Bandido": &"hint_bandit", "Capitana Varga": &"hint_varga",
+	"Trampero": &"hint_trapper", "Trampero joven": &"hint_trapper", "Guardia con escudo": &"hint_shield",
+	"Ilse, la Cazadora": &"hint_ilse",
 }
 const ZONES: Dictionary = {
 	&"story_pass_village": &"zone_village", &"story_pass_forest": &"zone_forest",
 	&"story_pass_fortress": &"zone_fortress",
+	&"story_mountain_start": &"zone_mountain", &"story_mountain_bridge": &"zone_bridge", &"story_mountain": &"zone_refuge",
 }
 const REST_FIRST: StringName = StoryMarks.FRANK_REST_FIRST
 ## Enemigo "por la espalda": más allá de este ángulo respecto a donde mira Kael, y a esta distancia o menos.
 const BEHIND_DOT: float = -0.25
 const BEHIND_RANGE: float = 15.0
 const SUSPICIOUS_RANGE: float = 20.0
+## Cepos montados que tiene delante, a esta distancia: los avisa.
+const TRAP_RANGE: float = 5.5
+## Ilse se esconde: cuánto tarda en encontrarla, una vez en su peñasco.
+const FIND_AFTER: float = 0.7
 
 ## Muertes de Kael por enemigo (nombre -> veces), en esta sesión.
 var deaths_by: Dictionary = {}
@@ -84,6 +91,8 @@ func _on_enemy_state(state_name: StringName, enemy: Enemy) -> void:
 		&"Chase":
 			if is_behind(enemy) and to_enemy.length() <= BEHIND_RANGE:
 				_warn(&"warn_behind", enemy)
+		&"Hide":
+			_find_hidden(enemy)
 
 
 ## ¿Está el enemigo a la espalda de Kael (fuera de lo que ve)?
@@ -98,6 +107,32 @@ func is_behind(enemy: Enemy) -> bool:
 func _warn(event: StringName, enemy: Enemy) -> void:
 	if _frank.say(event):
 		_frank.point_at(enemy.lock_point(), 1.8)
+
+
+## Ilse se ha escondido: en cuanto llega a su peñasco, Frank ve el brillo del arco y lo señala.
+func _find_hidden(enemy: Enemy) -> void:
+	var hide := enemy.state_machine.current as EnemyHide
+	while is_instance_valid(enemy) and enemy.state_machine.current == hide and not hide.is_settled():
+		await get_tree().create_timer(0.1, false).timeout
+	await get_tree().create_timer(FIND_AFTER, false).timeout
+	if is_instance_valid(enemy) and enemy.state_machine.current == hide and can_talk():
+		_warn(&"find_ilse", enemy)
+
+
+## Un cepo montado delante de Kael, cerca.
+func _look_for_traps() -> void:
+	if not can_talk():
+		return
+	for node in get_tree().get_nodes_in_group("snares"):
+		var snare := node as Snare
+		if snare == null or not snare.is_armed():
+			continue
+		var to: Vector3 = snare.global_position - _player.global_position
+		if to.length() > TRAP_RANGE or to.normalized().dot(_player.get_facing()) < 0.4:
+			continue
+		if _frank.say(&"warn_trap"):
+			_frank.point_at(snare.global_position + Vector3.UP * 0.2, 1.8)
+		return
 
 
 ## Escondites: el más cercano sin encontrar, a su alcance, lo señala.
@@ -140,6 +175,7 @@ func in_boss_fight() -> bool:
 func _process(delta: float) -> void:
 	_time += delta
 	_look_for_caches()
+	_look_for_traps()
 	# Rato quieto sin pelear: una broma.
 	var calm: bool = _player.state_machine.current.name == &"Ground" and _player.lock_target == null \
 		and Vector2(_player.velocity.x, _player.velocity.z).length() < 0.2
@@ -170,6 +206,9 @@ func _on_state_changed(state_name: StringName) -> void:
 			else:
 				_later(1.5, &"rest")
 			_doze()
+		&"Snared":
+			if can_talk():
+				_later(0.7, &"trap_held")
 		&"Dead":
 			var winner: Enemy = _player.engaged_enemy
 			_killer = winner.display_name if winner else ""
@@ -225,7 +264,7 @@ func _on_spoken(speaker: StringName, event: StringName, _id: String) -> void:
 			_later(1.6, &"kill", Frank.Pose.SAD, 3.0)
 	elif speaker == &"narrator" and ZONES.has(event):
 		_later(Voice.last_seconds + 0.6, ZONES[event], Frank.Pose.LOOK_OUT, 3.0)
-	elif speaker == &"varga" and event == &"death":
+	elif speaker in [&"varga", &"ilse"] and event in [&"death", &"death_heard"]:
 		_quiet_until = _time + QUIET_AFTER_SAD
 		if _frank.mode == Frank.Mode.PERCHED:
 			_frank.gesture(Frank.Pose.SAD, 12.0)
