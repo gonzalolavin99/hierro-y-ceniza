@@ -305,6 +305,10 @@ Plan completo y orden de los pasos: `docs/12_PLAN_PASO_DE_HIERRO.md`.
       golpes) → 7d enemigos, Varga y Bram (silueta reconocible a 15 m) → 7e Frank → 7f vestir el nivel por zonas
       (cada zona en su escena) → 7g iluminación y efectos; y el audio del 7 (gritos y acero CC0, sin
       grabaciones caseras; variantes, roce de la ropa).
+      **Hecho en provisional, falta el OK del jugador:** siluetas (7d), cinta, giros y reacciones de Kael (7c),
+      las cuatro zonas vestidas con piezas hechas en código (7f), niebla, braseros y aire por zona (7g), pisadas,
+      variantes y roce de la ropa (audio). **Falta:** modelos definitivos (kits CC0, con permiso), 7e Frank,
+      sombras precalculadas, gritos CC0 y medir los FPS en el PC del jugador.
 
 **🧪 PRUEBA FINAL:** 2 personas nuevas lo juegan de principio a fin sin ayuda, en 25–40 minutos.
 
