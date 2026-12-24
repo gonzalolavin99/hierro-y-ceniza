@@ -93,12 +93,34 @@ func _ready() -> void:
 	player.reset_physics_interpolation()
 	await get_tree().create_timer(0.4).timeout
 	_check("La presa aguanta a Kael", player.is_on_floor())
+	_sounds(player)
 	player.push = Vector3(16.0, 0.0, 0.0)
 	await get_tree().create_timer(2.5).timeout
 	_check("Caer al río mata", player.is_dead())
 	SaveGame.erase()
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
 	get_tree().quit(_failures)
+
+
+## La música y los sonidos propios (sintéticos: tools/gen_music.py y gen_sounds.py), y las voces de los nuevos.
+func _sounds(player: Player) -> void:
+	for sound: String in ["creak", "bell"]:
+		_check("Suena: %s" % sound, ResourceLoader.exists("res://assets/audio/sfx/%s_1.wav" % sound) and Sfx.VOLUMES.has(StringName(sound)))
+	var base: float = (load("res://assets/audio/music/pass_explore.wav") as AudioStream).get_length()
+	_check("La música de la ciudad dura como la del Paso (encaja la tensión)", absf(base - (load("res://assets/audio/music/river_explore.wav") as AudioStream).get_length()) < 0.01)
+	_check("Las dos fases de Orme duran lo mismo", absf((load(OrmeYard.MUSIC[0]) as AudioStream).get_length() - (load(OrmeYard.MUSIC[1]) as AudioStream).get_length()) < 0.01)
+	var workers: Array = get_tree().get_nodes_in_group("enemies").filter(func(e: Enemy) -> bool: return e.display_name in ["Ballestero", "Zapador"])
+	_check("Ballesteros y zapadores hablan como gente del taller (%d)" % workers.size(), not workers.is_empty() and workers.all(func(e: Enemy) -> bool: return e.voice == &"worker"))
+	var bell := get_tree().root.find_child("WaterBell", true, false) as WaterBell
+	var at: Vector3 = player.global_position
+	player.global_position = RiverCityLayout.PLAZA_FIRE
+	bell.ring()
+	_check("La campana del agua suena", bell.rung == 1)
+	Story.mark_heard(StoryMarks.BOSS_ORME)
+	bell.ring()
+	_check("Sin Orme, nadie la toca", bell.rung == 1)
+	player.global_position = at
+
 
 
 func _check(label: String, ok: bool) -> void:

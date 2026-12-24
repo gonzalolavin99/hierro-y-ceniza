@@ -37,7 +37,7 @@ func _ready() -> void:
 	Engine.time_scale = 1.0
 	_check("…y Orme sigue arriba, con su postura", orme.riding and orme.state_name() == &"Ride" and orme.body.acting.manner == &"heavy")
 	_check("Empieza el duelo", await _until(func() -> bool: return _yard.is_active() and _machine.move != OrmeMachine.Move.PARKED, 2.0))
-	_check("…con su barra", _yard._bar.is_showing())
+	_check("…con su barra y su música", _yard._bar.is_showing() and _yard.music_track() == 0)
 	await _attacks()
 	await _legs(orme)
 	await _water()
@@ -150,6 +150,7 @@ func _fall(orme: Orme) -> void:
 	_check("Kael lo remata", _player.try_deathblow())
 	await _until(func() -> bool: return orme.phase() == 2, 2.0)
 	_check("La máquina queda rota y él sigue a pie", _machine.move == OrmeMachine.Move.WRECK and orme.phase() == 2 and not orme.riding)
+	_check("Cambia la música", await _until(func() -> bool: return _yard.music_track() == 1, 5.0))
 	_check("Sus hombres se van", await _until(func() -> bool: return _machine.crew.all(func(m: Mannequin) -> bool: return not m.visible), 13.0))
 	_check("…y Orme pelea", not orme.riding and orme.state_name() not in [&"Ride", &"Rally"])
 	for pattern: StringName in [&"orme_mallet", &"orme_bolt"]:

@@ -8,6 +8,7 @@ const ORME: PackedScene = preload("res://scenes/enemies/orme.tscn")
 const DEFEATED_FLAG: StringName = StoryMarks.BOSS_ORME
 const KEY_ITEM: StringName = &"orme_notebooks"
 const MACHINE_AT: Vector3 = Vector3(0.0, 0.0, 6.0)
+const MUSIC: Array[String] = ["res://assets/audio/music/orme_duel_1.wav", "res://assets/audio/music/orme_duel_2.wav"]
 const HALF: float = 20.0
 const LEAVE: float = 5.0
 ## Carriles: z, y de qué lado viene el agua.
@@ -36,6 +37,7 @@ var orme: Orme:
 
 func _ready() -> void:
 	_build_bar()
+	_build_music(MUSIC)
 	for i in LANES.size():
 		var lane := FloodLane.new()
 		lane.side = LANES[i][1]
@@ -105,6 +107,7 @@ func _begin_duel() -> void:
 	Story.mark_heard(StoryMarks.SCENE_ORME)
 	machine.wake()
 	_bar.show_boss(orme)
+	_play_music(0, 1.5)
 	fight_started.emit()
 
 
@@ -136,6 +139,7 @@ func _on_trigger(body: Node3D) -> void:
 func _on_phase_changed(new_phase: int) -> void:
 	if new_phase >= 2:
 		_apply_phase(PHASE_2)
+		_play_music(1, 1.2)
 		Voice.say(orme.voice, &"phase", orme.lock_point())
 
 
