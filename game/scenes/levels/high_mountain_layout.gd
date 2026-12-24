@@ -326,6 +326,11 @@ func _build_air() -> void:
 	mood.mountains = MountainRing.new()
 	mood.mountains.position = Vector3(0.0, -10.0, -30.0)
 	add_child(mood.mountains)
+	var air := ZoneAir.new()
+	air.name = "ZoneAir"
+	air.zones = [&"montana", &"refugio", &"atalaya"]
+	air.mood = mood
+	add_child(air)
 	var ambience := Ambience.new()
 	ambience.name = "Ambience"
 	ambience.fortress_above = false
@@ -347,4 +352,6 @@ func _build_air() -> void:
 
 
 static func mood_at(at: Vector3) -> StringName:
-	return &"atalaya" if at.z < -111.0 else &"montana"
+	if at.z < -111.0:
+		return &"atalaya"
+	return &"refugio" if at.z < 3.0 and at.z > -45.0 else &"montana"
