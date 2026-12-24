@@ -38,9 +38,9 @@ func _ready() -> void:
 	_check("Tres escondites", get_tree().get_nodes_in_group("hidden_caches").size() == 3)
 	_check("Se puede volver al Paso", get_tree().root.find_child("ToIronPass", true, false) != null)
 	var road := get_tree().root.find_child("ToRiver", true, false) as TravelPoint
-	_check("El camino que guarda Ilse está atrancado, y sin ella se abre (aún sin nivel al que ir)", not road._is_open())
+	_check("El camino que guarda Ilse está atrancado", not road._is_open())
 	Story.mark_heard(StoryMarks.BOSS_ILSE)
-	_check("…abierto, pero no ofrece viajar", road._is_open() and not road.is_unlocked())
+	_check("…y sin ella lleva a la Ciudad del Río", road.is_unlocked() and road.to_level == &"river_city" and GameInfo.LEVELS.has(road.to_level))
 	Story.reset()
 
 	var misplaced: Array[String] = []

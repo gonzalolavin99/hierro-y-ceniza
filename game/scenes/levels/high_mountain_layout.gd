@@ -342,7 +342,10 @@ func _build_crag() -> void:
 	gate.name = "ToRiver"
 	gate.needs = StoryMarks.BOSS_ILSE
 	gate.locked_text = "Atrancado. Ilse guarda este camino"
-	gate.coming_text = "El camino baja hacia el río. Continuará en el Acto III"
+	gate.action_text = "Bajar a la Ciudad del Río"
+	gate.to_level = &"river_city"
+	gate.arrival = RiverCityLayout.START
+	gate.arrival_facing = RiverCityLayout.START_FACING
 	gate.position = Vector3(0.0, y, north - 0.4)
 	add_child(gate)
 	_rock_z(south + 0.5, -CRAG_HALF, -2.5, y, 9.0)
