@@ -12,6 +12,8 @@ func enter(_msg: Dictionary) -> void:
 	_elapsed = 0.0
 	enemy.body.set_blocking(true)
 	enemy.body.stop_action(0.2)
+	if not enemy.has_warned:
+		enemy.whistle()
 	_try_warn()
 
 

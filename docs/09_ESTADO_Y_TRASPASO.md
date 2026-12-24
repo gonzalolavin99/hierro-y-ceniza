@@ -47,7 +47,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
   - Bus de eventos `Events`, estrenado con el susto de los aldeanos ante un soldado en alerta (#46): hecho.
   - La hoguera crepita (#33): hecho.
   - Voces Kokoro: guion y generador listos (#43); falta generarlas.
-  - Murmullo de gente de la aldea: falta.
+  - Murmullo de gente dentro de tres casas, que calla con la alarma; y silbido de alarma de los soldados, que suena al momento aunque alguien hable (#25): hecho; falta el OK del jugador.
 - **Paso 5 · en curso:**
   - 5.1 Bram, gigante de ~3 m, quieto en el lazareto con su barra de jefe: hecho; falta el OK del jugador.
   - 5.2 la cámara se aleja al fijar a Bram y sus pies pisan bien a 3 m (#58): hecho; falta el OK del jugador.

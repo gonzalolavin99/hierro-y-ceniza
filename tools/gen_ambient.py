@@ -6,6 +6,7 @@ Ejecutar: python tools/gen_ambient.py  ->  game/assets/audio/ambient/*.wav
 - bird_1..6.wav: cantos cortos de pájaros lejanos (solo se oyen; no son animales del juego).
 """
 import os
+import sys
 import numpy as np
 from scipy import signal
 from scipy.io import wavfile
@@ -94,8 +95,45 @@ def bird(variant):
     return x + echo
 
 
+def murmur(seconds=22.0, voices=4):
+    """Gente que habla bajo dentro de las casas: se oye que son voces, no lo que dicen."""
+    r = np.random.default_rng(500)
+    n = int(SR * seconds)
+    mix = np.zeros(n)
+    for v in range(voices):
+        pitch = [95, 118, 175, 205][v % 4]
+        track = np.zeros(n)
+        at = r.uniform(0, 2.0)
+        while at < seconds - 1.0:
+            for _ in range(r.integers(3, 9)):  # Una frase: sílabas seguidas, con el tono cayendo.
+                length = r.uniform(0.11, 0.24)
+                t = np.arange(int(SR * length)) / SR
+                f0 = pitch * r.uniform(0.9, 1.12)
+                phase = 2 * np.pi * f0 * t
+                source = sum(np.sin(phase * k) / k for k in range(1, 14))
+                first, second = r.uniform(320, 700), r.uniform(900, 1700)  # La "vocal".
+                x = band(source, first * 0.8, first * 1.25) + 0.45 * band(source, second * 0.88, second * 1.14)
+                x = x * np.sin(np.pi * np.linspace(0, 1, len(t))) ** 0.8
+                i = int(at * SR)
+                end = min(i + len(x), n)
+                track[i:end] += x[:end - i] * r.uniform(0.6, 1.0)
+                at += length * r.uniform(0.85, 1.15)
+                if at >= seconds - 0.5:
+                    break
+            at += r.uniform(0.6, 2.8)
+        mix += track * r.uniform(0.6, 1.0)
+    x = lowpass(mix, 900)  # Al otro lado de una pared.
+    delay = int(SR * 0.06)
+    x[delay:] += x[:-delay] * 0.3
+    return make_loop(x)
+
+
 if __name__ == "__main__":
     print("Ambiente del Paso de Hierro:")
+    if "murmur" in sys.argv[1:]:  # Solo el murmullo.
+        save("murmur_loop.wav", murmur(), peak_db=-6.0)
+        sys.exit()
+    save("murmur_loop.wav", murmur(), peak_db=-6.0)
     save("wind_loop.wav", wind())
     save("river_loop.wav", river())
     for v in range(1, 7):
