@@ -167,6 +167,9 @@ const LINES: Dictionary = {
 		&"story_bram_after": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_bram_after", "en": "The gate opened. People came out. He did not ask who they were.", "es": "El portón se abrió. Salió gente. Él no preguntó quiénes eran."},
 		]},
+		&"story_bram_key": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_bram_key", "en": "He left the key at the little window. The songs leave that part out.", "es": "Dejó la llave en el ventanuco. En las canciones, esa parte no sale."},
+		]},
 		&"story_varga_before": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_varga_before", "en": "Captain Varga. The finest blade of the rebellion. And the cruelest, they said.", "es": "La capitana Varga. La mejor espada de la rebelión. Y la más cruel, decían."},
 		]},
@@ -774,6 +777,16 @@ const LINES: Dictionary = {
 		]},
 		&"mother_after": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_mother_after_1", "name": "Madre", "en": "Don't look, girl. He's leaving.", "es": "No mires, hija. Ya se va."},
+		]},
+		# Tras las puertas del lazareto, sin Bram (LazaretDoor).
+		&"lazaret_inside": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_lazaret_inside_1", "name": "Una voz", "en": "Bram? Is that you? ...We heard blows.", "es": "¿Bram? ¿Eres tú? …Hemos oído golpes."},
+		]},
+		&"lazaret_key": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_lazaret_key_1", "name": "Una voz", "en": "The key...? All right. We will lock it from the inside. We know how he did things.", "es": "¿La llave…? Está bien. Cerramos por dentro. Sabemos cómo lo hacía él."},
+		]},
+		&"lazaret_later": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_lazaret_later_1", "name": "Una voz", "en": "Nobody has gone out. Two of us can stand now.", "es": "No ha salido nadie. Dos ya se tienen en pie."},
 		]},
 		# Alto Refugio (Acto II): huyen de Kael y hablan desde dentro de las casas.
 		&"mountain_flee": {"chance": 1.0, "cooldown": 2.5, "lines": [

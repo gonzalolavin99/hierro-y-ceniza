@@ -25,6 +25,7 @@ damage_scale = 1.3
 
 [node name="Mannequin" parent="Model"]
 outfit = &"varga"
+ribbon = true
 body_color = Color(0.18, 0.196, 0.212, 1)
 
 [node name="Health" parent="."]

@@ -182,6 +182,9 @@ func _build_village() -> void:
 	_house(Vector3(25.0, 0.0, 58.0), 0.0, true)
 	_house(Vector3(13.0, 0.0, 33.0), -0.2, false)
 	_house(Vector3(27.0, 0.0, 27.0), 0.1, true)
+	var cloths := SpreadCloths.new()
+	cloths.name = "SpreadCloths"
+	add_child(cloths)
 	# La casa del pozo (oeste), con su pozo delante.
 	_house(Vector3(-24.0, 0.0, 30.0), 0.0, true)
 	_cylinder(Vector3(-17.0, 0.45, 30.0), 1.1, 0.9, ROCK)
@@ -276,7 +279,7 @@ func _build_forest() -> void:
 	store.rotation.y = -PI * 0.5  # Puerta hacia el este.
 	add_child(store)
 	_cache(&"poacher_note", Vector3(-33.6, 0.0, -11.4), 150, &"poacher_note")
-	_cache(&"forest_back", Vector3(26.5, 0.0, -47.5), 200)
+	_cache(&"forest_back", Vector3(26.5, 0.0, -47.5), 200, &"grey_cloth")
 	_box(Vector3(-28.5, 0.3, -9.0), Vector3(1.6, 0.6, 1.0), WOOD)  # Tronco donde se sentaban.
 	_sign(Vector3(-29.0, 3.0, -12.0), "Campamento de los cazadores")
 	# Fogata 2 (revisión del estudio): aquí, un poco fuera del sendero, parte en dos el tramo largo y premia
@@ -525,7 +528,7 @@ func _house(at: Vector3, yaw: float, quarantine: bool) -> void:
 	var door_at: Vector3 = at + basis * Vector3(face * (3.09 if quarantine else 3.03), 1.1, 0.0)
 	PassDressing.house(self, at, basis, face, quarantine)
 	if quarantine:
-		_cloth(door_at, Vector3(0.05, 2.2, 1.4), basis)
+		_cloth(door_at, Vector3(0.05, 2.2, 1.4), basis if face > 0.0 else basis * Basis(Vector3.UP, PI))  # La cara, hacia la calle.
 	else:
 		_box(door_at, Vector3(0.05, 2.2, 1.2), Color(0.2, 0.15, 0.1), false, basis)
 

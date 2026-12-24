@@ -13,6 +13,9 @@ const SCENE_ILSE: StringName = &"scene_ilse"
 const BOSS_VARGA: StringName = &"boss_varga"
 const BOSS_BRAM: StringName = &"boss_bram"
 const BOSS_ILSE: StringName = &"boss_ilse"
+# Qué hizo Kael con la llave de Bram (Acto I).
+const LAZARET_OPENED: StringName = &"lazaret_opened"
+const LAZARET_KEY_LEFT: StringName = &"lazaret_key_left"
 # Kael esperó y la escuchó antes de acabar (Acto II).
 const ILSE_LISTENED: StringName = &"ilse_listened"
 # Lo que Kael le contestó a Dov (Acto II).
@@ -41,6 +44,7 @@ const FIXED: Array[StringName] = [
 	DESERTER_SURRENDERED, DESERTER_SPARED, DESERTER_KILLED,
 	SCENE_DOV, SCENE_ILSE, BOSS_ILSE, ILSE_LISTENED, DOV_TRUTH, DOV_ORDERS,
 	BOY_SURRENDERED, BOY_SPARED, BOY_KILLED,
+	LAZARET_OPENED, LAZARET_KEY_LEFT,
 ]
 
 # Marcas que se arman con un id: prefijo + id.

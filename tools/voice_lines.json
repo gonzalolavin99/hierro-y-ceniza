@@ -1327,6 +1327,12 @@
       "text": "The gate opened. People came out. He did not ask who they were."
     },
     {
+      "event": "story_bram_key",
+      "id": "narrator_story_bram_key",
+      "phrase": true,
+      "text": "He left the key at the little window. The songs leave that part out."
+    },
+    {
       "event": "story_varga_before",
       "id": "narrator_story_varga_before",
       "phrase": true,
@@ -1781,6 +1787,27 @@
       "name": "Madre",
       "phrase": true,
       "text": "Don't look, girl. He's leaving."
+    },
+    {
+      "event": "lazaret_inside",
+      "id": "villager_lazaret_inside_1",
+      "name": "Una voz",
+      "phrase": true,
+      "text": "Bram? Is that you? ...We heard blows."
+    },
+    {
+      "event": "lazaret_key",
+      "id": "villager_lazaret_key_1",
+      "name": "Una voz",
+      "phrase": true,
+      "text": "The key...? All right. We will lock it from the inside. We know how he did things."
+    },
+    {
+      "event": "lazaret_later",
+      "id": "villager_lazaret_later_1",
+      "name": "Una voz",
+      "phrase": true,
+      "text": "Nobody has gone out. Two of us can stand now."
     },
     {
       "event": "mountain_flee",
