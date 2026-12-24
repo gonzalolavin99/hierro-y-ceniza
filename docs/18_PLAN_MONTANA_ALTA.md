@@ -4,6 +4,9 @@ Cómo es el Acto II, en bloques y sin arte. Lo abrió el jugador el 2026-12-24: 
 excepto el arte"**; cuando dé el OK, se hace el arte de los actos I y II juntos. Los textos y nombres nuevos llevan
 🔶 hasta que el jugador los apruebe. La historia de fondo está en [11_GUION](11_GUION.md).
 
+> **Estado (2026-12-24):** los 14 pasos están hechos en bloques, sin arte. Falta que el jugador lo juegue y dé el OK a los
+> textos y a la dificultad. Lo que sale distinto de este plan se apunta en §9.
+
 ## 1. Las reglas del acto
 
 - **1 zona**: la Montaña Alta. **1 jefa**: Ilse, la Cazadora. Una sola dificultad.
@@ -115,6 +118,16 @@ subtítulos: las voces se generan con Kokoro en el PC del jugador.
 12. Sonido y música del acto (por síntesis).
 13. Frank en la montaña.
 14. Prueba completa y documentos al día.
+
+## 9. Qué mirar al probarlo
+
+- **Cómo llegar:** vencer a Varga y salir por la puerta del fondo de su patio.
+- **Ilse**, ¿cuántos intentos cuesta?, ¿se la encuentra cuando se esconde?, ¿se ve venir el tiro rojo rasante?
+- **Cepos**, ¿se ven a tiempo?, ¿cansan o molestan?
+- **Pueblo, muchacho y Dov**, ¿se entiende lo que pasa sin que nadie lo explique?
+- **Escuchar a Ilse** no se avisa a propósito: ¿alguien lo descubre solo?
+- Si Kael sale de la Atalaya, el duelo termina e Ilse se cura entera.
+- La pregunta de Dov no se puede saltar; lo de antes y lo de después, sí.
 
 **No entra ahora:** el arte (pueblo, nieve, ropa, pelo), animaciones propias de Ilse, voces grabadas, cartas del
 Regente por mensajero, misiones, los actos III y IV.

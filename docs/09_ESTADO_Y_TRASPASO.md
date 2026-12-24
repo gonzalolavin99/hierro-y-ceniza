@@ -25,6 +25,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
 | 7 · Historia | ✅ **OK del jugador: Hito 7 cerrado** (detalle abajo) |
 | 8 · Primer jefe | ✅ **OK del jugador: Hito 8 cerrado** (detalle abajo) |
 | 9 · Vertical slice | 🔨 En curso: ver «Hito 9, paso a paso» justo debajo de la tabla |
+| 11 · Acto II, la Montaña Alta | 🔨 Jugable entero en bloques, sin arte; falta la prueba del jugador: ver «Hito 11, paso a paso» |
 | Extra · Frank | **Frank completo** para el juego actual (detalle abajo) |
 
 ### Hito 9, paso a paso
@@ -113,6 +114,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
 - 11.11 Ilse: escena antes del duelo, escucharla (3 s sin rematarla en la última postura rota; solo se apunta si se la deja llegar al final), muerte con otra frase y la bolsa de los mensajeros: hecho; falta que el jugador lo vea.
 - 11.12 sonidos (cepo que salta y que se monta, arco, pisada en nieve) y música (duelo de Ilse en dos fases y exploración de la montaña), todo sintético: hecho; falta que el jugador lo oiga.
 - 11.13 Frank en la montaña: comenta las zonas, avisa de los cepos que hay delante, encuentra a Ilse por el brillo, da pistas de los enemigos nuevos y calla cuando ella cae: hecho; falta que el jugador lo vea.
+- 11.14 prueba completa: las 64 pruebas automáticas pasan (`walls` y `varga` son largas: con `--fixed-fps 60` acaban en segundos). Un duelo automático que solo ataca, sin cubrirse, vence a Ilse en unos 100 s y recibe unas 8 vidas de daño: hecho; falta la prueba del jugador, que decide la dificultad.
 
 ### Hitos cerrados, en detalle
 
