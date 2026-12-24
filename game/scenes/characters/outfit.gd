@@ -2,10 +2,13 @@ class_name Outfit
 extends RefCounted
 ## Lo que lleva encima cada personaje para reconocerlo solo por la silueta a 15 m (docs/16_GUIA_DE_ESTILO.md §3 y
 ## docs/15 §G, 7d): el soldado, yelmo redondo con ala; el lancero, casco cónico de hierro; el arquero, capucha y aljaba;
-## el bandido, pañuelo y una sola hombrera; Varga, su capa; Bram, collar de hierro con la llave. Piezas simples
+## el bandido, pañuelo y una sola hombrera; Varga, su capa; Bram, collar de hierro con la llave. Kael, cuero y pizarra, sin brillos: pelo oscuro, una hombrera a la
+## derecha (en la izquierda va Frank), cinturón, brazales y botas. Piezas simples
 ## provisionales, colgadas de los huesos, con los colores de StylePalette.
 
 const KINDS: Array[StringName] = [&"soldier", &"spearman", &"archer", &"bandit", &"varga", &"bram"]
+## El de Kael va aparte: no es un enemigo.
+const KAEL: StringName = &"kael"
 
 
 static func dress(body: Mannequin, kind: StringName) -> void:
@@ -35,6 +38,17 @@ static func dress(body: Mannequin, kind: StringName) -> void:
 			cape.make_cape(9, 0.12, 0.4, 0.75)
 			cape.setup(clasp, StylePalette.material(StylePalette.RUST))
 			body.add_child(cape)
+		KAEL:
+			_piece(body, &"Head", _ball(0.13), StylePalette.LEATHER, Vector3(0, 0.125, -0.025))
+			_piece(body, &"Head", _tube(0.03, 0.05, 0.1), StylePalette.LEATHER, Vector3(0, 0.1, -0.15), Vector3(-0.7, 0, 0))
+			_piece(body, &"Neck", _ring(0.07, 0.125), StylePalette.SLATE, Vector3(0, 0.02, 0))
+			_piece(body, &"Spine2", _ball(0.105), StylePalette.SLATE_DARK, Vector3(-0.17, 0.13, 0))
+			_piece(body, &"Spine2", _block(Vector3(0.07, 0.52, 0.02)), StylePalette.LEATHER, Vector3(0.0, 0.0, 0.135), Vector3(0, 0, 0.62))
+			_piece(body, &"Hips", _tube(0.165, 0.175, 0.08), StylePalette.LEATHER, Vector3(0, 0.06, 0))
+			_piece(body, &"Hips", _block(Vector3(0.09, 0.11, 0.06)), StylePalette.EARTH, Vector3(-0.15, 0.0, 0.08))
+			for side: StringName in [&"Left", &"Right"]:
+				_sleeve(body, StringName(side + "ForeArm"), StringName(side + "Hand"), _tube(0.062, 0.05, 0.15), StylePalette.LEATHER, 0.6)
+				_sleeve(body, StringName(side + "Leg"), StringName(side + "Foot"), _tube(0.078, 0.062, 0.24), StylePalette.SLATE_DARK, 0.68)
 		&"bram":
 			_piece(body, &"Neck", _ring(0.09, 0.15), StylePalette.SLATE_DARK, Vector3(0, 0.03, 0.01))
 			_piece(body, &"Spine2", _block(Vector3(0.025, 0.13, 0.02)), StylePalette.STEEL, Vector3(0, 0.02, 0.17))
@@ -49,6 +63,15 @@ static func _piece(body: Mannequin, bone: StringName, mesh: PrimitiveMesh, color
 	piece.rotation = turn
 	piece.add_to_group("outfit")
 	body.bone_attachment(Bones.name(bone)).add_child(piece)
+
+
+## Pieza que envuelve un brazo o una pierna: va de `bone` a `child`, a la parte `along` del camino (0 a 1), mida lo que
+## mida el hueso y mire hacia donde mire en el esqueleto. La parte de arriba del tubo queda del lado de `bone`.
+static func _sleeve(body: Mannequin, bone: StringName, child: StringName, mesh: PrimitiveMesh, color: Color, along: float) -> void:
+	var skeleton := body.bone_attachment(Bones.name(bone)).get_parent() as Skeleton3D
+	var reach: Vector3 = skeleton.get_bone_rest(skeleton.find_bone(Bones.name(child))).origin
+	var turn := Quaternion(Vector3.UP, -reach.normalized()) if reach.normalized().y < 0.999 else Quaternion(Vector3.RIGHT, PI)
+	_piece(body, bone, mesh, color, reach * along, turn.get_euler())
 
 
 static func _ball(radius: float) -> SphereMesh:
