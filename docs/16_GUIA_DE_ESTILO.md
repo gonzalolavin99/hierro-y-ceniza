@@ -23,6 +23,8 @@ dureza de los souls-like; el color sobrio de Kingdom Come; la claridad de formas
 | Hueso `#bdb7aa` | **Telas grises de la cuarentena**, vendas |
 | Tierra `#5a4a3a` | Suelo, barro |
 | Madera `#6b4e34` | Casas, cajas, postes |
+| Tela gris `#b9bdc1` | **Solo** las telas de la fiebre: tienen que verse grises con luz cálida |
+| Paja `#9a8055` | Muñecos de entrenar, pacas |
 | Musgo `#4f5a40` | El bosque (verde apagado) |
 | Cuero `#3f3328` | Correas, botas, la ropa de Kael |
 | Piel `#a67f63` | Caras y manos |
