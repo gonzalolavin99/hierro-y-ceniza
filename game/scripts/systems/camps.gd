@@ -65,4 +65,5 @@ func reset_world() -> void:
 	Squad.reset()
 	get_tree().call_group("arenas", "reset_arena")
 	get_tree().call_group("snares", "on_world_reset")
+	get_tree().call_group("world_changers", "on_world_reset")
 	get_tree().call_group("deserters", "on_world_reset")

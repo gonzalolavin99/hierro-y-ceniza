@@ -20,6 +20,8 @@ func _ready() -> void:
 		_spoken.append("%s/%s" % [speaker, event]))
 	await _load_level()
 	await _folk()
+	await _boy_spared()
+	await _boy_killed()
 	Engine.time_scale = 1.0
 	SaveGame.erase()
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
@@ -55,6 +57,57 @@ func _folk() -> void:
 	await _load_level()
 	folk = get_tree().get_first_node_in_group("refuge_folk") as RefugeFolk
 	_check("Al cargar la partida siguen dentro", folk.fled and not folk.is_anyone_outside())
+
+
+func _boy() -> MountainBoy:
+	return _level.find_child("MountainBoy", true, false) as MountainBoy
+
+
+func _boy_spared() -> void:
+	SaveGame.erase()
+	Story.reset()
+	await _load_level()
+	var boy := _boy()
+	_check("El muchacho está en su sitio y pelea", boy != null and boy.is_in_group("enemies") and not boy.surrendered)
+	await _put(boy.global_position + Vector3(1.6, 0.1, 0.0))
+	var hit := HitData.create(_player, 45.0, 10.0)
+	boy.state_machine.transition_to(&"Recoil")
+	boy.receive_hit(hit)
+	_check("Con poca vida se rinde", boy.surrendered and boy.state_name() == &"Surrender" and Story.heard(StoryMarks.BOY_SURRENDERED))
+	_check("…y ya no es un enemigo", not boy.is_in_group("enemies") and not boy.can_be_deathblowed() and not boy.has_target())
+	await _until(func() -> bool: return _spoken.has("boy/surrender"), 8.0)
+	_check("…y suplica", _spoken.has("boy/surrender"))
+	await _put(Vector3(6.0, HighMountainLayout.HIGH_Y + 0.1, -64.0))
+	await _wait(0.2)
+	_check("Kael se va: perdonado, sin que muera", MountainBoy.is_spared() and boy.visible and not boy.is_dead())
+	Camps.reset_world()
+	await _wait(0.2)
+	_check("Tras descansar ya no está allí", not boy.visible)
+	await _put(RefugeFolk.BOY_AT + Vector3(0.0, 0.1, 2.0))
+	await _until(func() -> bool: return _spoken.has("boy/home"), 14.0)
+	_check("…sino en el pueblo, y dice una cosa", _spoken.count("boy/home") == 1)
+	await _load_level()
+	var folk := get_tree().get_first_node_in_group("refuge_folk") as RefugeFolk
+	_check("Al cargar la partida sigue en el pueblo", not _boy().visible and folk.boy.visible)
+
+
+func _boy_killed() -> void:
+	SaveGame.erase()
+	Story.reset()
+	await _load_level()
+	var boy := _boy()
+	await _put(boy.global_position + Vector3(1.6, 0.1, 0.0))
+	boy.posture.add(1000.0)
+	_check("Con la postura rota también se rinde", boy.surrendered)
+	var xp: int = _player.xp
+	boy.receive_hit(HitData.create(_player, 10.0, 10.0))
+	_check("Un golpe lo mata, y no da nada", boy.is_dead() and Story.heard(StoryMarks.BOY_KILLED) and _player.xp == xp)
+	Camps.reset_world()
+	await _wait(0.2)
+	var folk := get_tree().get_first_node_in_group("refuge_folk") as RefugeFolk
+	_check("No vuelve, ni está en el pueblo", not boy.visible and not folk.boy.visible)
+	await _load_level()
+	_check("Al cargar la partida, tampoco", not _boy().visible)
 
 
 func _load_level() -> void:

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/trapper.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scenes/enemies/mountain_boy.gd" id="2_boy"]
+[ext_resource type="Script" path="res://scenes/enemies/states/surrender.gd" id="3_surrender"]
+
+[node name="MountainBoy" instance=ExtResource("1_base")]
+script = ExtResource("2_boy")
+display_name = "Trampero joven"
+voice = &"boy"
+xp_reward = 20
+walk_speed = 2.8
+moveset = Array[StringName]([&"single", &"trapper_snare"])
+danger_moveset = Array[StringName]([])
+danger_ratio = 0.0
+idle_wait = Vector2(1.4, 2.4)
+evade_chance = 0.35
+evade_counters = Array[StringName]([&"trapper_snare"])
+max_snares = 1
+damage_scale = 0.6
+
+[node name="Mannequin" parent="Model"]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
+
+[node name="Health" parent="."]
+max_health = 70.0
+
+[node name="Surrender" type="Node" parent="StateMachine"]
+script = ExtResource("3_surrender")
