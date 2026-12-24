@@ -69,6 +69,9 @@ var _memory_sun: DirectionalLight3D
 var _kael_grief: Mannequin
 var _young_kael: Mannequin
 var _lira: Mannequin
+## Quién habla con quién, en el salón y en el recuerdo.
+var _cast := SceneCast.new()
+var _memory_cast := SceneCast.new()
 var _tokens: Array[MeshInstance3D] = []
 var _token_labels: Array[Label3D] = []
 var _music: AudioStreamPlayer
@@ -99,6 +102,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	if _fire_light:
 		_fire_light.light_energy = 2.6 + sin(_time * 13.0) * 0.25 + sin(_time * 7.3) * 0.2
+	_cast.look()
 	for body: Mannequin in _walkers:
 		body.update_locomotion(_walkers[body], -body.global_basis.z)
 	if _follow_target:
@@ -248,7 +252,9 @@ func _memory() -> bool:
 	var between: Vector3 = (_young_kael.global_position + _lira.global_position) * 0.5
 	_place_camera(between + Vector3(0.2, 0.75, 2.1), between + Vector3(0.0, 0.6, 0.0))
 	_push_camera(between + Vector3(0.15, 0.7, 1.6), 6.0, between + Vector3(0.0, 0.55, 0.0))
-	_lira.play_action(&"block_hold", 0.0, 1.0, 0.3)  # Manos delante, a la altura de la muñeca de él: le ata la cinta.
+	_memory_cast.look()
+	_lira.acting.manner = &"tie"  # Le ata la cinta; él le tiende la muñeca.
+	_young_kael.acting.manner = &"offer"
 	await _fade(0.0, 0.8)
 	if not await _line(&"lira", &"memory_promise"):
 		return false
@@ -407,6 +413,7 @@ func _line(speaker: StringName, event: StringName) -> bool:
 	if _done:
 		return false
 	Voice.say(speaker, event)
+	(_memory_cast if _memory_sun.visible else _cast).spoke(speaker, event, Voice.last_seconds)
 	await _wait(Voice.last_seconds + 0.6)
 	return not _done
 
@@ -678,8 +685,11 @@ func _build_hall_set() -> void:
 	for x in [-2.0, 2.0]:
 		var guard := _person(HALL_AT + Vector3(x, 0.5, -6.6), HALL_AT + Vector3(x, 0.5, 2.0), Color(0.3, 0.1, 0.1), 1.0, false, Mannequin.Weapon.SPEAR, false, &"spearman")
 		guard.name = "Guard"
+		guard.at_ease(&"guard")
 	_kael = _person(HALL_AT + Vector3(0.0, 0.0, 7.0), HALL_AT + Vector3(0.0, 0.0, -6.0), KAEL_COLOR, 1.0, false, Mannequin.Weapon.SWORD, true, Outfit.KAEL)
 	_kael.name = "Kael"
+	_cast.add(&"kael_scene", _kael)
+	_cast.add(&"regent", _regent, &"behind")
 	_build_map_table()
 
 
@@ -746,6 +756,8 @@ func _build_memory_sets() -> void:
 	_lira = _person(MEMORY_AT + Vector3(0.35, 0.0, 0.0), MEMORY_AT + Vector3(-0.4, 0.0, 0.0),
 		StylePalette.STEEL, 0.6, false, Mannequin.Weapon.NONE, false, &"lira")
 	_lira.name = "Lira"
+	_memory_cast.add(&"kael_scene", _young_kael)
+	_memory_cast.add(&"lira", _lira)
 	_memory_sun = DirectionalLight3D.new()
 	_memory_sun.light_color = Color(1.0, 0.86, 0.62)
 	_memory_sun.light_energy = 1.6
