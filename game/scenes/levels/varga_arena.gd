@@ -48,6 +48,7 @@ func _ready() -> void:
 	_build_floor()
 	_build_walls()
 	_build_gate()
+	_dress()
 	_build_fog()
 	_build_braziers()
 	_build_pyre()
@@ -159,13 +160,13 @@ func _move_gate(y: float, seconds: float) -> void:
 # --- Construcción ----------------------------------------------------------------------
 
 func _build_floor() -> void:
-	_static_box(Vector3(0.0, -0.5, 0.0), Vector3(HALF * 2.0, 1.0, HALF * 2.0), Color(0.3, 0.29, 0.27))
+	_static_box(Vector3(0.0, -0.5, 0.0), Vector3(HALF * 2.0, 1.0, HALF * 2.0), Color("423c34"))
 	# Pasillo de entrada desde el nivel (oeste).
 	_static_box(Vector3(-HALF - 6.0, -0.5, 0.0), Vector3(12.0, 1.0, GATE_WIDTH + 2.0), Color(0.27, 0.25, 0.22))
 
 
 func _build_walls() -> void:
-	var stone := Color(0.36, 0.35, 0.33)
+	var stone := Color("5f5d57")
 	var t: float = 1.0
 	_static_box(Vector3(0.0, WALL_HEIGHT * 0.5, -HALF - t * 0.5), Vector3(HALF * 2.0 + t * 2.0, WALL_HEIGHT, t), stone)
 	_static_box(Vector3(0.0, WALL_HEIGHT * 0.5, HALF + t * 0.5), Vector3(HALF * 2.0 + t * 2.0, WALL_HEIGHT, t), stone)
@@ -253,25 +254,77 @@ func _build_fog() -> void:
 
 func _build_braziers() -> void:
 	for at in [Vector3(-11.0, 0.0, -11.0), Vector3(-11.0, 0.0, 11.0), Vector3(11.0, 0.0, -11.0), Vector3(11.0, 0.0, 11.0)]:
-		_static_box(at + Vector3(0.0, 0.5, 0.0), Vector3(0.6, 1.0, 0.6), Color(0.2, 0.18, 0.16))
-		var flame := MeshInstance3D.new()
-		var cone := CylinderMesh.new()
-		cone.top_radius = 0.0
-		cone.bottom_radius = 0.25
-		cone.height = 0.5
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color(1.0, 0.55, 0.15)
-		cone.material = mat
-		flame.mesh = cone
-		flame.position = at + Vector3(0.0, 1.25, 0.0)
-		add_child(flame)
-		var light := OmniLight3D.new()
-		light.light_color = Color(1.0, 0.6, 0.3)
-		light.light_energy = 1.6
-		light.omni_range = 8.0
-		light.position = at + Vector3(0.0, 1.8, 0.0)
-		add_child(light)
+		var brazier := Brazier.new()
+		brazier.position = at
+		add_child(brazier)
+
+
+## El patio vestido (docs/15 §G, 7f): losas en anillos que llevan la vista al centro, contrafuertes, almenas, pendones
+## y pertrechos de la capitana. Solo de vista y pegado a los muros: la pelea no cambia. Todo en una o dos mallas.
+func _dress() -> void:
+	var batch := BlockBatch.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var stone := Color("5a5852")
+	# Losas: anillos hasta donde caben enteras; el resto queda de tierra pisada.
+	for ring in 9:
+		var radius: float = 1.5 + ring * 1.45
+		var count: int = roundi(TAU * radius / 2.2)
+		for i in count:
+			if rng.randf() < 0.1:
+				continue
+			var turn := Basis(Vector3.UP, (i + 0.5 * (ring % 2)) * TAU / count)
+			var size := Vector3(TAU * radius / count - 0.14, 0.03, 1.33)
+			_piece(batch, turn * Vector3(0.0, 0.006, radius), size, stone.darkened(rng.randf_range(0.08, 0.28)), turn)
+	var middle := CylinderMesh.new()
+	middle.top_radius = 0.7
+	middle.bottom_radius = 0.7
+	middle.height = 0.03
+	middle.radial_segments = 14
+	middle.rings = 1
+	batch.add(middle, Transform3D(Basis(), Vector3(0.0, 0.006, 0.0)), StylePalette.SLATE_DARK)
+	# Los cuatro muros, vistos desde dentro: zócalo, contrafuertes y almenas (al este y al oeste no había).
+	for side in 4:
+		var turn := Basis(Vector3.UP, side * PI * 0.5)  # 0: norte, 1: oeste, 2: sur, 3: este.
+		for i in 7:
+			var x: float = -12.6 + i * 4.2
+			if side == 1 and absf(x) < GATE_WIDTH * 0.5 + 1.2:
+				continue
+			_piece(batch, turn * Vector3(x, WALL_HEIGHT * 0.45, -HALF + 0.12), Vector3(0.8, WALL_HEIGHT * 0.9, 0.36), stone, turn)
+			_piece(batch, turn * Vector3(x + 2.1, 0.3, -HALF + 0.05), Vector3(3.4, 0.6, 0.2), StylePalette.SLATE, turn)
+		if side % 2 == 1:
+			for i in 15:
+				var x: float = -HALF + 1.0 + i * 2.0
+				if side == 3 or absf(x) > GATE_WIDTH * 0.5 + 1.8:
+					_piece(batch, turn * Vector3(x, WALL_HEIGHT + 0.4, -HALF - 0.5), Vector3(1.0, 0.8, 1.0), stone, turn)
+	# Tres pendones en el muro del fondo: lo primero que se ve al entrar, detrás de ella.
+	for i in 3:
+		var at := Vector3(HALF - 0.1, WALL_HEIGHT - 0.3, (i - 1) * 4.2)
+		var long: float = 3.4 if i == 1 else 2.7
+		_piece(batch, at, Vector3(0.12, 0.1, 1.9), StylePalette.WOOD)
+		_piece(batch, at + Vector3(-0.25, -long * 0.5, 0.0), Vector3(0.05, long, 1.5), StylePalette.RUST.darkened(0.2))
+		_piece(batch, at + Vector3(-0.28, -long * 0.45, 0.0), Vector3(0.05, long * 0.6, 0.3), StylePalette.SLATE_DARK)
+	# Escudos y lanzas de sus soldados, colgados en los muros del norte y del sur.
+	for side: float in [-1.0, 1.0]:
+		for i in 4:
+			var x: float = -10.5 + i * 7.0
+			var disc := CylinderMesh.new()
+			disc.top_radius = 0.45
+			disc.bottom_radius = 0.45
+			disc.height = 0.08
+			disc.radial_segments = 12
+			disc.rings = 1
+			batch.add(disc, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(x, 2.3, side * (HALF - 0.08))), StylePalette.LEATHER.lightened(0.08))
+			_piece(batch, Vector3(x, 2.3, side * (HALF - 0.14)), Vector3(0.16, 0.16, 0.1), StylePalette.STEEL.darkened(0.4))
+			for lean: float in [-0.5, 0.5]:
+				_piece(batch, Vector3(x, 2.3, side * (HALF - 0.04)), Vector3(0.05, 2.2, 0.05), StylePalette.WOOD, Basis(Vector3.BACK, lean))
+	batch.build(self)
+
+
+func _piece(batch: BlockBatch, at: Vector3, size: Vector3, color: Color, turn: Basis = Basis()) -> void:
+	var box := BoxMesh.new()
+	box.size = size
+	batch.add(box, Transform3D(turn, at), color)
 
 
 ## La ropa de los enfermos ardiendo: un montón de telas grises y llamas, con su humo (las capas de niebla
