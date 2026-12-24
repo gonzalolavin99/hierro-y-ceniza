@@ -62,6 +62,105 @@ static func bridge(l: LevelLayout, from: Vector3, length: float, width: float) -
 				l._ring(from + Vector3(x, 0.98 + 0.07 * k, z), 0.17, 0.06, StylePalette.LEATHER)
 
 
+# --- Alto Refugio ---------------------------------------------------------------
+
+## El pueblo sano: aquí la ropa tendida tiene color, hay comida en la mesa y un muñeco de nieve a medio hacer. Todo lo
+## contrario que la aldea del Paso (docs/11). Nada en la calle ni en el camino de quienes huyen.
+static func refuge(l: LevelLayout, y: float, houses: Array) -> void:
+	for i in houses.size():
+		var at: Vector3 = houses[i][0]
+		var basis := Basis(Vector3.UP, houses[i][1])
+		var face: float = -1.0 if at.x > 0.0 else 1.0
+		PassDressing.house(l, at, basis, face, false)
+		_snowy_roof(l, at, basis, face)
+		for z: float in [-1.0, 1.0]:  # La leña del invierno, contra la pared.
+			_woodpile(l, at + basis * Vector3(z * 1.2, 0.0, 3.5 if i % 2 == 0 else -3.5), houses[i][1])
+		# El umbral barrido y una pala apoyada.
+		l._box(at + basis * Vector3(face * 3.8, 0.02, 0.0), Vector3(1.5, 0.03, 1.7), LevelLayout.SNOW_PATH, false, basis)
+		var shovel := basis * Basis(Vector3.BACK, face * 0.2)
+		l._box(at + basis * Vector3(face * 3.2, 0.75, 1.05), Vector3(0.05, 1.5, 0.05), StylePalette.WOOD, false, shovel)
+		l._box(at + basis * Vector3(face * 3.36, 0.18, 1.05), Vector3(0.04, 0.36, 0.3), StylePalette.WOOD.darkened(0.3), false, shovel)
+	# El pozo: postes, tejadillo nevado y cuerda.
+	var well := Vector3(3.6, y, -17.0)
+	for side: float in [-1.0, 1.0]:
+		l._box(well + Vector3(side * 1.0, 1.25, 0.0), Vector3(0.14, 2.5, 0.14), StylePalette.WOOD, false)
+		var slope := Basis(Vector3.FORWARD, side * 0.5)
+		l._box(well + Vector3(side * 0.62, 2.62, 0.0), Vector3(1.45, 0.08, 1.5), StylePalette.LEATHER, false, slope)
+		l._box(well + Vector3(side * 0.62, 2.7, 0.0), Vector3(1.36, 0.12, 1.42), SNOW_CAP, false, slope)
+	l._box(well + Vector3(0.0, 2.1, 0.0), Vector3(2.0, 0.12, 0.12), StylePalette.WOOD, false)
+	l._box(well + Vector3(0.2, 1.5, 0.0), Vector3(0.03, 1.2, 0.03), StylePalette.LEATHER, false)
+	# La ropa tendida: de colores apagados, pero de colores.
+	_washing(l, Vector3(-9.6, y, -15.8), 0.25)
+	_washing(l, Vector3(21.5, y, -17.5), -0.5)
+	# La mesa de fuera, con la comida a medias.
+	var table := Vector3(9.4, y, -18.4)
+	var turn := Basis(Vector3.UP, 0.2)
+	l._box(table + Vector3.UP * 0.78, Vector3(1.9, 0.07, 0.85), StylePalette.WOOD, false, turn)
+	for side: float in [-1.0, 1.0]:
+		l._box(table + turn * Vector3(side * 0.75, 0.38, 0.0), Vector3(0.1, 0.76, 0.7), StylePalette.WOOD, false, turn)
+		l._box(table + turn * Vector3(0.0, 0.42, side * 0.8), Vector3(1.7, 0.06, 0.28), StylePalette.WOOD.darkened(0.15), false, turn)
+		l._box(table + turn * Vector3(side * 0.6, 0.2, side * 0.8), Vector3(0.1, 0.4, 0.24), StylePalette.WOOD, false, turn)
+	for bowl: Vector2 in [Vector2(-0.6, 0.2), Vector2(0.0, -0.22), Vector2(0.55, 0.2)]:
+		l._ring(table + turn * Vector3(bowl.x, 0.85, bowl.y), 0.11, 0.07, StylePalette.EARTH)
+		l._ring(table + turn * Vector3(bowl.x, 0.887, bowl.y), 0.09, 0.006, StylePalette.BONE)
+	l._box(table + turn * Vector3(0.25, 0.86, -0.1), Vector3(0.34, 0.1, 0.17), Color("a07a4a"), false, turn)  # Una hogaza.
+	_snowman(l, Vector3(8.6, y, -22.4))
+	sled(l, Vector3(10.2, y, -22.9), 1.1, false)
+	# El tajo: un tocón con el hacha y las astillas.
+	var block := Vector3(20.5, y, -11.0)
+	l._ring(block + Vector3.UP * 0.25, 0.32, 0.5, StylePalette.WOOD.darkened(0.2))
+	l._box(block + Vector3(0.12, 0.82, 0.0), Vector3(0.05, 0.75, 0.05), StylePalette.WOOD, false, Basis(Vector3.BACK, -0.45))
+	l._box(block + Vector3(-0.03, 0.55, 0.0), Vector3(0.2, 0.13, 0.04), StylePalette.SLATE, false, Basis(Vector3.BACK, -0.45))
+	for i in 7:
+		l._box(block + Vector3(0.75 * cos(i * 2.1), 0.05, 0.75 * sin(i * 2.1)), Vector3(0.3, 0.09, 0.1), StylePalette.WOOD, false, Basis(Vector3.UP, i * 1.3))
+	for at: Vector3 in [Vector3(-11.2, y, -28.4), Vector3(10.2, y, -5.2), Vector3(18.7, y, -22.8)]:
+		PassDressing.barrel(l, at)
+		l._ring(at + Vector3.UP * 1.05, 0.36, 0.09, SNOW_CAP)
+	# Pinos en los rincones.
+	for at: Vector3 in [Vector3(-24.6, y, -3.0), Vector3(-24.4, y, -30.0), Vector3(-22.0, y, -41.8), Vector3(32.4, y, -4.0), Vector3(32.0, y, -24.0), Vector3(24.0, y, -33.5), Vector3(19.0, y, -42.4)]:
+		pine(l, at, 0.9 + 0.25 * absf(sin(at.x + at.z)))
+
+
+static func _snowy_roof(l: LevelLayout, at: Vector3, basis: Basis, face: float) -> void:
+	for side: float in [-1.0, 1.0]:
+		var slope := basis * Basis(Vector3.FORWARD, side * 0.6)
+		l._box(at + basis * Vector3(side * 1.52, 4.4, 0.0) + slope * Vector3(0.0, 0.2, 0.0), Vector3(3.5, 0.2, 6.3), SNOW_CAP, false, slope)
+		for i in 4:  # El borde, que cuelga desigual.
+			l._box(at + basis * Vector3(side * 1.52, 4.4, 0.0) + slope * Vector3(side * 1.78, 0.14, -2.4 + i * 1.6), Vector3(0.3, 0.26, 1.2 + 0.3 * sin(i * 2.0 + at.x)), SNOW_CAP, false, slope)
+	l._box(at + basis * Vector3(0.0, 5.53, 0.0), Vector3(0.7, 0.2, 6.3), SNOW_CAP, false, basis)
+	l._box(at + basis * Vector3(-face * 1.2, 6.13, 1.6), Vector3(0.76, 0.1, 0.76), SNOW_CAP, false, basis)
+
+
+## Boca de la chimenea de una casa de PassDressing.house: de ahí sale el humo.
+static func chimney_of(at: Vector3, yaw: float) -> Vector3:
+	var face: float = -1.0 if at.x > 0.0 else 1.0
+	return at + Basis(Vector3.UP, yaw) * Vector3(-face * 1.2, 6.2, 1.6)
+
+
+static func _washing(l: LevelLayout, at: Vector3, yaw: float) -> void:
+	var basis := Basis(Vector3.UP, yaw)
+	for side: float in [-1.0, 1.0]:
+		l._box(at + basis * Vector3(side * 2.2, 1.0, 0.0), Vector3(0.12, 2.0, 0.12), StylePalette.WOOD, false, basis)
+	l._box(at + Vector3.UP * 1.9, Vector3(4.4, 0.03, 0.03), StylePalette.LEATHER, false, basis)
+	var colors: Array[Color] = [StylePalette.MOSS.lightened(0.15), StylePalette.WOOD.lightened(0.12), StylePalette.STONE, StylePalette.MOSS]
+	for i in 4:
+		l._batch.cloth(at + basis * Vector3(-1.55 + i * 1.02, 1.9, 0.0), Vector2([0.8, 0.45, 0.7, 0.42][i], [1.1, 0.6, 1.2, 0.6][i]), colors[i], basis)
+
+
+## El muñeco de nieve que alguien no terminó: dos bolas, una bufanda y la cabeza todavía en el suelo.
+static func _snowman(l: LevelLayout, at: Vector3) -> void:
+	for ball: Array in [[Vector3(0.0, 0.38, 0.0), 0.46], [Vector3(0.0, 0.98, 0.0), 0.33], [Vector3(0.95, 0.2, 0.35), 0.23]]:
+		var mesh := SphereMesh.new()
+		mesh.radius = ball[1]
+		mesh.height = float(ball[1]) * 1.9
+		mesh.radial_segments = 10
+		mesh.rings = 5
+		l._batch.add(mesh, Transform3D(Basis(), at + ball[0]), SNOW_CAP)
+	l._ring(at + Vector3.UP * 1.24, 0.2, 0.09, StylePalette.MOSS.lightened(0.1))
+	for side: float in [-1.0, 1.0]:
+		l._box(at + Vector3(side * 0.5, 1.1, 0.0), Vector3(0.6, 0.03, 0.03), StylePalette.WOOD.darkened(0.3), false, Basis(Vector3.BACK, side * 0.4))
+
+
 # --- Roca y nieve ---------------------------------------------------------------
 
 ## Peñascos a lo largo de una pared, con nieve en lo alto y amontonada al pie. Sobresalen menos de medio metro.
