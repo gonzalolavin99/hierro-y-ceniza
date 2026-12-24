@@ -6,7 +6,8 @@ jugador dé el OK.
 
 > **Estado (2026-12-24):** hechos los pasos 2 (textos y marcas; las frases son 🔶 y van solo con subtítulo) y 3
 > (la ciudad en bloques, `river_city.tscn`; se llega desde la garganta de Ilse). Paso 4: las
-> compuertas (`Canal`, `SluiceWheel`; prueba `sluice_test`). Los enemigos nuevos son, de momento, arqueros y soldados. Orme no está todavía: el patio está vacío. Prueba: `river_test`.
+> compuertas (`Canal`, `SluiceWheel`; prueba `sluice_test`). Pasos 5 y 6: el
+> ballestero y el zapador ya están en su sitio. Orme no está todavía: el patio está vacío. Prueba: `river_test`.
 
 ## 1. Las reglas del acto
 
@@ -114,7 +115,7 @@ esconde, ocupa el patio entero.
 3. ✅ La zona en bloques, la puerta desde la garganta de Ilse y la prueba de "se llega a pie".
 4. ✅ Las compuertas: rueda, nivel del agua, empuje y guardado.
 5. ✅ El ballestero (`crossbowman.tscn`, `Pavise`, `Quarrel`; prueba `crossbow_test`).
-6. El zapador.
+6. ✅ El zapador (`sapper.tscn`, `GroundWave`; prueba `sapper_test`).
 7. La Plaza de los Pozos y su gente.
 8. La oficina de Orme y la carta.
 9. Orme, fase 1: la máquina.

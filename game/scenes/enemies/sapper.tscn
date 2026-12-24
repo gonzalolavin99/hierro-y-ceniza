@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/training_soldier.tscn" id="1_base"]
+
+[node name="Sapper" instance=ExtResource("1_base")]
+display_name = "Zapador"
+xp_reward = 85
+walk_speed = 2.3
+turn_speed = 4.5
+attack_range = 2.9
+strike_distance = 1.9
+moveset = Array[StringName]([&"sapper_slam", &"sapper_slam", &"sapper_swing", &"sapper_double"])
+danger_moveset = Array[StringName]([])
+danger_ratio = 0.0
+idle_wait = Vector2(0.7, 1.4)
+can_block = false
+rooted = true
+knockback_scale = 0.35
+hits_before_answer = 4
+answer_pattern = &"sapper_swing"
+
+[node name="Mannequin" parent="Model"]
+outfit = &"sapper"
+weapon = 5
+stance = &"heavy"
+body_color = Color(0.604, 0.584, 0.549, 1)
+
+[node name="Health" parent="."]
+max_health = 150.0
+
+[node name="Posture" parent="."]
+max_posture = 115.0
+regen_rate = 9.0

@@ -44,6 +44,8 @@ extends Resource
 @export var slam: bool = false
 ## Si no alcanza a nadie, el arma se queda clavada estos segundos: expuesto (la postura le sube el doble).
 @export var stuck: float = 0.0
+## Si da en el suelo sin alcanzar a nadie, levanta una onda que llega a estos metros: se salta (GroundWave).
+@export var wave: float = 0.0
 ## Lanza N cuchillos en abanico en vez de tajar.
 @export var throw: int = 0
 ## Dispara N flechas en abanico (arqueras). Con peligro "barrido" van rasantes: se saltan.

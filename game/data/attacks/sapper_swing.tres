@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.95
+active = 0.2
+after = 0.7
+track = 0.6
+anim = &""
+moves = &"swing"
+damage = 24.0
+posture = 34.0
+hit_size = Vector3(3.2, 1.6, 2.2)
+hit_offset = Vector3(0, 1.1, -1.3)
+
+[resource]
+script = ExtResource("1")
+notes = "Barrido con la maza a la altura del pecho: lento y largo. Se desvía o se esquiva hacia atrás."
+swings = Array[ExtResource("2")]([SubResource("swing_1")])
