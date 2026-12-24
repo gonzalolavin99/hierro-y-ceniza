@@ -19,6 +19,7 @@ strike_distance = 2.5
 keep_away_range = 1.9
 
 [node name="Mannequin" parent="Model"]
+outfit = &"spearman"
 weapon = 1
 body_color = Color(0.26, 0.32, 0.42, 1)
 

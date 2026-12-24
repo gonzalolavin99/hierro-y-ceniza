@@ -1,0 +1,40 @@
+extends Node
+## Prueba automática de las siluetas (docs/16 §3, docs/15 §G 7d): cada tipo de enemigo lleva lo suyo, distinto de los
+## demás y con colores de la paleta; la capa de Varga no se le mete en el cuerpo.
+## Ejecutar: Godot --headless --path game res://tests/outfit_test.tscn
+
+const SCENES: Dictionary = {&"soldier": "training_soldier", &"spearman": "spearman", &"archer": "archer",
+	&"bandit": "bandit", &"varga": "varga", &"bram": "bram"}
+
+var _failures: int = 0
+
+
+func _ready() -> void:
+	var seen: Array[String] = []
+	var x: float = 0.0
+	for kind in Outfit.KINDS:
+		var enemy := (load("res://scenes/enemies/%s.tscn" % SCENES[kind]) as PackedScene).instantiate() as Enemy
+		enemy.position.x = x
+		x += 3.0
+		add_child(enemy)
+		enemy.process_mode = Node.PROCESS_MODE_DISABLED
+		enemy.body.process_mode = Node.PROCESS_MODE_ALWAYS
+		var pieces: Array[Node] = enemy.body.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return n.is_in_group("outfit"))
+		var look: String = str(pieces.map(func(n: Node) -> String: return "%s%s" % [(n as MeshInstance3D).mesh.get_class(), (n as MeshInstance3D).mesh.get_aabb().size]))
+		_check("%s: %d piezas, distintas de los demás" % [kind, pieces.size()], enemy.body.outfit == kind and not pieces.is_empty() and look not in seen)
+		seen.append(look)
+		_check("…con colores de la paleta", pieces.all(func(n: Node) -> bool: return StylePalette.has((((n as MeshInstance3D).mesh as PrimitiveMesh).material as StandardMaterial3D).albedo_color)))
+		if kind == &"varga":
+			await get_tree().create_timer(1.0).timeout
+			var cape := enemy.body.find_child("Cape", true, false) as RibbonTail
+			var back: Vector3 = enemy.model.global_basis.z.normalized()  # El modelo mira a −Z.
+			_check("La capa cuelga por la espalda y no llega al suelo (%.2f m)" % cape.points[-1].y,
+					cape.points[-1].y > 0.05 and cape.points[-1].y < 0.8 and (cape.points[-1] - enemy.global_position).dot(back) > 0.1)
+	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
+	get_tree().quit(_failures)
+
+
+func _check(label: String, ok: bool) -> void:
+	print("  [%s] %s" % ["OK" if ok else "FALLO", label])
+	if not ok:
+		_failures += 1

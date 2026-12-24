@@ -82,6 +82,7 @@ shape = SubResource("body_shape")
 [node name="Model" type="Node3D" parent="."]
 
 [node name="Mannequin" parent="Model" instance=ExtResource("90_mannequin")]
+outfit = &"soldier"
 body_color = Color(0.4, 0.42, 0.45, 1)
 
 [node name="Hitbox" type="Area3D" parent="Model"]

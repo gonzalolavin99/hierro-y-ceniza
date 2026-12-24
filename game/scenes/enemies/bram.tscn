@@ -44,6 +44,7 @@ shape = SubResource("bram_body_shape")
 
 [node name="Mannequin" parent="Model"]
 transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 0, 0, 0)
+outfit = &"bram"
 weapon = 3
 body_color = Color(0.3, 0.27, 0.24, 1)
 

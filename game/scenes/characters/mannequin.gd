@@ -26,6 +26,8 @@ enum Weapon { SWORD, SPEAR, BOW, NONE }
 @export var weapon: Weapon = Weapon.SWORD
 ## Cinta azul de Lira atada a la muñeca izquierda (Kael).
 @export var ribbon: bool = false
+## Lo que lleva encima para reconocerlo por la silueta (Outfit.KINDS). Vacío = nada.
+@export var outfit: StringName = &""
 ## Pose de la parte de arriba "en guardia" (el arquero tiene el arco listo en vez de la espada).
 @export var guard_anim: StringName = &"block_hold"
 @export var body_color: Color = Color(0.55, 0.15, 0.12)
@@ -565,6 +567,7 @@ func _setup_weapon() -> void:
 					(child as Node3D).visible = false
 	if ribbon:
 		_build_ribbon()
+	Outfit.dress(self, outfit)
 
 
 ## Tras posar el esqueleto: si hay estocada, la lanza deja de seguir el giro de la muñeca y apunta al
