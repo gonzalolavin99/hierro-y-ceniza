@@ -77,6 +77,10 @@ encima de cualquier color de la paleta.
    `CREDITOS.md` y se revisa con la guía de contenido.
 3. **Prueba de belleza**: primero se viste una sola esquina (la arena de Varga o un rincón de la aldea), y
    después el resto.
+4. **Las superficies** (`game/scripts/systems/surface.gd`): cada color sabe de qué está hecho (tela, cuero, piel, pelo, hierro,
+   madera, piedra, sillares, tierra, nieve, hojas) y el sombreado le pone su dibujo, su relieve y manchas de uso. Son dos
+   texturas de 512 px para todo el juego, hechas con `tools/gen_surfaces.py`: baratas para una gráfica modesta. Los colores
+   siguen siendo los de la paleta.
 
 ## 7. Lo que muestra la escena de prueba
 
