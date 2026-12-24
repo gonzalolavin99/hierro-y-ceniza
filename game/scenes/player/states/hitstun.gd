@@ -21,6 +21,7 @@ const BRAKE: Dictionary = {Strength.LIGHT: 16.0, Strength.MEDIUM: 20.0, Strength
 var _elapsed: float
 var _duration: float
 var strength: Strength = Strength.LIGHT
+var _thrown: bool = false
 
 
 ## Fuerza de un golpe según su daño y su tipo.
@@ -40,7 +41,8 @@ func enter(msg: Dictionary) -> void:
 	var push: Vector3 = -from * KNOCKBACK[strength]
 	player.velocity.x = push.x
 	player.velocity.z = push.z
-	if strength == Strength.HEAVY and player.is_on_floor():
+	_thrown = strength == Strength.HEAVY and player.is_on_floor()
+	if _thrown:
 		player.velocity.y = 2.6  # Sale despedido: los pies dejan el suelo un instante.
 	if behind:
 		# Por la espalda: no se gira; se inclina hacia delante y trastabilla.
@@ -65,5 +67,9 @@ func physics_update(delta: float) -> void:
 	player.velocity.x = horizontal.x
 	player.velocity.z = horizontal.z
 	player.apply_gravity(delta)
+	if _thrown and _elapsed > 0.1 and player.is_on_floor():
+		_thrown = false  # Cae de pie: levanta polvo y dobla el cuerpo por el peso.
+		CombatFX.dust(player.global_position + Vector3.UP * 0.05, 0.4)
+		player.body.flinch(player.get_facing(), 0.7)
 	if _elapsed >= _duration:
 		machine.transition_to(&"Ground" if player.is_on_floor() else &"Air")
