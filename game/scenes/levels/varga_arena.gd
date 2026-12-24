@@ -302,8 +302,8 @@ func _dress() -> void:
 		var at := Vector3(HALF - 0.1, WALL_HEIGHT - 0.3, (i - 1) * 4.2)
 		var long: float = 3.4 if i == 1 else 2.7
 		_piece(batch, at, Vector3(0.12, 0.1, 1.9), StylePalette.WOOD)
-		_piece(batch, at + Vector3(-0.25, -long * 0.5, 0.0), Vector3(0.05, long, 1.5), StylePalette.RUST.darkened(0.2))
-		_piece(batch, at + Vector3(-0.28, -long * 0.45, 0.0), Vector3(0.05, long * 0.6, 0.3), StylePalette.SLATE_DARK)
+		batch.cloth(at + Vector3(-0.42, 0.0, 0.0), Vector2(1.5, long), StylePalette.RUST, Basis(Vector3.UP, -PI * 0.5), 0.8)
+		_piece(batch, at + Vector3(-0.42, 0.02, 0.0), Vector3(0.08, 0.08, 1.7), StylePalette.WOOD)
 	# Escudos y lanzas de sus soldados, colgados en los muros del norte y del sur.
 	for side: float in [-1.0, 1.0]:
 		for i in 4:

@@ -652,7 +652,7 @@ func _house(at: Vector3, yaw: float, quarantine: bool) -> void:
 		_box(at + basis * Vector3(side * 1.55, 4.4, 0.0), Vector3(3.8, 0.25, 6.6), ROOF, false, tilt)
 	# La puerta (o la tela gris) en la cara que da al centro de la aldea.
 	var face: float = -1.0 if at.x > 0.0 else 1.0
-	var door_at: Vector3 = at + basis * Vector3(face * 3.03, 1.1, 0.0)
+	var door_at: Vector3 = at + basis * Vector3(face * (3.09 if quarantine else 3.03), 1.1, 0.0)
 	PassDressing.house(self, at, basis, face, quarantine)
 	if quarantine:
 		_cloth(door_at, Vector3(0.05, 2.2, 1.4), basis)
@@ -661,7 +661,10 @@ func _house(at: Vector3, yaw: float, quarantine: bool) -> void:
 
 
 func _cloth(at: Vector3, size: Vector3, basis: Basis = Basis()) -> void:
-	_box(at, size, CLOTH, false, basis)
+	# La tela cuelga del borde de arriba; mira hacia su lado más fino.
+	var across: bool = size.x < size.z
+	var turn: Basis = basis * Basis(Vector3.UP, PI * 0.5) if across else basis
+	_batch.cloth(at + Vector3.UP * size.y * 0.5, Vector2(size.z if across else size.x, size.y), CLOTH, turn, 0.12)
 
 
 func _sign(at: Vector3, text: String) -> void:
