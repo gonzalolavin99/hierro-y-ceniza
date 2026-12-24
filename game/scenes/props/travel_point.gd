@@ -14,6 +14,8 @@ const DOOR: Vector3 = Vector3(2.2, 2.8, 0.16)
 @export var locked_text: String = "Cerrado"
 ## Marca de la historia que lo abre (vacío = siempre abierto).
 @export var needs: StringName = &""
+## Lo que se lee si ya está abierto pero su nivel todavía no existe (sin `to_level`).
+@export var coming_text: String = "Continuará"
 ## Nivel al que lleva (GameInfo.LEVELS) y dónde aparece Kael allí.
 @export var to_level: StringName = &""
 @export var arrival: Vector3 = Vector3.ZERO
@@ -33,6 +35,10 @@ func _ready() -> void:
 
 
 func is_unlocked() -> bool:
+	return to_level != &"" and _is_open()
+
+
+func _is_open() -> bool:
 	return needs == &"" or Story.heard(needs)
 
 
@@ -54,7 +60,7 @@ func _process(_delta: float) -> void:
 	_prompt.visible = near(_player) and not traveling and not _player.is_dead()
 	if not _prompt.visible:
 		return
-	_prompt.text = (InputSetup.label(&"interact") + "  " + action_text) if is_unlocked() else locked_text
+	_prompt.text = (InputSetup.label(&"interact") + "  " + action_text) if is_unlocked() else (coming_text if _is_open() else locked_text)
 	if offers_interaction(_player) and Input.is_action_just_pressed("interact"):
 		travel()
 

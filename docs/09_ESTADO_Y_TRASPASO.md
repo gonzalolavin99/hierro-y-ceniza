@@ -128,6 +128,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.7 Paso de Hierro: bordes de camino irregulares, manchas de barro, guijarros y rocas con lascas y musgo: hecho.
 - A.8 prueba completa (64 de 64) y capturas en `docs/estilo/`; dibujos por zona medidos aquí: hasta unos 550 en la montaña y unos 940 en la aldea del Paso (límite, 1.000). Hecho; falta medir los FPS en el PC del jugador y verlo con los cuerpos de Mixamo.
 - A.9 cuerpos de verdad en lugar de los maniquíes (`BodyMesh`): cara, manos, ropa, faldones que se abren con las piernas, pelo, barbas y capuchas para Kael, los diez enemigos, Dov, el desertor y la gente del prólogo; cara para los aldeanos; espada con filo y punta y escudo de tablas con hierro. Todo hecho aquí, sin descargar nada. Kael ya no va de rojo en el prólogo. Falta verlo con las animaciones de Mixamo.
+- A.10 el final del acto se ve: detrás de Ilse está el portón del camino que guardaba y la garganta que baja al río (`TravelPoint` sin nivel todavía: «Continuará en el Acto III»).
 
 ### Hitos cerrados, en detalle
 
