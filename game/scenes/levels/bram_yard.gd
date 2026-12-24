@@ -38,6 +38,8 @@ const PHASE_2: Dictionary = {
 var bram: Enemy:
 	get:
 		return boss if is_instance_valid(boss) else null
+## Los que salen al abrirse la puerta (solo en el momento de vencerlo).
+var people: LazaretPeople
 var _phase: int = 1
 var _doors: Array[Node3D] = []
 var _door_tween: Tween
@@ -99,6 +101,8 @@ func _on_bram_died() -> void:
 	_win(DEFEATED_FLAG, KEY_ITEM, ART, &"story_bram_after")
 	Sfx.play(&"block", _doors[0].global_position + Vector3.UP * 1.5)
 	_move_doors(DOOR_OPEN, 2.2)
+	people = LazaretPeople.new()
+	add_child(people)
 
 
 func doors_open() -> bool:
