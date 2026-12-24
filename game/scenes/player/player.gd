@@ -157,6 +157,7 @@ var _stick_flicked: bool = false
 ## Capa del cuerpo de los enemigos, y tiempo que queda sin chocar con ellos tras resbalar de uno.
 const ENEMY_BODY_LAYER: int = 4
 var _off_enemy_left: float = 0.0
+var footsteps: Footsteps
 
 
 func _ready() -> void:
@@ -180,7 +181,8 @@ func _ready() -> void:
 	frank.name = "Frank"
 	frank.setup(self)
 	add_child(frank)
-	add_child(Footsteps.new())
+	footsteps = Footsteps.new()
+	add_child(footsteps)
 
 
 func _physics_process(delta: float) -> void:

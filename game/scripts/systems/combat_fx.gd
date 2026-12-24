@@ -16,6 +16,8 @@ var _blood_material: StandardMaterial3D
 var _fire_material: StandardMaterial3D
 var _soot_material: StandardMaterial3D
 var _dust_material: StandardMaterial3D
+var _stone_dust_material: StandardMaterial3D
+var _leaf_material: StandardMaterial3D
 var _particle_mesh: BoxMesh
 
 
@@ -26,6 +28,8 @@ func _ready() -> void:
 	_fire_material = _make_material(Color(1.0, 0.45, 0.1), true)
 	_soot_material = _make_material(Color(0.12, 0.11, 0.1), false)
 	_dust_material = _make_material(Color(0.42, 0.38, 0.33), false)
+	_stone_dust_material = _make_material(StylePalette.ASH.darkened(0.25), false)
+	_leaf_material = _make_material(StylePalette.MOSS, false)
 	_particle_mesh = BoxMesh.new()
 	_particle_mesh.size = Vector3(0.03, 0.03, 0.12)
 
@@ -69,6 +73,12 @@ func explosion(at: Vector3) -> void:
 ## Polvo del suelo: un golpe enorme contra la tierra, o la pisada de un gigante (`strength` < 1).
 func dust(at: Vector3, strength: float = 1.0) -> void:
 	_burst(at, int(26 * strength), 3.6 * strength, _dust_material, 0.8, 4.0, 3.2)
+
+
+## Tierra o polvo que levanta un pie al correr, rodar o caer. Poco y bajo: se nota sin mirar.
+func scuff(at: Vector3, surface: StringName, amount: int = 4) -> void:
+	var material: StandardMaterial3D = {&"stone": _stone_dust_material, &"grass": _leaf_material}.get(surface, _dust_material)
+	_burst(at + Vector3.UP * 0.04, amount, 1.1, material, 0.45, 3.5, 1.5)
 
 
 func blood(at: Vector3) -> void:

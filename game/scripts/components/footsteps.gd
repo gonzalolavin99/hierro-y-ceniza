@@ -15,11 +15,14 @@ const SLOW_DB: float = -9.0
 const CROUCH_DB: float = -12.0
 ## Caída (m/s) desde la que suena el aterrizaje.
 const LANDING: float = 3.0
+## Velocidad (m/s) desde la que cada zancada levanta algo de polvo (solo Kael, a la carrera).
+const DUST_SPEED: float = 6.5
 
 ## Volumen extra (dB) y a cuántos metros de la cámara deja de sonar (no gasta reproductores). 0 = siempre.
 var volume: float = 0.0
 var hearing: float = 0.0
 var count: int = 0
+var scuffs: int = 0
 var last_surface: StringName = &""
 
 var _body: CharacterBody3D
@@ -36,6 +39,8 @@ func _physics_process(delta: float) -> void:
 	var grounded: bool = _body.is_on_floor()
 	if grounded and not _was_on_floor and _fall > LANDING:
 		_step(3.0)
+		CombatFX.scuff(_body.global_position, last_surface, 7)
+		scuffs += 1
 		_walked = 0.0
 	_was_on_floor = grounded
 	_fall = 0.0 if grounded else maxf(-_body.velocity.y, _fall)
@@ -48,6 +53,9 @@ func _physics_process(delta: float) -> void:
 	if _walked >= lerpf(STRIDE.x, STRIDE.y, pace):
 		_walked = 0.0
 		_step(lerpf(SLOW_DB, 0.0, minf(pace * 2.0, 1.0)))
+		if speed >= DUST_SPEED and _body is Player:
+			CombatFX.scuff(_body.global_position, last_surface)
+			scuffs += 1
 
 
 func _step(db: float) -> void:
