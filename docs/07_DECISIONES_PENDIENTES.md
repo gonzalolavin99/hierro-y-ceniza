@@ -4,7 +4,7 @@
 
 | # | Pregunta | Propuesta de Claude | Hasta |
 |---|---|---|---|
-| D12 | ¿Teclado/ratón en algún momento? | Más adelante, después de la vertical slice | Libre |
+| D12 | ¿Teclado/ratón en algún momento? | Hecho: teclado y ratón funcionan en el juego y en los menús; el mando sigue siendo lo recomendado | Falta el OK del jugador |
 
 ## Decididas
 

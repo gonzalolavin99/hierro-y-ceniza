@@ -3,7 +3,7 @@
 Resumen para retomar el trabajo en una sesión nueva. **Leer primero esto**, después
 [00_LEEME](00_LEEME.md), [05_ROADMAP](05_ROADMAP.md) y [08_MEJORAS](08_MEJORAS_FLUIDEZ_Y_ANIMACION.md).
 
-Última actualización: 2026-12-01 · Base de esta revisión: `2eabc0b` en `main` (todo está subido a GitHub; el estado
+Última actualización: 2026-12-24 · Base de esta revisión: `45d71b8` en `main` (todo está subido a GitHub; el estado
 al día es siempre `main`) · Repositorio público:
 https://github.com/gonzalolavin99/hierro-y-ceniza
 
