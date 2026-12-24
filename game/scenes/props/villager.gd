@@ -72,7 +72,9 @@ const SCARE_SPEED: float = 3.0  # fracción de encogido por segundo (≈0,3 s en
 @export var after: StringName = VargaArena.DEFEATED_FLAG
 ## Se aparta de Kael siempre, sea cual sea la promesa del prólogo (la gente de la Ciudad del Río).
 @export var shy: bool = false
-## Objeto que lleva: &"broom", &"drawing", &"bucket" o vacío.
+## Lo que pregunta cuando cae Orme y el agua baja turbia (Acto III), en lugar de lo demás. Vacío = nada.
+@export var asks: StringName = &""
+## Objeto que lleva: &"broom", &"drawing", &"bucket", &"ledger" o vacío.
 @export var prop: StringName = &""
 ## Gesto cotidiano: &"sit", &"gaze" o vacío.
 @export var gesture: StringName = &""
@@ -119,6 +121,8 @@ func _ready() -> void:
 func current_event() -> StringName:
 	if event == &"":
 		return &""
+	if asks != &"" and Story.heard(StoryMarks.BOSS_ORME):
+		return asks
 	if Story.heard(after):
 		return StringName("%s_after" % event)
 	return event
@@ -432,6 +436,14 @@ func _build() -> void:
 		_paper = _box(self, paper, StylePalette.ASH, PAPER_UP * size)
 	elif prop == &"bucket":
 		_build_bucket()
+	elif prop == &"ledger":  # Un libro de cuentas abierto, y la pluma.
+		for side: float in [-1.0, 1.0]:
+			var page := BoxMesh.new()
+			page.size = Vector3(0.17, 0.02, 0.23)
+			_box(self, page, StylePalette.BONE, Vector3(0.085 * side, 1.02, 0.33) * size).rotation = Vector3(0.45, 0.0, 0.12 * side)
+		var cover := BoxMesh.new()
+		cover.size = Vector3(0.37, 0.015, 0.25)
+		_box(self, cover, StylePalette.LEATHER, Vector3(0.0, 1.0, 0.33) * size).rotation.x = 0.45
 	# Colisión (capa 1, mundo): no gira con la cabeza.
 	_wall = StaticBody3D.new()
 	var shape := CollisionShape3D.new()

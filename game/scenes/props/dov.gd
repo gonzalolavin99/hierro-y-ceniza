@@ -15,6 +15,7 @@ var body: Mannequin
 var scene: DovScene
 ## Dónde está el fuego: Kael se sienta al otro lado.
 var fire: Vector3
+var _wall: StaticBody3D
 var _player: Player
 var _prompt: Label3D
 var _said_wait: bool = false
@@ -38,15 +39,15 @@ func _ready() -> void:
 	trunk.rings = 1
 	stump.mesh = BlockBatch.merge([[trunk, Transform3D(Basis(), Vector3(0.0, 0.2, 0.04)), StylePalette.WOOD]])
 	add_child(stump)
-	var wall := StaticBody3D.new()
+	_wall = StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.35
 	capsule.height = 1.4
 	shape.shape = capsule
 	shape.position.y = 0.7
-	wall.add_child(shape)
-	add_child(wall)
+	_wall.add_child(shape)
+	add_child(_wall)
 	_prompt = Label3D.new()
 	_prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_prompt.no_depth_test = true
@@ -81,6 +82,11 @@ func can_talk() -> bool:
 	return not Story.heard(StoryMarks.SCENE_DOV) and not Story.heard(StoryMarks.BOSS_ILSE)
 
 
+## Si Kael le dijo la verdad, al caer Orme ya ha bajado a la Ciudad del Río (RiverNotaries).
+static func has_gone_down() -> bool:
+	return Story.heard(StoryMarks.DOV_TRUTH) and Story.heard(StoryMarks.BOSS_ORME)
+
+
 func offers_interaction(player: Player) -> bool:
 	return can_talk() and scene == null and _distance(player) <= USE_RANGE and player.state_machine.current.name == &"Ground"
 
@@ -90,6 +96,11 @@ func _distance(player: Player) -> float:
 
 
 func _process(_delta: float) -> void:
+	if visible == has_gone_down():
+		visible = not visible
+		_wall.collision_layer = 1 if visible else 0
+	if not visible:
+		return
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group("player") as Player
 		return

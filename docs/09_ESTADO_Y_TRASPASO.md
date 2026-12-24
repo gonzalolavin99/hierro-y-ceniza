@@ -153,6 +153,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.32 Acto III, paso 8: la carta de la oficina de Orme. Frank la señala; se lee, se le da la vuelta y se elige guardarla o dejarla; sin Orme, al descansar se la llevan los notarios.
 - A.33 Acto III, paso 9: la máquina de Orme. Dos ballestas gigantes, ariete y giro; se le gana por las patas, y el agua del patio la hace resbalar. Con la postura rota, Orme cae al alcance de Kael.
 - A.34 Acto III, paso 10: Orme a pie (maza y ballesta de mano), su escena desde lo alto de la máquina y los Cuadernos de Orme 🔶. El anciano solo se corrige si Kael guardó la carta.
+- A.35 Acto III, paso 11: después de Orme. Notarios en la plaza (llegan al descansar), tercera carta del Regente 🔶, Dov mirando los carros si se le dijo la verdad, y en el Paso y Alto Refugio preguntan por el agua.
 
 ### Hitos cerrados, en detalle
 

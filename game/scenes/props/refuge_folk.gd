@@ -97,6 +97,8 @@ static func has_fled() -> bool:
 
 ## Lo que se oye ahora detrás de la puerta `i`.
 static func door_event(i: int) -> StringName:
+	if i == 0 and Story.heard(StoryMarks.BOSS_ORME):  # Ya les ha llegado lo del agua.
+		return &"river_ask_mountain"
 	var event: String = "mountain_door_%d" % (i + 1)
 	return StringName(event + "_after") if Story.heard(StoryMarks.BOSS_ILSE) else StringName(event)
 

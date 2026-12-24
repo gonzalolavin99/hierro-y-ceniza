@@ -177,19 +177,6 @@ func _build_lookout() -> void:
 	_zone(&"story_mountain_bridge", Vector3(0.0, REFUGE_Y, 24.5), Vector3(8.0, 4.0, 3.0))
 
 
-## Una carta del Regente: el objeto, su lectura y su marca se llaman igual.
-func _letter(id: StringName, after: StringName, at: Vector3) -> void:
-	var letter := SealedLetter.new()
-	letter.name = String(id).to_pascal_case()
-	letter.cache_id = id
-	letter.reward_item = id
-	letter.reward_xp = 0
-	letter.reading = id
-	letter.after = after
-	letter.position = at
-	add_child(letter)
-
-
 # --- Los puentes --------------------------------------------------------------------
 
 ## Puente colgante de tablas, de `from` hacia el norte. Sin barandilla que sujete: las cuerdas solo se ven.

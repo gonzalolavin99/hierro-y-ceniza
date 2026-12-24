@@ -975,7 +975,7 @@ const LINES: Dictionary = {
 		]},
 		# Lo que se pregunta, al volver, en la aldea del Paso y en la montaña.
 		&"river_ask_pass": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "villager_river_ask_pass_1", "name": "Barrendera", "en": "The stream comes down cloudy. Did something happen up the river?", "es": "El arroyo baja turbio. ¿Ha pasado algo en el río?"},
+			{"id": "villager_river_ask_pass_1", "name": "Aldeana", "en": "The stream comes down cloudy. Did something happen up the river?", "es": "El arroyo baja turbio. ¿Ha pasado algo en el río?"},
 		]},
 		&"river_ask_mountain": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_river_ask_mountain_1", "name": "Aldeana", "en": "You came from below. Is the water still good there?", "es": "Usted viene de abajo. ¿Allí el agua sigue buena?"},
