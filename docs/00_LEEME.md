@@ -21,6 +21,7 @@
 | [15_PLAN_DEL_ESTUDIO](15_PLAN_DEL_ESTUDIO.md) | Plan por hito de cada departamento y cuándo algo está «hecho» (aprobado) |
 | [16_GUIA_DE_ESTILO](16_GUIA_DE_ESTILO.md) | Cómo debe verse todo el juego (borrador, pendiente del OK del jugador; capturas en `estilo/`) |
 | [17_FALLOS](17_FALLOS.md) | Registro de fallos y opiniones de quienes prueban el `.exe` |
+| [18_PLAN_MONTANA_ALTA](18_PLAN_MONTANA_ALTA.md) | Plan del Acto II: mapa, cepos, enemigos nuevos, Ilse y Dov |
 | [GLOSARIO](GLOSARIO.md) | Términos de desarrollo explicados |
 
 ## Cómo trabajamos

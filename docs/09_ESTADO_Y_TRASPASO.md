@@ -98,6 +98,10 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
   - 7d siluetas provisionales: yelmo, casco cónico, capucha y aljaba, pañuelo, capa de Varga y collar con la llave de
     Bram (`Outfit`): hecho; falta verlas sobre el maniquí de Mixamo (hechas con uno provisional).
 
+### Hito 11, paso a paso (Acto II, sin arte)
+
+- 11.1 plan del acto ([18_PLAN_MONTANA_ALTA](18_PLAN_MONTANA_ALTA.md)): hecho; falta el OK del jugador.
+
 ### Hitos cerrados, en detalle
 
 - **Hito 4 · Pulido del combate II:**

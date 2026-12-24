@@ -163,6 +163,9 @@ Lo pidió el estudio para no seguir sumando cosas sin quitar otras: **lo que no 
 **No entra (va a "después"):** zonas o enemigos nuevos, armas secundarias nuevas, técnicas nuevas, más
 mecánicas de Frank, misiones secundarias, comercio, mejorar armas, el Acto II y los finales.
 
+> El Acto II lo abrió el jugador el 2026-12-24, con su propio plan: [18_PLAN_MONTANA_ALTA](18_PLAN_MONTANA_ALTA.md).
+> Lo demás de esta lista sigue igual.
+
 ## 8. Cambios tras la revisión del estudio (2026-11-09)
 
 - **Tutorial**: una idea por tramo. El soldado de práctica solo da golpes normales y a ritmo fijo. El 2.º es
