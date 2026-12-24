@@ -186,6 +186,13 @@ const LINES: Dictionary = {
 		&"story_mountain_healthy": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_mountain_healthy", "en": "There were no grey cloths on the doors. Kael thought they had hidden them. Yes... that is what he thought.", "es": "No había telas grises en las puertas. Kael pensó que las habían escondido. Sí… eso pensó."},
 		]},
+		# Lo que prometió en el prólogo, camino de Ilse (NarrationZone.by_vow).
+		&"story_vow_stop": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_vow_stop", "en": "He told the Regent he would stop them. He did not say how.", "es": "Le dijo al Regente que los detendría. No le dijo cómo."},
+		]},
+		&"story_vow_end": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_vow_end", "en": "He promised the Regent he would finish them. And he was a man of his word. I wish he had not been.", "es": "Le prometió al Regente que acabaría con ellos. Y era hombre de palabra. Ojalá no lo hubiera sido."},
+		]},
 		&"story_ilse_before": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_ilse_before", "en": "Ilse the Huntress guarded the mountain road. Against whom, he never asked.", "es": "Ilse, la Cazadora, vigilaba el camino de la montaña. Contra quién, él nunca lo preguntó."},
 		]},

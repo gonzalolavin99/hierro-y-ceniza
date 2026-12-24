@@ -172,7 +172,7 @@ func _build_lookout() -> void:
 	_boulder(Vector3(5.5, REFUGE_Y, 26.0), Vector3(3.0, 2.2, 1.6), -0.3)
 	_enemy(SHIELD, Vector3(0.0, REFUGE_Y, 34.0), 180.0)
 	_enemy(ARCHER, Vector3(-9.0, REFUGE_Y, 26.0), 180.0)
-	_cache(&"mountain_lookout", Vector3(10.4, REFUGE_Y, 42.6), 120)
+	_cache(&"mountain_lookout", Vector3(10.4, REFUGE_Y, 42.6), 120, &"pass_tablet")
 	_zone(&"story_mountain_bridge", Vector3(0.0, REFUGE_Y, 24.5), Vector3(8.0, 4.0, 3.0))
 
 
@@ -237,7 +237,7 @@ func _build_refuge() -> void:
 	add_child(dov)
 	_zone(&"story_mountain", Vector3(0.0, y, -5.0), Vector3(14.0, 4.0, 4.0))
 	_zone(&"story_mountain_healthy", Vector3(0.0, y, -30.0), Vector3(12.0, 4.0, 3.0))
-	_cache(&"mountain_refuge", Vector3(-22.6, y, -16.0), 120)
+	_cache(&"mountain_refuge", Vector3(-22.6, y, -16.0), 120, &"refuge_count")
 
 
 ## Casa maciza, con el tejado a dos aguas y la puerta hacia la calle.
@@ -260,6 +260,7 @@ static func door_of(at: Vector3, yaw: float, out: float = 0.03) -> Vector3:
 func _build_pass() -> void:
 	var y: float = HIGH_Y
 	_ramp(Vector3(0.0, REFUGE_Y, -43.0), Vector3(0.0, y, -62.6), 8.0, SNOW_PATH)
+	_zone(&"story_vow", Vector3(0.0, REFUGE_Y, -54.0), Vector3(8.0, 9.0, 6.0)).by_vow = true
 	_rock_x(-4.5, -62.0, -44.0, REFUGE_Y, 14.0)
 	_rock_x(4.5, -62.0, -44.0, REFUGE_Y, 14.0)
 	_mesa(-20.0, 20.0, -92.0, -62.0, y)
