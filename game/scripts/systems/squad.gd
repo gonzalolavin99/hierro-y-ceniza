@@ -21,6 +21,8 @@ var _last_attacker: Enemy = null
 var _waiting: Dictionary = {}
 ## Distancia a la que duermen los enemigos tranquilos (0 = nunca). Ver update_sleep().
 var sleep_distance: float = 0.0
+## El nivel tiene barrancos (lo pone FallZone): los enemigos miran dónde pisan.
+var ledges: bool = false
 const SLEEP_DISTANCE: float = 40.0
 const SLEEP_CHECK: float = 0.25
 var _sleep_left: float = 0.0

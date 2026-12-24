@@ -6,7 +6,7 @@ extends RefCounted
 ## derecha (en la izquierda va Frank), cinturón, brazales y botas. Piezas simples
 ## provisionales, colgadas de los huesos, con los colores de StylePalette.
 
-const KINDS: Array[StringName] = [&"soldier", &"spearman", &"archer", &"bandit", &"varga", &"bram"]
+const KINDS: Array[StringName] = [&"soldier", &"spearman", &"archer", &"bandit", &"varga", &"bram", &"trapper", &"shield_guard"]
 ## El de Kael va aparte: no es un enemigo.
 const KAEL: StringName = &"kael"
 
@@ -38,6 +38,13 @@ static func dress(body: Mannequin, kind: StringName) -> void:
 			cape.make_cape(9, 0.12, 0.4, 0.75)
 			cape.setup(clasp, StylePalette.material(StylePalette.RUST))
 			body.add_child(cape)
+		&"trapper":  # Capuchón de lana, rollo de cuerda en bandolera y un cepo a la espalda.
+			_piece(body, &"Head", _tube(0.05, 0.17, 0.3), StylePalette.BONE, Vector3(0, 0.17, -0.02))
+			_piece(body, &"Spine2", _ring(0.13, 0.19), StylePalette.LEATHER, Vector3(0.0, 0.0, -0.17), Vector3(PI * 0.5, 0, 0))
+			_piece(body, &"Hips", _tube(0.17, 0.2, 0.16), StylePalette.EARTH, Vector3(0, 0.02, 0))
+		&"shield_guard":  # Capacete plano y un escudo de tablas alto, en el brazo izquierdo.
+			_piece(body, &"Head", _tube(0.13, 0.15, 0.13), StylePalette.SLATE_DARK, Vector3(0, 0.18, 0))
+			_shield(body)
 		KAEL:
 			_piece(body, &"Head", _ball(0.13), StylePalette.LEATHER, Vector3(0, 0.125, -0.025))
 			_piece(body, &"Head", _tube(0.03, 0.05, 0.1), StylePalette.LEATHER, Vector3(0, 0.1, -0.15), Vector3(-0.7, 0, 0))
@@ -53,6 +60,20 @@ static func dress(body: Mannequin, kind: StringName) -> void:
 			_piece(body, &"Neck", _ring(0.09, 0.15), StylePalette.SLATE_DARK, Vector3(0, 0.03, 0.01))
 			_piece(body, &"Spine2", _block(Vector3(0.025, 0.13, 0.02)), StylePalette.STEEL, Vector3(0, 0.02, 0.17))
 			_piece(body, &"Spine2", _ring(0.018, 0.04), StylePalette.STEEL, Vector3(0, 0.11, 0.17), Vector3(PI * 0.5, 0, 0))
+
+
+## Escudo de tablas en el brazo izquierdo. Va colgado del cuerpo, no del hueso, para que tape siempre el frente.
+static func _shield(body: Mannequin) -> void:
+	var board := MeshInstance3D.new()
+	var mesh := _block(Vector3(0.62, 0.95, 0.06))
+	mesh.material = StylePalette.material(StylePalette.WOOD)
+	board.mesh = mesh
+	board.name = "Shield"
+	board.add_to_group("outfit")
+	var holder := ShieldHolder.new()
+	holder.body = body
+	holder.add_child(board)
+	body.add_child(holder)
 
 
 static func _piece(body: Mannequin, bone: StringName, mesh: PrimitiveMesh, color: Color, at: Vector3, turn: Vector3 = Vector3.ZERO) -> void:

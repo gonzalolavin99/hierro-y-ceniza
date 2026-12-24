@@ -75,6 +75,10 @@ signal danger_warned(kind: int)
 
 ## Sabe dónde hay cepos (tramperos, Ilse): solo cae en uno si lo empujan encima.
 @export var knows_snares: bool = false
+## Cuántos cepos suyos puede haber montados a la vez (al dejar otro, el más viejo desaparece).
+@export var max_snares: int = 2
+## Guardia con escudo: de frente lo para todo, también mientras ataca, y casi no le sube la postura.
+@export var shield: bool = false
 
 @export_group("Sigilo")
 ## Empieza sin saber que estás ahí (patrulla o guardia). Si es false, está alerta desde el principio
@@ -143,6 +147,8 @@ const WARN_TIME: float = 3.0
 const WARN_CLOSE: float = 5.0
 const WARN_LEAVE: float = 12.0
 
+## Parte de la postura que recibe el que para con escudo.
+const SHIELD_POSTURE: float = 0.2
 ## Lo que tarda en soltarse de un cepo.
 const SNARED_TIME: float = 1.7
 
@@ -193,6 +199,8 @@ const OFF_PLAYER_TIME: float = 0.35
 var _off_player_left: float = 0.0
 ## Dormido por estar lejos de Kael (Squad.update_sleep).
 var asleep: bool = false
+var _born: float = 0.0
+var _snares: Array[Snare] = []
 ## Si cae más que esto por debajo de su puesto (se salió del mapa), vuelve a él.
 const FALL_LIMIT: float = 20.0
 ## Momento (reloj de Squad) del último ataque a distancia.
@@ -209,6 +217,7 @@ var _base_posture_regen: float
 
 func _ready() -> void:
 	add_to_group("enemies")
+	_born = Squad.clock()
 	deathblows_left = deathblows
 	_body_layer = collision_layer
 	_body_mask = collision_mask
@@ -256,6 +265,8 @@ func _physics_process(delta: float) -> void:
 	root_motion_velocity = body.consume_root_motion() / maxf(delta, 0.0001)
 	state_machine.physics_update(delta)
 	# El empujón se suma solo durante este movimiento: no se acumula en la velocidad.
+	if Squad.ledges:
+		_mind_the_ledge(delta)
 	velocity += push
 	move_and_slide()
 	velocity -= push
@@ -263,6 +274,29 @@ func _physics_process(delta: float) -> void:
 	_stamp(delta)
 	push = push.move_toward(Vector3.ZERO, 14.0 * delta)
 	body.update_locomotion(velocity, get_facing())
+
+
+## Donde hay barrancos nadie da un paso al vacío por su cuenta; si lo empujan, sí cae.
+func _mind_the_ledge(delta: float) -> void:
+	var flat := Vector3(velocity.x, 0.0, velocity.z)
+	if flat.length() < 0.3 or not is_on_floor():
+		return
+	var ahead: Vector3 = global_position + flat.normalized() * (0.5 + flat.length() * delta * 2.0)
+	var query := PhysicsRayQueryParameters3D.create(ahead + Vector3.UP * 0.6, ahead + Vector3.DOWN * 2.0, WORLD_LAYER)
+	if get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+		velocity.x = 0.0
+		velocity.z = 0.0
+
+
+## Se despeñó: muere sin golpe mortal.
+func fall_to_death() -> void:
+	if is_dead():
+		return
+	deathblows_left = 0
+	health.current = 0.0
+	health.changed.emit(0.0, health.max_health)
+	Squad.end_turn(self)
+	state_machine.transition_to(&"Dead")
 
 
 ## Pisadas de gigante: se oyen y se notan, más cuanto más cerca está Kael.
@@ -280,6 +314,8 @@ func _stamp(delta: float) -> void:
 
 ## ¿Puede dormirse ahora? Solo si está tranquilo (quieto, de ronda o muerto) y no es un jefe ni tiene el turno.
 func can_sleep() -> bool:
+	if Squad.clock() - _born < 0.6:
+		return false  # Recién puesto: que le dé tiempo a tomar su postura (si no, de lejos se ve con los brazos en cruz).
 	return not boss and state_name() in [&"Idle", &"Patrol", &"Dead"] and not Squad.has_turn(self)
 
 
@@ -442,7 +478,7 @@ func receive_hit(hit: HitData) -> int:
 	# Fuera de sus ataques, bloquea todo lo que tenga de frente.
 	# La patada rompe la guardia: queda expuesto sin bloquear.
 	# Aturdido (humo) o retrocediendo: no puede bloquear.
-	var can_guard: bool = can_block and not unaware and state != &"Attack" and state != &"Recoil" and state != &"Dazed" and facing_attacker
+	var can_guard: bool = can_block and not unaware and (state != &"Attack" or shield) and state != &"Recoil" and state != &"Dazed" and facing_attacker
 	if hit.guard_break and can_guard:
 		posture.add(hit.posture_damage)
 		Sfx.play(&"block", contact, -4.0)
@@ -451,21 +487,24 @@ func receive_hit(hit: HitData) -> int:
 		push = -to_attacker * 3.0
 		blocks_in_a_row = 0
 		if not posture.is_broken:
-			state_machine.transition_to(&"Recoil")
+			state_machine.transition_to(&"Recoil", {"long": shield})
 		return HitData.Result.HIT
 
+	var guarded_posture: float = hit.posture_damage * (SHIELD_POSTURE if shield else 1.0)
 	if can_guard and hit.ranged:
 		# Virote bloqueado con la espada: chispa y un poco de postura, sin reacción grande.
-		posture.add(hit.posture_damage)
+		posture.add(guarded_posture)
 		Sfx.play(&"block", contact, -6.0)
 		CombatFX.sparks(contact, 6, 3.0)
 		return HitData.Result.BLOCKED
 
 	if can_guard:
-		posture.add(hit.posture_damage)
+		posture.add(guarded_posture)
 		Sfx.play(&"block", contact)
 		CombatFX.sparks(contact, 10, 4.0)
 		CombatFX.hitstop(0.035)
+		if state == &"Attack":
+			return HitData.Result.BLOCKED  # Con el escudo delante sigue atacando.
 		body.play_reaction(&"block_impact", 0.25, 0.0, 1.5)
 		body.flinch(to_attacker, 0.35)
 		push = -to_attacker * 1.2
@@ -543,6 +582,18 @@ func receive_snare(damage: float, posture_damage: float) -> void:
 	blocks_in_a_row = 0
 	if not posture.is_broken and state_name() != &"Broken":
 		state_machine.transition_to(&"Dazed", {"seconds": SNARED_TIME})
+
+
+## Deja un cepo donde está. El más viejo desaparece si ya hay demasiados.
+func drop_snare() -> void:
+	_snares = _snares.filter(func(s: Variant) -> bool: return is_instance_valid(s) and not (s as Snare).is_queued_for_deletion())
+	var snare: Snare = Snare.drop(get_parent(), global_position)
+	if snare == null:
+		return
+	Sfx.play(&"snare_set", global_position)
+	_snares.append(snare)
+	if _snares.size() > max_snares:
+		(_snares.pop_front() as Snare).queue_free()
 
 
 func receive_deathblow(_attacker: Node3D) -> void:
