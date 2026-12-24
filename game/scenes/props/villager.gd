@@ -8,6 +8,8 @@ extends Node3D
 ## del prólogo (paso 4.6). La cabeza lo sigue con la mirada (como mucho 60°).
 ## Gestos (#29): la barrendera barre (la escoba se balancea siempre) y la madre tapa los ojos de su hija cuando
 ## Kael está cerca (`cover_eyes_of`).
+## El anciano está sentado ante la hoguera (`gesture` = &"sit"; se levanta si se aparta) y el hombre del camino mira a lo
+## lejos con la mano en la frente (&"gaze") hasta que Kael se acerca.
 ## Con la promesa «Acabaré con ellos» se apartan hasta DODGE_DISTANCE cuando Kael pasa a menos de DODGE_RANGE y
 ## vuelven a más de RETURN_RANGE (#41); la hija copia a la madre. Solo visual, no se guarda.
 ## Susto (#46): si un enemigo entra en alerta a ≤ SCARE_RANGE (señal Events.enemy_alerted), se encoge y aparta la mirada SCARE_TIME s.
@@ -35,6 +37,14 @@ const BROOM_TILT: float = 0.35
 const SHOULDER: Vector3 = Vector3(0.2, 1.25, 0.0)
 const HAND_REST: Vector3 = Vector3(0.24, 0.75, 0.08)
 const HAND_SPEED: float = 1.5  # m/s
+## Sentado: cuánto baja el cuerpo (lo que sobra queda bajo el suelo) y altura de las rodillas.
+const SIT_DROP: float = 0.45
+const KNEE: float = 0.46
+const SIT_SPEED: float = 2.0  # fracción por segundo (medio segundo en levantarse)
+## Mirar a lo lejos: la mano en la frente (respecto a la cabeza) y el barrido lento de la mirada.
+const BROW: Vector3 = Vector3(0.05, 0.1, 0.17)
+const GAZE_SWING: float = 0.45  # rad, a cada lado
+const GAZE_PERIOD: float = 9.0  # s
 ## Apartarse (#41, solo si Kael prometió «Acabaré con ellos»; también tras Varga). Distancias en el suelo.
 const DODGE_RANGE: float = 1.8    # Kael más cerca que esto: se aparta
 const RETURN_RANGE: float = 4.0   # Kael más lejos que esto: vuelve a su sitio
@@ -58,6 +68,8 @@ const SCARE_SPEED: float = 3.0  # fracción de encogido por segundo (≈0,3 s en
 @export var size: float = 1.0
 ## Objeto que lleva: &"broom", &"drawing" o vacío.
 @export var prop: StringName = &""
+## Gesto cotidiano: &"sit", &"gaze" o vacío.
+@export var gesture: StringName = &""
 
 var _player: Player
 var _head: Node3D
@@ -66,6 +78,9 @@ var _broom: Node3D
 var _broom_time: float = 0.0
 ## Aldeano al que tapa los ojos (solo la madre). null = no hace el gesto.
 var _covered: Villager
+var _legs: Node3D
+var _sit: float = 0.0  # 1 = sentado, 0 = de pie
+var _gaze_time: float = 0.0
 var _arm: Node3D
 var _hand: MeshInstance3D
 var _shoulder: Vector3
@@ -143,7 +158,11 @@ func _drawing_lowered() -> bool:
 func cover_eyes_of(other: Villager) -> void:
 	_covered = other
 	other._leader = self
-	var side: float = -1.0 if to_local(other.global_position).x < 0.0 else 1.0
+	_build_arm(-1.0 if to_local(other.global_position).x < 0.0 else 1.0)
+
+
+## Un brazo con su mano, que _place_arm estira del hombro a _hand_pos.
+func _build_arm(side: float) -> void:
 	_shoulder = Vector3(SHOULDER.x * side, SHOULDER.y, SHOULDER.z) * size
 	_hand_rest = Vector3(HAND_REST.x * side, HAND_REST.y, HAND_REST.z) * size
 	_hand_pos = _hand_rest
@@ -260,9 +279,14 @@ func _process(delta: float) -> void:
 	_scare_left = maxf(_scare_left - delta, 0.0)
 	_cower = move_toward(_cower, 1.0 if is_scared() else 0.0, SCARE_SPEED * delta)
 	var squash: float = 1.0 - SCARE_SQUASH * _cower
+	if gesture == &"sit":
+		_sit = move_toward(_sit, 1.0 if _dodge.is_zero_approx() and _dodge_goal.is_zero_approx() else 0.0, SIT_SPEED * delta)
+		_legs.scale = Vector3(1.0, 1.0, maxf(_sit, 0.01))
+		_legs.visible = _sit > 0.05
+	var drop: float = SIT_DROP * size * _sit
 	_body.scale.y = squash
-	_body.position.y = 0.725 * size * squash  # los pies siguen en el suelo
-	_head.position.y = 1.6 * size - 1.45 * size * SCARE_SQUASH * _cower  # la cabeza baja con el cuerpo
+	_body.position.y = 0.725 * size * squash - drop  # De pie, los pies siguen en el suelo
+	_head.position.y = 1.6 * size - 1.45 * size * SCARE_SQUASH * _cower - drop  # la cabeza baja con el cuerpo
 	if _player == null or not is_instance_valid(_player):
 		return
 	var d: Vector3 = _player.global_position - global_position
@@ -277,7 +301,14 @@ func _process(delta: float) -> void:
 	elif flat <= LOOK_RANGE and near:
 		var local: Vector3 = global_basis.inverse() * d
 		target = clampf(atan2(local.x, local.z), -HEAD_TURN_MAX, HEAD_TURN_MAX)
+	elif gesture == &"gaze":
+		_gaze_time = fmod(_gaze_time + delta, GAZE_PERIOD)
+		target = GAZE_SWING * sin(_gaze_time * TAU / GAZE_PERIOD)
 	_head.rotation.y = move_toward(_head.rotation.y, target, HEAD_TURN_SPEED * delta)
+	if gesture == &"gaze":
+		var shade: bool = not is_scared() and (flat > LOOK_RANGE or not near)
+		_hand_pos = _hand_pos.move_toward(_head.transform * (BROW * size) if shade else _hand_rest, HAND_SPEED * delta)
+		_place_arm()
 	if _covered != null:
 		# Misma condición que girar la cabeza: sube la mano si Kael está cerca, baja si se aleja.
 		var cover: bool = flat <= LOOK_RANGE and near and is_instance_valid(_covered)
@@ -333,6 +364,19 @@ func _build() -> void:
 	hood.radius = 0.155 * size
 	hood.height = 0.31 * size
 	_box(_head, hood, robe.darkened(0.2), Vector3(0.0, 0.02, -0.035) * size)
+	if gesture == &"sit":
+		_sit = 1.0
+		_legs = Node3D.new()
+		add_child(_legs)
+		for side: float in [-1.0, 1.0]:
+			var thigh := BoxMesh.new()
+			thigh.size = Vector3(0.15, 0.15, 0.46) * size
+			_box(_legs, thigh, robe, Vector3(0.12 * side, KNEE, 0.3) * size)
+			var shin := BoxMesh.new()
+			shin.size = Vector3(0.13, KNEE, 0.13) * size
+			_box(_legs, shin, robe.darkened(0.2), Vector3(0.12 * side, KNEE * 0.5, 0.5) * size)
+	elif gesture == &"gaze":
+		_build_arm(1.0)
 	if prop == &"broom":
 		_broom = Node3D.new()
 		_broom.position = BROOM_GRIP

@@ -28,6 +28,7 @@ func _ready() -> void:
 	await _villagers()
 	await _vow()
 	await _gestures()
+	await _sit_and_gaze()
 	await _dodge_case()
 	await _scare()
 	await _deserter_case()
@@ -182,6 +183,28 @@ func _gestures() -> void:
 	_teleport(_start)
 	await _wait(0.8)
 	_check("Al alejarse la mano baja", mother._hand_pos.is_equal_approx(mother._hand_rest))
+
+
+# --- 4b. Sentarse y mirar a lo lejos ------------------------------------------------------------------------
+
+func _sit_and_gaze() -> void:
+	await _fresh()
+	var old: Villager = _villager(&"old_man")
+	var road: Villager = _villager(&"road_man")
+	await _wait(1.0)
+	_check("El anciano está sentado (cabeza a %.2f m)" % old._head.position.y, old._legs.visible and old._head.position.y < 1.25)
+	var up: float = road._hand_pos.y
+	_check("El hombre del camino mira a lo lejos con la mano en la frente (%.2f m)" % up, up > 1.5)
+	_teleport(road._home + Vector3(0.0, 0.0, 5.0))
+	await _wait(1.0)
+	_check("Kael se acerca: baja la mano (%.2f m)" % road._hand_pos.y, road._hand_pos.y < 1.0)
+	Story.mark_heard(StoryMarks.VOW_END)
+	_teleport(old._home + Vector3(-1.0, 0.0, 0.0))
+	await _wait(1.2)
+	_check("Si se aparta, el anciano se levanta (cabeza a %.2f m)" % old._head.position.y, not old._legs.visible and old._head.position.y > 1.5)
+	_teleport(_start)
+	await _wait(1.5)
+	_check("…y al irse Kael vuelve a sentarse", old._legs.visible and old._head.position.y < 1.25)
 
 
 # --- 5. Se apartan a su paso (#41) --------------------------------------------------------------------------
