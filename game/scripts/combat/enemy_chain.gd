@@ -15,6 +15,9 @@ const WHIRL_RADIUS: float = 1.7
 const WHIRL_HEIGHT: float = 3.5
 ## A qué altura barre (tobillos de Kael): por encima se salta.
 const SWEEP_HEIGHT: float = 0.3
+## El barrido sale de atrás, por su derecha (radianes desde el frente), y da algo más de una vuelta.
+const SWEEP_FROM: float = -0.36 * TAU
+const SWEEP_TURN: float = 1.08 * TAU
 const REEL_SECONDS: float = 0.55
 
 var _enemy: Enemy
@@ -25,6 +28,9 @@ var _move: Move = Move.REST
 var _time: float = 0.0
 var _seconds: float = 1.0
 var _reach: float = 1.0
+var _puffs: int = 0
+## A quién lleva enganchado el grillete mientras se recoge.
+var _hooked: Node3D
 var _facing: Vector3 = Vector3.FORWARD
 var _tip: Vector3
 
@@ -71,6 +77,8 @@ func play(move: Move, seconds: float = 1.0, reach: float = 1.0) -> void:
 		return
 	_move = move
 	_time = 0.0
+	if move != Move.REEL:
+		_hooked = null
 	_seconds = maxf(seconds, 0.01)
 	_reach = reach
 	_facing = _enemy.get_facing()
@@ -84,8 +92,18 @@ func rest() -> void:
 		play(Move.REST)
 
 
+## Dónde va el barrido (radianes desde el frente, hacia su izquierda) cuando lleva `part` de su tiempo.
+static func sweep_angle(part: float) -> float:
+	return SWEEP_FROM + SWEEP_TURN * clampf(part, 0.0, 1.0)
+
+
 func current_move() -> Move:
 	return _move
+
+
+## El grillete se cierra sobre `who`: el extremo va con él hasta que se recoge.
+func hook(who: Node3D) -> void:
+	_hooked = who
 
 
 ## Extremo de la cadena, en el mundo.
@@ -107,20 +125,34 @@ func _process(delta: float) -> void:
 	match _move:
 		Move.WHIRL, Move.AIM:
 			var turn: float = _time * TAU * WHIRL_TURNS
-			var center: Vector3 = Vector3(base.x, base.y + WHIRL_HEIGHT, base.z)
-			var radius: float = WHIRL_RADIUS if _move == Move.WHIRL else 0.9
-			wanted = center + _around(turn) * radius
-			bend = center + _around(turn - 0.9) * radius * 0.6
+			if _move == Move.WHIRL:
+				var center: Vector3 = Vector3(hand.x, maxf(hand.y, base.y + 2.6) + 0.35, hand.z)
+				wanted = center + _around(turn) * WHIRL_RADIUS
+				bend = center + _around(turn - 0.9) * WHIRL_RADIUS * 0.6
+				# Al final baja a su espalda: de ahí sale el barrido.
+				var drop: float = smoothstep(0.72, 0.95, part)
+				var low: Vector3 = Vector3(base.x, base.y + SWEEP_HEIGHT, base.z) + _around(SWEEP_FROM) * _reach
+				wanted = wanted.lerp(low, drop)
+				bend = bend.lerp((hand + low) * 0.5, drop)
+			else:  # A un lado, en vertical, como un lazo.
+				wanted = hand + (_facing * sin(turn) + Vector3.UP * cos(turn)) * 1.15
+				bend = hand + (_facing * sin(turn - 0.8) + Vector3.UP * cos(turn - 0.8)) * 0.6
 		Move.SWEEP:
-			# Empieza por delante (donde está Kael) y da una vuelta entera.
-			var out: Vector3 = _around(part * TAU)
+			var angle: float = sweep_angle(part)
+			var out: Vector3 = _around(angle)
 			wanted = Vector3(base.x, base.y + SWEEP_HEIGHT, base.z) + out * _reach
-			bend = Vector3(base.x, base.y + SWEEP_HEIGHT + 0.5, base.z) + _around(part * TAU - 0.35) * _reach * 0.5
+			bend = Vector3(base.x, base.y + SWEEP_HEIGHT + 0.5, base.z) + _around(angle - 0.3) * _reach * 0.5
+			if int(part * 9.0) != _puffs:  # Levanta polvo por donde pasa.
+				_puffs = int(part * 9.0)
+				CombatFX.dust(Vector3(wanted.x, base.y + 0.1, wanted.z))
 		Move.THROW:
 			var flat: Vector3 = Vector3(base.x, base.y + 1.0, base.z)
 			wanted = flat + _facing * _reach * sqrt(part)
 			bend = (hand + wanted) * 0.5 + Vector3.DOWN * 0.15
-	if _move == Move.SWEEP or _move == Move.THROW:
+	if is_instance_valid(_hooked) and (_move == Move.THROW or _move == Move.REEL):
+		_tip = _hooked.global_position + Vector3.UP * 0.9
+		bend = (hand + _tip) * 0.5 + Vector3.DOWN * 0.1
+	elif _move == Move.SWEEP or _move == Move.THROW:
 		_tip = wanted
 	else:
 		_tip = _tip.lerp(wanted, 1.0 - exp(-(9.0 if _move == Move.REEL else 14.0) * delta))

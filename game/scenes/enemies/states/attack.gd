@@ -19,6 +19,8 @@ const COUNTER_POSTURE: float = 45.0
 
 ## Golpe fallado contra el suelo: cuánto tarda en notarse que el arma se ha quedado clavada.
 const STUCK_AT: float = 0.12
+## Barrido de cadena: segundos que hiere al pasar.
+const SWEEP_TOUCH: float = 0.07
 ## Grillete: a qué distancia deja a Kael tras arrastrarlo.
 const PULL_STOP: float = 2.2
 
@@ -78,6 +80,9 @@ var _use_hold: bool = false
 var _hold_feint: bool = false
 ## En el aire por un salto (leap/hop): la velocidad la manda el salto, no la animación.
 var _airborne: bool = false
+## Barrido de cadena: el golpe que espera a que pase por Kael, y lo que queda de contacto.
+var _sweep_hit: HitData
+var _sweep_left: float = -1.0
 var _air_time: float = 0.0
 
 
@@ -106,6 +111,7 @@ func exit() -> void:
 		enemy.chain.rest()
 	enemy.hitbox.deactivate()
 	enemy.body.set_trail(false)
+	enemy.body.acting.stop_moves(0.3)
 
 
 func physics_update(delta: float) -> void:
@@ -143,6 +149,8 @@ func physics_update(delta: float) -> void:
 				_lunge(swing.active * 0.5 - _timer)
 			else:
 				enemy.apply_root_motion()
+			if swing.chain == 1:
+				_sweep_chain(swing, delta)
 			if _timer >= swing.active:
 				_set_phase(Phase.AFTER)
 		Phase.AFTER:
@@ -154,7 +162,7 @@ func physics_update(delta: float) -> void:
 			if last and _deflected_last:
 				machine.transition_to(&"Recoil")
 			elif last and swing.stuck > 0.0 and not _connected and _timer >= STUCK_AT:
-				machine.transition_to(&"Recoil", {"stuck": swing.stuck})
+				machine.transition_to(&"Recoil", {"stuck": swing.stuck, "moves": swing.moves})
 			elif _timer >= swing.after:
 				if last:
 					machine.transition_to(&"Idle")
@@ -203,6 +211,8 @@ func on_connected(result: int) -> void:
 func _pull_target() -> void:
 	if enemy.target == null or enemy.target.is_dead():
 		return
+	if enemy.chain:
+		enemy.chain.hook(enemy.target)
 	var brake: float = PlayerHitstun.BRAKE[PlayerHitstun.Strength.HEAVY]
 	var gap: float = maxf(enemy.distance_to_target() - PULL_STOP, 0.0)
 	var drag: Vector3 = -enemy.direction_to_target() * sqrt(2.0 * brake * gap)
@@ -217,12 +227,32 @@ func _move_chain(swing: AttackSwing) -> void:
 		return
 	var sweeping: bool = swing.chain == 1
 	if _phase == Phase.WINDUP:
-		enemy.chain.play(EnemyChain.Move.WHIRL if sweeping else EnemyChain.Move.AIM, swing.windup)
+		enemy.chain.play(EnemyChain.Move.WHIRL if sweeping else EnemyChain.Move.AIM, swing.windup, swing.hit_size.x * 0.5)
 	elif sweeping:
 		enemy.chain.play(EnemyChain.Move.SWEEP, swing.active, swing.hit_size.x * 0.5)
 	else:
 		enemy.chain.play(EnemyChain.Move.THROW, swing.active, swing.hit_size.z)
 	Sfx.play(&"chain", enemy.lock_point())
+
+
+## La cadena barre alrededor: solo hiere en el momento en que pasa por donde está Kael (lo que se ve es lo que da).
+func _sweep_chain(swing: AttackSwing, delta: float) -> void:
+	if _sweep_left > 0.0:
+		_sweep_left -= delta
+		if _sweep_left <= 0.0:
+			enemy.hitbox.deactivate()
+			_sweep_hit = null
+		return
+	if _sweep_hit == null or enemy.target == null:
+		return
+	var angle: float = enemy.get_facing().signed_angle_to(enemy.direction_to_target(), Vector3.UP)
+	var before: float = EnemyChain.sweep_angle((_timer - delta) / swing.active)
+	var now: float = EnemyChain.sweep_angle(_timer / swing.active)
+	while angle < EnemyChain.SWEEP_FROM:
+		angle += TAU
+	if angle <= now and angle >= before - 0.01:
+		enemy.hitbox.activate(_sweep_hit)
+		_sweep_left = SWEEP_TOUCH
 
 
 ## El golpe da en el suelo: polvo y temblor bajo la zona que hiere.
@@ -239,7 +269,10 @@ func on_deflected() -> void:
 	enemy.posture.add(DEFLECT_POSTURE)
 	enemy.hitbox.deactivate()
 	if state_is_active():
-		enemy.body.play_action(&"block_impact", 0.0, 1.6, 0.04)
+		if _swings[_index].moves != &"":
+			enemy.body.acting.perform(BramMoves.reel(0.7), 0.05)
+		else:
+			enemy.body.play_action(&"block_impact", 0.0, 1.6, 0.04)
 		enemy.push = -enemy.get_facing() * 2.2 * enemy.knockback_scale  # Choque de espadas: retrocede
 		_deflected_last = _index == _swings.size() - 1
 
@@ -386,7 +419,11 @@ func _set_phase(phase: Phase) -> void:
 				_delay = 0.0
 			_feint = _forced_feint if _forced_delay >= 0.0 else (_delay > 0.0 and _hold_feint)
 			enemy.body.set_blocking(false)
-			enemy.body.play_shaped(swing.anim, swing.from, swing.impact, swing.windup + swing.active * 0.5)
+			if swing.moves != &"":
+				enemy.body.stop_action(0.15)
+				enemy.body.acting.perform(BramMoves.attack(swing.moves, swing.windup, swing.active, swing.after), 0.2)
+			else:
+				enemy.body.play_shaped(swing.anim, swing.from, swing.impact, swing.windup + swing.active * 0.5)
 			if swing.leap:
 				_leap_at_target(swing.windup + swing.active * 0.5)
 			elif swing.hop:
@@ -419,7 +456,11 @@ func _set_phase(phase: Phase) -> void:
 			hit.damage *= enemy.damage_scale
 			hit.heavy = swing.leap or swing.heavy
 			enemy.shape_hitbox(swing.hit_size, swing.hit_offset, swing.hit_round)
-			enemy.hitbox.activate(hit)
+			if swing.chain == 1:
+				_sweep_hit = hit  # Hiere al pasar la cadena, no antes (ver _sweep_chain).
+				_sweep_left = -1.0
+			else:
+				enemy.hitbox.activate(hit)
 			enemy.body.set_trail(true)
 			Sfx.play(&"swing", enemy.lock_point())
 			if swing.slam:

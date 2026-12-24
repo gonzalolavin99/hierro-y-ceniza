@@ -9,18 +9,17 @@ windup = 1.35
 active = 0.18
 after = 0.9
 track = 0.6
-anim = &"combo_two_hand"
-from = 1.8
-impact = 2.25
+anim = &""
+moves = &"hammer"
 damage = 42.0
 posture = 60.0
 heavy = true
 hit_size = Vector3(1.7, 2.8, 2.4)
 hit_offset = Vector3(0, 1.4, -2.1)
 slam = true
-stuck = 1.5
+stuck = 1.25
 
 [resource]
 script = ExtResource("1")
-notes = "Martillazo con los dos puños contra el suelo: estrecho y corto. Se esquiva rodando a un lado o hacia atrás; si falla, se queda clavado 1,5 s y la postura le sube el doble (el momento de castigarlo)."
+notes = "Martillazo con los dos puños contra el suelo: estrecho y corto. Se esquiva rodando a un lado o hacia atrás; si falla, se queda clavado 1,25 s y la postura le sube el doble (el momento de castigarlo)."
 swings = Array[ExtResource("2")]([SubResource("swing_1")])

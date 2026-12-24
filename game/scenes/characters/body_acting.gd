@@ -26,6 +26,8 @@ const FACES: Dictionary[StringName, Dictionary] = {
 	&"angry": {&"brows_down": 1.0, &"smile": -0.5},
 	&"table": {&"brows_sad": 0.4, &"smile": -0.15},
 }
+## Largo de la pierna en la unidad de las posturas (HIPS).
+const LEG: float = 0.86
 const GESTURE_FADE: float = 0.55
 
 ## Cómo está cuando no hace nada más: vacío (mandan las animaciones), &"calm", &"behind" (manos a la espalda), &"proud"
@@ -61,6 +63,7 @@ var _show_from: PackedVector3Array = _pose
 ## La cara (malla con los gestos de BodyMesh.SHAPES) y lo que muestra ahora.
 var face: MeshInstance3D
 var _face: Dictionary[StringName, float] = {}
+var _hands: float = 0.0
 var _blink_in: float = 2.0
 var _blink: float = 0.0
 var _bones: Dictionary[StringName, int] = {}
@@ -84,7 +87,10 @@ func _ready() -> void:
 func talk(seconds: float, mood: StringName = &"calm") -> void:
 	_talk_left = seconds
 	_mood = mood
-	_next = randi() % (TALK[mood] as Array).size() if mood != &"table" else 0
+	var list: Array = TALK[mood]
+	_next = randi() % list.size() if mood != &"table" else -1
+	if list[(_next + 1) % list.size()] == &"rest":  # Empieza siempre con un gesto.
+		_next += 1
 	_hold = 0.15
 
 
@@ -300,13 +306,20 @@ func _put(skeleton: Skeleton3D, p: PackedVector3Array, upper: float, legs: float
 	# La cadera queda a la altura justa para que el pie más bajo toque el suelo.
 	if legs > 0.001:
 		var low: float = INF
+		var feet := Vector3.ZERO  # Los pies, respecto a la cadera: se quedan donde están aunque ella se mueva.
 		for side: int in 2:
 			var name: StringName = &"Left" if side == 0 else &"Right"
 			var thigh: float = _rest[StringName(name + "UpLeg")].origin.distance_to(_rest[StringName(name + "Leg")].origin)
 			var shin: float = _rest[StringName(name + "Leg")].origin.distance_to(_rest[StringName(name + "Foot")].origin)
 			var hip: Vector3 = turn * (_rest[StringName(name + "UpLeg")].origin - _rest[&"Hips"].origin)
-			low = minf(low, hip.y + p[P.THIGH_L + side * 2].normalized().y * thigh + p[P.SHIN_L + side * 2].normalized().y * shin)
-		var at: Vector3 = _rest[&"Hips"].origin + Vector3(p[P.HIPS].x, 0.0, p[P.HIPS].z) * _unit
+			var leg: Vector3 = p[P.THIGH_L + side * 2].normalized() * thigh + p[P.SHIN_L + side * 2].normalized() * shin
+			low = minf(low, hip.y + leg.y)
+			feet += Vector3(leg.x * (1.0 if side == 0 else -1.0), 0.0, leg.z) * 0.5
+		var at: Vector3 = _rest[&"Hips"].origin
+		if manner == &"heavy":
+			at -= feet
+		else:
+			at += Vector3(p[P.HIPS].x, 0.0, p[P.HIPS].z) * _unit
 		at.y = _rest[&"LeftFoot"].origin.y - low + p[P.HIPS].y * _unit
 		_turn_to(skeleton, &"Hips", turn, legs)
 		var hips: int = _bones[&"Hips"]
@@ -366,11 +379,13 @@ func _update_face(delta: float) -> void:
 		_blink = 1.0
 	_blink = move_toward(_blink, 0.0, delta * 6.5)
 	var want: Dictionary = FACES[_mood] if manner != &"" else {}
+	if manner == &"heavy":  # Bram: ceño fruncido, y los dientes apretados al pegar.
+		want = {&"brows_down": 0.5 + _show * 0.5, &"smile": -0.4}
 	for shape: StringName in BodyMesh.SHAPES:
 		var goal: float = want.get(shape, 0.0)
 		match shape:
 			&"relax":  # Las manos: abiertas si no empuñan nada.
-				goal = _face.get(shape, 0.0)
+				goal = _hands * (1.0 - _show)  # Al pegar, puños.
 			&"blink":
 				goal = sin(minf(_blink, 1.0) * PI)
 			&"open":
@@ -384,6 +399,7 @@ func _update_face(delta: float) -> void:
 
 ## Manos abiertas (1) o cerradas sobre lo que empuñan (0).
 func relax_hands(amount: float) -> void:
+	_hands = amount
 	_face[&"relax"] = amount
 
 

@@ -7,11 +7,10 @@
 script = ExtResource("2")
 windup = 1.2
 active = 0.22
-after = 1.0
+after = 0.75
 track = 0.55
-anim = &"combo_two_hand"
-from = 0.15
-impact = 0.63
+anim = &""
+moves = &"swing"
 damage = 32.0
 posture = 45.0
 

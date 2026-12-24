@@ -62,16 +62,16 @@ func _enter_and_leave() -> void:
 	await _teleport(FAR)
 	await _wait(0.4)
 	_check("Al salir se calma (%s)" % bram.state_name(), bram.state_name() == &"Scripted" and not bram.has_target() and not _yard.is_active())
-	# Con la mitad de la vida, fase 2; al reiniciarse el mundo (Kael muere o descansa), otra vez la 1.
+	# Con el primer golpe mortal, fase 2; al reiniciarse el mundo (Kael muere o descansa), otra vez la 1.
 	await _teleport(Vector3(0.0, 0.1, 9.0))
 	await _wait(0.4)
-	bram.health.take_damage(bram.health.max_health * 0.55)
+	bram.receive_deathblow(_player)
 	await _wait(1.5)
-	_check("A media vida pasa a la fase 2 y cambia la música", _yard.phase() == 2 and _yard.music_track() == 1 and &"bram_double" in bram.mind.normal_patterns)
+	_check("El primer golpe mortal no lo vence: pasa a la fase 2 y cambia la música", _yard.phase() == 2 and _yard.music_track() == 1 and &"bram_double" in bram.mind.normal_patterns)
 	await _teleport(FAR)
 	Camps.reset_world()
 	await _wait(0.4)
-	_check("Al descansar o morir vuelve a la fase 1, curado", _yard.phase() == 1 and not &"bram_double" in bram.mind.normal_patterns and bram.health.ratio() == 1.0 and bram.idle_wait.x == 1.0)
+	_check("Al descansar o morir vuelve a la fase 1, curado", _yard.phase() == 1 and not &"bram_double" in bram.mind.normal_patterns and bram.health.ratio() == 1.0 and is_equal_approx(bram.idle_wait.x, 0.7) and bram.deathblows_left == 2)
 
 
 # --- 2. Sus golpes -------------------------------------------------------------------------
@@ -90,12 +90,19 @@ func _moves() -> void:
 	bram.posture.reset()
 	bram.receive_hit(HitData.create(_player, 10.0, 20.0))
 	_check("…con la postura entera, no a medias (%.0f)" % bram.posture.current, bram.posture.current >= 19.0)
-	await _wait(1.8)
+	await _wait(1.3)
 	_check("…y luego se rehace (%s)" % bram.state_name(), bram.state_name() == &"Idle")
 	var back: Dictionary = await _attack(&"bram_hammer", 4.4)
 	_check("Desde más atrás tampoco llega (−%.0f)" % back["damage"], back["damage"] == 0.0)
 	var wide: Dictionary = await _attack(&"bram_swing", NEAR, 1.8)
 	_check("Ese paso corto no basta contra el barrido amplio (−%.0f)" % wide["damage"], wide["damage"] > 25.0)
+	# Si Kael le pega sin parar, responde.
+	bram.state_machine.transition_to(&"Idle")
+	for i in 3:
+		bram.receive_hit(HitData.create(_player, 5.0, 1.0))
+	_check("A los tres golpes seguidos responde (%s)" % bram.state_name(), bram.state_name() == &"Attack")
+	var slap: Dictionary = await _attack(&"bram_backhand", NEAR)
+	_check("…con un manotazo que hiere (−%.0f)" % slap["damage"], slap["damage"] > 15.0)
 	# Con los dos golpes, los alterna.
 	bram.mind.predictable = false
 	var seen: Dictionary = {}
@@ -113,8 +120,10 @@ func _chain() -> void:
 	_check("La cadena está entre sus golpes rojos", &"bram_chain" in bram.mind.danger_patterns and bram.mind.danger_ratio > 0.0)
 	var seen: Array = [-1.0]
 	var peek := func() -> void:
-		seen[0] = chain.tip().y - bram.global_position.y
-	var hit: Dictionary = await _attack(&"bram_chain", NEAR, 0.0, peek)
+		seen[0] = maxf(seen[0], chain.tip().y - bram.global_position.y)
+	get_tree().physics_frame.connect(peek)
+	var hit: Dictionary = await _attack(&"bram_chain", NEAR)
+	get_tree().physics_frame.disconnect(peek)
 	_check("Avisa girándola en alto (%.1f m) más de 1 s (%.2f s)" % [seen[0], hit["warning"]], seen[0] > 2.5 and hit["warning"] >= 1.0)
 	_check("Quieto, hiere (−%.0f)" % hit["damage"], hit["damage"] > 25.0)
 	var far: Dictionary = await _attack(&"bram_chain", 5.0)
@@ -169,8 +178,11 @@ func _victory() -> void:
 	await get_tree().physics_frame
 	_check("Con la postura rota queda de rodillas (%s)" % bram.state_name(), bram.can_be_deathblowed())
 	bram.receive_deathblow(_player)
+	await _wait(3.0)
+	_check("Con el primero se rehace, más fuerte", not bram.is_dead() and _yard.phase() == 2)
+	bram.receive_deathblow(_player)
 	await _wait(0.3)
-	_check("Un solo golpe mortal lo vence", bram.is_dead() and not _yard.is_active())
+	_check("El segundo golpe mortal lo vence", bram.is_dead() and not _yard.is_active())
 	_check("Da su llave y enseña el Golpe de Martillo", &"bram_key" in _player.key_items and &"art_hammer" in _player.arts.unlocked)
 	_check("Da experiencia (+%d)" % (_player.xp - xp), _player.xp > xp)
 	var notices: Array[Node] = _yard.find_children("*", "RewardNotice", true, false)

@@ -7,11 +7,10 @@
 script = ExtResource("2")
 windup = 1.2
 active = 0.22
-after = 0.3
+after = 0.2
 track = 0.55
-anim = &"combo_two_hand"
-from = 0.15
-impact = 0.63
+anim = &""
+moves = &"swing"
 damage = 32.0
 posture = 45.0
 
@@ -21,16 +20,15 @@ windup = 1.0
 active = 0.18
 after = 0.9
 track = 0.6
-anim = &"combo_two_hand"
-from = 1.8
-impact = 2.25
+anim = &""
+moves = &"hammer"
 damage = 42.0
 posture = 60.0
 heavy = true
 hit_size = Vector3(1.7, 2.8, 2.4)
 hit_offset = Vector3(0, 1.4, -2.1)
 slam = true
-stuck = 1.8
+stuck = 1.4
 
 [resource]
 script = ExtResource("1")

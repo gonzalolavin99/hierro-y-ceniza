@@ -14,6 +14,9 @@ signal danger_warned(kind: int)
 @export var boss: bool = false
 ## Golpes mortales que hacen falta para vencerlo (los jefes, más de uno: uno por fase).
 @export var deathblows: int = 1
+## Tantos golpes seguidos sin estar atacando y responde con `answer_pattern` (0 = nunca).
+@export var hits_before_answer: int = 0
+@export var answer_pattern: StringName = &""
 ## Voz (personaje de VoiceLines): "soldier" para la tropa; los jefes tienen la suya.
 @export var voice: StringName = &"soldier"
 ## Lo que dice al caer (evento de su voz).
@@ -214,6 +217,7 @@ var _own_hit_shape: Shape3D
 var _own_hit_offset: Vector3
 ## Golpes mortales que aún le faltan para caer.
 var deathblows_left: int = 1
+var _hits_taken: int = 0
 var _base_posture_regen: float
 
 
@@ -548,6 +552,13 @@ func receive_hit(hit: HitData) -> int:
 			body.play_reaction(&"hit", 0.45, 0.05, 1.6)
 		else:
 			body.play_reaction(&"hit_light", 0.32, 0.05, 1.7)
+	if state == &"Attack" or exposed:
+		_hits_taken = 0
+	elif hits_before_answer > 0 and not posture.is_broken and health.current > 0.0:
+		_hits_taken += 1
+		if _hits_taken >= hits_before_answer:
+			_hits_taken = 0
+			state_machine.transition_to(&"Attack", {"pattern": answer_pattern, "delay": 0.0})
 	# El virote interrumpe el ataque que estaba preparando o lanzando.
 	if hit.interrupts and state == &"Attack" and not posture.is_broken:
 		state_machine.transition_to(&"Recoil")

@@ -2,7 +2,7 @@ class_name BramYard
 extends BossArena
 ## El patio del lazareto con Bram, el Carcelero (Hito 9, paso 5): quieto mientras Kael está lejos; con Kael en el
 ## patio pelea, con su barra y su música. No hay rastrillo: Kael puede irse, y Bram se calma.
-## Con la mitad de la vida pasa a la fase 2 (más seguido, más cadena y un golpe doble). Vencido, queda guardado en
+## Tras el primer golpe mortal pasa a la fase 2 (más seguido, doble vuelta de cadena y un golpe doble). Vencido, queda guardado en
 ## Story ("boss_bram") y no vuelve a aparecer.
 ## El origen del nodo es donde está Bram, y su orientación es hacia donde mira.
 
@@ -26,11 +26,13 @@ const DOOR_HEIGHT: float = 3.4
 const DOOR_Z: float = 3.96
 const DOOR_OPEN: float = 1.9
 const MUSIC: Array[String] = ["res://assets/audio/music/bram_duel_1.wav", "res://assets/audio/music/bram_duel_2.wav"]
-## Un solo golpe mortal, así que la fase 2 llega por la vida: desde esta fracción.
-const PHASE_2_AT: float = 0.5
+## La fase 2 llega con el primero de sus dos golpes mortales.
 const PHASE_2: Dictionary = {
 	"moveset": [&"bram_swing", &"bram_hammer", &"bram_double", &"bram_double"],
-	"idle_wait": Vector2(0.5, 1.0),
+	"danger_moveset": [&"bram_chain", &"bram_shackle", &"bram_chain_double"],
+	"ranged_patterns": [&"bram_chain_double", &"bram_shackle"],
+	"hits_before_answer": 2,
+	"idle_wait": Vector2(0.35, 0.8),
 	"danger_ratio": 0.45,
 	"ranged_cooldown": 1.6,
 }
@@ -73,7 +75,8 @@ func _spawn_bram() -> void:
 	boss.state_machine.transition_to(&"Scripted")
 	boss.aggro_range = FIGHT_RANGE if _active else 0.0
 	boss.died.connect(_on_bram_died)
-	boss.health.changed.connect(_on_health_changed)
+	boss.phase_changed.connect(_on_phase_changed)
+	boss.body.at_ease(&"heavy")
 	_phase = 1
 	_remember_phase_1(PHASE_2)
 
@@ -95,8 +98,8 @@ func phase() -> int:
 	return _phase
 
 
-func _on_health_changed(current: float, maximum: float) -> void:
-	if _phase == 1 and _active and current > 0.0 and current <= maximum * PHASE_2_AT:
+func _on_phase_changed(next: int) -> void:
+	if next >= 2 and _phase == 1:
 		_phase = 2
 		_apply_phase(PHASE_2)
 		Voice.say(boss.voice, &"phase", boss.lock_point())
