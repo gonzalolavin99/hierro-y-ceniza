@@ -87,7 +87,7 @@ func _update_prompt() -> void:
 	var player := get_tree().get_first_node_in_group("player") as Player
 	var near: bool = player != null and in_range(player, PROMPT_RANGE) and not player.is_dead() \
 			and player.state_machine.current.name != &"Rest"
-	_prompt.visible = near
+	_prompt.visible = near and get_tree().get_first_node_in_group("cutscene") == null
 	if near:
 		_prompt.text = "Hay enemigos cerca" if threatened() else InputSetup.label(&"interact") + "  Descansar"
 		_prompt.modulate = Color(1.0, 0.55, 0.45) if threatened() else Color(1.0, 0.92, 0.75)

@@ -1,0 +1,107 @@
+class_name Dov
+extends Node3D
+## Dov, compañero de Kael, sentado junto a la fogata de Alto Refugio (Acto II). Trae la orden siguiente. Se habla con
+## él una vez (DovScene); luego, al pasar cerca, dice una frase, y otra cuando Ilse ya no está. No se le puede golpear.
+
+const MANNEQUIN: PackedScene = preload("res://scenes/characters/mannequin.tscn")
+const USE_RANGE: float = 2.6
+const TALK_RANGE: float = 4.5
+const COLOR := Color(0.36, 0.33, 0.3)
+const AFTER: StringName = &"dov_after"
+
+var body: Mannequin
+var scene: DovScene
+## Dónde está el fuego: Kael se sienta al otro lado.
+var fire: Vector3
+var _player: Player
+var _prompt: Label3D
+var _said_wait: bool = false
+
+
+func _ready() -> void:
+	add_to_group("interactables")
+	add_to_group("dov")
+	body = MANNEQUIN.instantiate() as Mannequin
+	body.weapon = Mannequin.Weapon.NONE
+	body.body_color = COLOR
+	add_child(body)
+	body.play_action.call_deferred(&"kneel", 0.0, 1.0, 0.0)
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.35
+	capsule.height = 1.4
+	shape.shape = capsule
+	shape.position.y = 0.7
+	wall.add_child(shape)
+	add_child(wall)
+	_prompt = Label3D.new()
+	_prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_prompt.no_depth_test = true
+	_prompt.fixed_size = true
+	_prompt.pixel_size = 0.0012
+	_prompt.font_size = 28
+	_prompt.outline_size = 8
+	_prompt.modulate = Color(1.0, 0.92, 0.75)
+	_prompt.position.y = 1.9
+	_prompt.visible = false
+	add_child(_prompt)
+	face(fire)
+
+
+func face(at: Vector3) -> void:
+	var to: Vector3 = at - global_position
+	rotation.y = atan2(-to.x, -to.z)
+
+
+## Dónde se pone Kael para la escena: enfrente, con el fuego en medio y a un lado.
+func guest_spot() -> Vector3:
+	var to: Vector3 = fire - global_position
+	to.y = 0.0
+	return global_position + to + to.normalized().rotated(Vector3.UP, -0.6) * 1.9
+
+
+func head_height() -> float:
+	return 1.1
+
+
+func can_talk() -> bool:
+	return not Story.heard(StoryMarks.SCENE_DOV) and not Story.heard(StoryMarks.BOSS_ILSE)
+
+
+func offers_interaction(player: Player) -> bool:
+	return can_talk() and scene == null and _distance(player) <= USE_RANGE and player.state_machine.current.name == &"Ground"
+
+
+func _distance(player: Player) -> float:
+	return global_position.distance_to(player.global_position) if player else INF
+
+
+func _process(_delta: float) -> void:
+	if _player == null or not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group("player") as Player
+		return
+	_prompt.visible = offers_interaction(_player)
+	if _prompt.visible:
+		_prompt.text = InputSetup.label(&"interact") + "  Hablar con Dov"
+		if Input.is_action_just_pressed("interact"):
+			talk()
+		return
+	if scene != null or _player.is_dead() or _distance(_player) > TALK_RANGE:
+		return
+	if Story.heard(StoryMarks.BOSS_ILSE):
+		if not Story.heard(StoryMarks.villager(AFTER)) and Voice.say(&"dov", &"after", global_position + Vector3.UP * 1.1):
+			Story.mark_heard(StoryMarks.villager(AFTER))
+			SaveGame.save(_player)
+	elif not _said_wait and Story.heard(StoryMarks.SCENE_DOV):
+		_said_wait = Voice.say(&"dov", &"wait", global_position + Vector3.UP * 1.1)
+
+
+func talk() -> void:
+	_prompt.visible = false
+	scene = DovScene.new()
+	scene.setup(self, _player)
+	scene.finished.connect(func() -> void:
+		scene = null
+		_said_wait = true)  # Acaban de hablar: la frase corta, otro día.
+	get_tree().current_scene.add_child(scene)

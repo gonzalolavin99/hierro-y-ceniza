@@ -650,6 +650,9 @@ func interaction_nearby() -> bool:
 func wants_rest() -> Campfire:
 	if not Input.is_action_just_pressed("interact"):
 		return null
+	for node in get_tree().get_nodes_in_group("interactables"):
+		if node.has_method("offers_interaction") and node.offers_interaction(self):
+			return null  # Hay algo más a mano (hablar con Dov, junto al fuego): va antes que descansar.
 	for node in get_tree().get_nodes_in_group("campfires"):
 		var fire := node as Campfire
 		if fire and fire.can_rest(self):

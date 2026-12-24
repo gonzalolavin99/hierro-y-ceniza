@@ -20,6 +20,7 @@ func _ready() -> void:
 		_spoken.append("%s/%s" % [speaker, event]))
 	await _load_level()
 	await _folk()
+	await _dov()
 	await _boy_spared()
 	await _boy_killed()
 	Engine.time_scale = 1.0
@@ -57,6 +58,43 @@ func _folk() -> void:
 	await _load_level()
 	folk = get_tree().get_first_node_in_group("refuge_folk") as RefugeFolk
 	_check("Al cargar la partida siguen dentro", folk.fled and not folk.is_anyone_outside())
+
+
+func _dov() -> void:
+	for answer in 2:
+		SaveGame.erase()
+		Story.reset()
+		_spoken.clear()
+		await _load_level()
+		var dov := get_tree().get_first_node_in_group("dov") as Dov
+		await _put(dov.global_position + Vector3(1.4, 0.1, 1.0))
+		_check("Junto a Dov se puede hablar", dov.offers_interaction(_player))
+		dov.talk()
+		await _wait(0.3)
+		var scene: DovScene = dov.scene
+		_check("La escena empieza, con Kael al otro lado del fuego", scene != null and _player.global_position.distance_to(dov.guest_spot()) < 0.6)
+		if answer == 0:
+			await _until(func() -> bool: return scene.box.is_asking(), 90.0)
+			_check("Hablan, y Dov pregunta", _spoken.filter(func(s: String) -> bool: return s.begins_with("dov") or s.begins_with("kael_scene")) == ["dov/scene_1", "kael_scene/dov_1", "dov/scene_2", "dov/scene_3", "kael_scene/dov_2", "dov/scene_4", "dov/scene_5"])
+		else:
+			scene._skip()
+			await _until(func() -> bool: return scene.box.is_asking(), 3.0)
+			_check("Saltar la escena lleva a la pregunta, no la salta", scene.box.is_asking())
+			scene._skip()
+			await _wait(0.2)
+			_check("…y la pregunta no se puede saltar", scene.box.is_asking() and not scene.is_done())
+		scene.box.choose(answer)
+		await _until(func() -> bool: return dov.scene == null, 40.0)
+		_check("Queda apuntado lo que contestó", Story.heard(StoryMarks.DOV_TRUTH) == (answer == 0) and Story.heard(StoryMarks.DOV_ORDERS) == (answer == 1))
+		_check("…Dov responde a eso", _spoken.has("dov/truth" if answer == 0 else "dov/orders"))
+		_check("…y Kael vuelve a moverse", _state() == &"Ground" and not dov.can_talk())
+	Story.mark_heard(StoryMarks.BOSS_ILSE)
+	await _until(func() -> bool: return _spoken.has("dov/after"), 12.0)
+	_check("Sin Ilse, Dov dice otra cosa", _spoken.has("dov/after"))
+
+
+func _state() -> StringName:
+	return _player.state_machine.current.name
 
 
 func _boy() -> MountainBoy:

@@ -184,6 +184,11 @@ func _build_refuge() -> void:
 	var folk := RefugeFolk.new()
 	folk.name = "RefugeFolk"
 	add_child(folk)
+	var dov := Dov.new()
+	dov.name = "Dov"
+	dov.fire = REFUGE_FIRE
+	dov.position = REFUGE_FIRE + Vector3(0.3, 0.0, 1.9)
+	add_child(dov)
 	_zone(&"story_mountain", Vector3(0.0, y, -5.0), Vector3(14.0, 4.0, 4.0))
 	_zone(&"story_mountain_healthy", Vector3(0.0, y, -30.0), Vector3(12.0, 4.0, 3.0))
 	_cache(&"mountain_refuge", Vector3(-22.6, y, -16.0), 120)

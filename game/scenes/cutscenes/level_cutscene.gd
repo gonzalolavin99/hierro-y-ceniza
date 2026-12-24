@@ -60,6 +60,11 @@ func is_done() -> bool:
 	return _done
 
 
+## El jugador ha mantenido A: por defecto, la escena termina.
+func _skip() -> void:
+	_finish()
+
+
 ## Antes de empezar (poner a los actores en su sitio y en "Scripted").
 func _begin() -> void:
 	pass
@@ -82,7 +87,7 @@ func _process(delta: float) -> void:
 		_hold += delta
 		_skip_label.text = "Mantén para saltar la escena  " + "■".repeat(int(_hold / HOLD_TO_SKIP * 10.0))
 		if _hold >= HOLD_TO_SKIP:
-			_finish()
+			_skip()
 	else:
 		_hold = 0.0
 		_skip_label.text = "Mantén A para saltar la escena"
