@@ -91,6 +91,7 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `narrator_story_pass_fortress.wav` | story_pass_fortress | The fortress gate. Behind it waited the Jailer and his chain. | Subtítulo: La puerta de la fortaleza. Tras ella esperaban el Carcelero y su cadena. |
 | `narrator_story_bram_before.wav` | story_bram_before | They said the Jailer kept prisoners in the dark. They said a lot of things. | Subtítulo: Decían que el Carcelero tenía prisioneros a oscuras. Decían muchas cosas. |
 | `narrator_story_bram_after.wav` | story_bram_after | The gate opened. People came out. He did not ask who they were. | Subtítulo: El portón se abrió. Salió gente. Él no preguntó quiénes eran. |
+| `narrator_story_bram_key.wav` | story_bram_key | He left the key at the little window. The songs leave that part out. | Subtítulo: Dejó la llave en el ventanuco. En las canciones, esa parte no sale. |
 | `narrator_story_varga_before.wav` | story_varga_before | Captain Varga. The finest blade of the rebellion. And the cruelest, they said. | Subtítulo: La capitana Varga. La mejor espada de la rebelión. Y la más cruel, decían. |
 | `narrator_story_varga_after.wav` | story_varga_after | The Pass was free. The Regent's wagons rolled in the next morning. Free... yes. | Subtítulo: El Paso quedó libre. Las caravanas del Regente entraron a la mañana siguiente. Libre… sí. |
 | `narrator_story_mountain.wav` | story_mountain | The High Mountain. The villagers ran when they saw him. Fear of the war, I suppose. | Subtítulo: La Montaña Alta. Los aldeanos huían al verlo. Miedo a la guerra, supongo. |
@@ -373,6 +374,9 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `villager_road_man_after_1.wav` | road_man_after | Now the Regent's men will come. Those don't warn you. | Subtítulo: Ahora vendrán los del Regente. Esos no avisan. |
 | `villager_mother_1.wav` | mother | Don't look. He's one of the Regent's men. | Subtítulo: No mires. Es de los del Regente. |
 | `villager_mother_after_1.wav` | mother_after | Don't look, girl. He's leaving. | Subtítulo: No mires, hija. Ya se va. |
+| `villager_lazaret_inside_1.wav` | lazaret_inside | Bram? Is that you? ...We heard blows. | Subtítulo: ¿Bram? ¿Eres tú? …Hemos oído golpes. |
+| `villager_lazaret_key_1.wav` | lazaret_key | The key...? All right. We will lock it from the inside. We know how he did things. | Subtítulo: ¿La llave…? Está bien. Cerramos por dentro. Sabemos cómo lo hacía él. |
+| `villager_lazaret_later_1.wav` | lazaret_later | Nobody has gone out. Two of us can stand now. | Subtítulo: No ha salido nadie. Dos ya se tienen en pie. |
 | `villager_mountain_flee_1.wav` | mountain_flee | It is one from below! Inside! | Subtítulo: ¡Es uno de los de abajo! ¡Adentro! |
 | `villager_mountain_flee_2.wav` | mountain_flee | The door, the door! | Subtítulo: ¡La puerta, la puerta! |
 | `villager_mountain_flee_3.wav` | mountain_flee | Leave the bucket! Run! | Subtítulo: ¡Deja el cubo! ¡Corre! |

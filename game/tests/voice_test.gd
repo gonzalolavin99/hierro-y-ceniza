@@ -16,6 +16,7 @@ const AUDIO_PENDING: Array[String] = ["soldier_warn_1", "villager_sweeper_1", "v
 	"narrator_story_mountain_start", "narrator_story_mountain_bridge", "narrator_story_mountain_healthy",
 	"kael_dov_1", "kael_dov_2", "kael_dov_truth", "kael_dov_orders", "kael_ilse_1", "kael_ilse_2", "kael_ilse_3",
 	"narrator_story_vow_stop", "narrator_story_vow_end",
+	"narrator_story_bram_key", "villager_lazaret_inside_1", "villager_lazaret_key_1", "villager_lazaret_later_1",
 	"regent_letter_varga", "regent_letter_ilse",
 	"villager_mountain_mother_1", "villager_mountain_mother_spared_1", "villager_mountain_mother_killed_1",
 	"villager_mountain_flee_1", "villager_mountain_flee_2", "villager_mountain_flee_3",

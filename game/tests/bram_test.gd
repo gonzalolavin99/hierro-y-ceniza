@@ -177,9 +177,7 @@ func _victory() -> void:
 	var saved: Dictionary = SaveGame.read()
 	_check("Todo queda guardado, también la experiencia", "boss_bram" in saved["story"]["heard"] and "bram_key" in saved["key_items"] and "art_hammer" in saved["arts"] and int(saved["xp"]) == _player.xp)
 	await _wait(3.6)
-	_check("Las puertas del lazareto se abren", _yard.doors_open())
-	_check("…y el anciano cuenta que salió gente", Story.heard(&"story_bram_after"))
-	_check("…y se la ve salir por la puerta", _yard.people != null and not _yard.people.people.is_empty())
+	_check("El lazareto sigue cerrado: ahora decide Kael", not _yard.doors_open() and _yard.people == null and LazaretDoor.undecided())
 	_check("La música se apaga", _yard.music_track() == -1)
 	# Partida antigua: Bram ya vencido, pero sin la recompensa.
 	_player.key_items.clear()

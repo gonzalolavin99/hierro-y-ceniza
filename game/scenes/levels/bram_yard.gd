@@ -38,7 +38,9 @@ const PHASE_2: Dictionary = {
 var bram: Enemy:
 	get:
 		return boss if is_instance_valid(boss) else null
-## Los que salen al abrirse la puerta (solo en el momento de vencerlo).
+## La puerta y el ventanuco: qué hace Kael con la llave.
+var door: LazaretDoor
+## Los que salen al abrirse la puerta (solo en ese momento).
 var people: LazaretPeople
 var _phase: int = 1
 var _doors: Array[Node3D] = []
@@ -50,7 +52,11 @@ func _ready() -> void:
 	_build_bar()
 	_build_music(MUSIC)
 	_build_doors()
-	_move_doors(DOOR_OPEN if Story.heard(DEFEATED_FLAG) else 0.0, 0.0)
+	door = LazaretDoor.new()
+	door.name = "LazaretDoor"
+	add_child(door)
+	door.opened.connect(_on_opened)
+	_rest_doors()
 	if not Story.heard(DEFEATED_FLAG):
 		_spawn_bram()
 	var trigger: Area3D = _build_trigger("BramTrigger", TRIGGER_SIZE, TRIGGER_OFFSET)
@@ -77,10 +83,9 @@ func _sync() -> void:
 		reset_arena()
 		boss.queue_free()
 		boss = null
-		_move_doors(DOOR_OPEN, 0.0)
 	elif not defeated and bram == null:
 		_spawn_bram()
-		_move_doors(0.0, 0.0)
+	_rest_doors()
 
 
 ## Fase en la que está el duelo (1 o 2).
@@ -96,10 +101,17 @@ func _on_health_changed(current: float, maximum: float) -> void:
 		_play_music(1, 1.2)
 
 
-## Recompensas: su llave y su técnica, el Golpe de Martillo. Y el lazareto se abre.
+## Las puertas como las dejó Kael.
+func _rest_doors() -> void:
+	_move_doors(DOOR_OPEN if LazaretDoor.is_open() else 0.0, 0.0)
+
+
+## Recompensas: su llave y su técnica, el Golpe de Martillo. El lazareto sigue cerrado: ahora decide Kael (LazaretDoor).
 func _on_bram_died() -> void:
-	_win(DEFEATED_FLAG, KEY_ITEM, ART, &"story_bram_after")
-	Sfx.play(&"block", _doors[0].global_position + Vector3.UP * 1.5)
+	_win(DEFEATED_FLAG, KEY_ITEM, ART, &"")
+
+
+func _on_opened() -> void:
 	_move_doors(DOOR_OPEN, 2.2)
 	people = LazaretPeople.new()
 	add_child(people)
@@ -109,7 +121,7 @@ func doors_open() -> bool:
 	return absf(_doors[0].rotation.y) > DOOR_OPEN * 0.9
 
 
-## Dos hojas de madera en la fachada del lazareto. Cerradas mientras Bram vive; al caer, se abren para siempre.
+## Dos hojas de madera en la fachada del lazareto. Cerradas hasta que Kael usa la llave.
 func _build_doors() -> void:
 	var dark := _panel(Vector3(DOOR_WIDTH * 2.0, DOOR_HEIGHT, 0.04), Color(0.05, 0.045, 0.04))
 	dark.position = Vector3(0.0, DOOR_HEIGHT * 0.5, DOOR_Z)
@@ -216,7 +228,7 @@ func _on_entered(body: Node3D) -> void:
 		_player = body as Player
 		_start_fight()
 		# Partidas de antes de que Bram diera recompensa: la recoge al volver a su patio.
-		if Story.heard(DEFEATED_FLAG) and bram == null:
+		if Story.heard(DEFEATED_FLAG) and bram == null and not LazaretDoor.key_left():
 			_reward(_player, KEY_ITEM, ART, 0.5)
 
 

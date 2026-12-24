@@ -99,7 +99,8 @@ func _win(flag: StringName, key_item: StringName, art: StringName, after: String
 	_reward(player, key_item, art, 1.5)
 	_bar.hide_boss(2.5)
 	_stop_music(3.5)
-	get_tree().create_timer(AFTER_DELAY, false).timeout.connect(Story.narrate.bind(after))
+	if after != &"":
+		get_tree().create_timer(AFTER_DELAY, false).timeout.connect(Story.narrate.bind(after))
 	# Al final del fotograma: la experiencia del jefe se suma justo después de avisar de que ha muerto.
 	SaveGame.save.call_deferred(player)
 	boss_defeated.emit()

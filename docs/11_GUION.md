@@ -150,7 +150,7 @@ pasos de agua** del reino; y en el recuerdo, la puerta de la casa de Lira tiene 
 - **Frank le tiene miedo al sello del Regente.** ✅ (con las cartas) Creció en la colección de animales del palacio. Cada vez que
   Kael recoge algo con el sello (cartas, la espada al mirarla en el inventario), Frank se esconde detrás de su
   cuello. Es la primera pista, y no tiene palabras: el jugador la nota antes que Kael.
-- **La cinta azul no es solo un recuerdo.** En Vaelmar, las familias de los enfermos atan una cinta azul al que
+- **La cinta azul no es solo un recuerdo.** ✅ (Varga la lleva en la muñeca; lo cuenta su estandarte) En Vaelmar, las familias de los enfermos atan una cinta azul al que
   se va, para que vuelva ("Para que vuelvas. Prométemelo."). Lira se la ató a Kael **porque ella ya estaba
   enferma**, antes de que existiera ningún cordón. Al vencer a Varga, Kael ve que ella lleva una cinta igual,
   vieja y descolorida: Varga también perdió a alguien. Ninguno de los dos lo dice.
@@ -207,13 +207,17 @@ al final bueno hacen falta **4 de estas 6 cosas** 🔶 (el juego no lo dice nunc
 1. **Perdonar al desertor rendido** (Acto I): un soldado de Varga suelta la espada y se arrodilla.
    Si Kael se aleja sin rematarlo, más tarde aparece llevando agua a la aldea.
 2. **Llevar la llave de Bram** al lazareto en vez de abrir el portón: los enfermos siguen dentro,
-   cuidados.
+   cuidados. ✅ Al caer Bram las puertas siguen cerradas: se pueden abrir, o dejar la llave por el ventanuco de al
+   lado (`LazaretDoor`). Si se abren, en la aldea aparecen más telas grises.
 3. **Escuchar a Ilse**: si Kael rompe su postura y espera unos segundos sin dar el golpe mortal,
    ella habla. (Morirá igual, pero Kael "la escuchó".) 🔶 A valorar en el Hito 8.
 4. **Guardar la carta del Regente** en la oficina de Orme (objeto que se puede pasar por alto).
 5. **Responder a Dov** en el Acto II ("No. No lo he visto"). Dov se convierte en aliado y en el
    Acto IV aparece junto a Aren en vez de contra Kael.
 6. **Encontrar el registro de la capital** (Acto IV, escondido): la verdad sobre Lira.
+
+**Estado:** hechas las 4 de los actos I y II (1 `deserter_spared`, 2 `lazaret_key_left`, 3 `ilse_listened`,
+5 `dov_truth`). Faltan la 4 (Acto III) y la 6 (Acto IV).
 
 Mecánica: cada una enciende una variable de la partida. No hay barra ni aviso; solo se nota en lo
 que cambia en el mundo (el desertor con agua, Dov a tu lado).
