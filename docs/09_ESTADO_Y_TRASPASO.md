@@ -116,6 +116,12 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
 - 11.13 Frank en la montaña: comenta las zonas, avisa de los cepos que hay delante, encuentra a Ilse por el brillo, da pistas de los enemigos nuevos y calla cuando ella cae: hecho; falta que el jugador lo vea.
 - 11.14 prueba completa: las 64 pruebas automáticas pasan (`walls` y `varga` son largas: con `--fixed-fps 60` acaban en segundos). Un duelo automático que solo ataca, sin cubrirse, vence a Ilse en unos 100 s y recibe unas 8 vidas de daño: hecho; falta la prueba del jugador, que decide la dificultad.
 
+### Arte de los actos I y II, paso a paso (sin descargar nada; falta el OK del jugador en todo)
+
+Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Colladito, rellano y Atalaya · A.4 aire y luz de la montaña · A.5 Ilse, Dov, el muchacho y la gente del pueblo · A.6 soldados, bandidos, Varga y Bram · A.7 comprobar rendimiento, avisos rojos y paleta.
+
+- A.1 roca con nieve, bordes de barranco, huellas, Puerto, Mirador y puentes (`MountainDressing`): hecho.
+
 ### Hitos cerrados, en detalle
 
 - **Hito 4 · Pulido del combate II:**
