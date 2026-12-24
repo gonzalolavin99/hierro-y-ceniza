@@ -123,14 +123,14 @@ esconde, ocupa el patio entero.
 
 El arte va después, como en los actos I y II.
 
-## 10. Lo que tiene que decidir el jugador
+## 10. Decidido (24-12-2026)
 
-1. ¿Le gustan las **compuertas** como mecánica del acto?
-2. ¿Orme pelea **desde la máquina y luego a pie**, o solo con la máquina?
-3. ¿La carta se puede **perder** para siempre si llegan los notarios, o se queda allí?
+El jugador pidió seguir lo recomendado en las tres:
 
-Si no dice nada, se sigue con lo escrito aquí: son números y textos fáciles de cambiar, salvo la 2, que conviene saber
-antes del paso 9.
+1. **Las compuertas son la mecánica del acto.**
+2. **Orme pelea en la máquina y, cuando se rompe, a pie.**
+3. **La carta se puede perder para siempre**: si Kael descansa tras vencer a Orme sin haberla cogido, se la llevan los
+   notarios.
 
 ## 11. Riesgos
 

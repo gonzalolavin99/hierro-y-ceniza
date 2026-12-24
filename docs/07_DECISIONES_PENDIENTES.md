@@ -32,5 +32,6 @@
 | D21 | La enfermedad se muestra con respeto: nada de cuerpos ni detalles desagradables | 2026-11-05 |
 | D22 | Compañero **Frank, el tití** (Pepe Grillo, alivio cómico, la conciencia de Kael). No habla: chilla; los subtítulos dicen lo que Kael entiende. No es enemigo. Primero se pule a Varga, luego Frank | 2026-11-05 |
 | D23 | Orden de trabajo: primero el **Acto II completo sin arte**; con el OK del jugador, el arte de los actos I y II juntos; después, los actos III y IV | 2026-12-24 |
+| D24 | Acto III ([19](19_PLAN_CIUDAD_DEL_RIO.md)): compuertas como mecánica; Orme pelea en la máquina y luego a pie; la carta se puede perder para siempre si Kael descansa sin cogerla | 2026-12-24 |
 | — | Motor: Godot 4 | 2026-10-06 |
 | — | Sin magia, demonios, brujería ni ocultismo ([guía](04_GUIA_DE_CONTENIDO.md)) | 2026-10-06 |
