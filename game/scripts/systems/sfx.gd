@@ -4,7 +4,7 @@ extends Node
 ## Uso: Sfx.play(&"deflect", posicion)
 
 const SFX_DIR: String = "res://assets/audio/sfx/"
-const POOL_SIZE: int = 16
+const POOL_SIZE: int = 24
 
 ## Volumen base (dB) de cada sonido.
 const VOLUMES: Dictionary[StringName, float] = {
@@ -28,6 +28,7 @@ const VOLUMES: Dictionary[StringName, float] = {
 	&"step_earth": -15.0,
 	&"step_stone": -16.0,
 	&"step_wood": -15.0,
+	&"cloth": -13.0,
 	&"heavy_step": -3.0,
 	&"chain": -3.0,
 }

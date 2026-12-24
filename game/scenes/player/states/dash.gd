@@ -41,6 +41,7 @@ func enter(_msg: Dictionary) -> void:
 		_duration = player.dash_duration
 		_recovery = RECOVERY
 	player.invulnerable = true
+	Sfx.play(&"cloth", player.global_position + Vector3.UP, 0.0 if _roll else -3.0)
 	player.dashed.emit()
 	player.dash_direction = _direction
 	# Esquivar hacia el enemigo puede pisar la hoja de su estocada.

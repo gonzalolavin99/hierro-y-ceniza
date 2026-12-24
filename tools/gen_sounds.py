@@ -364,10 +364,23 @@ def step_wood(variant):
     return fade_out(x, 0.05)
 
 
+def cloth(variant):
+    """Roce de la ropa al rodar o lanzar un tajo: un tirón de tela blando, sin tono."""
+    r = np.random.default_rng(660 + variant)
+    t = t_axis(0.3)
+    center = 0.09 + 0.012 * variant
+    env = np.exp(-((t - center) / 0.045) ** 2) + 0.4 * np.exp(-((t - center - 0.09) / 0.03) ** 2)
+    flutter = 0.7 + 0.3 * np.sin(2 * np.pi * (26 + 4 * variant) * t)
+    return fade_out(band(r.standard_normal(len(t)), 450, 3200) * env * flutter, 0.05)
+
+
+# Las variantes 4 y 5 de los choques quedan entre las tres primeras (que ya gustaron), no más agudas.
+BETWEEN = {4: 1.5, 5: 2.5}
+
 SOUNDS = {
-    "deflect": (deflect, 3),
-    "block": (block, 3),
-    "hit": (hit, 3),
+    "deflect": (deflect, 5),
+    "block": (block, 5),
+    "hit": (hit, 5),
     "swing": (swing, 4),
     "posture_break": (posture_break, 1),
     "deathblow": (deathblow, 2),
@@ -389,10 +402,11 @@ SOUNDS = {
     "step_earth": (step_earth, 5),
     "step_stone": (step_stone, 5),
     "step_wood": (step_wood, 5),
+    "cloth": (cloth, 4),
 }
 
 if __name__ == "__main__":
     print("Generando sonidos en", os.path.abspath(OUT))
     for name, (fn, count) in SOUNDS.items():
         for v in range(1, count + 1):
-            save(f"{name}_{v}", fn(v), -1.0 if name != "glint" else -6.0)
+            save(f"{name}_{v}", fn(BETWEEN.get(v, v) if name in ("deflect", "block", "hit") else v), -1.0 if name != "glint" else -6.0)
