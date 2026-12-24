@@ -70,6 +70,8 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
 - Paso 7 · arte: en curso (en todo lo hecho falta el OK del jugador).
   - 7g niebla y color del sol por zona (`ZoneMood`, colores de `StylePalette.ZONES`); estela de la espada gris acero: hecho.
   - 7c la cinta de Lira cuelga y se mueve (`RibbonTail`): hecho.
+  - 7d siluetas provisionales: yelmo, casco cónico, capucha y aljaba, pañuelo, capa de Varga y collar con la llave de
+    Bram (`Outfit`): hecho; falta verlas sobre el maniquí de Mixamo (hechas con uno provisional).
 
 ### Hitos cerrados, en detalle
 

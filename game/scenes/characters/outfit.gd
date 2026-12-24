@@ -1,0 +1,85 @@
+class_name Outfit
+extends RefCounted
+## Lo que lleva encima cada personaje para reconocerlo solo por la silueta a 15 m (docs/16_GUIA_DE_ESTILO.md §3 y
+## docs/15 §G, 7d): el soldado, yelmo redondo con ala; el lancero, casco cónico de hierro; el arquero, capucha y aljaba;
+## el bandido, pañuelo y una sola hombrera; Varga, su capa; Bram, collar de hierro con la llave. Piezas simples
+## provisionales, colgadas de los huesos, con los colores de StylePalette.
+
+const KINDS: Array[StringName] = [&"soldier", &"spearman", &"archer", &"bandit", &"varga", &"bram"]
+
+
+static func dress(body: Mannequin, kind: StringName) -> void:
+	match kind:
+		&"soldier":
+			_piece(body, &"Head", _ball(0.15), StylePalette.SLATE, Vector3(0, 0.13, 0))
+			_piece(body, &"Head", _tube(0.235, 0.235, 0.025), StylePalette.SLATE_DARK, Vector3(0, 0.15, 0))
+		&"spearman":
+			_piece(body, &"Head", _tube(0.035, 0.155, 0.22), StylePalette.SLATE, Vector3(0, 0.25, 0))
+			_piece(body, &"Head", _tube(0.155, 0.17, 0.09), StylePalette.SLATE_DARK, Vector3(0, 0.1, -0.02))
+		&"archer":
+			_piece(body, &"Head", _ball(0.165), StylePalette.MOSS, Vector3(0, 0.12, -0.035))
+			_piece(body, &"Head", _tube(0.0, 0.13, 0.28), StylePalette.MOSS, Vector3(0, 0.17, -0.2), Vector3(-1.9, 0, 0))
+			_piece(body, &"Spine2", _tube(0.06, 0.05, 0.5), StylePalette.LEATHER, Vector3(0.05, 0.08, -0.2), Vector3(0, 0, 0.45))
+			_piece(body, &"Spine2", _tube(0.045, 0.045, 0.14), StylePalette.BONE, Vector3(-0.09, 0.37, -0.2), Vector3(0, 0, 0.45))
+		&"bandit":
+			_piece(body, &"Neck", _ring(0.075, 0.15), StylePalette.ASH, Vector3(0, 0.05, 0.01))
+			_piece(body, &"Neck", _block(Vector3(0.12, 0.3, 0.03)), StylePalette.ASH, Vector3(0.05, -0.08, -0.16), Vector3(0.25, 0, 0.2))
+			_piece(body, &"Spine2", _ball(0.115), StylePalette.LEATHER, Vector3(0.18, 0.12, 0))
+		&"varga":
+			_piece(body, &"Spine2", _block(Vector3(0.42, 0.07, 0.1)), StylePalette.RUST, Vector3(0, 0.14, -0.1))
+			var clasp := Node3D.new()
+			clasp.position = Vector3(0, 0.14, -0.15)
+			body.bone_attachment(Bones.name(&"Spine2")).add_child(clasp)
+			var cape := RibbonTail.new()
+			cape.name = "Cape"
+			cape.make_cape(9, 0.12, 0.4, 0.75)
+			cape.setup(clasp, StylePalette.material(StylePalette.RUST))
+			body.add_child(cape)
+		&"bram":
+			_piece(body, &"Neck", _ring(0.09, 0.15), StylePalette.SLATE_DARK, Vector3(0, 0.03, 0.01))
+			_piece(body, &"Spine2", _block(Vector3(0.025, 0.13, 0.02)), StylePalette.STEEL, Vector3(0, 0.02, 0.17))
+			_piece(body, &"Spine2", _ring(0.018, 0.04), StylePalette.STEEL, Vector3(0, 0.11, 0.17), Vector3(PI * 0.5, 0, 0))
+
+
+static func _piece(body: Mannequin, bone: StringName, mesh: PrimitiveMesh, color: Color, at: Vector3, turn: Vector3 = Vector3.ZERO) -> void:
+	mesh.material = StylePalette.material(color)
+	var piece := MeshInstance3D.new()
+	piece.mesh = mesh
+	piece.position = at
+	piece.rotation = turn
+	piece.add_to_group("outfit")
+	body.bone_attachment(Bones.name(bone)).add_child(piece)
+
+
+static func _ball(radius: float) -> SphereMesh:
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	mesh.radial_segments = 12
+	mesh.rings = 6
+	return mesh
+
+
+static func _tube(top: float, bottom: float, height: float) -> CylinderMesh:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = top
+	mesh.bottom_radius = bottom
+	mesh.height = height
+	mesh.radial_segments = 12
+	mesh.rings = 1
+	return mesh
+
+
+static func _ring(inner: float, outer: float) -> TorusMesh:
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = inner
+	mesh.outer_radius = outer
+	mesh.rings = 12
+	mesh.ring_segments = 6
+	return mesh
+
+
+static func _block(size: Vector3) -> BoxMesh:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	return mesh

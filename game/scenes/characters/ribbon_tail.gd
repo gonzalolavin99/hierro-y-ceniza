@@ -6,6 +6,8 @@ extends MeshInstance3D
 const POINTS: int = 7
 const SPACING: float = 0.055
 const WIDTH: float = 0.03
+## La capa no se mete en el cuerpo: se queda detrás de la espalda (m desde el broche).
+const BEHIND: float = 0.02
 const GRAVITY: float = 7.0
 ## Parte de la velocidad que conserva por segundo (el aire frena la tela).
 const KEEP: float = 0.03
@@ -13,12 +15,19 @@ const KEEP: float = 0.03
 const BREEZE: float = 0.9
 ## Si la muñeca salta más que esto en un fotograma (reaparecer, cambiar de plano), la cinta se recoloca de golpe.
 const JUMP: float = 1.0
+const MIN_STEP: float = 1.0 / 250.0
 
 var points: PackedVector3Array = PackedVector3Array()
+var count: int = POINTS
+var spacing: float = SPACING
+## Ancho arriba y abajo.
+var width: Vector2 = Vector2(WIDTH, WIDTH)
+var cape: bool = false
 var _before: PackedVector3Array = PackedVector3Array()
 var _anchor: Node3D
 var _mesh := ImmediateMesh.new()
 var _time: float = 0.0
+var _pending: float = 0.0
 var _last_delta: float = 1.0 / 60.0
 
 
@@ -30,6 +39,14 @@ func setup(anchor: Node3D, cloth: StandardMaterial3D) -> void:
 	material_override = both_sides
 
 
+## La misma tela, pero ancha como una capa: a lo ancho de los hombros y siempre por detrás de la espalda.
+func make_cape(rows: int, row_length: float, top: float, bottom: float) -> void:
+	count = rows
+	spacing = row_length
+	width = Vector2(top, bottom)
+	cape = true
+
+
 func _ready() -> void:
 	top_level = true
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # Ya se coloca en cada fotograma.
@@ -38,9 +55,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _anchor == null or delta <= 0.0:
+	if _anchor == null:
 		return
-	var step: float = minf(delta, 1.0 / 20.0)
+	# Pasos ni enormes (tirones) ni diminutos: con cientos de FPS, la caída de un fotograma se perdería al redondear.
+	_pending += delta
+	if _pending < MIN_STEP:
+		return
+	var step: float = minf(_pending, 1.0 / 20.0)
+	_pending = 0.0
 	_time += step
 	var from: Vector3 = _anchor.global_position
 	if points.is_empty() or points[0].distance_to(from) > JUMP:
@@ -52,44 +74,55 @@ func _process(delta: float) -> void:
 
 ## Colgando recta y quieta.
 func _hang(from: Vector3) -> void:
-	points.resize(POINTS)
-	for i in POINTS:
-		points[i] = from + Vector3.DOWN * SPACING * i
+	points.resize(count)
+	for i in count:
+		points[i] = from + Vector3.DOWN * spacing * i
 	_before = points.duplicate()
 
 
 func _move(from: Vector3, step: float) -> void:
 	var push := Vector3(sin(_time * 1.7), 0.0, cos(_time * 1.1)) * BREEZE + Vector3.DOWN * GRAVITY
-	for i in range(1, POINTS):
+	for i in range(1, count):
 		var velocity: Vector3 = (points[i] - _before[i]) / _last_delta * pow(KEEP, step)
 		_before[i] = points[i]
 		points[i] += velocity * step + push * step * step
 	points[0] = from
 	_last_delta = step
 	for pass_number in 4:  # La tela no se estira.
-		for i in range(1, POINTS):
+		for i in range(1, count):
 			var gap: Vector3 = points[i] - points[i - 1]
 			var length: float = gap.length()
 			if length < 0.0001:
 				continue
-			var fix: Vector3 = gap * (1.0 - SPACING / length)
+			var fix: Vector3 = gap * (1.0 - spacing / length)
 			if i == 1:
 				points[i] -= fix
 			else:
 				points[i - 1] += fix * 0.5
 				points[i] -= fix * 0.5
+	if cape:
+		var back: Vector3 = -_anchor.global_basis.z
+		back.y = 0.0
+		back = back.normalized()
+		for i in range(1, count):
+			var inside: float = BEHIND * i - (points[i] - from).dot(back)
+			if inside > 0.0:
+				# También la posición anterior: apartarla de la espalda no debe darle impulso.
+				points[i] += back * inside
+				_before[i] += back * inside
 
 
 func _draw_strip() -> void:
 	_mesh.clear_surfaces()
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	for i in POINTS:
-		var along: Vector3 = (points[mini(i + 1, POINTS - 1)] - points[maxi(i - 1, 0)]).normalized()
-		var side: Vector3 = along.cross(_anchor.global_basis.x.normalized())
+	for i in count:
+		var along: Vector3 = (points[mini(i + 1, count - 1)] - points[maxi(i - 1, 0)]).normalized()
+		var across: Vector3 = _anchor.global_basis.x.normalized()
+		var side: Vector3 = across - along * across.dot(along) if cape else along.cross(across)
 		if side.length() < 0.1:
 			side = along.cross(Vector3.FORWARD if absf(along.z) < 0.9 else Vector3.RIGHT)
 		side = side.normalized()
-		var half: Vector3 = side * WIDTH * 0.5 * (1.0 if i < POINTS - 1 else 0.6)
+		var half: Vector3 = side * 0.5 * lerpf(width.x, width.y, float(i) / (count - 1)) * (0.6 if i == count - 1 and not cape else 1.0)
 		_mesh.surface_set_normal(side.cross(along).normalized())
 		_mesh.surface_add_vertex(points[i] - half)
 		_mesh.surface_set_normal(side.cross(along).normalized())

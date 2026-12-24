@@ -16,6 +16,7 @@ keep_away_range = 5.0
 ranged = true
 
 [node name="Mannequin" parent="Model"]
+outfit = &"archer"
 weapon = 2
 guard_anim = &"bow_aim"
 body_color = Color(0.32, 0.4, 0.26, 1)
