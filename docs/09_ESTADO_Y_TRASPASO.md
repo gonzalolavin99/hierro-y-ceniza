@@ -123,6 +123,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.1 roca con nieve, bordes de barranco, huellas, Puerto, Mirador y puentes (`MountainDressing`): hecho.
 - A.2 Alto Refugio: casas nevadas con humo y vela, ropa tendida de color, mesa, muñeco de nieve y pinos: hecho.
 - A.3 Colladito, rellano del trampero y la Atalaya (cobertizo de Ilse, blancos y peñascos del duelo): hecho.
+- A.4 luz de sol bajo, el pueblo con color propio (`refugio`), la Atalaya fría y nieve que cae (`ZoneAir`): hecho.
 
 ### Hitos cerrados, en detalle
 
