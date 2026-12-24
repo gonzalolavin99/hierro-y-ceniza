@@ -18,7 +18,12 @@ const YARD_BOXES: Array[Vector3] = [Vector3(-12, 0, -95), Vector3(10, 0, -100), 
 ## Altura de la meseta de la fortaleza.
 const FORT_Y: float = 4.0
 ## Centro del patio de Varga (su entrada está al oeste).
-const ARENA_AT: Vector3 = Vector3(60.0, FORT_Y, -125.0)
+const ARENA_AT: Vector3 = Vector3(84.0, FORT_Y, -125.0)
+## El patio de la guardia, entre la fortaleza y el de Varga: aquí está la última fogata (aviso del jugador: perder
+## contra ella obligaba a rehacer medio Paso). Centro y medio lado en X y en Z.
+const GUARD_YARD_AT: Vector3 = Vector3(44.0, FORT_Y, -125.0)
+const GUARD_YARD_HALF: Vector2 = Vector2(13.0, 11.0)
+const FORT_FIRE_AT: Vector3 = Vector3(43.0, FORT_Y, -118.5)
 ## La puerta del norte del patio de Varga: por ella se sube a la Montaña Alta (Acto II), ya vencida Varga.
 const MOUNTAIN_DOOR_AT: Vector3 = ARENA_AT + Vector3(6.3, 0.0, -14.7)
 ## El portón del atajo (muro este de la fortaleza).
@@ -36,7 +41,8 @@ const LANTERNS: PackedVector3Array = [
 	Vector3(-3.2, 0, 8), Vector3(-1.2, 0, -6), Vector3(6.8, 0, -18), Vector3(5.8, 0, -30),  # El sendero del bosque.
 	Vector3(-4.5, 0, -49), Vector3(4.5, 0, -49),  # Pie de la rampa.
 	Vector3(-3.5, FORT_Y, -71), Vector3(3.5, FORT_Y, -71),  # El portón de la fortaleza.
-	Vector3(24, FORT_Y, -121.5), Vector3(24, FORT_Y, -128.5),  # Hacia el patio de Varga.
+	Vector3(24, FORT_Y, -121.5), Vector3(24, FORT_Y, -128.5),  # Hacia el patio de la guardia.
+	Vector3(54.5, FORT_Y, -120.8), Vector3(54.5, FORT_Y, -129.2),  # …y de ahí al de Varga.
 ]
 ## La puerta atrancada del atajo en la aldea: se abre desde el sendero (Kael quita la tranca).
 const VILLAGE_DOOR_AT: Vector3 = Vector3(34.2, 0.0, 39.0)
@@ -457,14 +463,13 @@ func _build_shortcut() -> void:
 # --- E. Patio de Varga ---------------------------------------------------------
 
 func _build_arena() -> void:
-	# Bloque macizo bajo el patio y el pasillo (que no flote) y el tramo que lo une a la meseta.
-	_box(Vector3(ARENA_AT.x - 6.5, FORT_Y * 0.5 - 0.01, ARENA_AT.z), Vector3(47.0, FORT_Y, 34.0), FORT.darkened(0.3))
-	for side in [-1.0, 1.0]:  # Paredes del tramo entre el muro y el pasillo.
-		_box(Vector3(32.0, FORT_Y + 1.5, ARENA_AT.z + side * 3.25), Vector3(2.0, 3.0, 0.5), FORT)
+	# Bloque macizo bajo los dos patios y el pasillo (que no floten).
+	_box(Vector3((30.0 + ARENA_AT.x + 17.0) * 0.5, FORT_Y * 0.5 - 0.01, ARENA_AT.z), Vector3(ARENA_AT.x - 13.0, FORT_Y, 34.0), FORT.darkened(0.3))
+	_build_guard_yard()
 	var arena := VargaArena.new()
 	arena.name = "VargaArena"
 	arena.position = ARENA_AT
-	arena.with_campfire = false  # La fogata 2 está en el bosque (campamento de los cazadores).
+	arena.with_campfire = false  # La suya está en el patio de la guardia.
 	add_child(arena)
 	var door := TravelPoint.new()
 	door.name = "ToHighMountain"
@@ -476,6 +481,19 @@ func _build_arena() -> void:
 	door.arrival_facing = HighMountainLayout.START_FACING
 	door.position = MOUNTAIN_DOOR_AT
 	add_child(door)
+
+
+## El patio de la guardia: vacío (la guardia está fuera, con Kael ya dentro). Un sitio para respirar antes de Varga.
+func _build_guard_yard() -> void:
+	var c: Vector3 = GUARD_YARD_AT
+	var half: Vector2 = GUARD_YARD_HALF
+	for side: float in [-1.0, 1.0]:
+		_wall(c + Vector3(0.0, 0.0, side * (half.y + 0.5)), Vector3(half.x * 2.0 + 1.0, 5.0, 1.0))
+		# El muro del este, con el hueco del pasillo de Varga.
+		_wall(c + Vector3(half.x, 0.0, side * (3.0 + (half.y - 3.0) * 0.5)), Vector3(1.0, 5.0, half.y - 3.0))
+	var fire := _campfire(FORT_FIRE_AT, "Campamento de la fortaleza")
+	fire.rotation.y = PI
+	PassDressing.guard_yard(self)
 
 
 # --- Piezas ---------------------------------------------------------------------

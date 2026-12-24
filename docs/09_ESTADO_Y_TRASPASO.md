@@ -140,6 +140,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.19 Montaña Alta, segunda capa: ventisqueros redondeados al pie de las paredes, pinos nevados en lo alto y rampas con nieve en los lados, piedras, huellas y varas (`MountainDressing.drift`, `slope`).
 - A.20 capturas nuevas de los dos actos en `docs/estilo/` (`acto1_*`, `acto2_*`) y los dos colores nuevos en la guía de estilo.
 - A.21 los personajes, rehechos: cabeza y cara nuevas (nariz, ojos con blanco, orejas, bigote), pelo a mechones, ropa por capas (camisa, chaleco con cordones, esclavina, pañuelo enrollado, faja o cinturón con hebilla, faldón con pliegues), manos con dedos, botas con vuelta, hombreras de láminas, brazales con correas, cascos que dejan ver los ojos y espada con cruz y pomo. Los aldeanos, con la misma mano. Límite por cuerpo en `body_test`: 5.000 triángulos (la guía permite 8.000). Capturas: `docs/estilo/personajes_acto1.png`, `personajes_acto2.png` y `personajes_cerca.png`. Falta verlos con las animaciones de verdad, en el PC del jugador.
+- A.22 Aviso del jugador (perdió contra Varga y volvió al principio): fogata nueva, «Campamento de la fortaleza», en el **patio de la guardia**, una zona nueva sin enemigos entre la fortaleza y Varga, que ahora está 24 m más al este. Sustituye a la regla anterior de «sin fogata a su puerta».
 
 ### Hitos cerrados, en detalle
 
