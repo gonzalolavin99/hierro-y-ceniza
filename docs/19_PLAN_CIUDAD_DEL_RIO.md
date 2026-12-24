@@ -116,7 +116,7 @@ esconde, ocupa el patio entero.
 4. ✅ Las compuertas: rueda, nivel del agua, empuje y guardado.
 5. ✅ El ballestero (`crossbowman.tscn`, `Pavise`, `Quarrel`; prueba `crossbow_test`).
 6. ✅ El zapador (`sapper.tscn`, `GroundWave`; prueba `sapper_test`).
-7. La Plaza de los Pozos y su gente.
+7. ✅ La Plaza de los Pozos y su gente (`PlazaFolk`; prueba `plaza_test`).
 8. La oficina de Orme y la carta.
 9. Orme, fase 1: la máquina.
 10. Orme, fase 2, escenas y recompensa.
