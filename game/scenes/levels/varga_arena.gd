@@ -307,6 +307,7 @@ func _static_box(at: Vector3, size: Vector3, color: Color) -> StaticBody3D:
 	body.position = at
 	add_child(body)
 	var shape := CollisionShape3D.new()
+	shape.set_meta(Footsteps.SURFACE, &"stone")
 	var box := BoxShape3D.new()
 	box.size = size
 	shape.shape = box

@@ -332,6 +332,38 @@ def whistle(variant):
     return reverb(np.concatenate([x, np.zeros(int(SR * 0.3))]), 0.6, 0.25)
 
 
+def step_earth(variant):
+    """Pisada en tierra: talón blando y arena que cruje bajo la suela."""
+    r = np.random.default_rng(600 + variant)
+    t = t_axis(0.22)
+    x = thump(t, 105 + variant * 6, 52, 0.035, 0.9)
+    grit = band(r.standard_normal(len(t)), 700, 3600) * (r.random(len(t)) ** 3)
+    x += grit * np.exp(-((t - 0.045 - 0.006 * variant) / 0.032) ** 2) * 1.6
+    return fade_out(x, 0.05)
+
+
+def step_stone(variant):
+    """Pisada en piedra: golpe seco de suela y un poco de eco."""
+    r = np.random.default_rng(620 + variant)
+    t = t_axis(0.2)
+    x = thump(t, 190 + variant * 12, 95, 0.018, 0.8)
+    x += band(r.standard_normal(len(t)), 1300, 5200) * env_exp(t, 0.009) * 0.9
+    toe = np.clip(t - 0.07, 0, None)
+    x += band(r.standard_normal(len(t)), 1800, 6000) * env_exp(toe, 0.008) * (t >= 0.07) * 0.35
+    return reverb(fade_out(x, 0.04), 0.3, 0.12)
+
+
+def step_wood(variant):
+    """Pisada en tablas: hueca, con el tono de la madera."""
+    r = np.random.default_rng(640 + variant)
+    t = t_axis(0.24)
+    f = 165 + variant * 14
+    x = thump(t, f, f * 0.7, 0.04, 0.9)
+    x += 0.35 * np.sin(2 * np.pi * f * 2.3 * t) * env_exp(t, 0.03)
+    x += band(r.standard_normal(len(t)), 600, 2600) * env_exp(t, 0.012) * 0.5
+    return fade_out(x, 0.05)
+
+
 SOUNDS = {
     "deflect": (deflect, 3),
     "block": (block, 3),
@@ -354,6 +386,9 @@ SOUNDS = {
     "heavy_step": (heavy_step, 3),
     "chain": (chain, 3),
     "whistle": (whistle, 3),
+    "step_earth": (step_earth, 5),
+    "step_stone": (step_stone, 5),
+    "step_wood": (step_wood, 5),
 }
 
 if __name__ == "__main__":

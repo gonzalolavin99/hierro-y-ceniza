@@ -209,6 +209,11 @@ func _ready() -> void:
 	_spawn = global_transform
 	_base_posture_regen = posture.regen_rate
 	state_machine.setup(self)
+	if heavy_step <= 0.0:  # Las pisadas de gigante van aparte (_stamp).
+		var steps := Footsteps.new()
+		steps.volume = -3.0
+		steps.hearing = 20.0
+		add_child(steps)
 	posture.broken.connect(_on_posture_broken)
 	health.died.connect(_on_health_depleted)
 	hitbox.hit_landed.connect(_on_hit_landed)

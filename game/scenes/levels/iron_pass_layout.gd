@@ -464,7 +464,15 @@ func _box(at: Vector3, size: Vector3, color: Color, collide: bool = true, basis:
 		box_shape.size = size
 		shape.shape = box_shape
 		shape.transform = Transform3D(basis, at)
+		shape.set_meta(Footsteps.SURFACE, _surface_of(color))
 		world.add_child(shape)
+
+
+## A qué suena al pisarla: la madera, a tablas; casas, rocas y fortaleza, a piedra; lo demás, a tierra.
+static func _surface_of(color: Color) -> StringName:
+	if color == WOOD:
+		return &"wood"
+	return &"earth" if color in [DIRT, PATH, FOREST] else &"stone"
 
 
 ## Farolillo en un poste: marca el camino principal.
