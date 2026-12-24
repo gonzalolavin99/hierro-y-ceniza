@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.55
+active = 0.14
+after = 0.3
+anim = &"shove"
+from = 0.1
+impact = 0.62
+damage = 10.0
+posture = 28.0
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("2")
+windup = 0.55
+active = 0.14
+after = 0.9
+anim = &"slash_c"
+damage = 24.0
+lunge = true
+
+[resource]
+script = ExtResource("1")
+notes = "Empujón y remate. Desviar el remate lo deja expuesto."
+swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2")])
+hold_swing = 1
+hold_seconds = 0.35

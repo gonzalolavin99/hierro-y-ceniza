@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/training_soldier.tscn" id="1_base"]
+
+[node name="ShieldGuard" instance=ExtResource("1_base")]
+display_name = "Guardia con escudo"
+xp_reward = 70
+walk_speed = 2.4
+turn_speed = 4.5
+blocks_before_counter = 3
+moveset = Array[StringName]([&"shield_combo", &"shield_combo", &"shield_cut", &"shield_bash"])
+danger_moveset = Array[StringName]([&"thrust"])
+danger_ratio = 0.15
+idle_wait = Vector2(0.7, 1.5)
+counter_pattern = &"shield_bash"
+shield = true
+
+[node name="Mannequin" parent="Model"]
+outfit = &"shield_guard"
+body_color = Color(0.3, 0.33, 0.36, 1)
+
+[node name="Health" parent="."]
+max_health = 130.0
+
+[node name="Posture" parent="."]
+max_posture = 110.0
+regen_rate = 8.0

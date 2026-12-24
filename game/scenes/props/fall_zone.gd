@@ -9,7 +9,8 @@ extends Area3D
 func _ready() -> void:
 	add_to_group("fall_zones")
 	collision_layer = 0
-	collision_mask = 2  # Kael.
+	collision_mask = 2 | 4  # Kael y los enemigos.
+	Squad.ledges = true
 	monitorable = false
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
@@ -19,7 +20,14 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 
+func _exit_tree() -> void:
+	Squad.ledges = false
+
+
 func _on_body_entered(body: Node3D) -> void:
+	if body is Enemy:
+		(body as Enemy).fall_to_death()
+		return
 	var player := body as Player
 	if player == null or player.is_dead():
 		return

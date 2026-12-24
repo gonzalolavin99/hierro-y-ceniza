@@ -43,6 +43,8 @@ extends Resource
 @export var stuck: float = 0.0
 ## Lanza N cuchillos en abanico en vez de tajar.
 @export var throw: int = 0
+## Deja un cepo donde está al empezar (tramperos; Enemy.max_snares).
+@export var snare: bool = false
 
 @export_group("Movimiento")
 ## Se lanza hacia Kael al final de la preparación.

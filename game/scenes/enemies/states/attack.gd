@@ -371,6 +371,8 @@ func _set_phase(phase: Phase) -> void:
 				_leap_at_target(swing.windup + swing.active * 0.5)
 			elif swing.hop:
 				_jump(0.42, -enemy.get_facing() * 6.0)
+			if swing.snare:
+				enemy.drop_snare()
 			_move_chain(swing)
 			var kind: HitData.Kind = swing.danger
 			if kind == HitData.Kind.NORMAL:

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/training_soldier.tscn" id="1_base"]
+
+[node name="Trapper" instance=ExtResource("1_base")]
+display_name = "Trampero"
+xp_reward = 50
+walk_speed = 3.4
+turn_speed = 10.0
+moveset = Array[StringName]([&"quick", &"quick", &"double", &"trapper_snare"])
+danger_moveset = Array[StringName]([&"sweep"])
+danger_ratio = 0.15
+idle_wait = Vector2(0.4, 1.0)
+evade_chance = 0.5
+evade_counters = Array[StringName]([&"trapper_snare", &"quick"])
+counter_pattern = &"trapper_snare"
+damage_scale = 0.85
+knows_snares = true
+
+[node name="Mannequin" parent="Model"]
+outfit = &"trapper"
+body_color = Color(0.42, 0.4, 0.36, 1)
+
+[node name="Health" parent="."]
+max_health = 85.0
+
+[node name="Posture" parent="."]
+max_posture = 80.0
+regen_rate = 14.0

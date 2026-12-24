@@ -121,6 +121,7 @@ func _build_port() -> void:
 	_boulder(Vector3(9.5, 0.0, 78.0), Vector3(9.0, 3.6, 3.0), -0.06)
 	_snares([Vector3(-1.6, 0.0, 78.4), Vector3(0.4, 0.0, 77.4), Vector3(2.6, 0.0, 78.2),
 		Vector3(-0.8, 0.0, 70.0), Vector3(1.8, 0.0, 67.0)])
+	_enemy(TRAPPER, Vector3(1.0, 0.0, 65.0), 180.0)
 	# La rampa al Mirador.
 	_ramp(Vector3(0.0, 0.0, 61.0), Vector3(0.0, REFUGE_Y, 43.4), 8.0, SNOW_PATH)
 	_rock_x(-4.5, 44.0, 60.0, 0.0, 13.0)
@@ -138,6 +139,8 @@ func _build_lookout() -> void:
 	_strip(Vector3(0.0, REFUGE_Y, 43.0), Vector3(0.0, REFUGE_Y, 23.0), 3.0, SNOW_PATH)
 	_boulder(Vector3(-5.0, REFUGE_Y, 27.0), Vector3(3.4, 1.8, 1.6), 0.2)
 	_boulder(Vector3(5.5, REFUGE_Y, 26.0), Vector3(3.0, 2.2, 1.6), -0.3)
+	_enemy(SHIELD, Vector3(0.0, REFUGE_Y, 34.0), 180.0)
+	_enemy(ARCHER, Vector3(-9.0, REFUGE_Y, 26.0), 180.0)
 	_cache(&"mountain_lookout", Vector3(10.4, REFUGE_Y, 42.6), 120)
 	_zone(&"story_mountain_bridge", Vector3(0.0, REFUGE_Y, 24.5), Vector3(8.0, 4.0, 3.0))
 
@@ -172,6 +175,9 @@ func _build_refuge() -> void:
 	# El pozo, en medio del pueblo.
 	_cylinder(Vector3(3.6, y + 0.45, -17.0), 1.0, 0.9, StylePalette.STONE)
 	_ring(Vector3(3.6, y + 0.91, -17.0), 0.75, 0.02, StylePalette.SLATE_DARK)
+	# El arquero que vigila el puente 1. Es el único: en el pueblo no pelea nadie.
+	var watcher := _enemy(ARCHER, Vector3(4.5, y, -1.0), 180.0)
+	watcher.aggro_range = 24.0
 	_campfire(REFUGE_FIRE, "Alto Refugio")
 	_zone(&"story_mountain", Vector3(0.0, y, -5.0), Vector3(14.0, 4.0, 4.0))
 	_zone(&"story_mountain_healthy", Vector3(0.0, y, -30.0), Vector3(12.0, 4.0, 3.0))
@@ -211,6 +217,9 @@ func _build_pass() -> void:
 	_boulder(Vector3(9.0, y, -74.0), Vector3(3.6, 2.6, 2.2), -0.4)
 	_boulder(Vector3(-8.5, y, -84.0), Vector3(1.8, 3.2, 6.0), 0.1)
 	_snares([Vector3(-3.0, y, -78.0), Vector3(3.4, y, -84.0), Vector3(17.6, y, -66.4)])
+	_enemy(SHIELD, Vector3(1.0, y, -74.0), 180.0)
+	_enemy(TRAPPER, Vector3(8.0, y, -82.0), 180.0)
+	_enemy(SPEARMAN, Vector3(5.0, y, -89.0), 180.0)
 	_cache(&"mountain_pass", Vector3(18.4, y, -64.0), 160)
 
 
@@ -225,6 +234,7 @@ func _build_landing() -> void:
 	_box(Vector3(16.5, y + 5.0, -122.0), Vector3(1.0, 4.0, 3.6), CLIFF)
 	_strip(Vector3(BRIDGE_2_X, y, -113.0), Vector3(0.0, y, -131.0), 3.0, SNOW_PATH)
 	_snares([Vector3(5.2, y, -115.0), Vector3(7.0, y, -116.6), Vector3(3.6, y, -118.2)])
+	_enemy(TRAPPER, Vector3(4.0, y, -122.0), 180.0)
 	_boulder(Vector3(-7.0, y, -119.0), Vector3(3.4, 2.4, 2.0), 0.4)
 
 
