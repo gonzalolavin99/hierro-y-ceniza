@@ -3,6 +3,7 @@ extends Node3D
 ## Sonido de ambiente del Paso de Hierro (revisión del estudio, audio: "el silencio tiene que tener aire"). Todo
 ## va al canal Ambiente, que baja solo cuando alguien habla (AudioMix).
 ## - Viento en bucle; sopla más fuerte arriba, en la fortaleza.
+## - La fortaleza, solo arriba: lona, cadenas, madera que cruje y un martillo lejano.
 ## - Rumor del arroyo junto al sendero del atajo (sonido 3D: se oye más cerca de él).
 ## - Murmullo de gente dentro de las casas de la aldea (3D). Se calla si hay un soldado en alerta cerca, y vuelve.
 ## - Pájaros lejanos de vez en cuando, en el camino, la aldea y el bosque (solo se oyen; aprobado por el
@@ -15,6 +16,7 @@ extends Node3D
 const DIR: String = "res://assets/audio/ambient/"
 const WIND_DB: float = -17.0
 const WIND_HIGH_DB: float = -11.0
+const FORTRESS_DB: float = -13.0
 const RIVER_DB: float = -6.0
 const MURMUR_DB: float = -7.0
 ## Segundos de silencio en las casas tras una alerta, y a qué distancia (m) la oyen.
@@ -40,6 +42,7 @@ const TENSION_RANGE: float = 16.0
 @export var murmur_points: PackedVector3Array = PackedVector3Array()
 
 var wind: AudioStreamPlayer
+var fortress: AudioStreamPlayer
 var explore: AudioStreamPlayer
 var tension: AudioStreamPlayer
 var birds_sung: int = 0
@@ -61,6 +64,12 @@ func _ready() -> void:
 	wind.volume_db = WIND_DB
 	wind.autoplay = true
 	add_child(wind)
+	fortress = AudioStreamPlayer.new()
+	fortress.bus = AudioMix.AMBIENT
+	fortress.stream = _loop(DIR + "fortress_loop.wav")
+	fortress.volume_db = SILENT_DB
+	fortress.autoplay = true
+	add_child(fortress)
 	explore = _music_player("pass_explore.wav", EXPLORE_DB)
 	tension = _music_player("pass_tension.wav", SILENT_DB)
 	for at in river_points:
@@ -105,6 +114,7 @@ func _process(delta: float) -> void:
 			return
 	var high: bool = _player.global_position.y > HIGH_Y
 	wind.volume_db = move_toward(wind.volume_db, WIND_HIGH_DB if high else WIND_DB, delta * 3.0)
+	fortress.volume_db = move_toward(fortress.volume_db, FORTRESS_DB if high and not _boss_fight() else SILENT_DB, delta * 30.0)
 	_hush_left = maxf(_hush_left - delta, 0.0)
 	for murmur in murmurs:
 		murmur.volume_db = move_toward(murmur.volume_db, SILENT_DB if _hush_left > 0.0 else MURMUR_DB, delta * (90.0 if _hush_left > 0.0 else 25.0))

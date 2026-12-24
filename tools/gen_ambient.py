@@ -128,12 +128,60 @@ def murmur(seconds=22.0, voices=4):
     return make_loop(x)
 
 
+def fortress(seconds=26.0):
+    """La fortaleza de lejos: lona que golpea con el viento, una cadena que se mece, maderas que crujen y, muy
+    lejos, alguien que martillea hierro. Todo flojo y espaciado."""
+    r = np.random.default_rng(900)
+    n = int(SR * seconds)
+    x = np.zeros(n)
+
+    def add(at, sound, gain):
+        i = int(at * SR)
+        end = min(i + len(sound), n)
+        x[i:end] += sound[:end - i] * gain
+
+    at = 1.0
+    while at < seconds - 3.0:  # Lona: dos o tres golpes sordos seguidos.
+        for k in range(r.integers(2, 5)):
+            t = np.arange(int(SR * 0.16)) / SR
+            flap = band(r.standard_normal(len(t)), 120, 900) * np.exp(-t / 0.035) * np.minimum(t / 0.006, 1.0)
+            add(at + k * r.uniform(0.13, 0.24), flap, r.uniform(0.35, 0.7))
+        at += r.uniform(3.0, 5.5)
+    at = 2.6
+    while at < seconds - 3.0:  # Cadena: eslabones, agudos y secos.
+        for k in range(r.integers(3, 7)):
+            t = np.arange(int(SR * 0.12)) / SR
+            f = r.uniform(1700, 3100)
+            link = sum(np.sin(2 * np.pi * f * h * t) / (j + 1) for j, h in enumerate((1.0, 1.51, 2.27))) * np.exp(-t / 0.022)
+            add(at + k * r.uniform(0.07, 0.16), link, r.uniform(0.04, 0.1))
+        at += r.uniform(5.0, 8.0)
+    for at in (6.5, 15.8, 21.5):  # Un crujido de madera.
+        t = np.arange(int(SR * 0.7)) / SR
+        rate = 38 + 30 * np.sin(np.pi * t / 0.7)
+        creak = band((np.sin(2 * np.pi * np.cumsum(rate) / SR) > 0.93) * r.standard_normal(len(t)), 250, 1300)
+        add(at, creak * np.sin(np.pi * t / 0.7), 0.5)
+    hammer = np.zeros(n)
+    for start in (9.0, 18.5):  # El martillo, detrás de muchos muros.
+        for k in range(4):
+            t = np.arange(int(SR * 0.9)) / SR
+            ring = sum(np.sin(2 * np.pi * f * t) * g for f, g in ((740, 1.0), (1180, 0.6), (1990, 0.3))) * np.exp(-t / 0.12)
+            i = int((start + k * 0.95 + r.uniform(-0.03, 0.03)) * SR)
+            hammer[i:i + len(ring)] += ring * r.uniform(0.7, 1.0)
+    delay = int(SR * 0.19)
+    hammer[delay:] += hammer[:-delay] * 0.4
+    return make_loop(x + lowpass(hammer, 1500) * 0.16)
+
+
 if __name__ == "__main__":
     print("Ambiente del Paso de Hierro:")
+    if "fortress" in sys.argv[1:]:  # Solo la fortaleza.
+        save("fortress_loop.wav", fortress(), peak_db=-6.0)
+        sys.exit()
     if "murmur" in sys.argv[1:]:  # Solo el murmullo.
         save("murmur_loop.wav", murmur(), peak_db=-6.0)
         sys.exit()
     save("murmur_loop.wav", murmur(), peak_db=-6.0)
+    save("fortress_loop.wav", fortress(), peak_db=-6.0)
     save("wind_loop.wav", wind())
     save("river_loop.wav", river())
     for v in range(1, 7):
