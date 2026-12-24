@@ -135,6 +135,8 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.14 (historia) el anciano recuerda lo que Kael prometió en el prólogo, camino de Ilse; si estaba hablando, la frase espera su turno (antes se perdía: vale para todas las narraciones de zona). Dos escondites de la montaña guardan ahora un objeto que cuenta algo: la Tablilla del Mirador y la Cuenta de Alto Refugio. Textos 🔶.
 - A.15 (historia) lo que hace Kael tiene consecuencias en Alto Refugio: la madre del muchacho (cuarta puerta) dice una cosa u otra según su suerte, el muchacho perdonado habla de Ilse cuando ya no está, Dov recuerda lo que se le contestó, y al caer Ilse la calle se llena de carros del Regente (`RegentWagons`). Textos 🔶.
 - A.16 (historia) la llave de Bram es ahora una decisión (una de las 6 del final bueno): abrir el lazareto o dejarla por el ventanuco. Varga lleva una cinta azul como la de Kael y la Tela gris se consigue en un escondite del bosque. Arreglado: en las casas del este la tela gris se dibujaba del revés, casi negra. Prueba `lazaret_door_test`. Textos 🔶.
+- A.17 La tela gris de la fiebre tiene color propio (`StylePalette.GREY_CLOTH`): antes era hueso y con la luz de la aldea se veía beige.
+- A.18 Segunda capa del Paso de Hierro (`PassLife`): en el patio de armas, tiendas, mesa, muñecos de entrenar, carros y paja; rodadas en la calle y la rampa; hierba y claros en el bosque. `pass_life_test` comprueba que nada estorba el paso.
 
 ### Hitos cerrados, en detalle
 

@@ -13,6 +13,8 @@ extends LevelLayout
 ## Dónde empieza Kael (tras la escena del prólogo) y hacia dónde mira (0° = hacia el norte, por donde sigue el camino).
 const START: Vector3 = Vector3(0.0, 0.0, 140.0)
 const START_FACING: float = 0.0
+## Los cajones grandes del patio de armas.
+const YARD_BOXES: Array[Vector3] = [Vector3(-12, 0, -95), Vector3(10, 0, -100), Vector3(-4, 0, -112)]
 ## Altura de la meseta de la fortaleza.
 const FORT_Y: float = 4.0
 ## Centro del patio de Varga (su entrada está al oeste).
@@ -59,6 +61,7 @@ func _ready() -> void:
 	PassDressing.village(self)
 	PassDressing.forest(self)
 	PassDressing.fortress(self)
+	PassLife.dress(self)
 	for at in LANTERNS:
 		_lantern(at)
 	_finish_world()
@@ -413,7 +416,7 @@ func _build_fortress() -> void:
 		archer.aggro_range = 22.0
 	_zone(&"story_pass_fortress", Vector3(0.0, top, -76.0), Vector3(10.0, 4.0, 6.0))
 	# Patio de armas: un grupo y unos cajones.
-	for at in [Vector3(-12, 0, -95), Vector3(10, 0, -100), Vector3(-4, 0, -112)]:
+	for at in YARD_BOXES:
 		_box(at + Vector3(0.0, top + 0.6, 0.0), Vector3(1.2, 1.2, 1.2), WOOD)
 	_enemy(SOLDIER, Vector3(-6.0, top, -98.0), 180.0)
 	_enemy(SPEARMAN, Vector3(5.0, top, -104.0), 180.0)

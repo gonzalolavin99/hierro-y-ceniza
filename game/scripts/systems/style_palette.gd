@@ -9,7 +9,9 @@ const SLATE_DARK := Color("2e3236")   ## Sombras, rocas lejanas, hierro viejo.
 const SLATE := Color("4a5057")        ## Muros de la fortaleza, rocas.
 const STONE := Color("6e6a64")        ## Piedra de las casas, caminos empedrados.
 const ASH := Color("9a958c")          ## Ceniza, polvo, cielo nublado.
-const BONE := Color("bdb7aa")         ## Telas grises de la cuarentena, vendas.
+const BONE := Color("bdb7aa")         ## Lana clara, papel, vendas, nieve sucia.
+const STRAW := Color("9a8055")        ## Paja: muñecos de entrenar, pacas.
+const GREY_CLOTH := Color("b9bdc1")   ## Solo la tela gris de la fiebre: tiene que leerse gris con luz cálida.
 const EARTH := Color("5a4a3a")        ## Tierra, barro.
 const WOOD := Color("6b4e34")         ## Madera de las casas, cajas, postes.
 const MOSS := Color("4f5a40")         ## Verde apagado: el bosque.
@@ -23,7 +25,7 @@ const STEEL := Color("6f8fa6")        ## ACENTO: metal de las armas, el destello
 const DANGER := Color(1.0, 0.12, 0.08)
 
 const ALL: Dictionary = {
-	"pizarra oscura": SLATE_DARK, "pizarra": SLATE, "piedra": STONE, "ceniza": ASH, "hueso": BONE,
+	"pizarra oscura": SLATE_DARK, "pizarra": SLATE, "piedra": STONE, "ceniza": ASH, "hueso": BONE, "tela gris": GREY_CLOTH, "paja": STRAW,
 	"tierra": EARTH, "madera": WOOD, "musgo": MOSS, "cuero": LEATHER, "piel": SKIN,
 	"óxido": RUST, "brasa": EMBER, "acero": STEEL,
 }

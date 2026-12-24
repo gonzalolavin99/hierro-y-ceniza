@@ -48,7 +48,7 @@ static func village(l: IronPassLayout) -> void:
 	var fire: Vector3 = IronPassLayout.CLOTH_FIRE_AT
 	for i in 5:
 		var at: Vector3 = fire + Vector3(2.3 + 0.35 * (i % 2), 0.14 + 0.18 * (i / 3), -0.7 + 0.5 * (i % 3))
-		l._box(at, Vector3(0.6, 0.26, 0.45), StylePalette.BONE.darkened(0.06 * i), false, Basis(Vector3.UP, i * 0.7))
+		l._box(at, Vector3(0.6, 0.26, 0.45), StylePalette.GREY_CLOTH.darkened(0.06 * i), false, Basis(Vector3.UP, i * 0.7))
 	for i in 6:  # Los leños que asoman del fuego.
 		var turn := Basis(Vector3.UP, i * TAU / 6.0)
 		l._box(fire + turn * Vector3(1.35, 0.55, 0.0), Vector3(1.2, 0.16, 0.16), StylePalette.LEATHER, false, turn * Basis(Vector3.FORWARD, 0.5))
@@ -329,7 +329,7 @@ static func _drying_line(l: IronPassLayout, at: Vector3, yaw: float) -> void:
 	l._box(at + Vector3.UP * 1.9, Vector3(4.4, 0.03, 0.03), StylePalette.LEATHER, false, basis)
 	for i in 4:
 		var height: float = [1.1, 0.8, 1.2, 0.7][i]
-		l._batch.cloth(at + basis * Vector3(-1.55 + i * 1.02, 1.9, 0.0), Vector2(0.8, height), StylePalette.BONE.darkened(0.05 * i), basis)
+		l._batch.cloth(at + basis * Vector3(-1.55 + i * 1.02, 1.9, 0.0), Vector2(0.8, height), StylePalette.GREY_CLOTH.darkened(0.05 * i), basis)
 
 
 static func _garden(l: IronPassLayout, at: Vector3) -> void:
