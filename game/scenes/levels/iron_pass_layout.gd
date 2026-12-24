@@ -56,7 +56,7 @@ const ROOF := StylePalette.LEATHER
 const CLOTH := StylePalette.BONE
 const WOOD := StylePalette.WOOD
 const FOREST := StylePalette.MOSS
-const FORT := Color("5b6168")
+const FORT := Color("66645e")
 
 var world: StaticBody3D
 var _materials: Dictionary = {}
@@ -76,7 +76,10 @@ func _ready() -> void:
 	_build_fortress()
 	_build_shortcut()
 	_build_arena()
+	PassDressing.road(self)
 	PassDressing.village(self)
+	PassDressing.forest(self)
+	PassDressing.fortress(self)
 	for at in LANTERNS:
 		_lantern(at)
 	_batch.build(self)
@@ -319,7 +322,7 @@ func _plant_trees() -> void:
 	trunk_mesh.bottom_radius = 0.4
 	trunk_mesh.height = 7.0
 	trunk_mesh.radial_segments = 8
-	trunk_mesh.material = _mat(Color(0.3, 0.22, 0.15))
+	trunk_mesh.material = _mat(StylePalette.LEATHER)
 	trunks.mesh = trunk_mesh
 	trunks.instance_count = spots.size()
 	var crowns := MultiMesh.new()
@@ -329,7 +332,7 @@ func _plant_trees() -> void:
 	crown_mesh.height = 4.0
 	crown_mesh.radial_segments = 10
 	crown_mesh.rings = 5
-	crown_mesh.material = _mat(Color(0.2, 0.32, 0.18))
+	crown_mesh.material = _mat(StylePalette.MOSS)
 	crowns.mesh = crown_mesh
 	crowns.instance_count = spots.size()
 	for i in spots.size():
@@ -359,7 +362,7 @@ func _build_fortress() -> void:
 	_ramp(Vector3(0.0, 0.0, -50.0), Vector3(0.0, FORT_Y, -68.0), 10.0, PATH)
 	# La meseta (un bloque macizo) y sus muros.
 	# Empieza donde la rampa llega arriba (z -68), solapada 0,1 m: ni grieta ni bordillo.
-	_box(Vector3(0.0, FORT_Y * 0.5, -108.95), Vector3(62.0, FORT_Y, 82.1), FORT.darkened(0.15))
+	_box(Vector3(0.0, FORT_Y * 0.5, -108.95), Vector3(62.0, FORT_Y, 82.1), FORT.darkened(0.42))
 	var top: float = FORT_Y
 	_wall(Vector3(-17.5, top, -69.0), Vector3(25.0, 5.0, 1.0))
 	_wall(Vector3(17.5, top, -69.0), Vector3(25.0, 5.0, 1.0))
@@ -417,7 +420,7 @@ func _build_shortcut() -> void:
 	_cliff_z(44.0, 36.0, 44.0)
 	_box(Vector3(40.0, 0.01, -8.0), Vector3(7.0, 0.02, 98.0), PATH, false)
 	# El arroyo que baja junto al sendero (solo de vista; su rumor lo pone Ambience).
-	_box(Vector3(42.9, 0.025, -6.0), Vector3(1.0, 0.02, 94.0), Color(0.28, 0.36, 0.42), false)
+	_box(Vector3(42.9, 0.025, -6.0), Vector3(1.0, 0.02, 94.0), Color("46525a"), false)
 
 
 # --- E. Patio de Varga ---------------------------------------------------------
@@ -527,11 +530,13 @@ func _distance_to_path(at: Vector3) -> float:
 ## Pared de roca a lo largo de Z (en x), de z0 a z1.
 func _cliff_x(x: float, z0: float, z1: float, height: float = 7.0) -> void:
 	_box(Vector3(x, height * 0.5, (z0 + z1) * 0.5), Vector3(1.0, height, absf(z1 - z0)), CLIFF)
+	PassDressing.cliff(self, Vector3(x, 0.0, minf(z0, z1)), Vector3(x, 0.0, maxf(z0, z1)), height)
 
 
 ## Pared de roca a lo largo de X (en z), de x0 a x1.
 func _cliff_z(z: float, x0: float, x1: float, height: float = 7.0) -> void:
 	_box(Vector3((x0 + x1) * 0.5, height * 0.5, z), Vector3(absf(x1 - x0), height, 1.0), CLIFF)
+	PassDressing.cliff(self, Vector3(minf(x0, x1), 0.0, z), Vector3(maxf(x0, x1), 0.0, z), height)
 
 
 ## Muro de la fortaleza apoyado en `at` (la base).
