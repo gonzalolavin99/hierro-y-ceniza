@@ -31,7 +31,9 @@ environment = SubResource("environment")
 transform = Transform3D(0.866025, 0.25, -0.433013, 0, 0.866025, 0.5, 0.5, -0.433013, 0.75, 0, 10, 0)
 light_color = Color(1, 0.93, 0.82, 1)
 shadow_enabled = true
-directional_shadow_max_distance = 60.0
+shadow_normal_bias = 3.5
+directional_shadow_mode = 1
+directional_shadow_max_distance = 50.0
 
 [node name="Layout" type="Node3D" parent="."]
 script = ExtResource("1_layout")

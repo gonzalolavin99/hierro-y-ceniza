@@ -62,6 +62,9 @@ static func _piece(body: Mannequin, bone: StringName, mesh: PrimitiveMesh, color
 	piece.position = at
 	piece.rotation = turn
 	piece.add_to_group("outfit")
+	piece.visibility_range_end = FarDetail.OUTFIT
+	if mesh.get_aabb().get_longest_axis_size() < FarDetail.NO_SHADOW_UNDER:
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.bone_attachment(Bones.name(bone)).add_child(piece)
 
 
