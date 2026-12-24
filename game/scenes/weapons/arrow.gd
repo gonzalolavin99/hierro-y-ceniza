@@ -3,6 +3,9 @@ extends Node3D
 ## Flecha del arquero enemigo: vuela recta (a una velocidad que da tiempo a reaccionar) y, al tocar al
 ## jugador, le pasa el golpe como una espada: se puede bloquear y desviar (como en Sekiro).
 
+## Le dio a alguien (HitData.Result). Lo escucha la máquina de Orme.
+signal landed(result: int)
+
 const SPEED: float = 26.0
 const LIFETIME: float = 2.0
 const DAMAGE: float = 16.0
@@ -80,6 +83,7 @@ func _physics_process(delta: float) -> void:
 		data.ranged = true
 		data.kind = kind
 		var result: int = hurtbox.receive(data)
+		landed.emit(result)
 		if result == HitData.Result.IGNORED:
 			global_position = to  # Lo esquivó (invulnerable): la flecha sigue de largo.
 			return

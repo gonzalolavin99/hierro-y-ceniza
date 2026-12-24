@@ -355,6 +355,10 @@ func _build_yard() -> void:
 	_wall((Vector3((YARD_HALF + 2.5) * 0.5, y, north)), Vector3(YARD_HALF - 2.5, 8.0, 1.0))
 	_wall_z(south + 0.5, -YARD_HALF, YARD_HALF, y, 8.0)
 	_zone(&"story_orme_before", Vector3(0.0, y, 232.0), Vector3(9.0, 4.0, 3.0))
+	var arena := OrmeYard.new()
+	arena.name = "OrmeYard"
+	arena.position = YARD_AT
+	add_child(arena)
 	var road := TravelPoint.new()
 	road.name = "ToFrontier"
 	road.needs = StoryMarks.BOSS_ORME
