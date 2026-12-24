@@ -353,6 +353,9 @@ func _build_pyre() -> void:
 	light.omni_range = 9.0
 	light.position = PYRE_AT + Vector3(0.0, 1.4, 0.0)
 	add_child(light)
+	var smoke := SmokeColumn.new().setup(11.0, 14)
+	smoke.position = PYRE_AT + Vector3(0.0, 1.0, 0.0)
+	add_child(smoke)
 
 
 func _static_box(at: Vector3, size: Vector3, color: Color) -> StaticBody3D:

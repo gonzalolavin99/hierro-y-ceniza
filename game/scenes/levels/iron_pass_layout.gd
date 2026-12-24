@@ -213,8 +213,22 @@ func _build_village() -> void:
 	glow.omni_range = 9.0
 	glow.position = CLOTH_FIRE_AT + Vector3(0.0, 1.6, 0.0)
 	add_child(glow)
-	for i in 4:
-		_ball(CLOTH_FIRE_AT + Vector3(i * 0.6, 3.0 + i * 3.0, -i * 0.8), 1.2 + i * 0.5, Color(0.5, 0.5, 0.5, 0.35))
+	var smoke := SmokeColumn.new().setup(18.0, 34)
+	smoke.position = CLOTH_FIRE_AT + Vector3(0.0, 1.3, 0.0)
+	add_child(smoke)
+	for i in 5:  # Las llamas, bajas: es tela, arde mal.
+		var flame := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0
+		cone.bottom_radius = 0.3 - 0.03 * i
+		cone.height = 0.9 - 0.1 * i
+		cone.radial_segments = 7
+		cone.rings = 1
+		cone.material = Brazier._glow(Color("d96a1e"), 1.1)
+		flame.mesh = cone
+		flame.position = CLOTH_FIRE_AT + Vector3(cos(i * 2.4) * 0.6, 1.05 - 0.04 * i, sin(i * 2.4) * 0.6)
+		flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(flame)
 	_fire_sound(CLOTH_FIRE_AT + Vector3(0.0, 0.6, 0.0))  # Crepita (#33); baja cuando alguien habla.
 	# Aldeanos (paso 4.2): no pelean; cada uno dice su frase una vez al pasar Kael. Fuera del camino (|x| >= 5;
 	# la calle va de x -4 a 4) y lejos de los dos grupos de soldados.
@@ -585,21 +599,6 @@ func _ring(at: Vector3, radius: float, height: float, color: Color, basis: Basis
 	cylinder.radial_segments = 12
 	cylinder.rings = 1
 	_batch.add(cylinder, Transform3D(basis, at), color)
-
-
-## Bola sin colisión (el humo de la hoguera).
-func _ball(at: Vector3, radius: float, color: Color) -> void:
-	var mesh := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = radius
-	sphere.height = radius * 2.0
-	sphere.radial_segments = 12
-	sphere.rings = 6
-	sphere.material = _mat(color)
-	mesh.mesh = sphere
-	mesh.position = at
-	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mesh)
 
 
 ## Crepitar de un fuego sin fogata de descanso (la hoguera de la ropa), como el de Campfire pero en el canal
