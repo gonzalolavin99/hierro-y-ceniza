@@ -75,6 +75,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
   - 7c los giros de golpe se ven en 0,1 s (`Mannequin.ease_turn`): hecho.
   - Rendimiento: las piezas quietas del Paso se funden por trozos de 32 m (`BlockBatch`): hecho.
   - 7f aldea vestida con los colores de la guía (`PassDressing.village`), provisional hasta los kits: hecho; falta el OK del jugador.
+  - 7f camino, bosque y fortaleza vestidos (`PassDressing`), provisional hasta los kits: hecho; falta el OK del jugador.
   - 7d siluetas provisionales: yelmo, casco cónico, capucha y aljaba, pañuelo, capa de Varga y collar con la llave de
     Bram (`Outfit`): hecho; falta verlas sobre el maniquí de Mixamo (hechas con uno provisional).
 
