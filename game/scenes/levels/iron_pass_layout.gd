@@ -46,16 +46,17 @@ const CLOTH_FIRE_AT: Vector3 = Vector3(5.0, 0.0, 50.0)
 const CLOTH_FIRE_DB: float = -12.0
 const CLOTH_FIRE_RANGE: float = 18.0
 
-const ROCK := Color(0.4, 0.38, 0.35)
-const CLIFF := Color(0.33, 0.32, 0.3)
-const DIRT := Color(0.36, 0.32, 0.26)
-const PATH := Color(0.42, 0.37, 0.3)
-const HOUSE := Color(0.5, 0.44, 0.36)
-const ROOF := Color(0.33, 0.24, 0.18)
-const CLOTH := Color(0.62, 0.62, 0.6)
-const WOOD := Color(0.45, 0.33, 0.22)
-const FOREST := Color(0.25, 0.3, 0.2)
-const FORT := Color(0.45, 0.44, 0.42)
+## Los colores salen de la guía de estilo (docs/16, StylePalette); el camino, un poco más claro que la tierra.
+const ROCK := StylePalette.SLATE
+const CLIFF := Color("3c4146")
+const DIRT := StylePalette.EARTH
+const PATH := Color("75634f")
+const HOUSE := StylePalette.STONE
+const ROOF := StylePalette.LEATHER
+const CLOTH := StylePalette.BONE
+const WOOD := StylePalette.WOOD
+const FOREST := StylePalette.MOSS
+const FORT := Color("5b6168")
 
 var world: StaticBody3D
 var _materials: Dictionary = {}
@@ -75,6 +76,7 @@ func _ready() -> void:
 	_build_fortress()
 	_build_shortcut()
 	_build_arena()
+	PassDressing.village(self)
 	for at in LANTERNS:
 		_lantern(at)
 	_batch.build(self)
@@ -565,6 +567,17 @@ func _cylinder(at: Vector3, radius: float, height: float, color: Color) -> void:
 	world.add_child(shape)
 
 
+## Aro o tapa redonda, solo de vista.
+func _ring(at: Vector3, radius: float, height: float, color: Color, basis: Basis = Basis()) -> void:
+	var cylinder := CylinderMesh.new()
+	cylinder.top_radius = radius
+	cylinder.bottom_radius = radius
+	cylinder.height = height
+	cylinder.radial_segments = 12
+	cylinder.rings = 1
+	_batch.add(cylinder, Transform3D(basis, at), color)
+
+
 ## Bola sin colisión (el humo de la hoguera).
 func _ball(at: Vector3, radius: float, color: Color) -> void:
 	var mesh := MeshInstance3D.new()
@@ -612,6 +625,7 @@ func _house(at: Vector3, yaw: float, quarantine: bool) -> void:
 	# La puerta (o la tela gris) en la cara que da al centro de la aldea.
 	var face: float = -1.0 if at.x > 0.0 else 1.0
 	var door_at: Vector3 = at + basis * Vector3(face * 3.03, 1.1, 0.0)
+	PassDressing.house(self, at, basis, face, quarantine)
 	if quarantine:
 		_cloth(door_at, Vector3(0.05, 2.2, 1.4), basis)
 	else:

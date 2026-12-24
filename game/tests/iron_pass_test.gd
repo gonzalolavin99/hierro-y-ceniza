@@ -207,7 +207,9 @@ func _steps_to(at: Vector3) -> int:
 
 
 ## Suelo bajo `at` entre un escalón por encima y una caída de 1,5 m (NAN si no hay).
-func _floor_at(at: Vector3) -> float:
+func _floor_at(point: Vector3) -> float:
+	# 1 cm fuera de la rejilla: un rayo justo en la arista de un bloque puede dar de canto y parecer una pared.
+	var at: Vector3 = point + Vector3(0.011, 0.0, 0.013)
 	var query := PhysicsRayQueryParameters3D.create(at + Vector3.UP * (STEP + 0.05), at + Vector3.DOWN * 1.5, 1)
 	var hit: Dictionary = _space.intersect_ray(query)
 	if hit.is_empty() or (hit["normal"] as Vector3).y < 0.7:
