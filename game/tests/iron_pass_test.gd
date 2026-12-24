@@ -78,7 +78,7 @@ func _ready() -> void:
 	_check("Fogata del bosque → Varga: %d enemigos obligatorios (≤ 8)" % stretch_b, stretch_b <= 8)
 	_check("La red de Frank está en el camino", get_tree().get_nodes_in_group("frank_snare").size() == 1)
 	_check("La despensa y las dos puertas del atajo", get_tree().get_nodes_in_group("latched_gates").size() == 3)
-	_check("Tres escondites: dos en el bosque y uno en la casa del pozo", get_tree().get_nodes_in_group("hidden_caches").size() == 3)
+	_check("Cuatro escondites: dos en el bosque, la casa del pozo y el lazareto", get_tree().get_nodes_in_group("hidden_caches").size() == 4)
 	_check("Dos duelos de jefe: el patio de Varga y el de Bram", get_tree().get_nodes_in_group("arenas").size() == 2 and VargaArena.of(get_tree()) != null)
 	var bram: Enemy = null
 	for enemy in enemies:
@@ -113,6 +113,7 @@ func _ready() -> void:
 	}
 	for label in goals:
 		_check("Se llega a pie a %s" % label, WalkGrid.reached(reach, goals[label]))
+	_check("Al lazareto no se entra mientras está cerrado", not WalkGrid.reached(reach, Vector3(-20, 4, -131)))
 	_check("No se puede salir del mapa por el sur", not WalkGrid.reached(reach, Vector3(0, 0, 150)))
 	_check("Desde la aldea, el sendero del atajo está cerrado (puerta atrancada)", not WalkGrid.reached(reach, Vector3(40, 0, 0)))
 	_check("Farolillos marcan el camino (%d)" % get_tree().get_nodes_in_group("lanterns").size(), get_tree().get_nodes_in_group("lanterns").size() >= 15)

@@ -4,8 +4,8 @@ extends Node3D
 ## el valle ("Salió gente. Él no preguntó quiénes eran."; docs/11_GUION.md, Bram). No hablan ni pelean; miran a Kael
 ## al pasar. No se guarda: en una partida cargada ya se fueron. Al final del camino desaparecen cuando Kael no está cerca.
 
-## Camino en el mundo, de la puerta del lazareto al pie de la rampa de la fortaleza.
-const WAY: PackedVector3Array = [Vector3(-20, 4, -125.6), Vector3(-17.5, 4, -116), Vector3(-16, 4, -104),
+## Camino en el mundo, de dentro del lazareto al pie de la rampa de la fortaleza.
+const WAY: PackedVector3Array = [Vector3(-20, 4, -130.2), Vector3(-20, 4, -124.6), Vector3(-17.5, 4, -116), Vector3(-16, 4, -104),
 	Vector3(-2, 4, -88), Vector3(0, 4, -68), Vector3(0, 0, -50)]
 const SPEED: float = 1.1
 ## Esperan a que las puertas estén abiertas.
