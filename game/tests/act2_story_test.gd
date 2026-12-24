@@ -1,0 +1,92 @@
+extends Node
+## Prueba automática de la historia del Acto II que se cuenta alrededor de la pelea (guion §5 y §6), en el nivel real:
+## las cartas del Regente.
+## Ejecutar: Godot --headless --path game res://tests/act2_story_test.tscn
+
+const TEST_PATH: String = "user://save_act2_story_test.json"
+
+var _level: Node
+var _player: Player
+var _failures: int = 0
+var _spoken: Array[String] = []
+
+
+func _ready() -> void:
+	SaveGame.path = TEST_PATH
+	SaveGame.force_active = true
+	SaveGame.force_level = "high_mountain"
+	SaveGame.erase()
+	Voice.spoken.connect(func(speaker: StringName, event: StringName, _id: String) -> void:
+		_spoken.append("%s/%s" % [speaker, event]))
+	await _load_level()
+	await _letters()
+	Engine.time_scale = 1.0
+	SaveGame.erase()
+	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
+	get_tree().quit(_failures)
+
+
+func _letters() -> void:
+	for step: Array in [["LetterVarga", StoryMarks.BOSS_VARGA, &"letter_varga"], ["LetterIlse", StoryMarks.BOSS_ILSE, &"letter_ilse"]]:
+		var letter := _level.find_child(step[0], true, false) as SealedLetter
+		await _put(letter.global_position + Vector3(1.0, 0.1, 0.0))
+		_check("%s: antes de caer el jefe no hay carta" % step[0], not letter.visible and not letter.can_pick(_player))
+		Story.mark_heard(step[1])
+		await _wait(0.3)
+		_check("…después sí, y se puede recoger", letter.visible and letter.can_pick(_player))
+		for node in get_tree().get_nodes_in_group("campfires"):
+			_check("…sin estorbar a la fogata", not (node as Campfire).in_range(_player))
+		var xp: int = _player.xp
+		letter.pick(_player)
+		await _wait(0.2)
+		_check("…queda en el inventario, sin experiencia", step[2] in _player.key_items and _player.xp == xp and not letter.visible)
+		_check("…el Regente la lee", _spoken.count("regent/%s" % step[2]) == 1)
+		if _player.frank.mode == Frank.Mode.PERCHED:
+			_check("…y Frank se agarra a Kael", _player.frank.pose == Frank.Pose.CLING)
+	_check("La segunda es más corta que la primera", _text(&"letter_ilse").length() < _text(&"letter_varga").length())
+	await _load_level()
+	_check("Al cargar la partida no vuelven a salir", not (_level.find_child("LetterIlse", true, false) as SealedLetter).visible
+		and &"letter_ilse" in _player.key_items)
+
+
+func _text(id: StringName) -> String:
+	return VoiceLines.LINES[&"regent"][id]["lines"][0]["es"]
+
+
+func _load_level() -> void:
+	if _level:
+		_level.free()
+	_level = load("res://scenes/levels/high_mountain.tscn").instantiate()
+	add_child(_level)
+	for node in get_tree().get_nodes_in_group("enemies"):
+		(node as Enemy).aggro_range = 0.0
+		(node as Enemy).knows_snares = true
+	await _wait(0.5)
+	_player = get_tree().get_first_node_in_group("player") as Player
+
+
+func _put(at: Vector3) -> void:
+	_player.global_position = at
+	_player.velocity = Vector3.ZERO
+	_player.reset_physics_interpolation()
+	await _wait(0.3)
+
+
+## Espera (con el tiempo acelerado) a que se cumpla, como mucho `seconds` de juego.
+func _until(done: Callable, seconds: float) -> void:
+	Engine.time_scale = 4.0
+	var left: float = seconds
+	while left > 0.0 and not done.call():
+		await get_tree().physics_frame
+		left -= 1.0 / Engine.physics_ticks_per_second
+	Engine.time_scale = 1.0
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds, true, true).timeout
+
+
+func _check(label: String, ok: bool) -> void:
+	print("  [%s] %s" % ["OK" if ok else "FALLO", label])
+	if not ok:
+		_failures += 1

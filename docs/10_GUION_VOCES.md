@@ -113,6 +113,8 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 
 | Archivo | Cuándo suena | Lee | Cómo debería sonar / subtítulo |
 |---|---|---|---|
+| `regent_letter_varga.wav` | letter_varga | Kael. I knew I could count on you. The Pass is open, and I will sleep better tonight thanks to you. Ilse remains, in the mountains. Keep warm. | Subtítulo: Kael: sabía que podía contar contigo. El Paso está abierto, y esta noche dormiré mejor gracias a ti. Queda Ilse, en la montaña. Abrígate. |
+| `regent_letter_ilse.wav` | letter_ilse | Kael. The mountain is open. Good. The wagons are already climbing. Go on to the river, and do not delay. | Subtítulo: Kael: la montaña está abierta. Bien. Los carros ya suben. Sigue hasta el río y no te demores. |
 | `regent_prologue_rise.wav` | prologue_rise | Rise, Kael. You don't kneel here. Not today. | Subtítulo: Levántate, Kael. Aquí no te arrodillas. Hoy no. |
 | `regent_prologue_lira.wav` | prologue_lira | I heard about Lira. I'm sorry. Truly. The fever doesn't care whose daughter she was. | Subtítulo: Supe lo de Lira. Lo siento. De verdad. A la fiebre no le importa de quién era hija. |
 | `regent_prologue_grief.wav` | prologue_grief | I have buried people this winter, too. | Subtítulo: Yo también he enterrado a gente este invierno. |

@@ -220,6 +220,13 @@ const LINES: Dictionary = {
 	# El Regente Malcor: solo habla en las escenas (no está en el nivel).
 	# El Regente (prólogo, versión 2): cálido, cercano, nunca dice "curar".
 	&"regent": {
+		# Sus cartas (SealedLetter): cada una, más corta y más fría.
+		&"letter_varga": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "regent_letter_varga", "en": "Kael. I knew I could count on you. The Pass is open, and I will sleep better tonight thanks to you. Ilse remains, in the mountains. Keep warm.", "es": "Kael: sabía que podía contar contigo. El Paso está abierto, y esta noche dormiré mejor gracias a ti. Queda Ilse, en la montaña. Abrígate."},
+		]},
+		&"letter_ilse": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "regent_letter_ilse", "en": "Kael. The mountain is open. Good. The wagons are already climbing. Go on to the river, and do not delay.", "es": "Kael: la montaña está abierta. Bien. Los carros ya suben. Sigue hasta el río y no te demores."},
+		]},
 		&"prologue_rise": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "regent_prologue_rise", "en": "Rise, Kael. You don't kneel here. Not today.", "es": "Levántate, Kael. Aquí no te arrodillas. Hoy no."},
 		]},
