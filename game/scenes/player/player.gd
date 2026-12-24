@@ -351,10 +351,12 @@ func apply_root_motion(target: Node3D, stop_distance: float = 1.25) -> void:
 	velocity.z = motion.z
 
 
-## Gira al instante hacia una dirección.
+## Gira al instante hacia una dirección (el cuerpo se ve girar en 0,1 s: Mannequin.ease_turn).
 func snap_facing(direction: Vector3) -> void:
 	if direction.length_squared() > 0.001:
+		var before: float = model.rotation.y
 		model.rotation.y = atan2(-direction.x, -direction.z)
+		body.ease_turn(angle_difference(model.rotation.y, before))
 
 
 ## Dirección horizontal hacia el objetivo fijado (o Vector3.ZERO).
