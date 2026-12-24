@@ -71,7 +71,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
 - Paso 7 · arte: en curso (en todo lo hecho falta el OK del jugador).
   - 7g niebla y color del sol por zona (`ZoneMood`, colores de `StylePalette.ZONES`); estela de la espada gris acero: hecho.
   - 7c la cinta de Lira cuelga y se mueve (`RibbonTail`): hecho.
-  - Audio del 7, pisadas de Kael y de los enemigos en tierra, piedra y madera (`Footsteps`); 5 variantes de cada choque; roce de la ropa: hecho.
+  - Audio del 7, pisadas de Kael y de los enemigos en tierra, hierba, piedra y madera (`Footsteps`); 5 variantes de cada choque; roce de la ropa: hecho.
   - 7c los giros de golpe se ven en 0,1 s (`Mannequin.ease_turn`); golpe según de dónde viene, tambaleo de postura rota y caída con polvo: hecho; falta el OK del jugador.
   - Rendimiento: las piezas quietas del Paso se funden por trozos de 32 m (`BlockBatch`): hecho.
   - 7f aldea vestida con los colores de la guía (`PassDressing.village`), provisional hasta los kits: hecho; falta el OK del jugador.

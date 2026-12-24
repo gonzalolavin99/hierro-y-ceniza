@@ -364,6 +364,16 @@ def step_wood(variant):
     return fade_out(x, 0.05)
 
 
+def step_grass(variant):
+    """Pisada en el bosque: suelo blando y hojas que se aplastan (roce, sin golpe seco)."""
+    r = np.random.default_rng(680 + variant)
+    t = t_axis(0.26)
+    x = thump(t, 85 + variant * 4, 48, 0.03, 0.5)
+    rustle = band(r.standard_normal(len(t)), 1500, 6500) * (0.4 + 0.6 * r.random(len(t)) ** 2)
+    x += rustle * (np.exp(-((t - 0.04) / 0.025) ** 2) + 0.55 * np.exp(-((t - 0.11 - 0.008 * variant) / 0.03) ** 2)) * 0.8
+    return fade_out(x, 0.05)
+
+
 def cloth(variant):
     """Roce de la ropa al rodar o lanzar un tajo: un tirón de tela blando, sin tono."""
     r = np.random.default_rng(660 + variant)
@@ -403,6 +413,7 @@ SOUNDS = {
     "step_stone": (step_stone, 5),
     "step_wood": (step_wood, 5),
     "cloth": (cloth, 4),
+    "step_grass": (step_grass, 5),
 }
 
 if __name__ == "__main__":

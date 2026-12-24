@@ -5,7 +5,7 @@ extends Node
 ## SURFACE (tierra si no dice nada). Agachado apenas se oyen, como dice el sigilo.
 
 const SURFACE: StringName = &"surface"
-const SOUNDS: Dictionary[StringName, StringName] = {&"earth": &"step_earth", &"stone": &"step_stone", &"wood": &"step_wood"}
+const SOUNDS: Dictionary[StringName, StringName] = {&"earth": &"step_earth", &"stone": &"step_stone", &"wood": &"step_wood", &"grass": &"step_grass"}
 ## Zancada (m) al andar despacio y al correr a tope, y esas velocidades (m/s).
 const STRIDE: Vector2 = Vector2(0.65, 1.75)
 const SPEEDS: Vector2 = Vector2(1.0, 8.0)
@@ -17,6 +17,10 @@ const CROUCH_DB: float = -12.0
 const LANDING: float = 3.0
 ## Velocidad (m/s) desde la que cada zancada levanta algo de polvo (solo Kael, a la carrera).
 const DUST_SPEED: float = 6.5
+
+## Lo que un nivel sabe de su suelo de tierra (el bosque: hierba fuera del sendero): recibe la posición y devuelve la
+## superficie. Vacío = tierra.
+static var refine: Callable = Callable()
 
 ## Volumen extra (dB) y a cuántos metros de la cámara deja de sonar (no gasta reproductores). 0 = siempre.
 var volume: float = 0.0
@@ -78,4 +82,5 @@ func surface_under() -> StringName:
 		return &"earth"
 	var ground := hit["collider"] as CollisionObject3D
 	var shape: Object = ground.shape_owner_get_owner(ground.shape_find_owner(hit["shape"]))
-	return shape.get_meta(SURFACE, &"earth") if shape else &"earth"
+	var surface: StringName = shape.get_meta(SURFACE, &"earth") if shape else &"earth"
+	return refine.call(at) if surface == &"earth" and refine.is_valid() else surface

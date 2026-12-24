@@ -29,6 +29,7 @@ const VOLUMES: Dictionary[StringName, float] = {
 	&"step_stone": -16.0,
 	&"step_wood": -15.0,
 	&"cloth": -13.0,
+	&"step_grass": -15.0,
 	&"heavy_step": -3.0,
 	&"chain": -3.0,
 }
