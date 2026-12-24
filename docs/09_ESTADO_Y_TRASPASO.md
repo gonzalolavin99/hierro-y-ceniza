@@ -71,6 +71,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
   - 7g niebla y color del sol por zona (`ZoneMood`, colores de `StylePalette.ZONES`); estela de la espada gris acero: hecho.
   - 7c la cinta de Lira cuelga y se mueve (`RibbonTail`): hecho.
   - Audio del 7, pisadas de Kael y de los enemigos en tierra, piedra y madera (`Footsteps`); 5 variantes de cada choque; roce de la ropa: hecho.
+  - 7c los giros de golpe se ven en 0,1 s (`Mannequin.ease_turn`): hecho.
   - 7d siluetas provisionales: yelmo, casco cónico, capucha y aljaba, pañuelo, capa de Varga y collar con la llave de
     Bram (`Outfit`): hecho; falta verlas sobre el maniquí de Mixamo (hechas con uno provisional).
 

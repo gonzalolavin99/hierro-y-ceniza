@@ -75,6 +75,10 @@ var _danger_mark: Label3D
 var _danger_tween: Tween
 ## Desplazamiento acumulado de las animaciones (en el mundo) pendiente de aplicar.
 var _root_motion: Vector3 = Vector3.ZERO
+## Lo que le falta al cuerpo por girar (rad) y lo que tarda un giro de golpe en verse completo.
+var _turn_left: float = 0.0
+var _turn_speed: float = 0.0
+const TURN_SECONDS: float = 0.1
 
 
 ## Estocada con lanza en curso: 0 = la animación manda; 1 = lanza apuntada y estirada hacia `_thrust_dir`.
@@ -278,8 +282,24 @@ func play_reaction(anim: StringName, duration: float, from: float = 0.0, speed: 
 	get_tree().create_timer(duration, false).timeout.connect(stop_action_if.bind(anim, 0.15))
 
 
+## El personaje acaba de encararse de golpe a otro lado, desde `from_angle` (rad, respecto a donde mira ahora): el
+## cuerpo recorre ese giro en TURN_SECONDS, para que se vea. El juego (guardia, golpes) ya usa la dirección nueva.
+func ease_turn(from_angle: float) -> void:
+	_turn_left = wrapf(_turn_left + from_angle, -PI, PI)
+	_turn_speed = absf(_turn_left) / TURN_SECONDS
+	rotation.y = _turn_left
+
+
+func _advance_turn(delta: float) -> void:
+	if _turn_left == 0.0:
+		return
+	_turn_left = move_toward(_turn_left, 0.0, _turn_speed * delta)
+	rotation.y = _turn_left
+
+
 ## Inclina solo el cuerpo visual para acompañar el suelo sin girar la cápsula de colisión.
 func align_to_ground(floor_normal: Vector3, grounded: bool, delta: float) -> void:
+	_advance_turn(delta)
 	_foot_grounding.grounded = grounded
 	var normal_world: Vector3 = floor_normal.normalized() if grounded else Vector3.UP
 	var normal_local: Vector3 = (global_basis.inverse() * normal_world).normalized()
@@ -530,7 +550,8 @@ func _build_tree() -> void:
 
 func _on_mixer_applied() -> void:
 	# Pasar el avance de la animación del espacio del maniquí al mundo.
-	_root_motion += _bot.global_basis * _tree.get_root_motion_position()
+	# El giro que se está suavizando es solo de vista: el avance va hacia donde ya mira de verdad.
+	_root_motion += (_bot.global_basis * _tree.get_root_motion_position()).rotated(Vector3.UP, -_turn_left)
 
 
 func _anim(anim_name: StringName) -> AnimationNodeAnimation:
