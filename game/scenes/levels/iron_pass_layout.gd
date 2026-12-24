@@ -345,19 +345,16 @@ func _plant_trees() -> void:
 	trunks.instance_count = spots.size()
 	var crowns := MultiMesh.new()
 	crowns.transform_format = MultiMesh.TRANSFORM_3D
-	var crown_mesh := SphereMesh.new()
-	crown_mesh.radius = 2.4
-	crown_mesh.height = 4.0
-	crown_mesh.radial_segments = 10
-	crown_mesh.rings = 5
-	crown_mesh.material = _mat(StylePalette.MOSS)
-	crowns.mesh = crown_mesh
+	crowns.use_colors = true
+	crowns.mesh = _pine_crown()
 	crowns.instance_count = spots.size()
 	for i in spots.size():
 		var at: Vector3 = spots[i]
 		trunks.set_instance_transform(i, Transform3D(Basis(), at + Vector3.UP * 3.5))
 		var s: float = rng.randf_range(0.85, 1.25)
-		crowns.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(s, s, s)), at + Vector3.UP * 6.8))
+		var turn := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.05, 0.05))
+		crowns.set_instance_transform(i, Transform3D(turn.scaled(Vector3(s, rng.randf_range(0.9, 1.35), s)), at + Vector3.UP * 3.4))
+		crowns.set_instance_color(i, StylePalette.MOSS.darkened(rng.randf_range(0.0, 0.28)))
 		var shape := CollisionShape3D.new()
 		var cylinder := CylinderShape3D.new()
 		cylinder.radius = 0.4
@@ -369,6 +366,26 @@ func _plant_trees() -> void:
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = mm
 		add_child(node)
+
+
+## Copa de un pino: cuatro faldas de ramas, cada una más estrecha. Empieza a 3,4 m: por debajo se ve y pasa la cámara.
+func _pine_crown() -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	for i in 4:
+		var skirt := CylinderMesh.new()
+		skirt.top_radius = 0.12
+		skirt.bottom_radius = 2.3 - i * 0.48
+		skirt.height = 2.3
+		skirt.radial_segments = 8
+		skirt.rings = 1
+		skirt.cap_bottom = true
+		tool.append_from(skirt, 0, Transform3D(Basis(Vector3.UP, i * 0.4), Vector3(0.0, 1.0 + i * 1.35, 0.0)))
+	var material := StandardMaterial3D.new()
+	material.roughness = 1.0
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	tool.set_material(material)
+	return tool.commit()
 
 
 # --- D. Fortaleza (exterior) ---------------------------------------------------
