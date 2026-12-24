@@ -90,6 +90,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
   - 7e Frank tiene 10 poses: otea al entrar en una zona, dormita junto al fuego, anima al reaparecer y se rasca si esperas: hecho; falta el OK del jugador.
   - 7 (audio) la fortaleza tiene ambiente propio (lona, cadenas, madera y un martillo lejano), solo arriba: hecho; falta el OK del jugador.
   - 6 (audio, docs/15 D) si Kael perdona al desertor, 12 s de silencio: hecho; falta el OK del jugador.
+  - 7 (rendimiento) los muros, casas y riscos tapan: lo que queda detrás no se dibuja (`Occluders`): hecho.
   - 7d siluetas provisionales: yelmo, casco cónico, capucha y aljaba, pañuelo, capa de Varga y collar con la llave de
     Bram (`Outfit`): hecho; falta verlas sobre el maniquí de Mixamo (hechas con uno provisional).
 

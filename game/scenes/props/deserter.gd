@@ -21,8 +21,8 @@ const WELL_CENTER := Vector3(-17.0, 0.0, 30.0)
 const BODY_HEIGHT: float = 1.9
 
 const STORY_SURRENDERED: StringName = StoryMarks.DESERTER_SURRENDERED
-const SILENCE: float = 12.0
 ## Segundos de silencio cuando Kael lo perdona.
+const SILENCE: float = 12.0
 const STORY_SPARED: StringName = StoryMarks.DESERTER_SPARED
 const STORY_KILLED: StringName = StoryMarks.DESERTER_KILLED
 
