@@ -588,7 +588,6 @@ func _apply_spear_thrust() -> void:
 	_sword.transform = hand.affine_inverse() * wanted
 
 
-## Cinta de Lira: una vuelta de tela azul descolorida en la muñeca izquierda, con un cabo que cuelga.
 ## Punto que sigue a un hueso del esqueleto (lo crea la primera vez). Lo usa Frank para ir en el hombro.
 func bone_attachment(bone: String) -> BoneAttachment3D:
 	var node_name: String = "Follow_" + bone
@@ -602,6 +601,7 @@ func bone_attachment(bone: String) -> BoneAttachment3D:
 	return follow
 
 
+## Cinta de Lira: una vuelta de tela azul descolorida en la muñeca izquierda, con un cabo suelto que se mueve.
 func _build_ribbon() -> void:
 	var wrist := BoneAttachment3D.new()
 	wrist.name = "LeftWrist"
@@ -620,14 +620,13 @@ func _build_ribbon() -> void:
 	band.mesh = ring
 	band.position = Vector3(0.0, -0.035, 0.0)
 	wrist.add_child(band)
-	var tail := MeshInstance3D.new()
-	var strip := BoxMesh.new()
-	strip.size = Vector3(0.022, 0.11, 0.004)
-	strip.material = cloth
-	tail.mesh = strip
-	tail.position = Vector3(0.0, -0.08, 0.045)
-	tail.rotation_degrees = Vector3(18.0, 0.0, 0.0)
-	band.add_child(tail)
+	var knot := Node3D.new()
+	knot.position = Vector3(0.0, 0.0, 0.045)
+	band.add_child(knot)
+	var tail := RibbonTail.new()
+	tail.name = "RibbonTail"
+	tail.setup(knot, cloth)
+	add_child(tail)
 
 
 ## Lanza: asta larga sujeta por un tercio, con la punta de hierro hacia delante.
