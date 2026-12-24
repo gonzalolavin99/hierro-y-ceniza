@@ -7,7 +7,7 @@ extends Control
 const BG_COLOR := Color("1c1e21")
 const TITLE_COLOR := Color(0.95, 0.82, 0.6)
 const TEXT_COLOR := Color(0.92, 0.88, 0.8)
-const DIM_COLOR := Color(0.6, 0.55, 0.5)
+const DIM_COLOR := Color(0.74, 0.69, 0.62)
 
 ## Para las pruebas: no cambiar de escena ni cerrar el juego al elegir (se mira `chosen`).
 var dry_run: bool = false
@@ -97,24 +97,7 @@ func _build() -> void:
 	bg.color = BG_COLOR
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
-	# Un resplandor cálido abajo: la fogata del narrador.
-	var glow := ColorRect.new()
-	glow.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	glow.offset_top = -380.0
-	var gradient := Gradient.new()
-	gradient.set_color(0, Color(StylePalette.EMBER, 0.0))
-	gradient.set_color(1, Color(StylePalette.EMBER, 0.16))
-	var tex := GradientTexture2D.new()
-	tex.gradient = gradient
-	tex.fill_from = Vector2(0.5, 0.0)
-	tex.fill_to = Vector2(0.5, 1.0)
-	var glow_rect := TextureRect.new()
-	glow_rect.texture = tex
-	glow_rect.stretch_mode = TextureRect.STRETCH_SCALE
-	glow_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	glow.color = Color(0, 0, 0, 0)
-	glow.add_child(glow_rect)
-	add_child(glow)
+	add_child(MenuBackdrop.new())
 
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -178,6 +161,8 @@ func _label(text: String, size: int, color: Color) -> Label:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color(BG_COLOR, 0.85))  # Se lee sobre el paisaje.
+	label.add_theme_constant_override("outline_size", 8)
 	return label
 
 
@@ -196,7 +181,9 @@ func _button(id: StringName, text: String) -> Button:
 	button.flat = true
 	button.custom_minimum_size = Vector2(460, 54)
 	button.add_theme_font_size_override("font_size", 30)
-	button.add_theme_color_override("font_color", DIM_COLOR)
+	button.add_theme_color_override("font_color", TEXT_COLOR.darkened(0.2))
+	button.add_theme_color_override("font_outline_color", Color(BG_COLOR, 0.85))
+	button.add_theme_constant_override("outline_size", 8)
 	button.add_theme_color_override("font_focus_color", TITLE_COLOR)
 	button.add_theme_color_override("font_hover_color", TITLE_COLOR)
 	if id != &"":
