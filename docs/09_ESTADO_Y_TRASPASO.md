@@ -87,6 +87,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
   - 7c Kael de cuero y pizarra, ya no de rojo (el rojo es peligro o Varga): pelo, hombrera, cinturón, brazales y botas (`Outfit`): hecho; falta el OK del jugador.
   - 7d aldeanos con faldón, manto y mangas en vez de cápsulas (`Villager._sew`): hecho; falta el OK del jugador.
   - 7e Frank con cejas y párpados que cambian con la pose, dedos y orejas (sus piezas, fundidas): hecho; falta el OK del jugador.
+  - 7e Frank tiene 10 poses: otea al entrar en una zona, dormita junto al fuego, anima al reaparecer y se rasca si esperas: hecho; falta el OK del jugador.
   - 7d siluetas provisionales: yelmo, casco cónico, capucha y aljaba, pañuelo, capa de Varga y collar con la llave de
     Bram (`Outfit`): hecho; falta verlas sobre el maniquí de Mixamo (hechas con uno provisional).
 

@@ -91,6 +91,7 @@ func _run() -> void:
 		await _wait(0.1)
 		waited += 0.1
 	_check("Al reaparecer, lo anima (%.1f s)" % waited, _spoken.has("frank/death_first"))
+	_check("…con los puños arriba", _frank.pose == Frank.Pose.CHEER)
 	_check("Cuenta quién lo venció", int(_advisor.deaths_by.get(_soldier.display_name, 0)) == 1)
 	_quiet()
 	_player.engaged_enemy = _soldier
@@ -114,6 +115,7 @@ func _run() -> void:
 	Voice.say(&"narrator", &"story_pass_forest")
 	await _wait(Voice.last_seconds + 1.0)
 	_check("En el bosque, tras el anciano: «¡Árboles!»", _spoken.has("frank/zone_forest"))
+	_check("…y otea con la mano de visera", _frank.pose == Frank.Pose.LOOK_OUT)
 
 	# 6. La conciencia: tras un golpe mortal (a veces).
 	_quiet()
@@ -128,12 +130,25 @@ func _run() -> void:
 	await _wait(2.0)
 	_check("Primer descanso: «Fuego, comida y nadie persiguiéndonos»", _spoken.has("frank/rest_first") and Story.heard(FrankAdvisor.REST_FIRST))
 
+	# 7b. Si Kael se queda junto al fuego, Frank dormita; al levantarse, despierta.
+	_quiet()
+	_frank.gesture(Frank.Pose.IDLE, 0.0)
+	_advisor.doze_after = 0.5
+	_player.state_machine.transition_to(&"Rest")
+	await _wait(1.2)
+	_check("Junto al fuego, al rato, Frank dormita", _frank.pose == Frank.Pose.DOZE)
+	_player.state_machine.transition_to(&"Ground")
+	await _wait(0.2)
+	_check("…y despierta cuando Kael se levanta", _frank.pose != Frank.Pose.DOZE)
+	await _wait(1.0)  # Que se pase el comentario del descanso, que llega con retraso.
+
 	# 8. Rato quieto: una broma.
 	_quiet()
 	_player.state_machine.transition_to(&"Ground")
 	_advisor.idle_long_after = 1.0
 	await _wait(1.6)
 	_check("Quieto un rato: «¿Nos quedamos a vivir aquí?»", _spoken.has("frank/idle_long"))
+	_check("…y se rasca la cabeza", _frank.pose == Frank.Pose.SCRATCH)
 	_advisor.idle_long_after = 1e9
 
 	# 9. Momentos serios: tras morir Varga, cabizbajo y sin bromas (las pistas, sí).
