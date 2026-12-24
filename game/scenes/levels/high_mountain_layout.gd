@@ -225,6 +225,8 @@ func _build_pass() -> void:
 	_enemy(SHIELD, Vector3(1.0, y, -74.0), 180.0)
 	_enemy(TRAPPER, Vector3(8.0, y, -82.0), 180.0)
 	_enemy(SPEARMAN, Vector3(5.0, y, -89.0), 180.0)
+	# Apartado, tras su peñasco, y sin nadie cerca: a este se llega a solas.
+	_enemy(preload("res://scenes/enemies/mountain_boy.tscn"), Vector3(-14.0, y, -83.0), 90.0)
 	_cache(&"mountain_pass", Vector3(18.4, y, -64.0), 160)
 
 

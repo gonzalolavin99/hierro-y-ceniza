@@ -20,6 +20,12 @@ const PEOPLE: Array = [
 	[Vector3(6.5, 5.0, -27.0), 3, StylePalette.SLATE, 1.0, &""],
 ]
 
+## El muchacho, si Kael lo dejó ir: junto al pozo, y dice una cosa.
+const BOY_AT: Vector3 = Vector3(1.8, 5.0, -18.6)
+const TALK_RANGE: float = 4.0
+const BOY_HOME: StringName = &"mountain_boy_home"
+
+var boy: Villager
 var people: Array[Villager] = []
 var fled: bool = false
 var _targets: Array[Vector3] = []
@@ -41,7 +47,15 @@ func _ready() -> void:
 		var house: Array = HighMountainLayout.HOUSES[person[1]]
 		_targets.append(HighMountainLayout.door_of(house[0], house[1], 0.4))
 		_running.append(false)
+	boy = Villager.new()
+	boy.robe = StylePalette.BONE
+	boy.size = 0.88
+	boy.position = BOY_AT
+	add_child(boy)
+	_show_boy(false)
+	add_to_group("world_changers")
 	Story.changed.connect(_sync)
+	on_world_reset.call_deferred()
 	_sync.call_deferred()
 
 
@@ -56,6 +70,16 @@ func _sync() -> void:
 		_show(i, not fled)
 		if not fled:
 			people[i].walk_to(PEOPLE[i][0], 0.0)
+
+
+## Al descansar, morir o cargar la partida: el muchacho perdonado ya ha vuelto a casa.
+func on_world_reset() -> void:
+	_show_boy(MountainBoy.is_spared())
+
+
+func _show_boy(on: bool) -> void:
+	boy.visible = on
+	boy.set_solid(on)
 
 
 static func has_fled() -> bool:
@@ -87,6 +111,7 @@ func _physics_process(delta: float) -> void:
 		if _shout_pending:
 			_shout_pending = not Voice.say(&"villager", &"mountain_flee", people[0].global_position + Vector3.UP * 1.5)
 		_talk_through_doors()
+		_talk_boy()
 
 
 func _flee() -> void:
@@ -114,6 +139,14 @@ func _run(i: int, delta: float) -> void:
 func _show(i: int, on: bool) -> void:
 	people[i].visible = on
 	people[i].set_solid(on)
+
+
+func _talk_boy() -> void:
+	if not boy.visible or Story.heard(StoryMarks.villager(BOY_HOME)):
+		return
+	if boy.global_position.distance_to(_player.global_position) < TALK_RANGE and Voice.say(&"boy", &"home", boy.global_position + Vector3.UP * 1.4):
+		Story.mark_heard(StoryMarks.villager(BOY_HOME))
+		SaveGame.save(_player)
 
 
 func _talk_through_doors() -> void:
