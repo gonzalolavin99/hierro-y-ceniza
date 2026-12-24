@@ -57,6 +57,7 @@ static func is_spared() -> bool:
 func _build() -> void:
 	body = MANNEQUIN.instantiate() as Mannequin
 	body.body_color = SOLDIER_COLOR
+	body.outfit = &"deserter"
 	add_child(body)
 	_hand_sword = body.get_node("YBot/Skeleton3D/RightHand/Sword") as Node3D
 	# La espada caída: hoja y empuñadura sueltas, en coordenadas del mundo (no sigue al desertor).

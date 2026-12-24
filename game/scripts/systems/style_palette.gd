@@ -14,6 +14,7 @@ const EARTH := Color("5a4a3a")        ## Tierra, barro.
 const WOOD := Color("6b4e34")         ## Madera de las casas, cajas, postes.
 const MOSS := Color("4f5a40")         ## Verde apagado: el bosque.
 const LEATHER := Color("3f3328")      ## Cuero, correas, botas.
+const SKIN := Color("a67f63")          ## Piel curtida por el frío: caras y manos.
 const RUST := Color("8e3b2a")         ## ACENTO: peligro, la capitana Varga, sangre seca.
 const EMBER := Color("d9822b")        ## ACENTO: fuego, fogatas, farolillos (por aquí se sigue).
 const STEEL := Color("6f8fa6")        ## ACENTO: metal de las armas, el destello del desvío.
@@ -23,7 +24,7 @@ const DANGER := Color(1.0, 0.12, 0.08)
 
 const ALL: Dictionary = {
 	"pizarra oscura": SLATE_DARK, "pizarra": SLATE, "piedra": STONE, "ceniza": ASH, "hueso": BONE,
-	"tierra": EARTH, "madera": WOOD, "musgo": MOSS, "cuero": LEATHER,
+	"tierra": EARTH, "madera": WOOD, "musgo": MOSS, "cuero": LEATHER, "piel": SKIN,
 	"óxido": RUST, "brasa": EMBER, "acero": STEEL,
 }
 ## Los acentos: se usan poco, para que signifiquen algo.

@@ -1,6 +1,6 @@
 class_name Mannequin
 extends Node3D
-## Cuerpo animado (maniquí de Mixamo) con espada en la mano. Lo usan el jugador y los enemigos.
+## Cuerpo animado (el esqueleto de Mixamo con la malla de BodyMesh) con espada en la mano. Lo usan el jugador y los enemigos.
 ## Arma el árbol de animación por código:
 ##
 ##   locomoción (BlendSpace2D) ─┐
@@ -31,7 +31,6 @@ enum Weapon { SWORD, SPEAR, BOW, NONE }
 ## Pose de la parte de arriba "en guardia" (el arquero tiene el arco listo en vez de la espada).
 @export var guard_anim: StringName = &"block_hold"
 @export var body_color: Color = Color(0.55, 0.15, 0.12)
-@export var joints_color: Color = Color(0.15, 0.13, 0.12)
 ## Qué tan rápido entran/salen las mezclas (por segundo).
 @export var block_blend_speed: float = 12.0
 @export var ground_alignment_speed: float = 12.0
@@ -601,23 +600,49 @@ func _anim(anim_name: StringName) -> AnimationNodeAnimation:
 
 
 func _paint() -> void:
-	var surface := StandardMaterial3D.new()
-	surface.albedo_color = body_color
-	surface.roughness = 0.7
-	var joints := StandardMaterial3D.new()
-	joints.albedo_color = joints_color
-	joints.roughness = 0.5
-	for mesh in _skeleton.get_children():
-		if mesh is MeshInstance3D:
-			(mesh as MeshInstance3D).material_override = joints if String(mesh.name).contains("Joints") else surface
+	BodyMesh.wear(_skeleton, outfit, body_color)
 
 
 # --- Armas ------------------------------------------------------------------------
+
+static var _blade: ArrayMesh
+
+
+## Hoja de espada: cuatro caras hasta el filo, se estrecha y acaba en punta. El centro, donde estaba el de la caja.
+static func blade_mesh() -> ArrayMesh:
+	if _blade:
+		return _blade
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Cortes: [altura, medio grueso, medio ancho].
+	var cuts: Array[Vector3] = [Vector3(-0.525, 0.013, 0.042), Vector3(0.36, 0.009, 0.031), Vector3(0.525, 0.001, 0.002)]
+	for i in cuts.size() - 1:
+		for side: Vector2 in [Vector2(1, 1), Vector2(1, -1), Vector2(-1, 1), Vector2(-1, -1)]:
+			var ridge := [Vector3(side.x * cuts[i].y, cuts[i].x, 0), Vector3(side.x * cuts[i + 1].y, cuts[i + 1].x, 0)]
+			var edge := [Vector3(0, cuts[i].x, side.y * cuts[i].z), Vector3(0, cuts[i + 1].x, side.y * cuts[i + 1].z)]
+			for tri: Array in [[ridge[0], ridge[1], edge[1]], [ridge[0], edge[1], edge[0]]]:
+				var normal: Vector3 = (tri[1] - tri[0]).cross(tri[2] - tri[0]).normalized()
+				if normal.x * side.x > 0.0:  # Godot dibuja las caras en el sentido del reloj.
+					tri.reverse()
+				else:
+					normal = -normal
+				for point: Vector3 in tri:
+					tool.set_normal(normal)
+					tool.add_vertex(point)
+	_blade = tool.commit()
+	var steel := StylePalette.material(StylePalette.STEEL.lerp(StylePalette.BONE, 0.55))
+	steel.metallic = 0.55
+	steel.roughness = 0.35
+	_blade.surface_set_material(0, steel)
+	return _blade
+
 
 ## Lanza y arco se construyen aquí a partir de piezas simples (provisionales, como el maniquí).
 func _setup_weapon() -> void:
 	var sword: Node3D = $YBot/Skeleton3D/RightHand/Sword
 	match weapon:
+		Weapon.SWORD:
+			(sword.get_node("Blade") as MeshInstance3D).mesh = blade_mesh()
 		Weapon.SPEAR:
 			_build_spear(sword)
 		Weapon.BOW:

@@ -127,6 +127,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.5 y A.6 ropa de todos (`Outfit`): Ilse, Dov y el muchacho con silueta propia; soldados, lanceros, arqueros, bandidos, Varga y Bram con faldón, brazales y botas; bufandas en Alto Refugio. Cosida en una malla por hueso: hecho; falta verla sobre el maniquí de Mixamo.
 - A.7 Paso de Hierro: bordes de camino irregulares, manchas de barro, guijarros y rocas con lascas y musgo: hecho.
 - A.8 prueba completa (64 de 64) y capturas en `docs/estilo/`; dibujos por zona medidos aquí: hasta unos 550 en la montaña y unos 940 en la aldea del Paso (límite, 1.000). Hecho; falta medir los FPS en el PC del jugador y verlo con los cuerpos de Mixamo.
+- A.9 cuerpos de verdad en lugar de los maniquíes (`BodyMesh`): cara, manos, ropa, faldones que se abren con las piernas, pelo, barbas y capuchas para Kael, los diez enemigos, Dov, el desertor y la gente del prólogo; cara para los aldeanos; espada con filo y punta y escudo de tablas con hierro. Todo hecho aquí, sin descargar nada. Kael ya no va de rojo en el prólogo. Falta verlo con las animaciones de Mixamo.
 
 ### Hitos cerrados, en detalle
 
@@ -592,7 +593,7 @@ Archivos usados: Great Sword Pack + One/Two Hand Sword Combo + Sword Fight One +
   `Bones.name(&"Hips")` o `Bones.path(&"Hips")`. "mixamorig" solo aparece en esa tabla.
 - **Guía de estilo** (`docs/16_GUIA_DE_ESTILO.md`) y su paleta (`StylePalette`); escena de prueba
   `tests/style_probe.tscn -- <carpeta>` (capturas en `docs/estilo/`). **Falta el OK del jugador.**
-- **Pendiente de los Cimientos**: el cuerpo base CC0 (Quaternius) para sustituir al Y Bot. Hay que descargarlo,
+- **Hecho de otra forma (A.9, cuerpo propio)**: el cuerpo base CC0 (Quaternius) para sustituir al Y Bot. Hay que descargarlo,
   así que antes hace falta el permiso del jugador.
 - Lección: `--headless --editor --quit` (para importar archivos nuevos) a veces se queda colgado; usar
   siempre `timeout 120` delante.

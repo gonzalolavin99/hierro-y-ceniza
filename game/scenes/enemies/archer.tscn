@@ -19,7 +19,7 @@ ranged = true
 outfit = &"archer"
 weapon = 2
 guard_anim = &"bow_aim"
-body_color = Color(0.32, 0.4, 0.26, 1)
+body_color = Color(0.31, 0.353, 0.251, 1)
 
 [node name="Health" parent="."]
 max_health = 70.0

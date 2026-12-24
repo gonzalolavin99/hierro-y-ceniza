@@ -33,7 +33,7 @@ knows_snares = true
 outfit = &"ilse"
 weapon = 2
 guard_anim = &"bow_aim"
-body_color = Color(0.3, 0.33, 0.36, 1)
+body_color = Color(0.29, 0.314, 0.341, 1)
 
 [node name="Health" parent="."]
 max_health = 260.0

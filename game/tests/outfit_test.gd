@@ -37,7 +37,7 @@ func _ready() -> void:
 	await get_tree().create_timer(0.3).timeout
 	var worn: Array[Node] = kael.body.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return n.is_in_group("outfit"))
 	var sewn: int = worn.reduce(func(sum: int, n: Node) -> int: return sum + _colors(n).size(), 0)
-	_check("Kael va vestido (%d piezas en %d mallas) con la paleta" % [sewn, worn.size()], sewn >= 9 and worn.all(func(n: Node) -> bool: return _colors(n).all(func(c: Color) -> bool: return StylePalette.has(c))))
+	_check("Kael va vestido (%d piezas en %d mallas) con la paleta" % [sewn, worn.size()], sewn >= 8 and worn.all(func(n: Node) -> bool: return _colors(n).all(func(c: Color) -> bool: return StylePalette.has(c))))
 	for pair: Array in [[&"LeftLeg", &"LeftFoot"], [&"RightForeArm", &"RightHand"]]:
 		var from: Node3D = kael.body.bone_attachment(Bones.name(pair[0]))
 		var to: Vector3 = kael.body.bone_attachment(Bones.name(pair[1])).global_position

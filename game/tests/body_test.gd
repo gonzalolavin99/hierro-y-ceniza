@@ -1,0 +1,73 @@
+extends Node
+## Prueba automática de los cuerpos (BodyMesh): cada personaje tiene el suyo, en una malla y dentro del límite de la
+## guía de estilo, la malla del modelo original no se ve, y al moverse no se estira ni se rompe.
+## Ejecutar: Godot --headless --path game res://tests/body_test.tscn
+
+## Lo que puede crecer una arista (en m) antes de que se note un pellizco raro.
+const MAX_GROWTH: float = 0.16
+const MOVES: Array[StringName] = [&"slash_a", &"spin", &"leap", &"kneel", &"kick", &"bow_draw", &"block_hold"]
+
+var _failures: int = 0
+
+
+func _ready() -> void:
+	for kind: StringName in BodyMesh.LOOKS:
+		var who := (load("res://scenes/characters/mannequin.tscn") as PackedScene).instantiate() as Mannequin
+		who.outfit = kind
+		add_child(who)
+		var skeleton := who.get_node("YBot/Skeleton3D") as Skeleton3D
+		var made: Array[Node] = skeleton.get_children().filter(func(n: Node) -> bool: return n.is_in_group("bodies"))
+		var others: Array[Node] = skeleton.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D and not n.is_in_group("bodies"))
+		var body := made[0] as MeshInstance3D
+		var points: PackedVector3Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var limit: int = 3000
+		_check("%s: un cuerpo de %d triángulos, y el maniquí no se ve" % [kind, points.size() / 3],
+				made.size() == 1 and body.mesh.get_surface_count() == 1 and points.size() / 3 <= limit and others.all(func(n: MeshInstance3D) -> bool: return not n.visible))
+		var weights: PackedFloat32Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_WEIGHTS]
+		var bad: int = 0
+		for i in points.size():
+			if absf(weights[i * 4] + weights[i * 4 + 1] + weights[i * 4 + 2] + weights[i * 4 + 3] - 1.0) > 0.01:
+				bad += 1
+		_check("…cada punto cuelga de sus huesos (%d mal)" % bad, bad == 0)
+		var box: AABB = body.mesh.get_aabb()
+		_check("…pisa el suelo y mide %.2f m" % box.size.y, absf(box.position.y) < 0.04 and box.size.y > 1.6 and box.size.y < 2.1)
+		if kind in [&"kael", &"ilse"]:
+			var worst: float = 0.0
+			for move in MOVES:
+				who.play_action(move, 0.0, 1.0, 0.0)
+				for step in 6:
+					await get_tree().create_timer(0.12).timeout
+					worst = maxf(worst, _growth(skeleton, body))
+			_check("…al moverse no se deforma (lo que más crece una arista: %.3f m)" % worst, worst < MAX_GROWTH)
+		who.queue_free()
+	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
+	get_tree().quit(_failures)
+
+
+## Coloca los puntos como lo hace la gráfica y mide cuánto crece la arista que más crece.
+func _growth(skeleton: Skeleton3D, body: MeshInstance3D) -> float:
+	var arrays: Array = body.mesh.surface_get_arrays(0)
+	var rest: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var turn: Array[Transform3D] = []
+	for i in skeleton.get_bone_count():
+		turn.append(skeleton.get_bone_global_pose(i) * skeleton.get_bone_global_rest(i).affine_inverse())
+	var posed := PackedVector3Array()
+	for i in rest.size():
+		var at := Vector3.ZERO
+		for slot in 4:
+			if weights[i * 4 + slot] > 0.0:
+				at += turn[bones[i * 4 + slot]] * rest[i] * weights[i * 4 + slot]
+		posed.append(at)
+	var worst: float = 0.0
+	for i in range(0, rest.size(), 3):
+		for pair: Vector2i in [Vector2i(0, 1), Vector2i(1, 2), Vector2i(2, 0)]:
+			worst = maxf(worst, posed[i + pair.x].distance_to(posed[i + pair.y]) - rest[i + pair.x].distance_to(rest[i + pair.y]))
+	return worst
+
+
+func _check(label: String, ok: bool) -> void:
+	print("  [%s] %s" % ["OK" if ok else "FALLO", label])
+	if not ok:
+		_failures += 1

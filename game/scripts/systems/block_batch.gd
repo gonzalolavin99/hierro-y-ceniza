@@ -93,12 +93,12 @@ static func merge(list: Array) -> ArrayMesh:
 	surface[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
-	mesh.surface_set_material(0, _painted())
+	mesh.surface_set_material(0, paint())
 	return mesh
 
 
 ## El material de todo lo fundido: el color va en los vértices.
-static func _painted() -> StandardMaterial3D:
+static func paint() -> StandardMaterial3D:
 	if _paint == null:
 		_paint = StandardMaterial3D.new()
 		_paint.roughness = 1.0
