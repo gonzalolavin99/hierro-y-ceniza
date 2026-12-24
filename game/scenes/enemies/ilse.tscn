@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/training_soldier.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scenes/enemies/ilse.gd" id="2_ilse"]
+[ext_resource type="Script" path="res://scenes/enemies/states/hide.gd" id="3_hide"]
+
+[node name="Ilse" instance=ExtResource("1_base")]
+script = ExtResource("2_ilse")
+display_name = "Ilse, la Cazadora"
+boss = true
+deathblows = 2
+voice = &"ilse"
+xp_reward = 700
+walk_speed = 3.8
+turn_speed = 12.0
+aggro_range = 0.0
+attack_range = 17.0
+moveset = Array[StringName]([&"ilse_kick", &"ilse_hop_shot", &"ilse_knife", &"ilse_trap_hop"])
+danger_moveset = Array[StringName]([])
+danger_ratio = 0.2
+idle_wait = Vector2(0.4, 0.95)
+evade_chance = 0.4
+evade_counters = Array[StringName]([&"ilse_snap", &"ilse_trap_hop"])
+counter_pattern = &"ilse_snap"
+ranged_patterns = Array[StringName]([&"ilse_shot", &"ilse_double"])
+damage_scale = 1.2
+can_block = false
+keep_away_range = 6.0
+ranged = true
+knows_snares = true
+
+[node name="Mannequin" parent="Model"]
+outfit = &"archer"
+weapon = 2
+guard_anim = &"bow_aim"
+body_color = Color(0.3, 0.33, 0.36, 1)
+
+[node name="Health" parent="."]
+max_health = 260.0
+
+[node name="Posture" parent="."]
+max_posture = 130.0
+regen_rate = 18.0
+
+[node name="Hide" type="Node" parent="StateMachine"]
+script = ExtResource("3_hide")

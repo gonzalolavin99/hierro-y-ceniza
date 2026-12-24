@@ -3,10 +3,14 @@ extends EnemyState
 
 
 var _wait: float
+## Sin tiro limpio (Kael tras un peñasco): se mueve de lado este rato para encontrarlo (solo quien tiene varios tiros).
+var _sidestep: float = 0.0
+var _side: float = 1.0
 
 
 func enter(msg: Dictionary) -> void:
 	_wait = msg.get("wait", randf_range(enemy.idle_wait.x, enemy.idle_wait.y))
+	_sidestep = 0.0
 	enemy.body.set_blocking(true)
 	enemy.body.stop_action(0.2)
 
@@ -17,7 +21,10 @@ func physics_update(delta: float) -> void:
 	var retreating: bool = enemy.has_target() and enemy.ranged and enemy.too_close() \
 		and enemy.distance_to_target() > enemy.MELEE_RANGE
 	if retreating:
-		enemy.move_horizontal(-enemy.direction_to_target(), enemy.walk_speed * 0.8, delta)
+		enemy.move_horizontal(enemy.retreat_direction(), enemy.walk_speed * 0.8, delta)
+	elif _sidestep > 0.0 and enemy.has_target():
+		_sidestep -= delta
+		enemy.move_horizontal((enemy.direction_to_target() * 0.4 + enemy.direction_to_target().cross(Vector3.UP) * _side).normalized(), enemy.walk_speed, delta)
 	else:
 		enemy.move_horizontal(Vector3.ZERO, 0.0, delta)
 	if not enemy.alerted:
@@ -40,10 +47,17 @@ func physics_update(delta: float) -> void:
 		# A distancia y con tiro limpio, dispara cuando le toca el turno (en grupo, nunca a la vez que
 		# un tajo de otro: una amenaza cada vez).
 		if enemy.ranged and enemy.distance_to_target() > enemy.MELEE_RANGE:
-			if enemy.has_clear_shot() and Squad.request_turn(enemy):
-				machine.transition_to(&"Shoot")
+			var clear: bool = enemy.has_clear_shot()
+			if clear and Squad.request_turn(enemy):
+				if enemy.ranged_patterns.is_empty():
+					machine.transition_to(&"Shoot")
+				else:
+					machine.transition_to(&"Attack", {"pattern": enemy.ranged_patterns.pick_random()})
 			else:
 				_wait = 0.2
+				if not clear and not enemy.ranged_patterns.is_empty() and _sidestep <= 0.0:
+					_sidestep = 1.2
+					_side = 1.0 if randf() < 0.5 else -1.0
 			return
 		# En grupo, ataca solo quien tiene el turno; los demás esperan rodeando.
 		if not Squad.request_turn(enemy):

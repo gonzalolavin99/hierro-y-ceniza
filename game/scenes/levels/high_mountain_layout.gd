@@ -281,6 +281,10 @@ func _build_crag() -> void:
 	_rock_z(north - 0.5, -CRAG_HALF, CRAG_HALF, y, 9.0)
 	_rock_z(south + 0.5, -CRAG_HALF, -2.5, y, 9.0)
 	_rock_z(south + 0.5, 2.5, CRAG_HALF, y, 9.0)
+	var arena := IlseArena.new()
+	arena.name = "IlseArena"
+	arena.position = CRAG_AT
+	add_child(arena)
 
 
 # --- Aire ---------------------------------------------------------------------------------------

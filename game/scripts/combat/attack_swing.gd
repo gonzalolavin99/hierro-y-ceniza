@@ -43,6 +43,8 @@ extends Resource
 @export var stuck: float = 0.0
 ## Lanza N cuchillos en abanico en vez de tajar.
 @export var throw: int = 0
+## Dispara N flechas en abanico (arqueras). Con peligro "barrido" van rasantes: se saltan.
+@export var arrows: int = 0
 ## Deja un cepo donde está al empezar (tramperos; Enemy.max_snares).
 @export var snare: bool = false
 
@@ -62,4 +64,4 @@ func is_danger() -> bool:
 
 ## Los saltos, lanzamientos y ataques rojos nunca se retrasan: su aviso tiene que ser fiable.
 func can_be_delayed() -> bool:
-	return not is_danger() and not leap and not hop and throw == 0
+	return not is_danger() and not leap and not hop and throw == 0 and arrows == 0

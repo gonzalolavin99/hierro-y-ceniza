@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 1.05
+active = 0.05
+after = 0.7
+anim = &"bow_draw"
+from = 0.0
+impact = 1.0
+arrows = 3
+
+[resource]
+script = ExtResource("1")
+notes = "Fase 2: tres flechas en abanico. De cerca se bloquea; de lejos se pasa entre ellas."
+swings = Array[ExtResource("2")]([SubResource("swing_1")])
