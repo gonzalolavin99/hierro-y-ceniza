@@ -108,6 +108,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
 - 11.6 enemigos nuevos: el trampero (deja cepos al retirarse) y el guardia con escudo (se abre con patada, por la espalda o desviando el remate); los enemigos no saltan solos a los barrancos, pero empujados caen: hecho; falta que el jugador los pelee.
 - 11.7 Alto Refugio: la gente huye de Kael a sus casas y solo quedan las voces tras las puertas (cambian cuando Ilse ya no está): hecho; falta que el jugador lo vea.
 - 11.8 el muchacho del Colladito: con poca vida se rinde; si Kael lo deja ir, aparece en el pueblo; si lo mata, no vuelve; el juego no dice nada: hecho; falta que el jugador lo pruebe.
+- 11.9 Dov junto al fuego: la escena, su pregunta (se guarda la respuesta, sin avisar) y lo que dice después: hecho; falta que el jugador la vea y dé el OK a los textos.
 
 ### Hitos cerrados, en detalle
 
