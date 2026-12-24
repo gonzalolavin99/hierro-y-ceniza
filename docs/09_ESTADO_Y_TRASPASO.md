@@ -133,6 +133,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.12 capas con pliegues que caen por los hombros (Varga, Ilse, Dov), hombreras de placas y cascos que dejan ver la cara. Capturas: `docs/estilo/personajes_acto2.png` y `escena_dov.png` (con animaciones provisionales). Prueba nueva `body_test`; las 65 pruebas pasan.
 - A.13 (historia) cartas del Regente en las fogatas: una tras Varga y otra, más corta y más fría, tras Ilse. Frank le tiene miedo al sello. Prueba `act2_story_test`. Textos 🔶.
 - A.14 (historia) el anciano recuerda lo que Kael prometió en el prólogo, camino de Ilse; si estaba hablando, la frase espera su turno (antes se perdía: vale para todas las narraciones de zona). Dos escondites de la montaña guardan ahora un objeto que cuenta algo: la Tablilla del Mirador y la Cuenta de Alto Refugio. Textos 🔶.
+- A.15 (historia) lo que hace Kael tiene consecuencias en Alto Refugio: la madre del muchacho (cuarta puerta) dice una cosa u otra según su suerte, el muchacho perdonado habla de Ilse cuando ya no está, Dov recuerda lo que se le contestó, y al caer Ilse la calle se llena de carros del Regente (`RegentWagons`). Textos 🔶.
 
 ### Hitos cerrados, en detalle
 

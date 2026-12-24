@@ -97,11 +97,25 @@ func _process(_delta: float) -> void:
 	if scene != null or _player.is_dead() or _distance(_player) > TALK_RANGE:
 		return
 	if Story.heard(StoryMarks.BOSS_ILSE):
-		if not Story.heard(StoryMarks.villager(AFTER)) and Voice.say(&"dov", &"after", global_position + Vector3.UP * 1.1):
-			Story.mark_heard(StoryMarks.villager(AFTER))
-			SaveGame.save(_player)
+		_say_after()
 	elif not _said_wait and Story.heard(StoryMarks.SCENE_DOV):
 		_said_wait = Voice.say(&"dov", &"wait", global_position + Vector3.UP * 1.1)
+
+
+## Ya sin Ilse: primero los carros; después, algo según lo que Kael le contestó.
+func _say_after() -> void:
+	var event: StringName = &"after"
+	if Story.heard(StoryMarks.villager(AFTER)):
+		if Voice.is_speaking(&"dov"):
+			return
+		if Story.heard(StoryMarks.DOV_TRUTH):
+			event = &"after_truth"
+		elif Story.heard(StoryMarks.DOV_ORDERS):
+			event = &"after_orders"
+	var mark: StringName = StoryMarks.villager(StringName("dov_%s" % event))
+	if not Story.heard(mark) and Voice.say(&"dov", event, global_position + Vector3.UP * 1.1):
+		Story.mark_heard(mark)
+		SaveGame.save(_player)
 
 
 func talk() -> void:

@@ -498,6 +498,13 @@ const LINES: Dictionary = {
 		&"after": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "dov_after_1", "en": "People are coming up, Kael. People with carts. Is that an order too?", "es": "Está subiendo gente, Kael. Gente con carros. ¿Eso también es una orden?"},
 		]},
+		# Y, según lo que Kael le contestó, algo más.
+		&"after_truth": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "dov_after_truth_1", "en": "You sat right there and told me the truth. So I am going down to see what is in those wagons.", "es": "Tú te sentaste ahí y me dijiste la verdad. Así que yo voy a bajar a ver qué llevan esos carros."},
+		]},
+		&"after_orders": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "dov_after_orders_1", "en": "We follow orders, you said. Well. There they come, up the road.", "es": "Cumplimos órdenes, dijiste. Pues mira. Ahí suben."},
+		]},
 	},
 	# El muchacho: un trampero de quince o dieciséis años que se rinde en mitad de la pelea.
 	&"boy": {
@@ -518,6 +525,9 @@ const LINES: Dictionary = {
 		]},
 		&"home": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "boy_home_1", "en": "I have not told anyone it was you.", "es": "No le he dicho a nadie que eras tú."},
+		]},
+		&"home_after": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "boy_home_after_1", "en": "She taught me to look where I step. Only that. She never let me set one.", "es": "Ella me enseñó a mirar dónde piso. Solo eso. Nunca me dejó armar un cepo."},
 		]},
 	},
 	# Frank, el tití: chilla; el subtítulo es lo que Kael entiende (D22). Suena desde su hombro.
@@ -788,6 +798,16 @@ const LINES: Dictionary = {
 		]},
 		&"mountain_door_3_after": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_mountain_door_3_after", "name": "Niño", "en": "Mama, when is the lady with the bow coming?", "es": "Mamá, ¿cuándo viene la señora del arco?"},
+		]},
+		# La cuarta puerta: la madre del muchacho (RefugeFolk.mother_event()).
+		&"mountain_mother": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_mountain_mother_1", "name": "Una madre", "en": "My son is up there, minding the bridge. He is only a boy. Please.", "es": "Mi hijo está arriba, cuidando el puente. Es un crío. Por favor."},
+		]},
+		&"mountain_mother_spared": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_mountain_mother_spared_1", "name": "Una madre", "en": "He came back. He will not tell me what happened. ...Thank you, whoever you are.", "es": "Ha vuelto. No me quiere contar qué pasó. …Gracias, sea quien sea."},
+		]},
+		&"mountain_mother_killed": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_mountain_mother_killed_1", "name": "Una madre", "en": "He is late. He is never late for supper.", "es": "Tarda. Él nunca tarda a la hora de cenar."},
 		]},
 		&"child_vow_stop": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_child_vow_stop_1", "name": "Niño", "en": "Are you here to stop them? The bad ones, I mean?", "es": "¿Usted viene a detenerlos? ¿A los malos, digo?"},

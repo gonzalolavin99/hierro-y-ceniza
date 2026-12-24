@@ -27,6 +27,9 @@ const SCARVES: Array[Color] = [StylePalette.MOSS, StylePalette.WOOD, StylePalett
 const BOY_AT: Vector3 = Vector3(1.8, 5.0, -18.6)
 const TALK_RANGE: float = 4.0
 const BOY_HOME: StringName = &"mountain_boy_home"
+const BOY_HOME_AFTER: StringName = &"mountain_boy_home_after"
+## La casa de su madre: la cuarta.
+const MOTHER_HOUSE: int = 3
 
 var boy: Villager
 var people: Array[Villager] = []
@@ -98,6 +101,13 @@ static func door_event(i: int) -> StringName:
 	return StringName(event + "_after") if Story.heard(StoryMarks.BOSS_ILSE) else StringName(event)
 
 
+## Lo que dice ahora la madre del muchacho, según lo que haya sido de él.
+static func mother_event() -> StringName:
+	if Story.heard(StoryMarks.BOY_KILLED):
+		return &"mountain_mother_killed"
+	return &"mountain_mother_spared" if MountainBoy.is_spared() else &"mountain_mother"
+
+
 func is_anyone_outside() -> bool:
 	return people.any(func(v: Villager) -> bool: return v.visible)
 
@@ -148,16 +158,18 @@ func _show(i: int, on: bool) -> void:
 
 
 func _talk_boy() -> void:
-	if not boy.visible or Story.heard(StoryMarks.villager(BOY_HOME)):
+	var mark: StringName = BOY_HOME_AFTER if Story.heard(StoryMarks.BOSS_ILSE) else BOY_HOME
+	if not boy.visible or Story.heard(StoryMarks.villager(mark)):
 		return
-	if boy.global_position.distance_to(_player.global_position) < TALK_RANGE and Voice.say(&"boy", &"home", boy.global_position + Vector3.UP * 1.4):
-		Story.mark_heard(StoryMarks.villager(BOY_HOME))
+	var event: StringName = &"home_after" if mark == BOY_HOME_AFTER else &"home"
+	if boy.global_position.distance_to(_player.global_position) < TALK_RANGE and Voice.say(&"boy", event, boy.global_position + Vector3.UP * 1.4):
+		Story.mark_heard(StoryMarks.villager(mark))
 		SaveGame.save(_player)
 
 
 func _talk_through_doors() -> void:
-	for i in DOORS:
-		var event: StringName = door_event(i)
+	for i in DOORS + 1:
+		var event: StringName = mother_event() if i == MOTHER_HOUSE else door_event(i)
 		if Story.heard(StoryMarks.villager(event)):
 			continue
 		var house: Array = HighMountainLayout.HOUSES[i]

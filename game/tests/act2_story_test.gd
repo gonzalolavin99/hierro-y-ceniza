@@ -1,6 +1,6 @@
 extends Node
 ## Prueba automática de la historia del Acto II que se cuenta alrededor de la pelea (guion §5 y §6), en el nivel real:
-## las cartas del Regente, la promesa del prólogo y lo que hay en los escondites.
+## las cartas del Regente, la promesa del prólogo, lo que hay en los escondites y lo que cambia según lo que hizo Kael.
 ## Ejecutar: Godot --headless --path game res://tests/act2_story_test.tscn
 
 const TEST_PATH: String = "user://save_act2_story_test.json"
@@ -22,6 +22,9 @@ func _ready() -> void:
 	await _letters()
 	await _vow()
 	await _finds()
+	await _mother()
+	await _dov()
+	await _wagons()
 	Engine.time_scale = 1.0
 	SaveGame.erase()
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
@@ -82,6 +85,54 @@ func _finds() -> void:
 				_check("El escondite %s se alcanza" % find[0], cache.can_pick(_player))
 				cache.pick(_player)
 		_check("…y da «%s»" % ItemLore.ITEMS[find[1]]["name"], find[1] in _player.key_items)
+
+
+func _fresh(marks: Array) -> void:
+	SaveGame.erase()
+	await _load_level()
+	Story.mark_heard(StoryMarks.villager(&"mountain_flee"))
+	for mark: StringName in marks:
+		Story.mark_heard(mark)
+	Story.changed.emit()
+	Camps.reset_world()
+	Voice.reset()
+	_spoken.clear()
+	await _wait(0.2)
+
+
+func _mother() -> void:
+	var house: Array = HighMountainLayout.HOUSES[RefugeFolk.MOTHER_HOUSE]
+	var door: Vector3 = HighMountainLayout.door_of(house[0], house[1], 1.5) + Vector3.UP * 0.1
+	for fate: Array in [[[], "villager/mountain_mother"], [[StoryMarks.BOY_SURRENDERED, StoryMarks.BOY_SPARED], "villager/mountain_mother_spared"],
+			[[StoryMarks.BOY_SURRENDERED, StoryMarks.BOY_KILLED], "villager/mountain_mother_killed"]]:
+		await _fresh(fate[0])
+		await _put(door)
+		await _until(func() -> bool: return _spoken.has(fate[1]), 12.0)
+		_check("La madre del muchacho: «%s»" % fate[1], _spoken.count(fate[1]) == 1
+			and _spoken.filter(func(s: String) -> bool: return s.begins_with("villager/mountain_mother")).size() == 1)
+	await _fresh([StoryMarks.BOY_SPARED, StoryMarks.BOSS_ILSE])
+	await _put(RefugeFolk.BOY_AT + Vector3(0.0, 0.1, 2.0))
+	await _until(func() -> bool: return _spoken.has("boy/home_after"), 12.0)
+	_check("El muchacho perdonado habla de Ilse cuando ya no está", _spoken.count("boy/home_after") == 1)
+
+
+func _dov() -> void:
+	for answer: Array in [[StoryMarks.DOV_TRUTH, "dov/after_truth"], [StoryMarks.DOV_ORDERS, "dov/after_orders"]]:
+		await _fresh([StoryMarks.SCENE_DOV, answer[0], StoryMarks.BOSS_ILSE])
+		var dov := get_tree().get_first_node_in_group("dov") as Dov
+		await _put(dov.global_position + Vector3(2.6, 0.1, 0.0))
+		await _until(func() -> bool: return _spoken.has(answer[1]), 20.0)
+		_check("Dov habla de los carros y luego recuerda la respuesta (%s)" % str(_spoken), _spoken.find("dov/after") >= 0
+			and _spoken.find("dov/after") < _spoken.find(answer[1]) and _spoken.count(answer[1]) == 1)
+
+
+func _wagons() -> void:
+	await _fresh([])
+	var wagons := _level.find_child("RegentWagons", true, false) as RegentWagons
+	_check("Con Ilse no hay carros en el pueblo, ni se tropieza con ellos", not wagons.visible and wagons.world.collision_layer == 0)
+	Story.mark_heard(StoryMarks.BOSS_ILSE)
+	await _wait(0.2)
+	_check("Sin ella, sí", wagons.visible and wagons.world.collision_layer == 1)
 
 
 func _text(id: StringName) -> String:
