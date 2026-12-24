@@ -237,6 +237,16 @@ func _physics_process(delta: float) -> void:
 	global_position = _home + _dodge
 
 
+## Lo mueve quien lo hace caminar (LazaretPeople): su sitio pasa a ser `at` (mundo).
+func walk_to(at: Vector3, facing: float) -> void:
+	_home = at
+	rotation.y = facing
+
+
+func set_solid(solid: bool) -> void:
+	_wall.collision_layer = 1 if solid else 0
+
+
 ## Hacia dónde apartarse ahora. Entre DODGE_RANGE y RETURN_RANGE se queda donde iba (sin temblar en el borde).
 func _dodge_target() -> Vector3:
 	if not wants_dodge() or _player == null or not is_instance_valid(_player) or _player.is_dead():
