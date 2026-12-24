@@ -156,6 +156,11 @@ static func fortress(l: IronPassLayout) -> void:
 				var tone: Color = IronPassLayout.FORT.darkened(rng.randf_range(0.12, 0.3))
 				l._box(Vector3(x + wide * 0.5, y + 0.008, -71.5 - row * 2.9), Vector3(wide - 0.12, 0.03, 2.75), tone, false)
 			x += wide
+	# Braseros: a los lados del portón, junto al muro oeste, ante el lazareto y camino del patio de Varga.
+	for at: Vector3 in [Vector3(-4.2, y, -78.5), Vector3(4.2, y, -78.5), Vector3(-28.3, y, -101.5), Vector3(-9.6, y, -124.6), Vector3(28.6, y, -119.4), Vector3(28.6, y, -130.6)]:
+		var brazier := Brazier.new()
+		brazier.position = at
+		l.add_child(brazier)
 	# Almenas y un zócalo más oscuro en los muros.
 	_battlements(l, Vector3(-29.5, y, -69.0), Vector3(-5.5, y, -69.0))
 	_battlements(l, Vector3(5.5, y, -69.0), Vector3(29.5, y, -69.0))
