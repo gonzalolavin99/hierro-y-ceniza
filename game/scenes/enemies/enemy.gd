@@ -283,14 +283,14 @@ func _physics_process(delta: float) -> void:
 	body.update_locomotion(velocity, get_facing())
 
 
-## Donde hay barrancos nadie da un paso al vacío por su cuenta; si lo empujan, sí cae.
+## Donde hay barrancos (o canales llenos) nadie da un paso al vacío por su cuenta; si lo empujan, sí cae.
 func _mind_the_ledge(delta: float) -> void:
 	var flat := Vector3(velocity.x, 0.0, velocity.z)
 	if flat.length() < 0.3 or not is_on_floor():
 		return
 	var ahead: Vector3 = global_position + flat.normalized() * (0.5 + flat.length() * delta * 2.0)
 	var query := PhysicsRayQueryParameters3D.create(ahead + Vector3.UP * 0.6, ahead + Vector3.DOWN * 2.0, WORLD_LAYER)
-	if get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+	if get_world_3d().direct_space_state.intersect_ray(query).is_empty() or Canal.covers(ahead + Vector3.DOWN * 0.15):
 		velocity.x = 0.0
 		velocity.z = 0.0
 

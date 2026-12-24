@@ -3,7 +3,7 @@ extends LevelLayout
 ## La Ciudad del Río (Acto III) "en bloques", sin arte (docs/19_PLAN_CIUDAD_DEL_RIO.md). Baja con el río, de norte a sur
 ## (sur = +Z): A. el Acueducto (fogata 1) → B. los Molinos → C. la Plaza de los Pozos (fogata 2) → D. los Talleres, con la
 ## oficina de Orme apartada → E. la Coronación de la presa, con el atajo que baja a la plaza → F. el Patio de la Máquina.
-## Los canales son zanjas con una rampa a cada lado: vacíos se cruzan por el fondo. El río de fuera mata (FallZone).
+## Los canales (Canal) tienen una rampa a cada lado: vacíos se cruzan por el fondo; los mueven sus ruedas. El río de fuera mata (FallZone).
 
 const START: Vector3 = Vector3(0.0, 6.0, 4.0)
 const START_FACING: float = 180.0
@@ -31,6 +31,10 @@ const WALL: float = 5.0
 
 const PAVING := Color("5c5b56")
 const CANAL_BED := StylePalette.SLATE
+## El color de cada canal: el mismo en sus postes y en sus ruedas.
+const MARK_1 := Color("c29a4e")
+const MARK_2 := Color("7d9160")
+const MARK_3 := StylePalette.BONE
 const LANTERNS: PackedVector3Array = [
 	Vector3(-3.0, AQUEDUCT_Y, 18.5), Vector3(3.0, AQUEDUCT_Y, 18.5), Vector3(-3.4, AQUEDUCT_Y, 32.6), Vector3(3.4, AQUEDUCT_Y, 32.6),
 	Vector3(-3.0, MILLS_Y, 58.5), Vector3(3.0, MILLS_Y, 58.5), Vector3(-3.4, MILLS_Y, 86.0), Vector3(3.4, MILLS_Y, 86.0),
@@ -88,12 +92,34 @@ func _canal(z: float, x0: float, x1: float, y: float) -> void:
 	_ramp(Vector3(0.0, bed, z + CANAL_WIDE - CANAL_SLOPE), Vector3(0.0, y, z + CANAL_WIDE), 3.4, PATH)
 
 
+## El agua de un canal y sus dos ruedas, una en cada orilla. `at`: el centro del cruce, a la altura de la orilla.
+func _water(id: StringName, at: Vector3, yaw: float, ends: Vector2, full: bool, mark: Color) -> void:
+	var canal := Canal.new()
+	canal.name = "Canal_%s" % id
+	canal.canal_id = id
+	canal.starts_full = full
+	canal.wide = CANAL_WIDE
+	canal.deep = CANAL_DEEP
+	canal.ends = ends
+	canal.mark = mark
+	canal.position = at
+	canal.rotation.y = yaw
+	add_child(canal)
+	for side: float in [-1.0, 1.0]:
+		var wheel := SluiceWheel.new()
+		wheel.setup(canal)
+		wheel.position = Vector3(5.2, 0.0, side * (CANAL_WIDE * 0.5 + 1.7))
+		wheel.rotation.y = 0.0 if side < 0.0 else PI  # Se gira desde fuera, mirando al agua.
+		canal.add_child(wheel)
+
+
 # --- A. El Acueducto ---------------------------------------------------------------
 
 func _build_aqueduct() -> void:
 	var y: float = AQUEDUCT_Y
 	_land(-12.0, 12.0, 0.0, CANAL_1_Z, y)
 	_canal(CANAL_1_Z, -12.0, 12.0, y)
+	_water(&"aqueduct", Vector3(0.0, y, CANAL_1_Z + CANAL_WIDE * 0.5), 0.0, Vector2(-12.0, 12.0), true, MARK_1)
 	_land(-12.0, 12.0, CANAL_1_Z + CANAL_WIDE, 36.0, y)
 	_wall_x(-12.5, -1.0, 36.0, y - CANAL_DEEP, WALL + CANAL_DEEP)
 	_wall_x(12.5, -1.0, 36.0, y - CANAL_DEEP, WALL + CANAL_DEEP)
@@ -122,6 +148,8 @@ func _build_mills() -> void:
 	var y: float = MILLS_Y
 	_land(-22.0, 22.0, 46.0, CANAL_2_Z, y)
 	_canal(CANAL_2_Z, -22.0, 22.0, y)
+	# Empieza vacío, con un lancero en el fondo: llenarlo se lo lleva; vaciarlo otra vez abre el camino.
+	_water(&"mills", Vector3(0.0, y, CANAL_2_Z + CANAL_WIDE * 0.5), 0.0, Vector2(-22.0, 22.0), false, MARK_2)
 	_land(-22.0, 22.0, CANAL_2_Z + CANAL_WIDE, 90.0, y)
 	_wall_x(-22.5, 46.0, 91.0, y - CANAL_DEEP, WALL + CANAL_DEEP)
 	_wall_x(22.5, 46.0, 91.0, y - CANAL_DEEP, WALL + CANAL_DEEP)
@@ -130,7 +158,7 @@ func _build_mills() -> void:
 	for at: Vector3 in [Vector3(-15.0, y, 53.0), Vector3(15.0, y, 53.0), Vector3(-15.0, y, 79.0), Vector3(15.0, y, 80.0)]:
 		_mill(at)
 	_zone(&"story_river_work", Vector3(0.0, y, 50.0), Vector3(10.0, 4.0, 3.0))
-	_enemy(SPEARMAN, Vector3(2.0, y, 55.0), 0.0)
+	_enemy(SPEARMAN, Vector3(0.0, y - CANAL_DEEP, 66.4), 0.0)
 	# Provisionales, hasta el paso 5 (el ballestero).
 	_enemy(ARCHER, Vector3(-6.0, y, 74.0), 0.0)
 	_enemy(ARCHER, Vector3(7.0, y, 84.0), 0.0)
@@ -229,6 +257,7 @@ func _build_office() -> void:
 	_land(x, x + CANAL_WIDE, 160.0, 176.0, bed, CANAL_BED)
 	_ramp(Vector3(x + CANAL_SLOPE, bed, 168.0), Vector3(x, y, 168.0), 3.4, PATH)
 	_ramp(Vector3(x + CANAL_WIDE - CANAL_SLOPE, bed, 168.0), Vector3(x + CANAL_WIDE, y, 168.0), 3.4, PATH)
+	_water(&"office", Vector3(x + CANAL_WIDE * 0.5, y, 168.0), PI * 0.5, Vector2(-8.0, 8.0), true, MARK_3)
 	_land(-46.0, x, 160.0, 176.0, y)
 	_wall_z(159.5, -47.0, -22.0, bed, WALL + CANAL_DEEP)
 	_wall_z(176.5, -47.0, -22.0, bed, WALL + CANAL_DEEP)

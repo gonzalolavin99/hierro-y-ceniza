@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scenes/enemies/states/rally.gd" id="20_rally"]
 [ext_resource type="Script" path="res://scenes/enemies/states/scripted.gd" id="21_scripted"]
 [ext_resource type="Script" path="res://scenes/enemies/states/warn.gd" id="22_warn"]
+[ext_resource type="Script" path="res://scenes/enemies/states/swept.gd" id="97_swept"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.4
@@ -136,6 +137,9 @@ script = ExtResource("12_broken")
 
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("13_dead")
+
+[node name="Swept" type="Node" parent="StateMachine"]
+script = ExtResource("97_swept")
 
 [node name="Dazed" type="Node" parent="StateMachine"]
 script = ExtResource("14_dazed")

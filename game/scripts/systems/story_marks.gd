@@ -60,7 +60,7 @@ const PREFIX_HINT: String = "hint_"  # Carteles de ayuda aprendidos (tutorial_hi
 const PREFIX_VILLAGER: String = "villager_"  # Frase de un aldeano ya dicha (villager).
 const PREFIX_GATE: String = "gate_"  # Puertas con pestillo abiertas (latched_gate).
 const PREFIX_CACHE: String = "cache_"  # Escondites ya saqueados (hidden_cache).
-const PREFIX_SLUICE: String = "sluice_"  # Compuertas del Acto III que están abiertas (sluice_wheel).
+const PREFIX_SLUICE: String = "sluice_"  # Canales del Acto III que no están como al empezar (canal).
 const PREFIXES: Array[String] = [PREFIX_NARRATION, PREFIX_HINT, PREFIX_VILLAGER, PREFIX_GATE, PREFIX_CACHE, PREFIX_SLUICE]
 
 
