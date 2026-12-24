@@ -25,6 +25,17 @@ const PHASE_2: Dictionary = {
 	"evade_chance": 0.5,
 }
 
+## Escucharla (docs/18 §5): en la última postura rota, si Kael espera cerca estos segundos sin rematarla, habla.
+const LISTEN_AFTER: float = 3.0
+const LISTEN_RANGE: float = 8.0
+const LISTEN_PAUSE: float = 0.9
+
+## La escena de antes del duelo, mientras dura.
+var intro: IlseIntro
+var _waited: float = 0.0
+var _listening: bool = false
+var _broken_duration: float
+
 var ilse: Ilse:
 	get:
 		return boss as Ilse if is_instance_valid(boss) else null
@@ -51,6 +62,7 @@ func _spawn_ilse() -> void:
 	boss.died.connect(_on_died)
 	boss.phase_changed.connect(_on_phase_changed)
 	_remember_phase_1(PHASE_2)
+	_broken_duration = boss.broken_duration
 
 
 ## Partida nueva o cargada: Ilse está solo si no se la venció.
@@ -72,10 +84,22 @@ func start_fight() -> void:
 	if _active or ilse == null or ilse.is_dead():
 		return
 	_active = true
-	_begin_duel()
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if not Story.heard(StoryMarks.SCENE_ILSE) and player:
+		Story.mark_heard(&"story_ilse_before")  # La dice el anciano dentro de la escena.
+		intro = IlseIntro.new()
+		intro.setup(player, ilse)
+		intro.finished.connect(_begin_duel)
+		add_child(intro)
+	else:
+		_begin_duel()
 
 
 func _begin_duel() -> void:
+	if intro:
+		ilse.has_spoken_to_target = true  # Ya habló en la escena.
+	Story.mark_heard(StoryMarks.SCENE_ILSE)
+	intro = null
 	ilse.aggro_range = 60.0
 	ilse.alert()
 	_bar.show_boss(ilse)
@@ -87,6 +111,7 @@ func _begin_duel() -> void:
 ## Kael murió, descansó o se fue: Ilse vuelve a su sitio, entera y en la fase 1.
 func reset_arena() -> void:
 	super.reset_arena()
+	_stop_listening()
 	if ilse == null or ilse.is_dead():
 		return
 	ilse.aggro_range = 0.0
@@ -97,10 +122,50 @@ func reset_arena() -> void:
 func _physics_process(_delta: float) -> void:
 	if not _active or ilse == null or ilse.target == null or ilse.is_dead():
 		return
+	_wait_for_her(_delta)
 	var at: Vector3 = to_local(ilse.target.global_position)
 	if maxf(absf(at.x), absf(at.z)) > HALF + LEAVE:
 		reset_arena()
 		get_tree().call_group("snares", "on_world_reset")
+
+
+## Última postura rota: no se levanta mientras Kael esté ahí sin rematarla. A los LISTEN_AFTER segundos, habla.
+func _wait_for_her(delta: float) -> void:
+	if _listening or ilse.deathblows_left > 1:
+		return
+	var near: bool = ilse.state_name() == &"Broken" and ilse.distance_to_target() <= LISTEN_RANGE
+	_waited = _waited + delta if near else 0.0
+	ilse.broken_duration = _broken_duration + (1.0 if near else 0.0)
+	if _waited >= LISTEN_AFTER:
+		_listen()
+
+
+func is_listening() -> bool:
+	return _listening
+
+
+## Habla de rodillas y ya no se levanta: muere igual cuando Kael la remate. Cuenta como escuchada si la deja llegar a
+## su última frase. No hay aviso.
+func _listen() -> void:
+	_listening = true
+	ilse.broken_duration = INF
+	_stop_music(3.0)
+	for line: StringName in [&"listen_1", &"listen_2", &"listen_3"]:
+		Voice.say(ilse.voice, line, ilse.lock_point())
+		if line == &"listen_3":
+			Story.mark_heard(StoryMarks.ILSE_LISTENED)
+			ilse.death_line = &"death_heard"
+		await get_tree().create_timer(Voice.last_seconds + LISTEN_PAUSE, false).timeout
+		if not _listening or ilse == null or ilse.is_dead():
+			return
+
+
+func _stop_listening() -> void:
+	_listening = false
+	_waited = 0.0
+	if ilse and not ilse.is_dead():
+		ilse.broken_duration = _broken_duration
+		ilse.death_line = &"death"
 
 
 func _on_trigger(body: Node3D) -> void:

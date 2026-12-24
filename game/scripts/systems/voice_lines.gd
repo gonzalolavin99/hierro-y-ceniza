@@ -29,7 +29,7 @@ const EVENT_PRIORITY: Dictionary = {
 	&"hint_soldier": 3, &"hint_spear": 3, &"hint_archer": 3, &"hint_bandit": 3, &"hint_varga": 3, &"hint_danger": 3,
 	&"death_first": 3, &"death_again": 3, &"heal_danger": 2, &"bandages_out": 2,
 	&"warn_archer": 3, &"warn_behind": 3, &"warn_suspicious": 3, &"find_item": 2, &"gate_go": 3, &"gate_locked": 3, &"gate_done": 3,
-	&"surrender": 3, &"hide": 3, &"phase": 3, &"listen_1": 3, &"listen_2": 3, &"listen_3": 3, &"death_heard": 3,
+	&"surrender": 3, &"hide": 3, &"phase": 3, &"listen_1": 2, &"listen_2": 2, &"listen_3": 2, &"death_heard": 3,
 	&"hint_trapper": 3, &"hint_shield": 3, &"hint_ilse": 3, &"warn_trap": 3, &"find_ilse": 3,
 	&"poacher_note": 3, &"throw_go": 2, &"throw_hit": 3, &"throw_distract": 3, &"throw_boss": 3,
 }
