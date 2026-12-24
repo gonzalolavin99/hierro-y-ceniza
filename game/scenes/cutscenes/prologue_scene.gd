@@ -12,7 +12,7 @@ extends CanvasLayer
 signal finished
 
 const HOLD_TO_SKIP: float = 1.0
-const KAEL_COLOR: Color = Color(0.55, 0.15, 0.12)
+const KAEL_COLOR: Color = Color(0.37, 0.3, 0.24)  # El de player.tscn.
 const MANNEQUIN: PackedScene = preload("res://scenes/characters/mannequin.tscn")
 ## Dónde está cada decorado dentro del mundo de la escena.
 const FIRE_AT: Vector3 = Vector3.ZERO
@@ -626,10 +626,12 @@ func _build_fire_set() -> void:
 	_fire_light.position = FIRE_AT + Vector3(0.0, 0.7, 0.0)
 	_world.add_child(_fire_light)
 	# El anciano, sentado junto al fuego, mirándolo.
-	var elder := _person(FIRE_AT + Vector3(1.1, 0.0, 0.5), FIRE_AT, Color(0.36, 0.33, 0.3), 1.0)
+	var elder := _person(FIRE_AT + Vector3(1.1, 0.0, 0.5), FIRE_AT, Color(0.36, 0.33, 0.3), 1.0, true,
+		Mannequin.Weapon.NONE, false, &"by_the_fire")
 	elder.name = "Elder"
 	# El niño, al otro lado, de espaldas a la cámara.
-	var child := _person(FIRE_AT + Vector3(-1.0, 0.0, -0.7), FIRE_AT, Color(0.25, 0.3, 0.26), 0.62)
+	var child := _person(FIRE_AT + Vector3(-1.0, 0.0, -0.7), FIRE_AT, Color(0.25, 0.3, 0.26), 0.62, true,
+		Mannequin.Weapon.NONE, false, &"by_the_fire")
 	child.name = "Child"
 
 
@@ -670,12 +672,13 @@ func _build_hall_set() -> void:
 	torch.position = HALL_AT + Vector3(0.0, 3.0, -7.5)
 	_world.add_child(torch)
 	# El Regente en el estrado, dos guardias con lanza y Kael arrodillado ante él.
-	_regent = _person(HALL_AT + Vector3(0.0, 0.5, -6.0), HALL_AT + Vector3(0.0, 0.5, 2.0), Color(0.16, 0.12, 0.2), 1.0, false)
+	_regent = _person(HALL_AT + Vector3(0.0, 0.5, -6.0), HALL_AT + Vector3(0.0, 0.5, 2.0), Color(0.16, 0.12, 0.2), 1.0, false,
+		Mannequin.Weapon.NONE, false, &"regent")
 	_regent.name = "Regent"
 	for x in [-2.0, 2.0]:
-		var guard := _person(HALL_AT + Vector3(x, 0.5, -6.6), HALL_AT + Vector3(x, 0.5, 2.0), Color(0.3, 0.1, 0.1), 1.0, false, Mannequin.Weapon.SPEAR)
+		var guard := _person(HALL_AT + Vector3(x, 0.5, -6.6), HALL_AT + Vector3(x, 0.5, 2.0), Color(0.3, 0.1, 0.1), 1.0, false, Mannequin.Weapon.SPEAR, false, &"spearman")
 		guard.name = "Guard"
-	_kael = _person(HALL_AT + Vector3(0.0, 0.0, 7.0), HALL_AT + Vector3(0.0, 0.0, -6.0), KAEL_COLOR, 1.0, false, Mannequin.Weapon.SWORD, true)
+	_kael = _person(HALL_AT + Vector3(0.0, 0.0, 7.0), HALL_AT + Vector3(0.0, 0.0, -6.0), KAEL_COLOR, 1.0, false, Mannequin.Weapon.SWORD, true, Outfit.KAEL)
 	_kael.name = "Kael"
 	_build_map_table()
 
@@ -738,10 +741,10 @@ func _build_memory_sets() -> void:
 		for x in [-1.0, 1.0]:
 			_box(stall + Vector3(x, 1.05, 0.9), Vector3(0.07, 2.1, 0.07), Color(0.4, 0.28, 0.17))
 	_young_kael = _person(MEMORY_AT + Vector3(-0.4, 0.0, 0.0), MEMORY_AT + Vector3(0.4, 0.0, 0.0),
-		Color(0.62, 0.3, 0.25), 0.8, false, Mannequin.Weapon.NONE, true)
+		Color(0.45, 0.4, 0.34), 0.8, false, Mannequin.Weapon.NONE, true, &"young_kael")
 	_young_kael.name = "YoungKael"
 	_lira = _person(MEMORY_AT + Vector3(0.35, 0.0, 0.0), MEMORY_AT + Vector3(-0.4, 0.0, 0.0),
-		Color(0.22, 0.36, 0.66), 0.6, false)
+		StylePalette.STEEL, 0.6, false, Mannequin.Weapon.NONE, false, &"lira")
 	_lira.name = "Lira"
 	_memory_sun = DirectionalLight3D.new()
 	_memory_sun.light_color = Color(1.0, 0.86, 0.62)
@@ -766,7 +769,7 @@ func _build_memory_sets() -> void:
 	window_light.position = BED_AT + Vector3(-1.0, 2.2, -1.2)
 	_world.add_child(window_light)
 	_kael_grief = _person(BED_AT + Vector3(-0.8, 0.0, -0.5), BED_AT + Vector3(0.0, 0.3, -0.9), KAEL_COLOR, 1.0, true,
-		Mannequin.Weapon.NONE, true)
+		Mannequin.Weapon.NONE, true, Outfit.KAEL)
 	_kael_grief.name = "KaelGrief"
 
 
@@ -791,11 +794,12 @@ func _build_music() -> void:
 
 ## Un maniquí quieto: arrodillado/sentado (`kneel`) o de pie, mirando hacia `look`.
 func _person(at: Vector3, look: Vector3, color: Color, size: float, kneel: bool = true,
-		weapon: Mannequin.Weapon = Mannequin.Weapon.NONE, ribbon: bool = false) -> Mannequin:
+		weapon: Mannequin.Weapon = Mannequin.Weapon.NONE, ribbon: bool = false, outfit: StringName = &"") -> Mannequin:
 	var body := MANNEQUIN.instantiate() as Mannequin
 	body.body_color = color
 	body.weapon = weapon
 	body.ribbon = ribbon
+	body.outfit = outfit
 	_world.add_child(body)
 	body.position = at
 	body.scale = Vector3.ONE * size

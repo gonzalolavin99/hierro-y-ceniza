@@ -104,7 +104,6 @@ func _build_set() -> void:
 func _person(at: Vector3, yaw: float, body: Color, joints: Color, ribbon: bool, helmet: bool) -> void:
 	var m := MANNEQUIN.instantiate() as Mannequin
 	m.body_color = body
-	m.joints_color = joints
 	m.ribbon = ribbon
 	m.position = at
 	m.rotation_degrees.y = yaw

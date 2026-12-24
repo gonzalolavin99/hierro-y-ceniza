@@ -25,6 +25,7 @@ dureza de los souls-like; el color sobrio de Kingdom Come; la claridad de formas
 | Madera `#6b4e34` | Casas, cajas, postes |
 | Musgo `#4f5a40` | El bosque (verde apagado) |
 | Cuero `#3f3328` | Correas, botas, la ropa de Kael |
+| Piel `#a67f63` | Caras y manos |
 | **Óxido** `#8e3b2a` | **Acento: peligro** (ataques rojos), la gente de Varga |
 | **Brasa** `#d9822b` | **Acento: fuego**, fogatas, farolillos ("por aquí se sigue") |
 | **Acero** `#6f8fa6` | **Acento: el metal**, el destello del desvío |
@@ -66,9 +67,10 @@ encima de cualquier color de la paleta.
 
 ## 6. Cómo se hacen las cosas (cuando llegue el paso 7)
 
-1. **Cuerpo base CC0** (Quaternius Universal/Modular Characters) para sustituir al Y Bot. El esqueleto común
-   (`game/scripts/components/bones.gd`) hace que el cambio sea solo la tabla de huesos. **Antes de descargar
-   nada se pide permiso al jugador.**
+1. **El cuerpo de la gente es propio** (`game/scenes/characters/body_mesh.gd`): cara, manos, camisa, faldón, pantalón y
+   botas en una sola malla de unos 2.500 triángulos, calculada sobre el esqueleto común (`bones.gd`). Sustituye al maniquí
+   de Mixamo; cada personaje es una línea de la tabla `LOOKS` (anchos, pelo, barba, capucha, colores). Un cuerpo CC0 de
+   Quaternius sigue siendo una opción (el jugador ya dio permiso), si algún día se quiere más detalle.
 2. **Escenarios con kits CC0** (Quaternius, Kenney) **recoloreados a la paleta**. Cada asset se apunta en
    `CREDITOS.md` y se revisa con la guía de contenido.
 3. **Prueba de belleza**: primero se viste una sola esquina (la arena de Varga o un rincón de la aldea), y

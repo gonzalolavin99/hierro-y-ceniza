@@ -192,7 +192,7 @@ func _sew(sleeves: Array) -> void:
 		parts.append([_tube(0.06, 0.08, shoulder.distance_to(hand)), Transform3D(turn, (shoulder + hand) * 0.5), shade])
 		var fist := BoxMesh.new()
 		fist.size = Vector3(0.07, 0.07, 0.08)
-		parts.append([fist, Transform3D(turn, hand - down * 0.02), StylePalette.ASH])
+		parts.append([fist, Transform3D(turn, hand - down * 0.02), StylePalette.SKIN])
 	for part: Array in parts:
 		part[1] = Transform3D(Basis().scaled(Vector3.ONE * size), Vector3.ZERO) * (part[1] as Transform3D)
 	_body.mesh = BlockBatch.merge(parts)
@@ -221,7 +221,7 @@ func _build_arm(side: float) -> void:
 	_box(_arm, arm, robe, Vector3(0.0, 0.0, -0.5))
 	var hand := BoxMesh.new()
 	hand.size = Vector3(0.09, 0.09, 0.12)
-	_hand = _box(self, hand, StylePalette.ASH, _hand_pos)
+	_hand = _box(self, hand, StylePalette.SKIN, _hand_pos)
 	_place_arm()
 
 
@@ -413,15 +413,14 @@ func _build() -> void:
 	_head = Node3D.new()
 	_head.position = Vector3(0.0, 1.6 * size, 0.0)
 	add_child(_head)
-	var face := SphereMesh.new()
-	face.radius = 0.12 * size
-	face.height = 0.24 * size
-	_box(_head, face, StylePalette.ASH, Vector3.ZERO)
-	# Capucha (guía de estilo: personajes tapados), retrasada para que la cara asome por +Z.
-	var hood := SphereMesh.new()
-	hood.radius = 0.155 * size
-	hood.height = 0.31 * size
-	_box(_head, hood, robe.darkened(0.2), Vector3(0.0, 0.02, -0.035) * size)
+	# Cara sencilla bajo una capucha (guía de estilo: personajes tapados). El anciano sentado, con barba.
+	var look: Dictionary = {"hood": robe.darkened(0.2), "jaw": 0.86, "brow": 0.7}
+	if gesture == &"sit":
+		look.merge({"beard": StylePalette.ASH, "jaw": 1.0, "brow": 1.0}, true)
+	var face := MeshInstance3D.new()
+	face.mesh = BodyMesh.head(look, size)
+	face.position.y = -0.11 * size
+	_head.add_child(face)
 	if gesture == &"sit":
 		_sit = 1.0
 		_legs = Node3D.new()
