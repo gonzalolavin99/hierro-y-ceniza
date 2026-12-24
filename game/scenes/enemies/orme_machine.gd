@@ -66,6 +66,7 @@ var _tilt := Vector3.ZERO
 var _drop: float = 0.0
 var _crew_gone: bool = false
 var _exit: Vector3
+var _creak_left: float = 0.0
 
 
 func _ready() -> void:
@@ -490,6 +491,10 @@ func _animate(delta: float) -> void:
 	_tilt = _tilt.lerp(lean, 1.0 - exp(-6.0 * delta))
 	_drop = lerpf(_drop, down, 1.0 - exp(-7.0 * delta))
 	var going: float = Vector2(velocity.x, velocity.z).length()
+	_creak_left -= delta * (0.4 + going)
+	if _creak_left <= 0.0 and going > 0.3:
+		_creak_left = 1.5
+		Sfx.play(&"creak", global_position + Vector3.UP * 0.6, 3.0 if move == Move.CHARGE else 0.0, 0.1)
 	_chassis.rotation = _tilt + Vector3(0.0, 0.0, sin(_timer * 9.0) * 0.006 * minf(going, 3.0))
 	_chassis.position.y = -_drop
 	var ram_z: float = 0.0

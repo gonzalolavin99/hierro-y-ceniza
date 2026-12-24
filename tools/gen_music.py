@@ -1,7 +1,8 @@
 """Genera la música del juego por síntesis (100 % original, sin licencias).
 Ejecutar: python tools/gen_music.py  ->  game/assets/audio/music/varga_duel_1.wav, varga_duel_2.wav,
 prologue_hall.wav (el salón del Regente) y prologue_sting.wav (la nota final que no cuadra), bram_duel_1/2.wav…
-`python tools/gen_music.py bram` genera solo la música de Bram; `… montana`, la de la Montaña Alta (Ilse y exploración).
+`python tools/gen_music.py bram` genera solo la música de Bram; `… montana`, la de la Montaña Alta (Ilse y exploración);
+`… rio`, la de la Ciudad del Río (Orme y exploración).
 
 Mezcla de Europa y Japón (D3): tambores graves tipo taiko, un bordón grave de fondo y una melodía de
 cuerda pulsada en modo frigio (re, mi bemol, fa, sol, la, si bemol, do), tensa y oscura.
@@ -400,8 +401,101 @@ def write_mountain():
         print("  %s  %.1f s" % (name, len(data) / SR))
 
 
+# --- Orme, el Ingeniero: una máquina que no se para ----------------------------------------------------------
+# 104 ppm, 16 compases. Fase 1: engranajes. Golpes de madera en patrón fijo (3+3+2), un bajo que da vueltas sobre las
+# mismas cuatro notas y un crujido que tira al final de cada compás. Fase 2: la máquina se ha roto: falta el patrón de
+# madera, queda el pulso del tambor y una melodía pulsada que repite siempre la misma frase, como quien revisa un pozo.
+ORME_BEAT = 60.0 / 104.0
+ORME_BARS = 16
+ORME_LENGTH = int(round(SR * ORME_BEAT * 4 * ORME_BARS))
+ORME_BASS = [0, 4, 3, 1]
+ORME_ROOTS = [0, 0, -2, -2, 0, 0, 3, 1, 0, 0, -2, -2, 3, 3, 1, 1]
+# (grado, pulso, compás de la frase de 4)
+ORME_PHRASE = [(4, 0, 0), (5, 1, 0), (4, 2, 0), (0, 0, 1), (4, 0, 2), (5, 1, 2), (7, 2, 2), (6, 3, 2), (4, 0, 3), (1, 2, 3)]
+
+
+def wood(freq=320.0):
+    """Mazo contra viga: corto, hueco, sin metal."""
+    t = t_axis(0.22)
+    x = np.sin(2 * np.pi * freq * t) * np.exp(-t / 0.035) + 0.5 * np.sin(2 * np.pi * freq * 2.4 * t) * np.exp(-t / 0.018)
+    return (x + lowpass(rng.standard_normal(len(t)), 1800.0) * np.exp(-t / 0.012) * 0.5) * 0.5
+
+
+def groan(seconds, low=70.0, high=96.0):
+    """Viga que cruje al cargar peso."""
+    t = t_axis(seconds)
+    freq = low + (high - low) * (t / seconds) ** 2
+    pulse = signal.sawtooth(2 * np.pi * np.cumsum(freq) / SR)
+    grain = 0.6 + 0.4 * np.sign(np.sin(2 * np.pi * np.cumsum(freq * 0.27) / SR))
+    return lowpass(pulse * grain, 520.0) * np.sin(np.pi * t / seconds) ** 2 * 0.5
+
+
+def build_orme(phase):
+    mix = np.zeros(ORME_LENGTH)
+    bar_s = ORME_BEAT * 4
+    for bar in range(ORME_BARS):
+        at = bar * bar_s
+        root = ORME_ROOTS[bar]
+        place_in(mix, soft_pad([note_freq(root, 0), note_freq(root + 4, 0)], bar_s + 0.9), at, ORME_LENGTH, 0.42 if phase == 1 else 0.55)
+        place_in(mix, taiko(True), at, ORME_LENGTH, 0.95)
+        place_in(mix, taiko(True), at + ORME_BEAT * 2.5, ORME_LENGTH, 0.6)
+        if phase == 1:
+            for step in (0, 3, 6, 8, 11, 14):  # Semicorcheas: 3+3+2, dos veces.
+                place_in(mix, wood(300.0 if step % 8 == 0 else 410.0), at + ORME_BEAT * step * 0.25, ORME_LENGTH, 1.0 if step % 8 == 0 else 0.65)
+            for k in range(8):
+                place_in(mix, pluck(note_freq(root + ORME_BASS[k % 4], 0), 0.8, 0.99), at + ORME_BEAT * 0.5 * k, ORME_LENGTH, 0.75)
+            place_in(mix, groan(ORME_BEAT * 1.2), at + ORME_BEAT * 2.8, ORME_LENGTH, 0.5 if bar % 2 else 0.25)
+        else:
+            for beat in (1.0, 2.0, 3.0):
+                place_in(mix, taiko(False), at + ORME_BEAT * beat, ORME_LENGTH, 0.7)
+            place_in(mix, taiko(False), at + ORME_BEAT * 3.5, ORME_LENGTH, 0.5)
+            for k in range(4):
+                place_in(mix, pluck(note_freq(root + ORME_BASS[k], 0), 1.2, 0.994), at + ORME_BEAT * k, ORME_LENGTH, 0.7)
+    for rep in range(4):
+        if phase == 1 and rep % 2 == 0:
+            continue
+        for degree, beat, bar in ORME_PHRASE:
+            at = ((rep * 4 + bar) * 4 + beat) * ORME_BEAT
+            place_in(mix, pluck(note_freq(degree, 2), 1.8), at, ORME_LENGTH, 0.6)
+            if phase == 2:
+                place_in(mix, pluck(note_freq(degree, 1), 1.8), at + ORME_BEAT * 0.5, ORME_LENGTH, 0.4)
+    mix = mix + np.roll(mix, int(SR * 0.21)) * 0.2
+    return mix / np.max(np.abs(mix)) * 0.85
+
+
+# --- Exploración de la Ciudad del Río: mismo tempo y duración que las otras (para la misma capa de tensión).
+# Todo funciona: un laúd que da vueltas despacio, como una noria, y un golpe de madera de vez en cuando.
+RIVER_ROOTS = [0, 3, -2, 0, 0, 3, 1, 0]
+RIVER_TURN = [0, 4, 7, 4, 2, 4]
+
+
+def build_river():
+    mix = np.zeros(EXPLORE_LENGTH)
+    bar_s = EXPLORE_BEAT * 4
+    for i, root in enumerate(RIVER_ROOTS):
+        at = i * 2 * bar_s
+        place_in(mix, soft_pad([note_freq(root, 1), note_freq(root + 4, 1)], bar_s * 2 + 0.9), at, EXPLORE_LENGTH, 0.34)
+        if i % 4 == 3:  # La noria calla un momento.
+            continue
+        for k, degree in enumerate(RIVER_TURN):
+            place_in(mix, pluck(note_freq(root + degree, 1), 2.4, 0.996), at + k * EXPLORE_BEAT, EXPLORE_LENGTH, 0.24 if k == 0 else 0.15)
+        place_in(mix, wood(250.0), at + 6.5 * EXPLORE_BEAT, EXPLORE_LENGTH, 0.06)
+    mix = mix + np.roll(mix, int(SR * 0.4)) * 0.3
+    mix = lowpass(mix, 2600.0)
+    return mix / np.max(np.abs(mix)) * 0.55
+
+
+def write_river():
+    for name, data in (("orme_duel_1", build_orme(1)), ("orme_duel_2", build_orme(2)), ("river_explore", build_river())):
+        wavfile.write(os.path.join(OUT, name + ".wav"), SR, (data * 32767).astype(np.int16))
+        print("  %s  %.1f s" % (name, len(data) / SR))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    if "rio" in sys.argv[1:]:
+        write_river()
+        return
     if "montana" in sys.argv[1:]:
         write_mountain()
         return
@@ -421,6 +515,7 @@ def main():
 
     write_bram()
     write_mountain()
+    write_river()
 
 
 if __name__ == "__main__":

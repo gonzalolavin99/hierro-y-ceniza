@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/training_soldier.tscn" id="1_base"]
 
 [node name="Sapper" instance=ExtResource("1_base")]
+voice = &"worker"
 display_name = "Zapador"
 xp_reward = 85
 walk_speed = 2.3

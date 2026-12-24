@@ -4,6 +4,7 @@ Ejecutar: python tools/gen_sounds.py  ->  game/assets/audio/sfx/*.wav
 Cada sonido tiene varias variantes para que no suene repetitivo.
 """
 import os
+import sys
 import numpy as np
 from scipy import signal
 from scipy.io import wavfile
@@ -432,6 +433,25 @@ def cloth(variant):
     return fade_out(band(r.standard_normal(len(t)), 450, 3200) * env * flutter, 0.05)
 
 
+def creak(variant):
+    """La máquina de Orme al rodar: madera que cruje bajo mucho peso y una rueda que da en una junta."""
+    r = np.random.default_rng(910 + variant)
+    t = t_axis(0.55)
+    f = 92 + 9 * variant + 26 * np.sin(2 * np.pi * (1.1 + 0.2 * variant) * t)
+    ticks = np.clip(np.sin(2 * np.pi * np.cumsum(f) / SR), 0, 1) ** 8
+    x = band(ticks * (0.7 + 0.3 * r.standard_normal(len(t))), 180, 1500) * np.sin(np.pi * np.clip(t / 0.5, 0, 1)) ** 2
+    x += thump(t, 85, 42, 0.07, 0.5)
+    return reverb(fade_out(x, 0.08), 0.3, 0.1)
+
+
+def bell(variant):
+    """La campana del agua: de barrio, pequeña y un poco cascada."""
+    t = t_axis(3.2)
+    x = ring(t, 523.0, [0.5, 1.0, 1.19, 1.56, 2.0, 2.74], [0.25, 0.5, 0.22, 0.16, 0.2, 0.08], [1.5, 1.1, 0.7, 0.5, 0.45, 0.25])
+    x += noise_burst(t, 1500, 5000, 0.01, 0.1)
+    return reverb(fade_out(x, 0.3), 0.9, 0.2)
+
+
 # Las variantes 4 y 5 de los choques quedan entre las tres primeras (que ya gustaron), no más agudas.
 BETWEEN = {4: 1.5, 5: 2.5}
 
@@ -466,10 +486,15 @@ SOUNDS = {
     "snare_snap": (snare_snap, 3),
     "snare_set": (snare_set, 2),
     "bow": (bow, 3),
+    "creak": (creak, 4),
+    "bell": (bell, 1),
 }
 
 if __name__ == "__main__":
+    only = sys.argv[1:]  # Con nombres detrás, solo esos sonidos.
     print("Generando sonidos en", os.path.abspath(OUT))
     for name, (fn, count) in SOUNDS.items():
+        if only and name not in only:
+            continue
         for v in range(1, count + 1):
             save(f"{name}_{v}", fn(BETWEEN.get(v, v) if name in ("deflect", "block", "hit") else v), -1.0 if name != "glint" else -6.0)

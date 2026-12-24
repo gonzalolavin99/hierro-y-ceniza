@@ -215,6 +215,10 @@ func _noon_bell(at: Vector3) -> void:
 	_box(at + Vector3.UP * 2.55, Vector3(1.8, 0.14, 0.18), WOOD, false)
 	_cylinder(at + Vector3.UP * 2.15, 0.24, 0.42, StylePalette.SLATE_DARK)
 	_box(at + Vector3.UP * 1.6, Vector3(0.03, 0.8, 0.03), StylePalette.STRAW, false)
+	var bell := WaterBell.new()
+	bell.name = "WaterBell"
+	bell.position = at + Vector3.UP * 2.15
+	add_child(bell)
 
 
 ## Cartel de un pozo, para quien llega del norte (y, por detrás, para quien vuelve).
@@ -383,6 +387,8 @@ func _build_air() -> void:
 	var ambience := Ambience.new()
 	ambience.name = "Ambience"
 	ambience.fortress_above = false
+	ambience.explore_track = "river_explore.wav"
+	ambience.river_points = PackedVector3Array([Vector3(-24.0, RIVER_Y, 200.0), Vector3(24.0, RIVER_Y, 200.0)])
 	for house: Array in HOUSES:
 		ambience.murmur_points.append((house[0] as Vector3) + Vector3.UP * 1.4)
 	add_child(ambience)

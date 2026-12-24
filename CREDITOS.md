@@ -7,7 +7,7 @@ Cada asset externo que entra al proyecto se anota aquí (origen, autor, licencia
 | Godot Engine | — | godotengine.org | MIT |
 | Efectos de sonido del combate | game/assets/audio/sfx | Generados con tools/gen_sounds.py (originales) | Propios |
 | Sonidos de ambiente (viento, arroyo, pájaros lejanos) | game/assets/audio/ambient | Generados con tools/gen_ambient.py (originales) | Propios |
-| Música (Paso de Hierro, prólogo, duelo con Varga) | game/assets/audio/music | Generada con tools/gen_music.py (original) | Propia |
+| Música (Paso de Hierro, prólogo, duelos y exploración) | game/assets/audio/music | Generada con tools/gen_music.py (original) | Propia |
 | Texturas de superficies (tela, cuero, pelo, metal, madera, piedra, tierra) | game/assets/textures | Generadas con tools/gen_surfaces.py (originales) | Propias |
 | Chillidos de Frank | game/assets/audio/voice/frank | Generados con tools/gen_frank.py (originales) | Propios |
 | Voces de los personajes | game/assets/audio/voice (todas las carpetas salvo frank) | Generadas en local con Kokoro (paquete `kokoro-onnx`, modelos `kokoro-v1.0.onnx` y `voices-v1.0.bin`) mediante tools/gen_voices.py | Apache 2.0 según `tools/gen_voices.py` — **por confirmar (Gonzalo)** |

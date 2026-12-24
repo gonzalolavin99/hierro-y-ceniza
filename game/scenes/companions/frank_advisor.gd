@@ -30,6 +30,7 @@ const HINTS: Dictionary = {
 const ZONES: Dictionary = {
 	&"story_pass_village": &"zone_village", &"story_pass_forest": &"zone_forest",
 	&"story_pass_fortress": &"zone_fortress",
+	&"story_river": &"zone_river",
 	&"story_mountain_start": &"zone_mountain", &"story_mountain_bridge": &"zone_bridge", &"story_mountain": &"zone_refuge",
 }
 const REST_FIRST: StringName = StoryMarks.FRANK_REST_FIRST
