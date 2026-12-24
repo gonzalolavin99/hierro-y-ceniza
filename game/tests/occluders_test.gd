@@ -1,6 +1,6 @@
 extends Node
 ## Prueba automática de lo que NO se dibuja (rendimiento): los muros grandes tapan, lo pequeño y el suelo no; el nivel
-## crea su malla de oclusión dentro de los muros.
+## crea su malla de oclusión dentro de los muros; y de lejos no se pintan los detalles pequeños, pero sí lo que guía.
 ## Ejecutar: Godot --headless --path game res://tests/occluders_test.tscn
 
 var _failures: int = 0
@@ -36,6 +36,12 @@ func _ready() -> void:
 			inside += 1
 	_check("…y todos están dentro de muros de verdad (%d)" % inside, inside == points.size() / 8)
 
+	var clothes: Array[Node] = get_tree().get_nodes_in_group("outfit")
+	_check("La ropa pequeña no se pinta de lejos (%d piezas)" % clothes.size(), clothes.size() > 50 and clothes.all(func(n: Node) -> bool: return (n as GeometryInstance3D).visibility_range_end > 30.0))
+	var guides: Array[Node] = get_tree().get_nodes_in_group("lanterns")
+	for fire in get_tree().get_nodes_in_group("campfires") + get_tree().get_nodes_in_group("braziers"):
+		guides.append_array(fire.find_children("*", "MeshInstance3D", true, false))
+	_check("Lo que guía (faroles, fogatas, braseros) se ve al menos a 80 m", guides.all(func(n: Node) -> bool: return (n as GeometryInstance3D).visibility_range_end == 0.0 or (n as GeometryInstance3D).visibility_range_end >= 80.0))
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
 	get_tree().quit(_failures)
 

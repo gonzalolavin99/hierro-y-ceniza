@@ -102,6 +102,7 @@ var _cower: float = 0.0  # 0 = de pie, 1 = encogido del todo
 func _ready() -> void:
 	add_to_group("villagers")
 	_build()
+	FarDetail.limit(self, FarDetail.PROPS)
 	_home = global_position
 	Story.changed.connect(_sync)
 	Events.enemy_alerted.connect(_on_enemy_alerted)

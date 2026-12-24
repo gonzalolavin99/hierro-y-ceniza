@@ -33,6 +33,7 @@ func _ready() -> void:
 	add_to_group("frank_snare")
 	add_to_group("interactables")
 	_build()
+	FarDetail.limit(self, FarDetail.PROPS)
 	Story.changed.connect(_sync)
 	_sync.call_deferred()
 
