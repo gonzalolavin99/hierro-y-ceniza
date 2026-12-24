@@ -59,5 +59,6 @@ common/physics_interpolation=true
 
 [rendering]
 
+occlusion_culling/use_occlusion_culling=true
 lights_and_shadows/directional_shadow/size=2048
 anti_aliasing/quality/screen_space_aa=1

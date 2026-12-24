@@ -61,6 +61,7 @@ const FORT := Color("66645e")
 var world: StaticBody3D
 var _materials: Dictionary = {}
 var _batch := BlockBatch.new()
+var _occluders := Occluders.new()
 var _lamp_mesh: SphereMesh
 
 
@@ -84,6 +85,7 @@ func _ready() -> void:
 	for at in LANTERNS:
 		_lantern(at)
 	_batch.build(self)
+	_occluders.build(self)
 	# Ambiente: viento, el arroyo junto al sendero del atajo y pájaros lejanos.
 	var ambience := Ambience.new()
 	ambience.name = "Ambience"
@@ -510,6 +512,7 @@ func _box(at: Vector3, size: Vector3, color: Color, collide: bool = true, basis:
 	box.size = size
 	_batch.add(box, Transform3D(basis, at), color)
 	if collide:
+		_occluders.add(at, size, basis)
 		var shape := CollisionShape3D.new()
 		var box_shape := BoxShape3D.new()
 		box_shape.size = size
