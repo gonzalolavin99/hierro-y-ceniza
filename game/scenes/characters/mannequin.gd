@@ -486,13 +486,21 @@ func is_danger_flash_visible() -> bool:
 
 func _build_danger_flash() -> void:
 	_danger_material = ((_glint.mesh as PrimitiveMesh).material as StandardMaterial3D).duplicate()
-	_danger_material.albedo_color = Color(1.0, 0.12, 0.08)
+	_danger_material.albedo_color = StylePalette.DANGER
+	# El destello normal suma luz: con niebla clara detrás, el rojo se quedaba en rosa. Este tapa lo de detrás.
+	_danger_material.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.18, 0.5, 1.0])
+	fade.colors = PackedColorArray([Color(1.0, 1.0, 1.0), Color.WHITE, Color(1.0, 1.0, 1.0, 0.75), Color(1.0, 1.0, 1.0, 0.0)])
+	var disc := (_danger_material.albedo_texture as GradientTexture2D).duplicate() as GradientTexture2D
+	disc.gradient = fade
+	_danger_material.albedo_texture = disc
 	_danger_mark = Label3D.new()
 	_danger_mark.text = "!"
 	_danger_mark.font_size = 160
 	_danger_mark.outline_size = 24
-	_danger_mark.modulate = Color(1.0, 0.15, 0.1)
-	_danger_mark.outline_modulate = Color(0.2, 0.0, 0.0, 0.8)
+	_danger_mark.modulate = StylePalette.DANGER
+	_danger_mark.outline_modulate = Color(0.12, 0.0, 0.0, 1.0)
 	_danger_mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_danger_mark.no_depth_test = true
 	_danger_mark.pixel_size = 0.004
