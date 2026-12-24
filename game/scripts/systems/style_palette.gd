@@ -18,6 +18,9 @@ const RUST := Color("8e3b2a")         ## ACENTO: peligro, la capitana Varga, san
 const EMBER := Color("d9822b")        ## ACENTO: fuego, fogatas, farolillos (por aquí se sigue).
 const STEEL := Color("6f8fa6")        ## ACENTO: metal de las armas, el destello del desvío.
 
+## El rojo del aviso de peligro (el "!" y el destello). Nada más en el juego lo usa: se lee por contraste con todo.
+const DANGER := Color(1.0, 0.12, 0.08)
+
 const ALL: Dictionary = {
 	"pizarra oscura": SLATE_DARK, "pizarra": SLATE, "piedra": STONE, "ceniza": ASH, "hueso": BONE,
 	"tierra": EARTH, "madera": WOOD, "musgo": MOSS, "cuero": LEATHER,
@@ -49,3 +52,16 @@ static func has(color: Color, tolerance: float = 0.02) -> bool:
 		if absf(c.r - color.r) <= tolerance and absf(c.g - color.g) <= tolerance and absf(c.b - color.b) <= tolerance:
 			return true
 	return false
+
+
+## Cuánto se distinguen dos colores a la vista (distancia en OKLab: 0 = iguales; desde 0,1 ya se separan bien).
+static func contrast(a: Color, b: Color) -> float:
+	return _oklab(a).distance_to(_oklab(b))
+
+
+static func _oklab(color: Color) -> Vector3:
+	var c: Color = color.srgb_to_linear()
+	var l: float = pow(0.4122 * c.r + 0.5363 * c.g + 0.0514 * c.b, 1.0 / 3.0)
+	var m: float = pow(0.2119 * c.r + 0.6807 * c.g + 0.1074 * c.b, 1.0 / 3.0)
+	var s: float = pow(0.0883 * c.r + 0.2817 * c.g + 0.63 * c.b, 1.0 / 3.0)
+	return Vector3(0.2105 * l + 0.7936 * m - 0.0041 * s, 1.978 * l - 2.4286 * m + 0.4506 * s, 0.0259 * l + 0.7828 * m - 0.8087 * s)

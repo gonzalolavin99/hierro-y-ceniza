@@ -43,6 +43,12 @@ func _run() -> void:
 	await _wait(0.1)
 	_check("El barrido da aviso rojo", _warnings == [HitData.Kind.SWEEP])
 	_check("Se ve el destello rojo", _enemy.body.is_danger_flash_visible())
+	var worst: float = INF
+	for zone: Array in StylePalette.ZONES.values():
+		worst = minf(worst, StylePalette.contrast(StylePalette.DANGER, zone[0]))
+	for key in StylePalette.ALL:
+		worst = minf(worst, StylePalette.contrast(StylePalette.DANGER, StylePalette.ALL[key]))
+	_check("Ese rojo se distingue de la niebla de cada zona y de toda la paleta (mínimo %.2f)" % worst, worst >= 0.15)
 	await _shot("aviso_rojo")
 	await _until_impact(0.0)
 	await _shot("barrido")
