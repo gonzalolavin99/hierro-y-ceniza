@@ -381,6 +381,8 @@ func _deserter_case() -> void:
 	_teleport(_start)
 	await _wait(0.3)
 	_check("Al alejarse >20 m queda perdonado", Story.heard(Deserter.STORY_SPARED) and Deserter.is_spared())
+	var ambience := get_tree().get_first_node_in_group("ambience") as Ambience
+	_check("…y el mundo se calla un momento", ambience != null and ambience.is_silent())
 	_check("Aún no va al pozo: solo tras descansar", _flat(d).distance_to(post) < 0.5)
 
 	# Tras descansar, junto al pozo.

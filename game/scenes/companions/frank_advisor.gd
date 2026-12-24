@@ -125,6 +125,11 @@ func is_quiet() -> bool:
 	return _time < _quiet_until or in_boss_fight()
 
 
+## Sin bromas durante `seconds`.
+func keep_quiet(seconds: float) -> void:
+	_quiet_until = maxf(_quiet_until, _time + seconds)
+
+
 func in_boss_fight() -> bool:
 	for arena in get_tree().get_nodes_in_group("arenas"):
 		if arena.has_method("is_active") and arena.is_active():

@@ -48,6 +48,7 @@ var tension: AudioStreamPlayer
 var birds_sung: int = 0
 var murmurs: Array[AudioStreamPlayer3D] = []
 var _hush_left: float = 0.0
+var _silence_left: float = 0.0
 var _birds: Array[AudioStream] = []
 var _bird_player: AudioStreamPlayer3D
 var _bird_left: float = 3.0
@@ -113,13 +114,17 @@ func _process(delta: float) -> void:
 		if _player == null:
 			return
 	var high: bool = _player.global_position.y > HIGH_Y
-	wind.volume_db = move_toward(wind.volume_db, WIND_HIGH_DB if high else WIND_DB, delta * 3.0)
+	if in_danger():
+		_silence_left = 0.0  # Si hay pelea, la música manda.
+	_silence_left = maxf(_silence_left - delta, 0.0)
+	var silent: bool = is_silent()
+	wind.volume_db = move_toward(wind.volume_db, WIND_DB - 8.0 if silent else (WIND_HIGH_DB if high else WIND_DB), delta * (8.0 if silent else 3.0))
 	fortress.volume_db = move_toward(fortress.volume_db, FORTRESS_DB if high and not _boss_fight() else SILENT_DB, delta * 30.0)
 	_hush_left = maxf(_hush_left - delta, 0.0)
 	for murmur in murmurs:
-		murmur.volume_db = move_toward(murmur.volume_db, SILENT_DB if _hush_left > 0.0 else MURMUR_DB, delta * (90.0 if _hush_left > 0.0 else 25.0))
+		murmur.volume_db = move_toward(murmur.volume_db, SILENT_DB if _hush_left > 0.0 or silent else MURMUR_DB, delta * (90.0 if _hush_left > 0.0 else 25.0))
 	var fight: bool = _boss_fight()
-	var target_explore: float = SILENT_DB if fight else EXPLORE_DB
+	var target_explore: float = SILENT_DB if fight or silent else EXPLORE_DB
 	var target_tension: float = TENSION_DB if (not fight and in_danger()) else SILENT_DB
 	explore.volume_db = move_toward(explore.volume_db, target_explore, delta * 20.0)
 	tension.volume_db = move_toward(tension.volume_db, target_tension, delta * (30.0 if target_tension > tension.volume_db else 12.0))
@@ -128,7 +133,7 @@ func _process(delta: float) -> void:
 	_bird_left -= delta
 	if _bird_left <= 0.0:
 		_bird_left = _rng.randf_range(BIRD_EVERY.x, BIRD_EVERY.y)
-		if not high and not _boss_fight():
+		if not high and not silent and not _boss_fight():
 			sing()
 
 
@@ -138,6 +143,16 @@ func _on_enemy_alerted(enemy: Node3D) -> void:
 		if murmur.global_position.distance_to(enemy.global_position) <= HUSH_RANGE:
 			_hush_left = HUSH_TIME
 			return
+
+
+## Silencio: durante `seconds` callan la música, los pájaros y las casas; queda el viento, muy bajo. Para los
+## momentos que pesan (Kael perdona al desertor; docs/15, D).
+func hold_silence(seconds: float) -> void:
+	_silence_left = maxf(_silence_left, seconds)
+
+
+func is_silent() -> bool:
+	return _silence_left > 0.0
 
 
 ## ¿Están callados en las casas, porque acaban de oír la alarma?

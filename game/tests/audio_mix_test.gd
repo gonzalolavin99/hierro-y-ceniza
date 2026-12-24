@@ -75,6 +75,11 @@ func _ready() -> void:
 		var cloth_fire := find_child("ClothFireSound", true, false) as AudioStreamPlayer3D  # El nivel es hijo de la prueba.
 		_check("La hoguera de la ropa crepita, en bucle y en el canal Ambiente", cloth_fire != null and cloth_fire.playing and cloth_fire.bus == AudioMix.AMBIENT and (cloth_fire.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD)
 		_check("…y solo se oye cerca (%.0f m) de la hoguera" % (cloth_fire.max_distance if cloth_fire else 0.0), cloth_fire != null and cloth_fire.max_distance <= 20.0 and Vector2(cloth_fire.global_position.x, cloth_fire.global_position.z).distance_to(Vector2(IronPassLayout.CLOTH_FIRE_AT.x, IronPassLayout.CLOTH_FIRE_AT.z)) < 0.5)
+		ambience.hold_silence(2.6)
+		await _wait(2.4)
+		_check("En silencio callan la música (%.0f dB) y las casas" % ambience.explore.volume_db, ambience.explore.volume_db < -50.0 and ambience.murmurs.all(func(m: AudioStreamPlayer3D) -> bool: return m.volume_db < -50.0))
+		await _wait(2.6)
+		_check("…y al pasar, vuelven", ambience.explore.volume_db >= Ambience.EXPLORE_DB - 0.1)
 		# Un soldado ve a Kael de cerca: entra la tensión.
 		var player := get_tree().get_first_node_in_group("player") as Player
 		var soldier: Enemy
