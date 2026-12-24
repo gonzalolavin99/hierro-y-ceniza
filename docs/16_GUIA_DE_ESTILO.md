@@ -20,7 +20,7 @@ dureza de los souls-like; el color sobrio de Kingdom Come; la claridad de formas
 | Pizarra `#4a5057` | Rocas y muros de la fortaleza |
 | Piedra `#6e6a64` | Casas, empedrado |
 | Ceniza `#9a958c` | Polvo, cielo nublado, ceniza |
-| Hueso `#bdb7aa` | **Telas grises de la cuarentena**, vendas |
+| Hueso `#bdb7aa` | Lana clara, papel, vendas |
 | Tierra `#5a4a3a` | Suelo, barro |
 | Madera `#6b4e34` | Casas, cajas, postes |
 | Tela gris `#b9bdc1` | **Solo** las telas de la fiebre: tienen que verse grises con luz cálida |
