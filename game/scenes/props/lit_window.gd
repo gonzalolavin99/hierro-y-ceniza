@@ -25,7 +25,8 @@ func setup(size: Vector3, from: Ambience) -> LitWindow:
 	_material.emission_energy_multiplier = ENERGY
 	material_override = _material
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_to_group("lit_windows")
+	if from:  # Solo las que obedecen a la alarma.
+		add_to_group("lit_windows")
 	return self
 
 
