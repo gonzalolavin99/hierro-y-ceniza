@@ -117,7 +117,7 @@ esconde, ocupa el patio entero.
 5. ✅ El ballestero (`crossbowman.tscn`, `Pavise`, `Quarrel`; prueba `crossbow_test`).
 6. ✅ El zapador (`sapper.tscn`, `GroundWave`; prueba `sapper_test`).
 7. ✅ La Plaza de los Pozos y su gente (`PlazaFolk`; prueba `plaza_test`).
-8. La oficina de Orme y la carta.
+8. ✅ La oficina de Orme y la carta (`OrmeLetter`, `OrmeLetterScene`; prueba `orme_letter_test`).
 9. Orme, fase 1: la máquina.
 10. Orme, fase 2, escenas y recompensa.
 11. Lo que cambia después: agua, notarios, Dov y la carta del Regente.
