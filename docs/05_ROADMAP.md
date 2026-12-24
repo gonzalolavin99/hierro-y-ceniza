@@ -289,7 +289,7 @@ Plan completo y orden de los pasos: `docs/12_PLAN_PASO_DE_HIERRO.md`.
       - Hecho: el crepitar de la hoguera de la ropa (#33).
       - Hecho: la lista de marcas de la historia (#32).
       - Hecho: el bus de eventos `Events`, estrenado con el susto de los aldeanos ante un soldado en alerta (#46).
-      - Falta (según `docs/15_PLAN_DEL_ESTUDIO.md` §D): el resto de los gestos cotidianos (sentarse, mirar a lo lejos).
+      - Hecho: los gestos de sentarse y mirar a lo lejos; falta el OK del jugador.
       - Falta: las voces Kokoro de soldados y aldeanos (guion y generador listos, #43; falta generarlas).
       - Murmullo de gente dentro de las casas (calla con la alarma): hecho; falta el OK del jugador.
       - Grito de alerta: es un **silbido** de los soldados al avisar o llamar a sus compañeros: hecho; falta el OK del jugador.

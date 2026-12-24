@@ -42,7 +42,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
   - 4.5 la 2.ª frase tras Varga (#20): hecho.
   - 4.6 la promesa del prólogo (#22): hecho.
   - Lista única de marcas de la historia (#32): hecha.
-  - Gestos de barrer y tapar los ojos (#29): hechos; faltan el resto de los gestos cotidianos.
+  - Gestos de barrer y tapar los ojos (#29): hechos. Sentarse (el anciano, ante la hoguera) y mirar a lo lejos (el hombre del camino): hechos; falta el OK del jugador.
   - Los aldeanos se apartan a su paso con «Acabaré con ellos» (#41): hecho.
   - Bus de eventos `Events`, estrenado con el susto de los aldeanos ante un soldado en alerta (#46): hecho.
   - La hoguera crepita (#33): hecho.
@@ -584,8 +584,8 @@ objeciones.
    **Voces pendientes, listas para generar** (#43): el guion y el generador ya incluyen las 15 voces (soldado que
    avisa y se rinde, 13 de aldeanos). Gonzalo corre `gen_voices.py` (fila «Voces» de la tabla de comandos), escucha
    y sube los `.wav` de `soldier/` y `villager/`; luego se quitan de `AUDIO_PENDING`.
-   **Gestos cotidianos (#29), parte:** barrer y tapar los ojos, hechos; falta el OK del jugador. Quedan sentarse y
-   mirar a lo lejos.
+   **Gestos cotidianos (#29), parte:** barrer y tapar los ojos, hechos; falta el OK del jugador. También
+   sentarse y mirar a lo lejos (`Villager.gesture`).
 2. **Paso 5 — Bram**, gigante de unos 3 m (hueco ya preparado en el lazareto de la fortaleza). 5.1 hecho (quieto, sin ataques); 5.2 cámara y pies a escala hechos; 5.3 hecho (vencido, ya se guarda y no reaparece); 5.4 hecho (un barrido amplio y lento; bloquearlo castiga la postura, desviarlo funciona); ataques en `.tres`, `BossArena`, martillazo, cadena, grillete, Martillo y llave hechos (5.5–5.10); falta: el OK del jugador, su voz y sus animaciones.
 3. **Paso 6b — menú y opciones completos**: hecho (`Settings`, `OptionsList`); falta el OK del jugador.
 4. **Paso 7 — arte**: estilo, Kael, enemigos, jefes, Frank (mejorar su modelo), iluminación; vestir el nivel.

@@ -203,10 +203,11 @@ func _build_village() -> void:
 	_fire_sound(CLOTH_FIRE_AT + Vector3(0.0, 0.6, 0.0))  # Crepita (#33); baja cuando alguien habla.
 	# Aldeanos (paso 4.2): no pelean; cada uno dice su frase una vez al pasar Kael. Fuera del camino (|x| >= 5;
 	# la calle va de x -4 a 4) y lejos de los dos grupos de soldados.
-	_villager(Vector3(-7.0, 0.0, 58.0), 0.0, &"road_man", StylePalette.SLATE)  # Mira al sur, el camino de la capital.
+	_villager(Vector3(-7.0, 0.0, 58.0), 0.0, &"road_man", StylePalette.SLATE, 1.0, &"", &"gaze")  # Mira al sur, el camino de la capital.
 	_villager(Vector3(-7.0, 0.0, 50.0), 90.0, &"child", StylePalette.EARTH, 0.7, &"drawing")
 	_villager(Vector3(-7.0, 0.0, 43.0), 90.0, &"sweeper", StylePalette.LEATHER, 1.0, &"broom")  # Ante la casa de tela gris (-11, 42).
-	_villager(Vector3(5.0, 0.0, 45.5), 0.0, &"old_man", StylePalette.STONE)  # Junto a la hoguera de ropa (5, 50), mirándola.
+	_villager(Vector3(5.0, 0.0, 45.5), 0.0, &"old_man", StylePalette.STONE, 1.0, &"", &"sit")  # Sentado en un tronco ante la hoguera de ropa (5, 50).
+	_box(Vector3(5.0, 0.2, 45.4), Vector3(1.5, 0.4, 0.4), WOOD)
 	var mother := _villager(Vector3(7.0, 0.0, 41.5), -90.0, &"mother", StylePalette.MOSS)
 	var daughter := _villager(Vector3(7.45, 0.0, 41.05), -90.0, &"", StylePalette.EARTH, 0.62)  # Su hija (no habla), a ~0,64 m de la madre.
 	mother.cover_eyes_of(daughter)  # Le tapa los ojos cuando Kael se acerca (#29).
@@ -349,7 +350,8 @@ func _build_fortress() -> void:
 	_cliff_x(5.5, -68.0, -52.0, 8.0)
 	_ramp(Vector3(0.0, 0.0, -50.0), Vector3(0.0, FORT_Y, -68.0), 10.0, PATH)
 	# La meseta (un bloque macizo) y sus muros.
-	_box(Vector3(0.0, FORT_Y * 0.5, -108.5), Vector3(62.0, FORT_Y, 83.0), FORT.darkened(0.15))
+	# Empieza donde la rampa llega arriba (z -68), solapada 0,1 m: ni grieta ni bordillo.
+	_box(Vector3(0.0, FORT_Y * 0.5, -108.95), Vector3(62.0, FORT_Y, 82.1), FORT.darkened(0.15))
 	var top: float = FORT_Y
 	_wall(Vector3(-17.5, top, -69.0), Vector3(25.0, 5.0, 1.0))
 	_wall(Vector3(17.5, top, -69.0), Vector3(25.0, 5.0, 1.0))
@@ -399,7 +401,7 @@ func _build_shortcut() -> void:
 	gate.rotation.y = PI * 0.5  # Puerta hacia el oeste (el patio de la fortaleza).
 	add_child(gate)
 	# Rellano al otro lado del portón, a la altura de la meseta, y rampa que baja hacia el sur.
-	_box(Vector3(37.0, FORT_Y * 0.5, -86.0), Vector3(12.0, FORT_Y, 10.0), FORT.darkened(0.25))
+	_box(Vector3(37.0, FORT_Y * 0.5, -85.95), Vector3(12.0, FORT_Y, 10.1), FORT.darkened(0.25))
 	_ramp(Vector3(40.0, FORT_Y, -81.0), Vector3(40.0, 0.0, -57.0), 7.0, PATH)
 	_cliff_x(31.5, -81.0, 20.0, 9.0)
 	_cliff_x(44.0, -91.0, 44.0, 9.0)
@@ -691,13 +693,14 @@ func _cache(id: StringName, at: Vector3, xp: int, item: StringName = &"") -> voi
 	add_child(cache)
 
 
-func _villager(at: Vector3, facing_degrees: float, event: StringName, robe: Color, size: float = 1.0, prop: StringName = &"") -> Villager:
+func _villager(at: Vector3, facing_degrees: float, event: StringName, robe: Color, size: float = 1.0, prop: StringName = &"", gesture: StringName = &"") -> Villager:
 	var v := Villager.new()
 	v.name = "Villager_%s" % (event if event != &"" else &"child_girl")
 	v.event = event
 	v.robe = robe
 	v.size = size
 	v.prop = prop
+	v.gesture = gesture
 	v.position = at
 	v.rotation.y = deg_to_rad(facing_degrees)
 	add_child(v)
