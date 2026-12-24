@@ -131,6 +131,7 @@ func _chain() -> void:
 	bram.state_machine.transition_to(&"Idle")
 	var used: bool = false
 	for i in 60 * 8:
+		_player.health.heal(9999.0)  # Que no muera aquí: Bram se calmaría y lo siguiente fallaría por azar.
 		await get_tree().physics_frame
 		used = used or chain.current_move() in [EnemyChain.Move.WHIRL, EnemyChain.Move.AIM]
 	_check("A media distancia usa la cadena o el grillete", used)
