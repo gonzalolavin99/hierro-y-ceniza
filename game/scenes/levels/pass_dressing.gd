@@ -10,6 +10,8 @@ const LAYOUT_DARK := Color("241d18")  ## Huecos: ventanas, puertas, el fondo de 
 # --- Aldea ----------------------------------------------------------------------
 
 static func village(l: IronPassLayout) -> void:
+	verge(l, Vector3(0.0, 0.0, 77.0), Vector3(0.0, 0.0, 21.0), 8.0, LevelLayout.DIRT)
+	dirt(l, Rect2(-32.0, 22.0, 64.0, 54.0), 5.5)
 	# La casa del arquero: zócalo y vigas, como las demás.
 	l._box(Vector3(25.0, 0.22, 44.0), Vector3(7.2, 0.44, 7.2), StylePalette.SLATE, false)
 	for x: float in [-1.0, 1.0]:
@@ -97,6 +99,10 @@ static func cliff(l: IronPassLayout, from: Vector3, to: Vector3, height: float) 
 
 
 static func road(l: IronPassLayout) -> void:
+	verge(l, Vector3(0.0, 0.0, 144.0), Vector3(0.0, 0.0, 80.0), 9.0, LevelLayout.DIRT)
+	verge(l, Vector3(40.0, 0.0, 40.0), Vector3(40.0, 0.0, -56.0), 7.0, LevelLayout.DIRT)
+	rock(l, Vector3(-2.5, 0.0, 114.0), Vector3(4.0, 1.0, 2.0), false)
+	rock(l, Vector3(2.5, 0.0, 114.0), Vector3(4.0, 1.8, 2.0), false)
 	# Rodadas de carro en la tierra y restos de quien huyó por aquí.
 	for x: float in [-1.0, 1.0]:
 		l._box(Vector3(x, 0.022, 122.0), Vector3(0.28, 0.02, 9.0), StylePalette.EARTH, false)
@@ -107,9 +113,59 @@ static func road(l: IronPassLayout) -> void:
 	crate(l, Vector3(-13.0, 0.0, 106.6), 0.3)
 
 
+## Los bordes del camino, comidos por el suelo de alrededor (`color`): que no parezca una alfombra recta.
+static func verge(l: LevelLayout, a: Vector3, b: Vector3, width: float, color: Color) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(a) ^ hash(b)
+	var run: Vector3 = b - a
+	var basis := Basis(Vector3.UP, atan2(run.x, run.z))
+	var at: float = 0.4
+	while at < run.length():
+		for side: float in [-1.0, 1.0]:
+			var size := Vector3(rng.randf_range(0.4, 1.3), 0.012, rng.randf_range(0.8, 2.4))
+			l._box(a + run.normalized() * at + basis * Vector3(side * width * 0.5, 0.024, 0.0), size, color, false, basis * Basis(Vector3.UP, rng.randf_range(-0.5, 0.5)))
+		at += rng.randf_range(0.8, 1.6)
+
+
+## Suelo de tierra: manchas de barro y ceniza, guijarros y matojos secos. No pone nada a menos de `free` m de la línea x = 0.
+static func dirt(l: LevelLayout, area: Rect2, free: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(area)
+	for i in int(area.get_area() / 15.0):
+		var at := Vector3(rng.randf_range(area.position.x, area.end.x), 0.0, rng.randf_range(area.position.y, area.end.y))
+		var turn := Basis(Vector3.UP, rng.randf() * TAU)
+		if absf(at.x) < free:
+			continue
+		if i % 6 == 0:
+			var size: float = rng.randf_range(0.16, 0.4)
+			l._box(at + Vector3.UP * size * 0.2, Vector3(size * 1.5, size * 0.7, size), LevelLayout.ROCK, false, turn)
+		elif i % 6 == 1:
+			for k in 4:
+				l._box(at + Vector3(0.09 * (k - 1.5), 0.15, 0.05 * (k % 2)), Vector3(0.025, 0.36, 0.025), StylePalette.MOSS, false, turn * Basis(Vector3.BACK, 0.3 * (k - 1.5)))
+		else:
+			var tone: Color = StylePalette.EARTH.darkened(0.16) if i % 2 == 0 else StylePalette.EARTH.lerp(StylePalette.ASH, 0.22)
+			l._ring(at + Vector3.UP * 0.005, rng.randf_range(0.7, 2.0), 0.01 + 0.002 * (i % 4), tone, turn.scaled_local(Vector3(1.0, 1.0, rng.randf_range(0.45, 0.85))))
+
+
+## Lascas y musgo sobre una roca que ya choca (caja de `size` apoyada en `at`): deja de parecer un cubo. No sube más que ella.
+static func rock(l: LevelLayout, at: Vector3, size: Vector3, moss: bool) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(at)
+	for i in 6:
+		var part := Vector3(size.x * rng.randf_range(0.3, 0.55), size.y * rng.randf_range(0.5, 0.97), size.z * rng.randf_range(0.85, 1.12))
+		var x: float = lerpf(-0.5, 0.5, (i + 0.5) / 6.0) * (size.x - part.x * 0.6)
+		var turn := Basis(Vector3.UP, rng.randf_range(-0.22, 0.22)) * Basis(Vector3.BACK, rng.randf_range(-0.12, 0.12))
+		l._box(at + Vector3(x, part.y * 0.48 - 0.03, 0.0), part, LevelLayout.ROCK.lerp(StylePalette.STONE, rng.randf_range(0.0, 0.5)).darkened(rng.randf_range(0.0, 0.15)), false, turn)
+	if moss:
+		for i in 3:
+			l._box(at + Vector3((i - 1) * size.x * 0.27, size.y + 0.015 + 0.006 * i, 0.06 * i), Vector3(size.x * 0.34, 0.05, size.z * rng.randf_range(0.5, 0.85)), StylePalette.MOSS, false, Basis(Vector3.UP, rng.randf_range(-0.3, 0.3)))
+
+
 # --- Bosque ---------------------------------------------------------------------
 
 static func forest(l: IronPassLayout) -> void:
+	for i in IronPassLayout.FOREST_PATH.size() - 1:
+		verge(l, IronPassLayout.FOREST_PATH[i], IronPassLayout.FOREST_PATH[i + 1], 2.6, LevelLayout.FOREST)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = IronPassLayout.TREE_SEED + 1
 	# Helechos y piedras hasta el tobillo (no esconden a nadie), tocones y troncos caídos.
