@@ -258,6 +258,47 @@ static func fortress(l: IronPassLayout) -> void:
 		l._box(house + Vector3(9.25, 1.0, 3.6 - i * 1.1), Vector3(0.08, 2.0, 0.75), StylePalette.BONE.darkened(0.12 + 0.05 * i), false, Basis(Vector3.BACK, 0.14))
 
 
+## El patio de la guardia: el cobertizo donde duermen, con sus jergones; armeros, leña y barriles.
+static func guard_yard(l: IronPassLayout) -> void:
+	var c: Vector3 = IronPassLayout.GUARD_YARD_AT
+	var half: Vector2 = IronPassLayout.GUARD_YARD_HALF
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 23
+	for row in 7:
+		var x: float = -half.x + rng.randf_range(0.6, 1.6)
+		while x < half.x - 1.4:
+			var wide: float = rng.randf_range(1.8, 3.4)
+			if rng.randf() > 0.25 and x + wide < half.x - 0.4:
+				l._box(c + Vector3(x + wide * 0.5, 0.008, -half.y + 1.6 + row * 3.1), Vector3(wide - 0.12, 0.03, 2.9),
+						IronPassLayout.FORT.darkened(rng.randf_range(0.14, 0.32)), false)
+			x += wide
+	for side: float in [-1.0, 1.0]:
+		var z: float = side * (half.y + 0.5)
+		_battlements(l, c + Vector3(-half.x, 0.0, z), c + Vector3(half.x, 0.0, z))
+		_battlements(l, c + Vector3(half.x, 0.0, side * 3.4), c + Vector3(half.x, 0.0, side * half.y))
+		_banner(l, c + Vector3(half.x - 0.62, 4.4, side * 5.2), -PI * 0.5)
+	# El cobertizo, contra el muro del norte: postes, tejado inclinado y cuatro jergones.
+	var shed: Vector3 = c + Vector3(-1.0, 0.0, -half.y + 1.9)
+	for i in 5:
+		l._box(shed + Vector3(-8.0 + i * 4.0, 1.35, 1.7), Vector3(0.22, 2.7, 0.22), StylePalette.WOOD)
+	l._box(shed + Vector3(0.0, 2.75, 1.7), Vector3(16.4, 0.18, 0.22), StylePalette.WOOD, false)
+	l._box(shed + Vector3(0.0, 3.05, 0.1), Vector3(17.0, 0.16, 4.3), LevelLayout.ROOF, false, Basis(Vector3.RIGHT, 0.17))
+	for i in 4:
+		var bed: Vector3 = shed + Vector3(-6.0 + i * 4.0, 0.0, -0.2)
+		l._box(bed + Vector3(0.0, 0.2, 0.0), Vector3(1.0, 0.4, 2.1), StylePalette.WOOD)
+		l._box(bed + Vector3(0.0, 0.44, 0.1), Vector3(0.92, 0.12, 1.9), StylePalette.GREY_CLOTH.darkened(0.1 * (i % 3)), false)
+		l._box(bed + Vector3(0.0, 0.53, -0.75), Vector3(0.6, 0.12, 0.34), StylePalette.BONE.darkened(0.2), false)
+	# Junto al fuego, un tronco donde sentarse; y los pertrechos contra los muros.
+	var fire: Vector3 = IronPassLayout.FORT_FIRE_AT
+	l._box(fire + Vector3(2.5, 0.2, 0.7), Vector3(0.42, 0.4, 1.7), StylePalette.WOOD, true, Basis(Vector3.UP, -0.3))
+	_firewood(l, c + Vector3(4.6, 0.0, half.y - 0.7), 0.0)
+	_weapon_rack(l, c + Vector3(-5.5, 0.0, half.y - 0.5), PI)
+	for at: Vector3 in [Vector3(8.6, 0.0, 10.2), Vector3(9.5, 0.0, 10.3), Vector3(9.0, 0.0, 9.4), Vector3(-11.6, 0.0, 10.0)]:
+		barrel(l, c + at)
+	for i in 3:
+		crate(l, c + Vector3(10.9, 0.0, -9.9 + i * 1.2), i * 0.3)
+
+
 static func _battlements(l: IronPassLayout, from: Vector3, to: Vector3) -> void:
 	var run: Vector3 = to - from
 	var count: int = maxi(roundi(run.length() / 1.9), 1)

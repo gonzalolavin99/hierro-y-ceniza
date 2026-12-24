@@ -151,7 +151,7 @@ Lo pidió el estudio para no seguir sumando cosas sin quitar otras: **lo que no 
 
 **Entra (y nada más):**
 - Prólogo "Un buen hombre", con la primera elección.
-- Las 5 zonas del Paso: camino (tutorial), aldea, bosque, fortaleza y patio de Varga. **2 fogatas**: aldea y
+- Las 5 zonas del Paso: camino (tutorial), aldea, bosque, fortaleza y patio de Varga. **3 fogatas** (la tercera, en el patio de la guardia, desde el 24-12): aldea y
   campamento de los cazadores. **1 atajo**: el portón de la fortaleza y la puerta de la aldea.
 - Enemigos: soldado, centinela, bandido, lancero y arquero. Mini-jefe **Bram** y jefa **Varga**.
 - Repertorio actual de Kael, **sin movimientos nuevos**. Torbellino de serie; el Martillo lo da Bram y la
