@@ -38,9 +38,9 @@ static func dress(body: Mannequin, kind: StringName) -> void:
 		&"varga":
 			_cape(body, StylePalette.RUST, 9, 0.4, 0.75, 0.15)
 		&"ilse":
-			_cape(body, StylePalette.ASH, 6, 0.38, 0.62, 0.21)
+			_cape(body, StylePalette.ASH, 6, 0.32, 0.56, 0.125, 0.05)
 		DOV:
-			_cape(body, StylePalette.SLATE, 7, 0.4, 0.6, 0.23)
+			_cape(body, StylePalette.SLATE, 7, 0.34, 0.58, 0.13, 0.05)
 		&"shield_guard":
 			_shield(body)
 
@@ -49,29 +49,25 @@ static func dress(body: Mannequin, kind: StringName) -> void:
 static func _cut(body: Mannequin, kind: StringName) -> void:
 	match kind:
 		&"soldier":  # Yelmo redondo con ala, hombreras de hierro y faldón; la faja, del color de la capitana.
-			_piece(&"Head", _ball(0.128), StylePalette.SLATE, Vector3(0, 0.175, -0.004), Vector3.ZERO, Vector3(1, 0.95, 1.05))
-			_piece(&"Head", _tube(0.12, 0.225, 0.045), StylePalette.SLATE_DARK, Vector3(0, 0.168, 0))
-			_piece(&"Neck", _ring(0.07, 0.13), StylePalette.EARTH, Vector3(0, 0.02, 0))
+			_piece(&"Head", _dome(0.112), StylePalette.SLATE, Vector3(0, 0.16, -0.004), Vector3.ZERO, Vector3(0.95, 1.12, 1.04))
+			_piece(&"Head", _tube(0.108, 0.19, 0.036), StylePalette.SLATE_DARK, Vector3(0, 0.158, 0))
+			_piece(&"Head", _tube(0.115, 0.117, 0.018), StylePalette.LEATHER, Vector3(0, 0.183, -0.003))
+			_piece(&"Head", _tube(0.006, 0.02, 0.03), StylePalette.SLATE_DARK, Vector3(0, 0.295, -0.004))
 			for side: float in [-1.0, 1.0]:
 				_pauldron(0.095, StylePalette.SLATE, side * 0.17, 0.13)
-			_piece(&"Hips", _block(Vector3(0.09, 0.3, 0.02)), StylePalette.RUST, Vector3(0.09, -0.07, 0.2), Vector3(-0.2, 0, 0))
 			_limbs(body, StylePalette.LEATHER, StylePalette.LEATHER)
 		&"spearman":  # Casco cónico de hierro, cota larga y clara.
-			_piece(&"Head", _tube(0.02, 0.122, 0.2), StylePalette.SLATE, Vector3(0, 0.285, 0))
-			_piece(&"Head", _tube(0.124, 0.13, 0.05), StylePalette.SLATE_DARK, Vector3(0, 0.168, -0.002))
-			_piece(&"Spine2", _tube(0.09, 0.2, 0.16), StylePalette.SLATE_DARK, Vector3(0, 0.15, 0), Vector3.ZERO, Vector3(1, 1, 0.8))
+			_piece(&"Head", _dome(0.114), StylePalette.SLATE, Vector3(0, 0.17, -0.002), Vector3.ZERO, Vector3(0.94, 1.0, 1.04))
+			_piece(&"Head", _tube(0.01, 0.07, 0.085), StylePalette.SLATE, Vector3(0, 0.298, -0.002))
+			_piece(&"Head", _block(Vector3(0.02, 0.075, 0.012)), StylePalette.SLATE_DARK, Vector3(0, 0.122, 0.119))
+			_piece(&"Head", _tube(0.112, 0.114, 0.03), StylePalette.SLATE_DARK, Vector3(0, 0.162, -0.002), Vector3.ZERO, Vector3(0.96, 1.0, 1.05))
 			_limbs(body, StylePalette.SLATE_DARK, StylePalette.LEATHER)
 		&"archer":  # Capucha y aljaba; ligero.
 			_piece(&"Spine2", _tube(0.06, 0.05, 0.5), StylePalette.LEATHER, Vector3(0.05, 0.08, -0.2), Vector3(0, 0, 0.45))
 			_piece(&"Spine2", _tube(0.045, 0.045, 0.14), StylePalette.BONE, Vector3(-0.09, 0.37, -0.2), Vector3(0, 0, 0.45))
-			_piece(&"Spine2", _tube(0.08, 0.2, 0.14), StylePalette.MOSS, Vector3(0, 0.16, 0), Vector3.ZERO, Vector3(1, 1, 0.8))
 			_limbs(body, StylePalette.LEATHER, StylePalette.EARTH)
 		&"bandit":  # Pañuelo y una sola hombrera; nada a juego.
-			_piece(&"Neck", _ring(0.075, 0.15), StylePalette.ASH, Vector3(0, 0.05, 0.01))
-			_piece(&"Neck", _block(Vector3(0.12, 0.3, 0.03)), StylePalette.ASH, Vector3(0.05, -0.08, -0.16), Vector3(0.25, 0, 0.2))
 			_pauldron(0.115, StylePalette.LEATHER, 0.18, 0.12)
-			_piece(&"Spine2", _block(Vector3(0.045, 0.44, 0.02)), StylePalette.LEATHER, Vector3(0, 0, 0.122), Vector3(-0.04, 0, -0.6))
-			_piece(&"Hips", _block(Vector3(0.12, 0.13, 0.08)), StylePalette.EARTH, Vector3(0.17, 0.0, -0.05))
 			_limbs(body, StylePalette.BONE, StylePalette.LEATHER)
 		&"varga":  # Capa óxido, peto oscuro y hombreras iguales: la única con uniforme completo.
 			_piece(&"Spine2", _block(Vector3(0.42, 0.07, 0.1)), StylePalette.RUST, Vector3(0, 0.14, -0.1))
@@ -79,68 +75,73 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 			for side: float in [-1.0, 1.0]:
 				_pauldron(0.1, StylePalette.SLATE, side * 0.18, 0.13)
 			_piece(&"Neck", _tube(0.085, 0.1, 0.07), StylePalette.SLATE, Vector3(0, 0.02, 0))
-			_piece(&"Hips", _tube(0.172, 0.178, 0.05), StylePalette.RUST, Vector3(0, 0.1, 0))
 			_limbs(body, StylePalette.SLATE, StylePalette.SLATE)
 		&"trapper":  # Capuchón de lana, rollo de cuerda en bandolera y polainas claras.
-			_piece(&"Neck", _ring(0.07, 0.15), StylePalette.EARTH, Vector3(0, 0.03, 0))
 			_piece(&"Spine2", _ring(0.13, 0.19), StylePalette.LEATHER, Vector3(0.0, 0.0, -0.17), Vector3(PI * 0.5, 0, 0))
 			_limbs(body, StylePalette.LEATHER, StylePalette.BONE)
 		&"shield_guard":  # Capacete plano y un escudo de tablas alto, en el brazo izquierdo.
-			_piece(&"Head", _tube(0.13, 0.15, 0.13), StylePalette.SLATE_DARK, Vector3(0, 0.18, 0))
-			_piece(&"Neck", _ring(0.07, 0.14), StylePalette.BONE, Vector3(0, 0.03, 0))
+			_piece(&"Head", _dome(0.112), StylePalette.SLATE_DARK, Vector3(0, 0.165, -0.002), Vector3.ZERO, Vector3(0.96, 0.8, 1.05))
+			_piece(&"Head", _tube(0.114, 0.12, 0.028), StylePalette.SLATE, Vector3(0, 0.16, -0.002), Vector3.ZERO, Vector3(0.96, 1.0, 1.05))
+			_piece(&"Head", _block(Vector3(0.17, 0.09, 0.014)), StylePalette.SLATE_DARK, Vector3(0, 0.105, -0.125), Vector3(0.2, 0, 0))
+			for side: float in [-1.0, 1.0]:  # Las carrilleras.
+				_piece(&"Head", _block(Vector3(0.012, 0.11, 0.075)), StylePalette.SLATE_DARK, Vector3(side * 0.099, 0.098, -0.01))
 			_pauldron(0.105, StylePalette.SLATE_DARK, -0.17, 0.13)
 			_limbs(body, StylePalette.SLATE_DARK, StylePalette.LEATHER)
-		&"ilse":  # Capucha y capa corta del color de la nieve vieja, cuello de piel y la aljaba en la cadera.
-			_piece(&"Neck", _ring(0.07, 0.17), StylePalette.BONE, Vector3(0, 0.0, 0))
-			_piece(&"Spine2", _tube(0.09, 0.22, 0.17), StylePalette.ASH, Vector3(0, 0.13, 0), Vector3.ZERO, Vector3(1, 1, 0.82))
-			_piece(&"Spine2", _block(Vector3(0.04, 0.42, 0.02)), StylePalette.LEATHER, Vector3(0, -0.04, 0.114), Vector3(-0.04, 0, 0.6))
+		&"ilse":  # Esclavina y capa corta del color de la nieve vieja, cuello de piel y la aljaba en la cadera.
 			_piece(&"Hips", _tube(0.055, 0.045, 0.42), StylePalette.LEATHER, Vector3(-0.21, -0.06, -0.06), Vector3(-0.45, 0, 0))
 			_piece(&"Hips", _tube(0.04, 0.04, 0.12), StylePalette.BONE, Vector3(-0.21, 0.16, -0.17), Vector3(-0.45, 0, 0))
 			_limbs(body, StylePalette.LEATHER, StylePalette.BONE)
 		&"boy":  # El muchacho: gorro de lana que le queda grande y una bufanda que le tejió alguien.
-			_piece(&"Head", _ball(0.118), StylePalette.MOSS, Vector3(0, 0.185, -0.012), Vector3(-0.12, 0, 0), Vector3(1, 0.95, 1.08))
+			_piece(&"Head", _dome(0.116), StylePalette.MOSS, Vector3(0, 0.172, -0.01), Vector3(-0.12, 0, 0), Vector3(1, 1.15, 1.08))
 			_piece(&"Head", _ring(0.088, 0.128), StylePalette.EARTH, Vector3(0, 0.168, -0.004), Vector3(-0.12, 0, 0), Vector3(1, 1.3, 1.06))
 			_piece(&"Head", _ball(0.03), StylePalette.EARTH, Vector3(0, 0.305, -0.03))
-			_piece(&"Neck", _ring(0.065, 0.155), StylePalette.WOOD, Vector3(0, 0.03, 0))
-			_piece(&"Neck", _block(Vector3(0.1, 0.34, 0.03)), StylePalette.WOOD, Vector3(-0.07, -0.13, 0.15), Vector3(-0.1, 0, 0.1))
 			_limbs(body, StylePalette.EARTH, StylePalette.BONE)
 		DOV:  # El veterano: canas, barba, la manta por los hombros y el mismo cuero que Kael.
-			_piece(&"Neck", _ring(0.07, 0.15), StylePalette.SLATE, Vector3(0, 0.02, 0))
-			_piece(&"Spine2", _tube(0.09, 0.24, 0.24), StylePalette.SLATE, Vector3(0, 0.1, 0), Vector3.ZERO, Vector3(1, 1, 0.82))
 			_limbs(body, StylePalette.LEATHER, StylePalette.SLATE_DARK)
 		KAEL:
-			_piece(&"Neck", _ring(0.07, 0.125), StylePalette.SLATE, Vector3(0, 0.02, 0))
 			_pauldron(0.105, StylePalette.SLATE_DARK, -0.17, 0.13)
-			_piece(&"Spine2", _block(Vector3(0.045, 0.44, 0.02)), StylePalette.LEATHER, Vector3(0.0, 0.0, 0.122), Vector3(-0.04, 0, 0.62))
-			_piece(&"Hips", _block(Vector3(0.09, 0.11, 0.06)), StylePalette.EARTH, Vector3(-0.15, 0.0, 0.08))
 			_limbs(body, StylePalette.LEATHER, StylePalette.SLATE_DARK)
-		&"bram":  # Collar de hierro con la llave, delantal de cuero y grilletes.
-			_piece(&"Neck", _ring(0.09, 0.15), StylePalette.SLATE_DARK, Vector3(0, 0.03, 0.01))
-			_piece(&"Spine2", _block(Vector3(0.025, 0.13, 0.02)), StylePalette.STEEL, Vector3(0, 0.02, 0.17))
-			_piece(&"Spine2", _ring(0.018, 0.04), StylePalette.STEEL, Vector3(0, 0.11, 0.17), Vector3(PI * 0.5, 0, 0))
-			_piece(&"Hips", _tube(0.18, 0.19, 0.07), StylePalette.LEATHER, Vector3(0, 0.08, 0))
-			_piece(&"Hips", _block(Vector3(0.26, 0.4, 0.025)), StylePalette.LEATHER, Vector3(0, -0.12, 0.19), Vector3(-0.12, 0, 0))
+		&"bram":  # Collar de hierro con la llave y grilletes.
+			_piece(&"Neck", _ring(0.105, 0.155), StylePalette.SLATE_DARK, Vector3(0, 0.02, 0.01))
+			_piece(&"Spine2", _block(Vector3(0.025, 0.13, 0.02)), StylePalette.STEEL, Vector3(0, 0.0, 0.19))
+			_piece(&"Spine2", _ring(0.018, 0.04), StylePalette.STEEL, Vector3(0, 0.085, 0.19), Vector3(PI * 0.5, 0, 0))
 			_limbs(body, StylePalette.SLATE_DARK, StylePalette.LEATHER)
 
 
 ## Hombrera: dos placas que se montan, caídas hacia fuera. `x` positivo es el hombro izquierdo.
 static func _pauldron(radius: float, color: Color, x: float, y: float) -> void:
 	var way: float = signf(x)
-	_piece(&"Spine2", _ball(radius), color, Vector3(x + way * 0.028, y - 0.035, 0), Vector3(0, 0, way * -0.75), Vector3(1.02, 0.5, 1.0))
-	_piece(&"Spine2", _ball(radius), color, Vector3(x, y + 0.005, 0), Vector3(0, 0, way * -0.45), Vector3(1.0, 0.55, 1.04))
+	for i in 3:  # De abajo arriba: cada lámina monta sobre la siguiente, con su filo más oscuro.
+		var down: float = 2.0 - i
+		var at := Vector3(x + way * (0.004 + 0.02 * down), y + 0.012 - 0.034 * down, 0)
+		var turn := Vector3(0, 0, way * (-0.38 - 0.24 * down))
+		var wide := Vector3(0.94 - 0.03 * down, 0.46, 1.0 - 0.05 * down)
+		_piece(&"Spine2", _ball(radius), _edge(color), at, turn, wide * Vector3(1.05, 0.55, 1.05))
+		_piece(&"Spine2", _ball(radius), color, at, turn, wide)
 
 
 ## Brazales y botas.
 static func _limbs(body: Mannequin, arms: Color, legs: Color) -> void:
 	for side: StringName in [&"Left", &"Right"]:
-		_sleeve(body, StringName(side + "ForeArm"), StringName(side + "Hand"), _tube(0.062, 0.05, 0.15), arms, 0.6)
-		_sleeve(body, StringName(side + "Leg"), StringName(side + "Foot"), _tube(0.078, 0.062, 0.24), legs, 0.68)
+		var fore := StringName(side + "ForeArm")
+		var hand := StringName(side + "Hand")
+		_sleeve(body, fore, hand, _tube(0.055, 0.045, 0.15), arms, 0.6)
+		_sleeve(body, fore, hand, _tube(0.059, 0.058, 0.018), _edge(arms), 0.34)
+		_sleeve(body, fore, hand, _tube(0.049, 0.048, 0.016), _edge(arms), 0.85)
+		for along: float in [0.5, 0.68]:  # Las correas.
+			_sleeve(body, fore, hand, _tube(0.0565 - along * 0.006, 0.0555 - along * 0.006, 0.013), StylePalette.LEATHER, along)
+		var shin := StringName(side + "Leg")
+		var foot := StringName(side + "Foot")
+		_sleeve(body, shin, foot, _tube(0.071, 0.058, 0.2), legs, 0.7)
+		_sleeve(body, shin, foot, _tube(0.075, 0.074, 0.02), _edge(legs), 0.46)
+		for along: float in [0.6, 0.8]:
+			_sleeve(body, shin, foot, _tube(0.0755 - along * 0.012, 0.0745 - along * 0.012, 0.016), StylePalette.LEATHER, along)
 
 
 ## Capa que cuelga y se mueve (RibbonTail), desde los hombros.
-static func _cape(body: Mannequin, color: Color, rows: int, top: float, bottom: float, behind: float) -> void:
+static func _cape(body: Mannequin, color: Color, rows: int, top: float, bottom: float, behind: float, high: float = 0.14) -> void:
 	var clasp := Node3D.new()
-	clasp.position = Vector3(0, 0.14, -behind)
+	clasp.position = Vector3(0, high, -behind)
 	body.bone_attachment(Bones.name(&"Spine2")).add_child(clasp)
 	var cape := RibbonTail.new()
 	cape.name = "Cape"
@@ -190,7 +191,10 @@ static func _shield(body: Mannequin) -> void:
 static func _piece(bone: StringName, mesh: PrimitiveMesh, color: Color, at: Vector3, turn: Vector3 = Vector3.ZERO, stretch: Vector3 = Vector3.ONE) -> void:
 	if not _pieces.has(bone):
 		_pieces[bone] = []
-	_pieces[bone].append([mesh, Transform3D(Basis.from_euler(turn) * Basis.from_scale(stretch), at), color])
+	var where := Transform3D(Basis.from_euler(turn) * Basis.from_scale(stretch), at)
+	if bone == &"Head":  # Cascos y gorros, a la medida de la cabeza (BodyMesh.HEAD).
+		where = Transform3D(Basis.from_scale(Vector3.ONE * BodyMesh.HEAD), Vector3.DOWN * BodyMesh.HEAD_DROP) * where
+	_pieces[bone].append([mesh, where, color])
 
 
 ## Pieza que envuelve un brazo o una pierna: va de `bone` a `child`, a la parte `along` del camino (0 a 1), mida lo que
@@ -200,6 +204,20 @@ static func _sleeve(body: Mannequin, bone: StringName, child: StringName, mesh: 
 	var reach: Vector3 = skeleton.get_bone_rest(skeleton.find_bone(Bones.name(child))).origin
 	var turn := Quaternion(Vector3.UP, -reach.normalized()) if reach.normalized().y < 0.999 else Quaternion(Vector3.RIGHT, PI)
 	_piece(bone, mesh, color, reach * along, turn.get_euler())
+
+
+## El color de los filos y ribetes de una pieza: el vecino de la paleta.
+static func _edge(color: Color) -> Color:
+	return {StylePalette.SLATE: StylePalette.SLATE_DARK, StylePalette.SLATE_DARK: StylePalette.SLATE, StylePalette.BONE: StylePalette.ASH,
+		StylePalette.LEATHER: StylePalette.EARTH}.get(color, StylePalette.LEATHER)
+
+
+## Media esfera, con la base en su sitio: el casco no baja por delante de la cara.
+static func _dome(radius: float) -> SphereMesh:
+	var dome := _ball(radius)
+	dome.is_hemisphere = true
+	dome.height = radius
+	return dome
 
 
 static func _ball(radius: float) -> SphereMesh:

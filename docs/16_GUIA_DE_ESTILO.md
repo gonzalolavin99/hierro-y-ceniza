@@ -70,7 +70,7 @@ encima de cualquier color de la paleta.
 ## 6. Cómo se hacen las cosas (cuando llegue el paso 7)
 
 1. **El cuerpo de la gente es propio** (`game/scenes/characters/body_mesh.gd`): cara, manos, camisa, faldón, pantalón y
-   botas en una sola malla de unos 2.500 triángulos, calculada sobre el esqueleto común (`bones.gd`). Sustituye al maniquí
+   botas en una sola malla de unos 3.000–4.000 triángulos, calculada sobre el esqueleto común (`bones.gd`). Sustituye al maniquí
    de Mixamo; cada personaje es una línea de la tabla `LOOKS` (anchos, pelo, barba, capucha, colores). Un cuerpo CC0 de
    Quaternius sigue siendo una opción (el jugador ya dio permiso), si algún día se quiere más detalle.
 2. **Escenarios con kits CC0** (Quaternius, Kenney) **recoloreados a la paleta**. Cada asset se apunta en

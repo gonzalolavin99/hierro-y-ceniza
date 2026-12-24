@@ -648,10 +648,68 @@ static func blade_mesh() -> ArrayMesh:
 					tool.add_vertex(point)
 	_blade = tool.commit()
 	var steel := StylePalette.material(StylePalette.STEEL.lerp(StylePalette.BONE, 0.55))
-	steel.metallic = 0.55
-	steel.roughness = 0.35
+	steel.metallic = 0.4
+	steel.roughness = 0.38
 	_blade.surface_set_material(0, steel)
 	return _blade
+
+
+static var _hilt: ArrayMesh
+static var _cross: ArrayMesh
+
+
+## Empuñadura de cuero con vueltas de cordón, y el pomo.
+static func hilt_mesh() -> ArrayMesh:
+	if _hilt == null:
+		var parts: Array = []
+		var grip := CylinderMesh.new()
+		grip.top_radius = 0.0165
+		grip.bottom_radius = 0.0145
+		grip.height = 0.3
+		grip.radial_segments = 8
+		grip.rings = 1
+		parts.append([grip, Transform3D(Basis(), Vector3(0, 0.01, 0)), StylePalette.LEATHER])
+		for i in 7:
+			var turn := CylinderMesh.new()
+			turn.top_radius = 0.0185
+			turn.bottom_radius = 0.0185
+			turn.height = 0.008
+			turn.radial_segments = 8
+			turn.rings = 1
+			parts.append([turn, Transform3D(Basis(Vector3.RIGHT, 0.25), Vector3(0, -0.1 + i * 0.038, 0)), StylePalette.EARTH])
+		var pommel := SphereMesh.new()
+		pommel.radius = 0.028
+		pommel.height = 0.05
+		pommel.radial_segments = 8
+		pommel.rings = 4
+		parts.append([pommel, Transform3D(Basis.from_scale(Vector3(0.7, 1, 1)), Vector3(0, -0.158, 0)), StylePalette.SLATE])
+		_hilt = BlockBatch.merge(parts)
+	return _hilt
+
+
+## Cruz: dos brazos que se afinan y se curvan un poco hacia la hoja.
+static func guard_mesh() -> ArrayMesh:
+	if _cross == null:
+		var parts: Array = []
+		var middle := BoxMesh.new()
+		middle.size = Vector3(0.036, 0.04, 0.06)
+		parts.append([middle, Transform3D(), StylePalette.SLATE])
+		for side: float in [-1.0, 1.0]:
+			var arm := CylinderMesh.new()
+			arm.top_radius = 0.009
+			arm.bottom_radius = 0.014
+			arm.height = 0.1
+			arm.radial_segments = 6
+			arm.rings = 1
+			parts.append([arm, Transform3D(Basis(Vector3.RIGHT, side * (PI * 0.5 - 0.14)), Vector3(0, 0.007, side * 0.072)), StylePalette.SLATE])
+			var end := SphereMesh.new()
+			end.radius = 0.015
+			end.height = 0.03
+			end.radial_segments = 6
+			end.rings = 3
+			parts.append([end, Transform3D(Basis(), Vector3(0, 0.015, side * 0.122)), StylePalette.SLATE])
+		_cross = BlockBatch.merge(parts)
+	return _cross
 
 
 ## Lanza y arco se construyen aquí a partir de piezas simples (provisionales, como el maniquí).
@@ -660,6 +718,8 @@ func _setup_weapon() -> void:
 	match weapon:
 		Weapon.SWORD:
 			(sword.get_node("Blade") as MeshInstance3D).mesh = blade_mesh()
+			(sword.get_node("Handle") as MeshInstance3D).mesh = hilt_mesh()
+			(sword.get_node("Guard") as MeshInstance3D).mesh = guard_mesh()
 		Weapon.SPEAR:
 			_build_spear(sword)
 		Weapon.BOW:
