@@ -171,6 +171,12 @@
       "id": "dov_after_orders_1",
       "phrase": true,
       "text": "We follow orders, you said. Well. There they come, up the road."
+    },
+    {
+      "event": "river_1",
+      "id": "dov_river_1",
+      "phrase": true,
+      "text": "I looked inside the wagons. Paper, Kael. Paper and ink. Not one bandage."
     }
   ],
   "frank": [
@@ -853,6 +859,70 @@
       "id": "frank_scared_2",
       "phrase": false,
       "text": ""
+    },
+    {
+      "chars": 46,
+      "chirp": "chatter",
+      "event": "zone_river",
+      "id": "frank_zone_river_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 45,
+      "chirp": "chatter",
+      "event": "hint_crossbow",
+      "id": "frank_hint_crossbow_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 59,
+      "chirp": "chatter",
+      "event": "hint_crossbow",
+      "id": "frank_hint_crossbow_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 47,
+      "chirp": "chatter",
+      "event": "hint_sapper",
+      "id": "frank_hint_sapper_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 42,
+      "chirp": "chatter",
+      "event": "hint_sapper",
+      "id": "frank_hint_sapper_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 44,
+      "chirp": "chatter",
+      "event": "hint_orme",
+      "id": "frank_hint_orme_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 43,
+      "chirp": "chatter",
+      "event": "hint_orme",
+      "id": "frank_hint_orme_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 28,
+      "chirp": "sad",
+      "event": "seal_seen",
+      "id": "frank_seal_seen_1",
+      "phrase": false,
+      "text": ""
     }
   ],
   "ilse": [
@@ -1177,6 +1247,18 @@
       "id": "kael_scene_frank_2",
       "phrase": true,
       "text": "...Do as you like."
+    },
+    {
+      "event": "orme_1",
+      "id": "kael_orme_1",
+      "phrase": true,
+      "text": "That machine is aimed at the capital."
+    },
+    {
+      "event": "orme_2",
+      "id": "kael_orme_2",
+      "phrase": true,
+      "text": "Open the dam."
     }
   ],
   "lira": [
@@ -1433,6 +1515,128 @@
       "id": "narrator_story_ending_trial",
       "phrase": true,
       "text": "I was that warrior. And at the end, I did the only thing left to me. I stopped obeying."
+    },
+    {
+      "event": "story_river_work",
+      "id": "narrator_story_river_work",
+      "phrase": true,
+      "text": "Everything worked in that city. The mills, the canals, the bells for the water. He found it... suspicious."
+    },
+    {
+      "event": "story_river_wells",
+      "id": "narrator_story_river_wells",
+      "phrase": true,
+      "text": "Clean water, the signs said. Do not touch. He thought it was a threat. It was... no. Let me go on."
+    },
+    {
+      "event": "story_river_water",
+      "id": "narrator_story_river_water",
+      "phrase": true,
+      "text": "The water came down brown that afternoon. From the rain, they said. It had not rained."
+    }
+  ],
+  "orme": [
+    {
+      "event": "spot",
+      "id": "orme_spot_1",
+      "phrase": true,
+      "text": "Mind the wheels! ...And you, stay where you are."
+    },
+    {
+      "event": "spot",
+      "id": "orme_spot_2",
+      "phrase": true,
+      "text": "Again? I have a city drinking. Be quick."
+    },
+    {
+      "event": "attack",
+      "id": "orme_attack_1",
+      "phrase": false,
+      "text": "Hnn!"
+    },
+    {
+      "event": "attack",
+      "id": "orme_attack_2",
+      "phrase": false,
+      "text": "Hah!"
+    },
+    {
+      "event": "danger",
+      "id": "orme_danger_1",
+      "phrase": false,
+      "text": "Rraah!"
+    },
+    {
+      "event": "hurt",
+      "id": "orme_hurt_1",
+      "phrase": false,
+      "text": "Ugh!"
+    },
+    {
+      "event": "hurt",
+      "id": "orme_hurt_2",
+      "phrase": false,
+      "text": "Ah!"
+    },
+    {
+      "event": "broken",
+      "id": "orme_broken_1",
+      "phrase": false,
+      "text": "Hah... hah..."
+    },
+    {
+      "event": "intro_1",
+      "id": "orme_intro_1",
+      "phrase": true,
+      "text": "I saw you coming along the dam. You were looking at the machine. Everyone looks at the machine."
+    },
+    {
+      "event": "intro_2",
+      "id": "orme_intro_2",
+      "phrase": true,
+      "text": "It is aimed at the road. You came by the road."
+    },
+    {
+      "event": "intro_3",
+      "id": "orme_intro_3",
+      "phrase": true,
+      "text": "Do you know what is under us? Eleven clean wells. It took me two winters to find them."
+    },
+    {
+      "event": "intro_4",
+      "id": "orme_intro_4",
+      "phrase": true,
+      "text": "No. I already answered that once."
+    },
+    {
+      "event": "leg",
+      "id": "orme_leg_1",
+      "phrase": true,
+      "text": "The leg! Prop it up, prop it up!"
+    },
+    {
+      "event": "phase",
+      "id": "orme_phase_1",
+      "phrase": true,
+      "text": "Leave it! All of you, home! That is an order. The first one I ever gave you."
+    },
+    {
+      "event": "death",
+      "id": "orme_death_1",
+      "phrase": true,
+      "text": "The water... someone has to look after the water."
+    },
+    {
+      "event": "victory",
+      "id": "orme_victory_1",
+      "phrase": true,
+      "text": "Clear the canal. And give him some water, if he wakes."
+    },
+    {
+      "event": "letter_back",
+      "id": "orme_letter_back",
+      "phrase": true,
+      "text": "No."
     }
   ],
   "regent": [
@@ -1513,6 +1717,18 @@
       "id": "regent_prologue_vow_end",
       "phrase": true,
       "text": "Let them suffer no more than they must. I trust you, Kael."
+    },
+    {
+      "event": "letter_orme",
+      "id": "regent_letter_orme",
+      "phrase": true,
+      "text": "Kael. Is his banner down?"
+    },
+    {
+      "event": "orme_offer",
+      "id": "regent_orme_offer",
+      "phrase": true,
+      "text": "Orme. Open the dam and go. There is gold for you and for your people. The city will have to manage."
     }
   ],
   "soldier": [
@@ -1913,6 +2129,119 @@
       "name": "Madre",
       "phrase": true,
       "text": "Come, girl. Away from him."
+    },
+    {
+      "event": "river_queue_1",
+      "id": "villager_river_queue_1",
+      "name": "Aguadora",
+      "phrase": true,
+      "text": "Two buckets each. The bell rings at noon. Do not push."
+    },
+    {
+      "event": "river_queue_2",
+      "id": "villager_river_queue_2",
+      "name": "Viejo",
+      "phrase": true,
+      "text": "The Engineer tastes it every morning, before anyone. Every morning."
+    },
+    {
+      "event": "river_queue_3",
+      "id": "villager_river_queue_3",
+      "name": "Muchacha",
+      "phrase": true,
+      "text": "That well is shut because of my brother. Nobody else got sick after that."
+    },
+    {
+      "event": "river_queue_1_after",
+      "id": "villager_river_queue_1_after",
+      "name": "Aguadora",
+      "phrase": true,
+      "text": "It smells of mud. Nobody has rung the bell."
+    },
+    {
+      "event": "river_queue_2_after",
+      "id": "villager_river_queue_2_after",
+      "name": "Viejo",
+      "phrase": true,
+      "text": "They wrote down my house. I asked about the water. They wrote that down too."
+    },
+    {
+      "event": "river_queue_3_after",
+      "id": "villager_river_queue_3_after",
+      "name": "Muchacha",
+      "phrase": true,
+      "text": "And who will taste it tomorrow?"
+    },
+    {
+      "event": "river_notary",
+      "id": "villager_river_notary_1",
+      "name": "Notario",
+      "phrase": true,
+      "text": "Empty. Empty. Occupied... for now. Next one."
+    },
+    {
+      "event": "river_ask_pass",
+      "id": "villager_river_ask_pass_1",
+      "name": "Barrendera",
+      "phrase": true,
+      "text": "The stream comes down cloudy. Did something happen up the river?"
+    },
+    {
+      "event": "river_ask_mountain",
+      "id": "villager_river_ask_mountain_1",
+      "name": "Aldeana",
+      "phrase": true,
+      "text": "You came from below. Is the water still good there?"
+    }
+  ],
+  "worker": [
+    {
+      "event": "spot",
+      "id": "worker_spot_1",
+      "phrase": true,
+      "text": "He is on the canal! Get off the canal!"
+    },
+    {
+      "event": "spot",
+      "id": "worker_spot_2",
+      "phrase": true,
+      "text": "Go back. We are working."
+    },
+    {
+      "event": "attack",
+      "id": "worker_attack_1",
+      "phrase": false,
+      "text": "Hup!"
+    },
+    {
+      "event": "danger",
+      "id": "worker_danger_1",
+      "phrase": false,
+      "text": "Heeave!"
+    },
+    {
+      "event": "hurt",
+      "id": "worker_hurt_1",
+      "phrase": false,
+      "text": "Ugh!"
+    },
+    {
+      "event": "broken",
+      "id": "worker_broken_1",
+      "phrase": false,
+      "text": "Hah... agh..."
+    },
+    {
+      "event": "death",
+      "id": "worker_death_1",
+      "phrase": false,
+      "text": "Aah..."
+    },
+    {
+      "event": "victory",
+      "id": "worker_victory_1",
+      "phrase": true,
+      "text": "Shut the gate again. Come on, the water."
     }
   ]
 }

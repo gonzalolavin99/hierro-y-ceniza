@@ -109,6 +109,9 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `narrator_story_aren_before.wav` | story_aren_before | General Aren did not draw his sword. He was waiting for him. He only wanted to talk. | Subtítulo: El general Aren no desenvainó. Lo estaba esperando. Solo quería hablar. |
 | `narrator_story_ending_legend.wav` | story_ending_legend | The warrior saved the kingdom. That is what the songs say. I was that warrior. And I saved no one. | Subtítulo: El guerrero salvó el reino. Eso dicen las canciones. Yo fui ese guerrero. Y no salvé a nadie. |
 | `narrator_story_ending_trial.wav` | story_ending_trial | I was that warrior. And at the end, I did the only thing left to me. I stopped obeying. | Subtítulo: Yo fui ese guerrero. Y al final hice lo único que me quedaba: dejé de obedecer. |
+| `narrator_story_river_work.wav` | story_river_work | Everything worked in that city. The mills, the canals, the bells for the water. He found it... suspicious. | Subtítulo: En aquella ciudad todo funcionaba. Los molinos, los canales, la campana del agua. A él le pareció… sospechoso. |
+| `narrator_story_river_wells.wav` | story_river_wells | Clean water, the signs said. Do not touch. He thought it was a threat. It was... no. Let me go on. | Subtítulo: Agua limpia, decían los carteles. No tocar. Él creyó que era una amenaza. Era… no. Déjame seguir. |
+| `narrator_story_river_water.wav` | story_river_water | The water came down brown that afternoon. From the rain, they said. It had not rained. | Subtítulo: Aquella tarde el agua bajó marrón. Por la lluvia, dijeron. No había llovido. |
 
 ## El Regente (`regent`)
 
@@ -129,6 +132,8 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `regent_prologue_aren.wav` | prologue_aren | And Aren. Him... you will meet at the end. | Subtítulo: Y Aren. A ese… lo conocerás al final. |
 | `regent_prologue_vow_stop.wav` | prologue_vow_stop | Stop them. Yes. Do whatever is necessary, Kael. I trust your judgement. | Subtítulo: Detenerlos. Sí. Haz lo que sea necesario, Kael. Confío en tu juicio. |
 | `regent_prologue_vow_end.wav` | prologue_vow_end | Let them suffer no more than they must. I trust you, Kael. | Subtítulo: Que no sufran más de lo necesario. Confío en ti, Kael. |
+| `regent_letter_orme.wav` | letter_orme | Kael. Is his banner down? | Subtítulo: Kael: ¿ha caído ya su estandarte? |
+| `regent_orme_offer.wav` | orme_offer | Orme. Open the dam and go. There is gold for you and for your people. The city will have to manage. | Subtítulo: Orme: abre la presa y márchate. Hay oro para ti y para los tuyos. La ciudad tendrá que arreglárselas. |
 
 ## Kael (`kael_scene`)
 
@@ -153,6 +158,8 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `kael_ilse_3.wav` | ilse_3 | Step away from the road. | Subtítulo: Apártate del camino. |
 | `kael_scene_frank_1.wav` | frank_1 | Go on. Back to your own kind. | Subtítulo: Anda, vete. Vuelve con los tuyos. |
 | `kael_scene_frank_2.wav` | frank_2 | ...Do as you like. | Subtítulo: …Haz lo que quieras. |
+| `kael_orme_1.wav` | orme_1 | That machine is aimed at the capital. | Subtítulo: Esa máquina apunta a la capital. |
+| `kael_orme_2.wav` | orme_2 | Open the dam. | Subtítulo: Abre la presa. |
 
 ## Lira (`lira`)
 
@@ -234,6 +241,45 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `ilse_victory_1.wav` | victory | Go down. I do not chase anyone who goes down. | Subtítulo: Baja. Yo no persigo a nadie que baje. |
 | `ilse_victory_2.wav` | victory | One less. Tomorrow there will be another. | Subtítulo: Uno menos. Mañana subirá otro. |
 
+## Orme (`orme`)
+
+*Voz:* 
+
+| Archivo | Cuándo suena | Lee | Cómo debería sonar / subtítulo |
+|---|---|---|---|
+| `orme_spot_1.wav` | spot | Mind the wheels! ...And you, stay where you are. | Subtítulo: ¡Cuidado con las ruedas! …Y tú, quieto ahí. |
+| `orme_spot_2.wav` | spot | Again? I have a city drinking. Be quick. | Subtítulo: ¿Otra vez? Tengo una ciudad bebiendo. Sé breve. |
+| `orme_attack_1.wav` | attack | Hnn! | strained effort, old man swinging a heavy mallet |
+| `orme_attack_2.wav` | attack | Hah! | short breathless exhale, old man |
+| `orme_danger_1.wav` | danger | Rraah! | hoarse shout of effort, old man bringing a mallet down |
+| `orme_hurt_1.wav` | hurt | Ugh! | pained grunt, old man |
+| `orme_hurt_2.wav` | hurt | Ah! | gasp of pain, old man |
+| `orme_broken_1.wav` | broken | Hah... hah... | out of breath, old man leaning on a wheel |
+| `orme_intro_1.wav` | intro_1 | I saw you coming along the dam. You were looking at the machine. Everyone looks at the machine. | Subtítulo: Te vi venir por la presa. Mirabas la máquina. Todos miran la máquina. |
+| `orme_intro_2.wav` | intro_2 | It is aimed at the road. You came by the road. | Subtítulo: Apunta al camino. Tú has venido por el camino. |
+| `orme_intro_3.wav` | intro_3 | Do you know what is under us? Eleven clean wells. It took me two winters to find them. | Subtítulo: ¿Sabes qué hay debajo de nosotros? Once pozos limpios. Tardé dos inviernos en encontrarlos. |
+| `orme_intro_4.wav` | intro_4 | No. I already answered that once. | Subtítulo: No. Eso ya lo contesté una vez. |
+| `orme_leg_1.wav` | leg | The leg! Prop it up, prop it up! | Subtítulo: ¡La pata! ¡Calzadla, calzadla! |
+| `orme_phase_1.wav` | phase | Leave it! All of you, home! That is an order. The first one I ever gave you. | Subtítulo: ¡Dejadlo! ¡Todos a casa! Es una orden. La primera que os doy. |
+| `orme_death_1.wav` | death | The water... someone has to look after the water. | Subtítulo: El agua… alguien tiene que cuidar el agua. |
+| `orme_victory_1.wav` | victory | Clear the canal. And give him some water, if he wakes. | Subtítulo: Despejad el canal. Y dadle agua, si despierta. |
+| `orme_letter_back.wav` | letter_back | No. | Subtítulo: No. |
+
+## Obrero (`worker`)
+
+*Voz:* 
+
+| Archivo | Cuándo suena | Lee | Cómo debería sonar / subtítulo |
+|---|---|---|---|
+| `worker_spot_1.wav` | spot | He is on the canal! Get off the canal! | Subtítulo: ¡Está en el canal! ¡Fuera del canal! |
+| `worker_spot_2.wav` | spot | Go back. We are working. | Subtítulo: Vuélvete. Aquí se trabaja. |
+| `worker_attack_1.wav` | attack | Hup! | work-gang effort, adult man lifting a heavy mallet |
+| `worker_danger_1.wav` | danger | Heeave! | long shout of effort, adult man swinging a mallet at the ground |
+| `worker_hurt_1.wav` | hurt | Ugh! | pained grunt, adult man |
+| `worker_broken_1.wav` | broken | Hah... agh... | out of breath, adult man |
+| `worker_death_1.wav` | death | Aah... | last breath, adult man |
+| `worker_victory_1.wav` | victory | Shut the gate again. Come on, the water. | Subtítulo: Cierra otra vez la compuerta. Venga, el agua. |
+
 ## Dov (`dov`)
 
 *Voz:* El sargento Dov: hombre de unos 50 años, veterano y amigo de Kael. Voz cálida y cansada, con humor. Kokoro: `am_michael`, algo más lenta.
@@ -251,6 +297,7 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `dov_after_1.wav` | after | People are coming up, Kael. People with carts. Is that an order too? | Subtítulo: Está subiendo gente, Kael. Gente con carros. ¿Eso también es una orden? |
 | `dov_after_truth_1.wav` | after_truth | You sat right there and told me the truth. So I am going down to see what is in those wagons. | Subtítulo: Tú te sentaste ahí y me dijiste la verdad. Así que yo voy a bajar a ver qué llevan esos carros. |
 | `dov_after_orders_1.wav` | after_orders | We follow orders, you said. Well. There they come, up the road. | Subtítulo: Cumplimos órdenes, dijiste. Pues mira. Ahí suben. |
+| `dov_river_1.wav` | river_1 | I looked inside the wagons. Paper, Kael. Paper and ink. Not one bandage. | Subtítulo: Miré dentro de los carros. Papel, Kael. Papel y tinta. Ni una venda. |
 
 ## El muchacho (`boy`)
 
@@ -357,6 +404,14 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `frank_idle_2.wav` | idle | (chillido: squeak) | curious little squeak |
 | `frank_scared_1.wav` | scared | (chillido: alarm) | sharp startled shriek of a small monkey |
 | `frank_scared_2.wav` | scared | (chillido: squeak) | frightened squeak |
+| `frank_zone_river_1.wav` | zone_river | (chillido: chatter) | «Agua. Mucha agua. Frank no nada. Que conste.» |
+| `frank_hint_crossbow_1.wav` | hint_crossbow | (chillido: chatter) | «Tarda en cargar. Cuenta hasta tres y corre.» |
+| `frank_hint_crossbow_2.wav` | hint_crossbow | (chillido: chatter) | «Ese virote no lo pares quieto. O lo desvías o te apartas.» |
+| `frank_hint_sapper_1.wav` | hint_sapper | (chillido: chatter) | «Cuando la maza se queda clavada, es tu turno.» |
+| `frank_hint_sapper_2.wav` | hint_sapper | (chillido: chatter) | «¡El suelo! ¡Salta cuando pegue al suelo!» |
+| `frank_hint_orme_1.wav` | hint_orme | (chillido: chatter) | «Las patas. Todo lo que tiene patas se cae.» |
+| `frank_hint_orme_2.wav` | hint_orme | (chillido: chatter) | «Hay dos ruedas. Con agua debajo, resbala.» |
+| `frank_seal_seen_1.wav` | seal_seen | (chillido: sad) | «Ese sello. Ahí. Ese papel.» |
 
 ## Aldeano (`villager`)
 
@@ -392,3 +447,12 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `villager_child_vow_stop_1.wav` | child_vow_stop | Are you here to stop them? The bad ones, I mean? | Subtítulo: ¿Usted viene a detenerlos? ¿A los malos, digo? |
 | `villager_mother_vow_stop_1.wav` | mother_vow_stop | Look, girl. Maybe this one listens. | Subtítulo: Mire, hija. Quizá este sí escucha. |
 | `villager_mother_vow_end_1.wav` | mother_vow_end | Come, girl. Away from him. | Subtítulo: Ven, hija. Lejos de él. |
+| `villager_river_queue_1.wav` | river_queue_1 | Two buckets each. The bell rings at noon. Do not push. | Subtítulo: Dos cubos por casa. A mediodía suena la campana. No empuje. |
+| `villager_river_queue_2.wav` | river_queue_2 | The Engineer tastes it every morning, before anyone. Every morning. | Subtítulo: El Ingeniero la prueba cada mañana, antes que nadie. Cada mañana. |
+| `villager_river_queue_3.wav` | river_queue_3 | That well is shut because of my brother. Nobody else got sick after that. | Subtítulo: Ese pozo se tapió por mi hermano. Después no enfermó nadie más. |
+| `villager_river_queue_1_after.wav` | river_queue_1_after | It smells of mud. Nobody has rung the bell. | Subtítulo: Huele a barro. Nadie ha tocado la campana. |
+| `villager_river_queue_2_after.wav` | river_queue_2_after | They wrote down my house. I asked about the water. They wrote that down too. | Subtítulo: Apuntaron mi casa. Pregunté por el agua. También lo apuntaron. |
+| `villager_river_queue_3_after.wav` | river_queue_3_after | And who will taste it tomorrow? | Subtítulo: ¿Y mañana quién la prueba? |
+| `villager_river_notary_1.wav` | river_notary | Empty. Empty. Occupied... for now. Next one. | Subtítulo: Vacía. Vacía. Ocupada… de momento. La siguiente. |
+| `villager_river_ask_pass_1.wav` | river_ask_pass | The stream comes down cloudy. Did something happen up the river? | Subtítulo: El arroyo baja turbio. ¿Ha pasado algo en el río? |
+| `villager_river_ask_mountain_1.wav` | river_ask_mountain | You came from below. Is the water still good there? | Subtítulo: Usted viene de abajo. ¿Allí el agua sigue buena? |

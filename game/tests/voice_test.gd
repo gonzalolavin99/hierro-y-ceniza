@@ -21,9 +21,14 @@ const AUDIO_PENDING: Array[String] = ["soldier_warn_1", "villager_sweeper_1", "v
 	"villager_mountain_mother_1", "villager_mountain_mother_spared_1", "villager_mountain_mother_killed_1",
 	"villager_mountain_flee_1", "villager_mountain_flee_2", "villager_mountain_flee_3",
 	"villager_mountain_door_1", "villager_mountain_door_2", "villager_mountain_door_3",
-	"villager_mountain_door_1_after", "villager_mountain_door_2_after", "villager_mountain_door_3_after"]
-## Personajes del Acto II: todavía no tienen ninguna voz generada.
-const SPEAKERS_PENDING: Array[StringName] = [&"ilse", &"dov", &"boy"]
+	"villager_mountain_door_1_after", "villager_mountain_door_2_after", "villager_mountain_door_3_after",
+	# Acto III.
+	"regent_letter_orme", "regent_orme_offer", "narrator_story_river_work", "narrator_story_river_wells",
+	"narrator_story_river_water", "kael_orme_1", "kael_orme_2", "villager_river_queue_1",
+	"villager_river_queue_2", "villager_river_queue_3", "villager_river_queue_1_after", "villager_river_queue_2_after",
+	"villager_river_queue_3_after", "villager_river_notary_1", "villager_river_ask_pass_1", "villager_river_ask_mountain_1"]
+## Personajes de los actos II y III: todavía no tienen ninguna voz generada.
+const SPEAKERS_PENDING: Array[StringName] = [&"ilse", &"dov", &"boy", &"orme", &"worker"]
 
 var _player: Player
 var _enemy: Enemy
