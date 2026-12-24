@@ -161,6 +161,95 @@ static func _snowman(l: LevelLayout, at: Vector3) -> void:
 		l._box(at + Vector3(side * 0.5, 1.1, 0.0), Vector3(0.6, 0.03, 0.03), StylePalette.WOOD.darkened(0.3), false, Basis(Vector3.BACK, side * 0.4))
 
 
+# --- El Colladito, el rellano y el atajo ------------------------------------------
+
+static func high_pass(l: LevelLayout, y: float) -> void:
+	# El control de los guardias: caballetes a los lados del camino y un cajón.
+	for spot: Array in [[Vector3(-4.6, y, -66.0), 0.3], [Vector3(5.0, y, -67.4), -0.25]]:
+		_barrier(l, spot[0], spot[1])
+	# El rincón del muchacho, tras su peñasco: una manta, un hatillo y un fuego que no se atrevió a encender.
+	var nook := Vector3(-16.6, y, -84.6)
+	l._box(nook + Vector3.UP * 0.05, Vector3(0.9, 0.07, 1.9), StylePalette.MOSS.darkened(0.1), false, Basis(Vector3.UP, 0.3))
+	l._box(nook + Vector3(0.1, 0.16, -0.85), Vector3(0.5, 0.2, 0.32), StylePalette.BONE.darkened(0.15), false, Basis(Vector3.UP, 0.5))
+	for i in 5:
+		l._box(nook + Vector3(1.5, 0.08 + 0.03 * i, -0.4), Vector3(0.6, 0.07, 0.07), StylePalette.WOOD.darkened(0.2), false, Basis(Vector3.UP, i * 1.25))
+	cairn(l, Vector3(3.0, y, -88.6))
+	for at: Vector3 in [Vector3(-18.0, y, -65.0), Vector3(-18.2, y, -76.0), Vector3(18.2, y, -78.0), Vector3(17.0, y, -89.0)]:
+		pine(l, at, 0.75 + 0.2 * absf(sin(at.z)))
+
+
+static func landing(l: LevelLayout, y: float) -> void:
+	# Aquí trabaja el trampero: su banco, cepos sin montar colgados y pieles.
+	var bench := Vector3(-12.6, y, -125.0)
+	l._box(bench + Vector3.UP * 0.8, Vector3(0.8, 0.09, 2.4), StylePalette.WOOD, false)
+	for z: float in [-1.0, 1.0]:
+		l._box(bench + Vector3(0.0, 0.4, z), Vector3(0.6, 0.8, 0.12), StylePalette.WOOD.darkened(0.15), false)
+	for i in 3:
+		_iron_ring(l, bench + Vector3(0.05 * i, 0.88, -0.7 + i * 0.7), Basis())
+	for side: float in [-1.0, 1.0]:
+		l._box(Vector3(-13.4, y + 1.1, -120.6 + side * 1.1), Vector3(0.1, 2.2, 0.1), StylePalette.WOOD, false)
+	l._box(Vector3(-13.4, y + 2.0, -120.6), Vector3(0.09, 0.09, 2.4), StylePalette.WOOD, false)
+	for i in 3:
+		l._box(Vector3(-13.35, y + 1.78, -121.3 + i * 0.7), Vector3(0.03, 0.4, 0.03), StylePalette.LEATHER, false)
+		_iron_ring(l, Vector3(-13.3, y + 1.32, -121.3 + i * 0.7), Basis(Vector3.BACK, PI * 0.5))
+	_hide_rack(l, Vector3(-11.6, y, -130.2), 0.35)
+	cairn(l, Vector3(3.4, y, -128.4))
+	for at: Vector3 in [Vector3(-12.4, y, -114.6), Vector3(14.6, y, -130.4), Vector3(32.0, y, -126.6)]:
+		pine(l, at, 0.8)
+
+
+# --- La Atalaya ---------------------------------------------------------------------
+
+## El sitio de Ilse. Todo contra las paredes, fuera del duelo: su cobertizo, lo que caza y el banco desde el que vigila.
+static func crag(l: LevelLayout, y: float) -> void:
+	# El cobertizo, en el rincón noroeste: techo inclinado de ramas, con nieve, y el camastro.
+	var home := Vector3(-16.6, y, -168.8)
+	for x: float in [-1.7, 1.7]:
+		l._box(home + Vector3(x, 1.15, 1.5), Vector3(0.13, 2.3, 0.13), StylePalette.WOOD, false)
+		l._box(home + Vector3(x, 0.65, -1.2), Vector3(0.13, 1.3, 0.13), StylePalette.WOOD, false)
+	var slope := Basis(Vector3.RIGHT, -0.36)
+	for i in 9:
+		l._box(home + Vector3(-1.9 + i * 0.475, 1.84, 0.15), Vector3(0.4, 0.09, 3.5), StylePalette.WOOD.darkened(0.08 * (i % 3)), false, slope)
+	l._box(home + Vector3(0.0, 1.97, 0.05), Vector3(4.1, 0.16, 3.2), SNOW_CAP, false, slope)
+	l._box(home + Vector3(-0.8, 0.2, -0.2), Vector3(1.0, 0.4, 2.0), StylePalette.WOOD.darkened(0.2), false)
+	l._box(home + Vector3(-0.8, 0.44, -0.1), Vector3(0.94, 0.1, 1.8), StylePalette.LEATHER.lightened(0.15), false)
+	# Fuera, el haz de flechas y el fuego apagado: no quiere que la vean.
+	for i in 7:
+		var lean := Basis(Vector3.BACK, 0.12 * (i - 3)) * Basis(Vector3.RIGHT, 0.08 * sin(i * 2.0))
+		l._box(home + Vector3(1.0 + 0.05 * i, 0.5, 1.0), Vector3(0.025, 0.95, 0.025), StylePalette.WOOD, false, lean)
+		l._box(home + Vector3(1.0 + 0.05 * i, 0.5, 1.0) + lean * Vector3(0.0, 0.42, 0.0), Vector3(0.07, 0.14, 0.02), StylePalette.BONE, false, lean)
+	for i in 7:
+		var turn := Basis(Vector3.UP, i * TAU / 7.0)
+		l._box(home + Vector3(2.9, 0.09, 0.6) + turn * Vector3(0.5, 0.0, 0.0), Vector3(0.24, 0.2, 0.28), LevelLayout.ROCK, false, turn)
+	l._ring(home + Vector3(2.9, 0.03, 0.6), 0.42, 0.05, StylePalette.SLATE_DARK.darkened(0.3))
+	# La caza, y los blancos donde practica.
+	_hide_rack(l, Vector3(-18.4, y, -163.4), PI * 0.5)
+	for at: Vector3 in [Vector3(18.6, y, -160.0), Vector3(18.6, y, -157.4)]:
+		_target(l, at)
+	# El banco de la entrada.
+	var seat := Vector3(16.8, y, -134.0)
+	l._box(seat + Vector3.UP * 0.45, Vector3(2.2, 0.12, 0.45), StylePalette.WOOD, false)
+	for side: float in [-1.0, 1.0]:
+		l._box(seat + Vector3(side * 0.85, 0.2, 0.0), Vector3(0.3, 0.42, 0.4), LevelLayout.ROCK, false)
+	for at: Vector3 in [Vector3(18.2, y, -169.8), Vector3(-18.0, y, -134.4), Vector3(-18.4, y, -150.0)]:
+		pine(l, at, 0.95)
+
+
+## Peñasco de siete caras (los del duelo): se le ponen lascas y nieve sin salirse casi de su tamaño.
+static func crag_rock(radius: float, tall: float, id: int) -> ArrayMesh:
+	var rng := _rng(Vector3(id, tall, radius), Vector3.ZERO)
+	var parts: Array = [[_cone(radius * 0.6, radius * 0.98, tall), Transform3D(), LevelLayout.ROCK]]
+	for i in 7:
+		var turn := Basis(Vector3.UP, i * TAU / 7.0 + rng.randf_range(-0.2, 0.2))
+		var high: float = tall * rng.randf_range(0.5, 1.02)
+		var lean := turn * Basis(Vector3.BACK, 0.16)
+		parts.append([_slab(Vector3(radius * 0.7, high, radius * rng.randf_range(0.8, 1.05))), Transform3D(lean, turn * Vector3(radius * 0.56, (high - tall) * 0.5, 0.0)), LevelLayout.ROCK.darkened(rng.randf_range(0.0, 0.2))])
+		parts.append([_slab(Vector3(radius * 0.62, 0.14, radius * 0.8)), Transform3D(lean, turn * Vector3(radius * 0.56, high - tall * 0.5, 0.0) - lean.x * high * 0.07), SNOW_CAP])
+	parts.append([_cone(radius * 0.4, radius * 0.62, 0.3), Transform3D(Basis(), Vector3.UP * tall * 0.52), SNOW_CAP])
+	parts.append([_cone(radius * 0.9, radius * 1.3, 0.3), Transform3D(Basis(), Vector3.DOWN * (tall * 0.5 - 0.08)), LevelLayout.SNOW])
+	return BlockBatch.merge(parts)
+
+
 # --- Roca y nieve ---------------------------------------------------------------
 
 ## Peñascos a lo largo de una pared, con nieve en lo alto y amontonada al pie. Sobresalen menos de medio metro.
@@ -311,6 +400,42 @@ static func pine(l: LevelLayout, at: Vector3, size: float) -> void:
 		var turn := (lean * Basis(Vector3.UP, i * 0.5)).scaled(Vector3.ONE * size)
 		l._batch.add(_cone(0.08, wide, 1.35), Transform3D(turn, at + lean * Vector3(0.0, y * size, 0.0)), StylePalette.MOSS.darkened(0.22 + 0.04 * (i % 2)))
 		l._batch.add(_cone(0.05, wide * 0.7, 0.92), Transform3D(turn, at + lean * Vector3(0.0, (y + 0.28) * size, 0.0)), SNOW_CAP)
+
+
+## Caballete de guardia: dos aspas y un travesaño.
+static func _barrier(l: LevelLayout, at: Vector3, yaw: float) -> void:
+	var basis := Basis(Vector3.UP, yaw)
+	for side: float in [-1.0, 1.0]:
+		for tilt: float in [-0.6, 0.6]:
+			l._box(at + basis * Vector3(side * 1.0, 0.55, 0.0), Vector3(0.1, 1.35, 0.1), StylePalette.WOOD, false, basis * Basis(Vector3.RIGHT, tilt))
+	l._box(at + Vector3.UP * 0.62, Vector3(2.7, 0.12, 0.12), StylePalette.WOOD.darkened(0.15), false, basis)
+	l._box(at + Vector3.UP * 0.71, Vector3(2.5, 0.06, 0.14), SNOW_CAP, false, basis)
+
+
+## Un cepo viejo, desmontado: solo el aro. Sobre un banco o colgado, nunca en el suelo: allí engañaría al jugador.
+static func _iron_ring(l: LevelLayout, at: Vector3, basis: Basis) -> void:
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.17
+	ring.outer_radius = 0.23
+	ring.rings = 8
+	ring.ring_segments = 4
+	l._batch.add(ring, Transform3D(basis, at), StylePalette.SLATE_DARK)
+
+
+## Blanco de paja con dos flechas clavadas.
+static func _target(l: LevelLayout, at: Vector3) -> void:
+	l._box(at + Vector3(0.2, 0.7, 0.0), Vector3(0.1, 1.5, 0.1), StylePalette.WOOD, false, Basis(Vector3.BACK, -0.2))
+	var face := Basis(Vector3.BACK, PI * 0.5)
+	l._ring(at + Vector3.UP * 1.2, 0.55, 0.2, Color("8a7a55"), face)
+	l._ring(at + Vector3(-0.105, 1.2, 0.0), 0.2, 0.01, StylePalette.LEATHER, face)
+	for i in 2:
+		l._box(at + Vector3(-0.45, 1.16 + 0.12 * i, 0.08 - 0.2 * i), Vector3(0.7, 0.025, 0.025), StylePalette.WOOD, false)
+
+
+static func _slab(size: Vector3) -> BoxMesh:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	return mesh
 
 
 static func _cone(top: float, bottom: float, height: float) -> CylinderMesh:

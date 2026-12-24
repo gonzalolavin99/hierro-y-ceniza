@@ -186,9 +186,6 @@ func _on_died() -> void:
 
 ## Peñascos de siete caras: tapan las flechas y a quien se agache detrás.
 func _build_rocks() -> void:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("5d6470")
-	mat.roughness = 0.95
 	for i in ROCKS.size():
 		var tall: float = 2.5 + (i % 3) * 0.35
 		var body := StaticBody3D.new()
@@ -202,13 +199,6 @@ func _build_rocks() -> void:
 		cylinder.height = tall
 		shape.shape = cylinder
 		body.add_child(shape)
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = ROCK_RADIUS * 0.72
-		mesh.bottom_radius = ROCK_RADIUS * 1.08
-		mesh.height = tall
-		mesh.radial_segments = 7
-		mesh.rings = 1
-		mesh.material = mat
 		var view := MeshInstance3D.new()
-		view.mesh = mesh
+		view.mesh = MountainDressing.crag_rock(ROCK_RADIUS, tall, i)
 		body.add_child(view)
