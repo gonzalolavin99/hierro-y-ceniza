@@ -78,6 +78,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
   - 7f camino, bosque y fortaleza vestidos (`PassDressing`), provisional hasta los kits: hecho; falta el OK del jugador.
   - 7g braseros en la fortaleza (`Brazier`) y aire de cada zona: ceniza, hojas, polvo (`ZoneAir`): hecho; falta el OK del jugador.
   - 7f patio de Varga vestido (`VargaArena._dress`): hecho; falta el OK del jugador.
+  - 7g humo de verdad en las hogueras de ropa (`SmokeColumn`): hecho; falta el OK del jugador.
   - 7d siluetas provisionales: yelmo, casco cónico, capucha y aljaba, pañuelo, capa de Varga y collar con la llave de
     Bram (`Outfit`): hecho; falta verlas sobre el maniquí de Mixamo (hechas con uno provisional).
 

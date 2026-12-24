@@ -95,7 +95,7 @@ static func _material(color: Color) -> StandardMaterial3D:
 
 
 static func _glow(color: Color, energy: float) -> StandardMaterial3D:
-	var m := _material(color)
+	var m := _material(color.darkened(0.75))  # Que la luz de al lado no la vuelva amarilla.
 	m.emission_enabled = true
 	m.emission = color
 	m.emission_energy_multiplier = energy
