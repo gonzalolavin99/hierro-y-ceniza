@@ -102,6 +102,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
 
 - 11.1 plan del acto ([18_PLAN_MONTANA_ALTA](18_PLAN_MONTANA_ALTA.md)): hecho; falta el OK del jugador.
 - 11.2 textos del acto: Ilse, Dov, el muchacho, el pueblo, el anciano y Frank (solo subtítulos; faltan las voces de Kokoro): hecho; falta el OK del jugador.
+- 11.3 partidas con más de un nivel: Kael viaja con todo lo suyo, «Continuar» abre el acto donde se quedó y el morral espera en su nivel: hecho.
 
 ### Hitos cerrados, en detalle
 

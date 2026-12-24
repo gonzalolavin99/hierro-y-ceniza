@@ -7,9 +7,17 @@ extends RefCounted
 # Escenas ya vistas.
 const SCENE_PROLOGUE: StringName = &"scene_prologue"
 const SCENE_VARGA: StringName = &"scene_varga"
+const SCENE_DOV: StringName = &"scene_dov"
+const SCENE_ILSE: StringName = &"scene_ilse"
 # Jefes vencidos.
 const BOSS_VARGA: StringName = &"boss_varga"
 const BOSS_BRAM: StringName = &"boss_bram"
+const BOSS_ILSE: StringName = &"boss_ilse"
+# Kael esperó y la escuchó antes de acabar (Acto II).
+const ILSE_LISTENED: StringName = &"ilse_listened"
+# Lo que Kael le contestó a Dov (Acto II).
+const DOV_TRUTH: StringName = &"dov_truth"
+const DOV_ORDERS: StringName = &"dov_orders"
 # Promesa del prólogo (paso 4.6).
 const VOW_STOP: StringName = &"vow_stop"
 const VOW_END: StringName = &"vow_end"
@@ -21,12 +29,18 @@ const FRANK_REST_FIRST: StringName = &"frank_rest_first"
 const DESERTER_SURRENDERED: StringName = &"deserter_surrendered"
 const DESERTER_SPARED: StringName = &"deserter_spared"
 const DESERTER_KILLED: StringName = &"deserter_killed"
+# El muchacho del Colladito (Acto II).
+const BOY_SURRENDERED: StringName = &"boy_surrendered"
+const BOY_SPARED: StringName = &"boy_spared"
+const BOY_KILLED: StringName = &"boy_killed"
 
 ## Todas las marcas fijas (al agregar una constante arriba, agregarla aquí).
 const FIXED: Array[StringName] = [
 	SCENE_PROLOGUE, SCENE_VARGA, BOSS_VARGA, BOSS_BRAM, VOW_STOP, VOW_END,
 	FRANK_MET, FRANK_FREED, FRANK_REST_FIRST,
 	DESERTER_SURRENDERED, DESERTER_SPARED, DESERTER_KILLED,
+	SCENE_DOV, SCENE_ILSE, BOSS_ILSE, ILSE_LISTENED, DOV_TRUTH, DOV_ORDERS,
+	BOY_SURRENDERED, BOY_SPARED, BOY_KILLED,
 ]
 
 # Marcas que se arman con un id: prefijo + id.
