@@ -326,6 +326,7 @@ sonoro, su prueba de "se llega a pie", su prueba de guardado y la de su jefe.
 - [ ] **Hito 11 · Acto II, la Montaña Alta**: Ilse, Dov, el primer enemigo que se rinde, como mucho 2 tipos de
       enemigo nuevos. **En curso: jugable entero, con la primera capa de arte** ([18_PLAN_MONTANA_ALTA](18_PLAN_MONTANA_ALTA.md)).
 - [ ] **Hito 12 · Acto III, la Ciudad del Río**: Orme, la carta del Regente, los pozos tapiados.
+      Plan escrito: [19_PLAN_CIUDAD_DEL_RIO](19_PLAN_CIUDAD_DEL_RIO.md).
 - [ ] **Hito 13 · Acto IV y los finales**: Aren, el registro, los dos finales y el epílogo (antes, decidir si se
       dice "Yo fui ese guerrero").
 
