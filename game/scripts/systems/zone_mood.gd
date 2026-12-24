@@ -1,0 +1,55 @@
+class_name ZoneMood
+extends Node
+## Niebla y color del sol de cada zona del Paso de Hierro (docs/16_GUIA_DE_ESTILO.md §5, StylePalette.ZONES): la aldea
+## gris y cálida, el bosque verde apagado y más cerrado, la fortaleza fría y azulada. Cambian poco a poco al
+## caminar de una a otra, según dónde está Kael.
+
+## Al sur de FOREST_Z empieza la aldea; al norte de FORTRESS_Z, la fortaleza (z baja hacia el norte).
+const FOREST_Z: float = 20.0
+const FORTRESS_Z: float = -52.0
+## El sendero del atajo (al este) une la fortaleza con la aldea sin pasar por el bosque.
+const PATH_X: float = 31.5
+## Parte de la diferencia que recorre por segundo (unos 4 s en cambiar casi del todo).
+const SPEED: float = 0.7
+
+var zone: StringName = &"aldea"
+var _environment: Environment
+var _sun: DirectionalLight3D
+var _player: Player
+
+
+func _ready() -> void:
+	var world: Array[Node] = get_parent().get_parent().find_children("*", "WorldEnvironment", false, false)
+	var suns: Array[Node] = get_parent().get_parent().find_children("*", "DirectionalLight3D", false, false)
+	if world.is_empty() or suns.is_empty():
+		set_process(false)
+		return
+	# Una copia: el recurso de la escena se comparte entre cargas.
+	(world[0] as WorldEnvironment).environment = (world[0] as WorldEnvironment).environment.duplicate()
+	_environment = (world[0] as WorldEnvironment).environment
+	_sun = suns[0]
+
+
+static func zone_at(at: Vector3) -> StringName:
+	if at.z < FORTRESS_Z:
+		return &"fortaleza"
+	return &"bosque" if at.z < FOREST_Z and at.x < PATH_X else &"aldea"
+
+
+func _process(delta: float) -> void:
+	if _player == null:
+		_player = get_tree().get_first_node_in_group("player") as Player
+		if _player == null:
+			return
+		zone = zone_at(_player.global_position)
+		_blend(1.0)  # Al cargar, ya con el color de la zona.
+		return
+	zone = zone_at(_player.global_position)
+	_blend(1.0 - exp(-SPEED * delta))
+
+
+func _blend(weight: float) -> void:
+	var mood: Array = StylePalette.ZONES[zone]
+	_environment.fog_light_color = _environment.fog_light_color.lerp(mood[0], weight)
+	_environment.fog_density = lerpf(_environment.fog_density, mood[1], weight)
+	_sun.light_color = _sun.light_color.lerp(mood[2], weight)
