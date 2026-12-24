@@ -32,6 +32,7 @@ func _ready() -> void:
 	var player := get_tree().get_first_node_in_group("player") as Player
 	_check("Kael empieza en el Puerto, de pie y mirando al norte", player.is_on_floor() and player.global_position.distance_to(HighMountainLayout.START) < 1.0 and player.get_facing().z < -0.9)
 	_sounds()
+	_art()
 	_check("Dos fogatas", get_tree().get_nodes_in_group("campfires").size() == 2)
 	_check("Un atajo", get_tree().get_nodes_in_group("latched_gates").size() == 1)
 	_check("Tres escondites", get_tree().get_nodes_in_group("hidden_caches").size() == 3)
@@ -118,6 +119,26 @@ func _sounds() -> void:
 	var ambience := get_tree().get_first_node_in_group("ambience") as Ambience
 	_check("Suena la suya, y hay murmullo en las casas", ambience.explore.stream != null and ambience.explore_track.begins_with("mountain") and ambience.murmurs.size() == HighMountainLayout.HOUSES.size())
 	_check("La nieve suena a nieve", LevelLayout._surface_of(LevelLayout.SNOW) == &"snow")
+
+
+## El arte no estorba: los adornos no chocan ni tapan un cepo, el pueblo se ve habitado y cada zona tiene su aire.
+func _art() -> void:
+	var houses: int = HighMountainLayout.HOUSES.size()
+	_check("Humo en cada chimenea y dos velas por casa", find_children("*", "SmokeColumn", true, false).size() == houses and get_tree().get_nodes_in_group("lit_windows").size() == houses * 2)
+	_check("El pueblo tiene su propia luz, y la Atalaya la suya", HighMountainLayout.mood_at(Vector3(0, 5, -20)) == &"refugio" and HighMountainLayout.mood_at(Vector3(0, 11, -150)) == &"atalaya" and HighMountainLayout.mood_at(HighMountainLayout.START) == &"montana")
+	var air := find_children("*", "ZoneAir", true, false)[0] as ZoneAir
+	_check("Nieva: %s" % [air.clouds.keys()], air.clouds.size() == 3 and air.clouds.keys().all(func(z: StringName) -> bool: return StylePalette.ZONES.has(z)))
+	var covered: Array[Vector3] = []
+	var points := PackedVector3Array()
+	for blocks in get_tree().get_nodes_in_group("level_blocks"):
+		points.append_array(((blocks as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX])
+	for snare: Node3D in get_tree().get_nodes_in_group("snares"):
+		for point in points:
+			var from: Vector3 = point - snare.global_position
+			if from.y > 0.08 and from.y < 1.0 and Vector2(from.x, from.z).length() < 0.6:
+				covered.append(snare.global_position)
+				break
+	_check("Ningún adorno tapa un cepo %s" % [covered], covered.is_empty())
 
 
 func _check(label: String, ok: bool) -> void:

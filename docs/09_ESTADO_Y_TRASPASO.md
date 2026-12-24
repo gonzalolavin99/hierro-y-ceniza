@@ -25,7 +25,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
 | 7 · Historia | ✅ **OK del jugador: Hito 7 cerrado** (detalle abajo) |
 | 8 · Primer jefe | ✅ **OK del jugador: Hito 8 cerrado** (detalle abajo) |
 | 9 · Vertical slice | 🔨 En curso: ver «Hito 9, paso a paso» justo debajo de la tabla |
-| 11 · Acto II, la Montaña Alta | 🔨 Jugable entero en bloques, sin arte; falta la prueba del jugador: ver «Hito 11, paso a paso» |
+| 11 · Acto II, la Montaña Alta | 🔨 Jugable entero y con su primera capa de arte; falta la prueba del jugador: ver «Hito 11, paso a paso» y «Arte de los actos I y II, paso a paso» |
 | Extra · Frank | **Frank completo** para el juego actual (detalle abajo) |
 
 ### Hito 9, paso a paso
@@ -126,6 +126,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.4 luz de sol bajo, el pueblo con color propio (`refugio`), la Atalaya fría y nieve que cae (`ZoneAir`): hecho.
 - A.5 y A.6 ropa de todos (`Outfit`): Ilse, Dov y el muchacho con silueta propia; soldados, lanceros, arqueros, bandidos, Varga y Bram con faldón, brazales y botas; bufandas en Alto Refugio. Cosida en una malla por hueso: hecho; falta verla sobre el maniquí de Mixamo.
 - A.7 Paso de Hierro: bordes de camino irregulares, manchas de barro, guijarros y rocas con lascas y musgo: hecho.
+- A.8 prueba completa (64 de 64) y capturas en `docs/estilo/`; dibujos por zona medidos aquí: hasta unos 550 en la montaña y unos 940 en la aldea del Paso (límite, 1.000). Hecho; falta medir los FPS en el PC del jugador y verlo con los cuerpos de Mixamo.
 
 ### Hitos cerrados, en detalle
 

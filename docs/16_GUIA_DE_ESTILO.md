@@ -58,6 +58,10 @@ encima de cualquier color de la paleta.
   más claro de la escena: tienen que llamar la atención.
 - **Bosque**: verde apagado y más cerrado, con la niebla más densa. Luz que entra entre los árboles.
 - **Fortaleza**: fría y azulada; el único calor son los braseros, que marcan el camino.
+- **Montaña** (Acto II): blanca y abierta; sol cálido y sombras frías, nieve que cae despacio.
+- **Alto Refugio**: el sitio más claro y cálido del juego. Está sano, y se tiene que notar sin decirlo: humo en las
+  chimeneas, velas, ropa tendida **de color** (la gris es la de la cuarentena), comida en la mesa.
+- **Atalaya**: azulada, con más niebla y viento. Ningún fuego: Ilse no quiere que la vean.
 - Luz: un sol bajo y cálido, sombra suave en las esquinas (SSAO, calidad baja) y luces naranjas de guía.
 
 ## 6. Cómo se hacen las cosas (cuando llegue el paso 7)
