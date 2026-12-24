@@ -73,6 +73,9 @@ signal danger_warned(kind: int)
 ## Ataca a distancia (arquero): dispara cuando le toca atacar y estás lejos.
 @export var ranged: bool = false
 
+## Sabe dónde hay cepos (tramperos, Ilse): solo cae en uno si lo empujan encima.
+@export var knows_snares: bool = false
+
 @export_group("Sigilo")
 ## Empieza sin saber que estás ahí (patrulla o guardia). Si es false, está alerta desde el principio
 ## (el soldado de práctica de la arena).
@@ -139,6 +142,9 @@ const WARN_RANGE: float = 10.0
 const WARN_TIME: float = 3.0
 const WARN_CLOSE: float = 5.0
 const WARN_LEAVE: float = 12.0
+
+## Lo que tarda en soltarse de un cepo.
+const SNARED_TIME: float = 1.7
 
 const WHISTLE_EVERY: float = 2.5
 static var _last_whistle: float = -100.0
@@ -522,6 +528,21 @@ func receive_smoke() -> void:
 	blocks_in_a_row = 0
 	alert()
 	state_machine.transition_to(&"Dazed")
+
+
+## Pisó un cepo (Snare): daño, postura y un rato sin poder atacar ni cubrirse.
+func receive_snare(damage: float, posture_damage: float) -> void:
+	alert()
+	push = Vector3.ZERO
+	velocity.x = 0.0
+	velocity.z = 0.0
+	health.take_damage(damage)
+	posture.add(posture_damage)
+	Voice.say(voice, &"hurt", lock_point())
+	CombatFX.blood(global_position + Vector3.UP * 0.3)
+	blocks_in_a_row = 0
+	if not posture.is_broken and state_name() != &"Broken":
+		state_machine.transition_to(&"Dazed", {"seconds": SNARED_TIME})
 
 
 func receive_deathblow(_attacker: Node3D) -> void:

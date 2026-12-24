@@ -104,6 +104,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
 - 11.2 textos del acto: Ilse, Dov, el muchacho, el pueblo, el anciano y Frank (solo subtítulos; faltan las voces de Kokoro): hecho; falta el OK del jugador.
 - 11.3 partidas con más de un nivel: Kael viaja con todo lo suyo, «Continuar» abre el acto donde se quedó y el morral espera en su nivel: hecho.
 - 11.4 la zona en bloques, de la entrada a la Atalaya de Ilse, con dos puentes (caerse mata), dos fogatas, atajo y puerta desde el patio de Varga: hecho; falta que el jugador la recorra. De paso: en el Paso, Kael empieza mirando al camino (miraba a la roca).
+- 11.5 los cepos: sujetan a Kael 1,1 s sin matarlo; se saltan, se cruzan con el paso rápido o se desarman de un tajo; también atrapan enemigos: hecho; falta que el jugador los sienta.
 
 ### Hitos cerrados, en detalle
 

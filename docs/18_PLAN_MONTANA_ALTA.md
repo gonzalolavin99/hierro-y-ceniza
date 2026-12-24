@@ -58,8 +58,8 @@ excepto el arte"**; cuando dé el OK, se hace el arte de los actos I y II juntos
 ## 3. La mecánica nueva: los cepos
 
 - Un cepo **sujeta** al que lo pisa (1,1 s) y le hace algo de daño. Nunca mata por sí solo.
-- Se ve siempre: hierro claro sobre el suelo y un destello. Frank avisa la primera vez.
-- Se **salta**, se **rodea** o se **desarma** con un tajo o un virote.
+- Se ve siempre: hierro oscuro sobre la nieve y un destello. Frank avisa la primera vez.
+- Se **salta**, se **rodea**, se cruza con la voltereta o el paso rápido, o se **desarma** de un tajo.
 - **También atrapa a los enemigos.** Llevar a uno hasta su propio cepo lo deja expuesto.
 - Al descansar o morir, los cepos del nivel vuelven a estar montados. Los que lanza Ilse desaparecen.
 

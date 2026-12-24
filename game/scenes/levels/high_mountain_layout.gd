@@ -86,6 +86,15 @@ func _boulder(at: Vector3, size: Vector3, yaw: float) -> void:
 	_box(at + Vector3.UP * size.y * 0.5, size, ROCK, true, Basis(Vector3.UP, yaw))
 
 
+## Cepos a la vista, apoyados en el suelo.
+func _snares(places: PackedVector3Array) -> void:
+	for at in places:
+		var snare := Snare.new()
+		snare.position = at
+		snare.rotation.y = at.x * 1.7
+		add_child(snare)
+
+
 # --- A. El Puerto ----------------------------------------------------------------
 
 func _build_port() -> void:
@@ -110,6 +119,8 @@ func _build_port() -> void:
 	# Un estrechamiento: aquí se ven los primeros cepos.
 	_boulder(Vector3(-9.0, 0.0, 78.0), Vector3(10.0, 3.2, 3.0), 0.05)
 	_boulder(Vector3(9.5, 0.0, 78.0), Vector3(9.0, 3.6, 3.0), -0.06)
+	_snares([Vector3(-1.6, 0.0, 78.4), Vector3(0.4, 0.0, 77.4), Vector3(2.6, 0.0, 78.2),
+		Vector3(-0.8, 0.0, 70.0), Vector3(1.8, 0.0, 67.0)])
 	# La rampa al Mirador.
 	_ramp(Vector3(0.0, 0.0, 61.0), Vector3(0.0, REFUGE_Y, 43.4), 8.0, SNOW_PATH)
 	_rock_x(-4.5, 44.0, 60.0, 0.0, 13.0)
@@ -199,6 +210,7 @@ func _build_pass() -> void:
 	_boulder(Vector3(-7.0, y, -70.0), Vector3(4.0, 3.0, 2.4), 0.3)
 	_boulder(Vector3(9.0, y, -74.0), Vector3(3.6, 2.6, 2.2), -0.4)
 	_boulder(Vector3(-8.5, y, -84.0), Vector3(1.8, 3.2, 6.0), 0.1)
+	_snares([Vector3(-3.0, y, -78.0), Vector3(3.4, y, -84.0), Vector3(17.6, y, -66.4)])
 	_cache(&"mountain_pass", Vector3(18.4, y, -64.0), 160)
 
 
@@ -212,6 +224,7 @@ func _build_landing() -> void:
 	_rock_x(16.5, -120.2, -111.0, y)
 	_box(Vector3(16.5, y + 5.0, -122.0), Vector3(1.0, 4.0, 3.6), CLIFF)
 	_strip(Vector3(BRIDGE_2_X, y, -113.0), Vector3(0.0, y, -131.0), 3.0, SNOW_PATH)
+	_snares([Vector3(5.2, y, -115.0), Vector3(7.0, y, -116.6), Vector3(3.6, y, -118.2)])
 	_boulder(Vector3(-7.0, y, -119.0), Vector3(3.4, 2.4, 2.0), 0.4)
 
 
