@@ -68,7 +68,7 @@ partes (7) → Prueba final → Hitos 10–13.**
 - **Dirección y QA:** 3–5 amigos o familiares lo juegan mientras se hace el paso 4. Se les mira jugar **sin
   ayudar**, con una hoja de 5 preguntas: ¿dónde te perdiste?, ¿qué no entendiste?, ¿dónde moriste?, ¿qué te
   gustó?, ¿se rompió algo? Los fallos se apuntan en un registro (`docs/17_FALLOS.md`).
-- Si alguien juega con teclado, antes hay que añadir el **ratón para la cámara**.
+- Si alguien juega con teclado, antes hay que añadir el **ratón para la cámara** (hecho: cámara, clic = atacar, clic derecho = bloquear, botón central = fijar).
 - **Hecho cuando:** 3 personas lo han jugado y los 3 problemas más repetidos están arreglados.
 
 ## D · Paso 4: la gente de la aldea (lo que más cuenta la historia)

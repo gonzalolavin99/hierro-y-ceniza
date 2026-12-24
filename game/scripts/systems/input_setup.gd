@@ -1,16 +1,18 @@
 extends Node
 ## Registra los controles del juego al iniciar.
-## Mando Xbox como control principal; teclado solo como respaldo para pruebas.
+## Mando Xbox como control principal. Con teclado, el ratón mueve la cámara, ataca (clic) y bloquea (clic
+## derecho); J, K y las flechas siguen valiendo. Mientras se juega, el cursor queda oculto y atrapado; en los
+## menús vuelve a verse.
 
 const DEADZONE: float = 0.2
 ## Cuánto hay que mover un stick para que cuente como "está usando el mando" (evita la deriva del stick).
 const PAD_SWITCH: float = 0.5
 ## Cómo se llama cada control en pantalla: [mando, teclado].
 const LABELS: Dictionary = {
-	&"move": ["Stick izq.", "WASD"], &"camera": ["Stick der.", "Flechas"],
+	&"move": ["Stick izq.", "WASD"], &"camera": ["Stick der.", "Ratón"],
 	&"jump": ["A", "Espacio"], &"dodge": ["B", "Shift"], &"heal": ["X", "R"], &"interact": ["Y", "E"],
-	&"kick": ["Y", "F"], &"attack": ["RB", "J"], &"block": ["LB", "K"], &"lock_on": ["R3", "Tab"],
-	&"crouch": ["L3", "C"], &"heavy_attack": ["RT", "L"], &"item": ["LT", "Q"], &"art": ["LB+RB", "K+J"], &"art_next": ["Cruceta ↑", "3"],
+	&"kick": ["Y", "F"], &"attack": ["RB", "Clic"], &"block": ["LB", "Clic der."], &"lock_on": ["R3", "Tab"],
+	&"crouch": ["L3", "C"], &"heavy_attack": ["RT", "L"], &"item": ["LT", "Q"], &"art": ["LB+RB", "Clic der.+Clic"], &"art_next": ["Cruceta ↑", "3"],
 	&"frank_throw": ["Cruceta ↓", "G"], &"pause": ["Start", "Esc"],
 }
 
@@ -19,6 +21,7 @@ signal device_changed(pad: bool)
 
 ## ¿Está usando el mando? (Si no, el teclado.) Al empezar: sí, si hay un mando conectado.
 var using_pad: bool = false
+var _mouse_motion: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -43,6 +46,9 @@ func _ready() -> void:
 	_button("attack", JOY_BUTTON_RIGHT_SHOULDER, KEY_J)
 	_button("block", JOY_BUTTON_LEFT_SHOULDER, KEY_K)   # Mantener = bloquear · Tocar a tiempo = desviar
 	_button("lock_on", JOY_BUTTON_RIGHT_STICK, KEY_TAB) # Sin objetivo: recentra la cámara
+	_mouse("attack", MOUSE_BUTTON_LEFT)
+	_mouse("block", MOUSE_BUTTON_RIGHT)
+	_mouse("lock_on", MOUSE_BUTTON_MIDDLE)
 	_button("crouch", JOY_BUTTON_LEFT_STICK, KEY_C)
 	_button("pause", JOY_BUTTON_START, KEY_ESCAPE)
 	# Menús: Godot no trae A / B del mando en "aceptar" / "volver"; se añaden aquí.
@@ -56,7 +62,34 @@ func _ready() -> void:
 	_button("frank_throw", JOY_BUTTON_DPAD_DOWN, KEY_G)       # Frank lanza una fruta (distrae)
 
 
+func _process(_delta: float) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var mode := Input.MOUSE_MODE_CAPTURED if playing() else Input.MOUSE_MODE_VISIBLE
+	if Input.mouse_mode != mode:
+		Input.mouse_mode = mode
+
+
+## ¿Se está jugando (no en un menú ni en la pausa)? Entonces el ratón es de la cámara.
+func playing() -> bool:
+	if get_tree().paused or get_tree().get_first_node_in_group("player") == null:
+		return false
+	return Camps.level_menu == null or not Camps.level_menu.is_open()
+
+
+## Lo que se movió el ratón desde la última vez que se preguntó (px). Con el mando no cuenta: un golpe a la mesa
+## no debe girar la cámara.
+func take_mouse_motion() -> Vector2:
+	var motion: Vector2 = _mouse_motion
+	_mouse_motion = Vector2.ZERO
+	return motion
+
+
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		if playing() and not using_pad:
+			_mouse_motion += event.screen_relative  # No depende del tamaño de la ventana.
+		return
 	var pad: bool = using_pad
 	if event is InputEventJoypadButton and event.pressed:
 		pad = true
@@ -102,6 +135,12 @@ func _pad(action: StringName, button: JoyButton) -> void:
 	var pad := InputEventJoypadButton.new()
 	pad.button_index = button
 	InputMap.action_add_event(action, pad)
+
+
+func _mouse(action: StringName, button: MouseButton) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	InputMap.action_add_event(action, event)
 
 
 func _add_key(action: StringName, key: Key) -> void:

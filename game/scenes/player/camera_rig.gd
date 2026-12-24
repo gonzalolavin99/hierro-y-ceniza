@@ -1,11 +1,13 @@
 class_name CameraRig
 extends Node3D
-## Cámara en tercera persona controlada con el stick derecho.
+## Cámara en tercera persona controlada con el stick derecho o el ratón. La velocidad y el sentido vertical se
+## eligen en las opciones (Settings "camera" e "invert").
 ## Sigue al jugador suavemente y se acerca sola si hay una pared detrás (SpringArm3D).
 ## Con un enemigo fijado (R3) la cámara lo mantiene encuadrado.
 
 @export var sensitivity: Vector2 = Vector2(3.2, 2.2)
-@export var invert_y: bool = false
+## Giro por píxel de ratón (rad).
+@export var mouse_sensitivity: float = 0.0026
 @export var height: float = 1.55
 @export var follow_speed: float = 14.0
 @export_range(-89.0, 0.0) var pitch_min_degrees: float = -60.0
@@ -125,12 +127,14 @@ func _free_look(delta: float) -> void:
 	var look: Vector2 = Input.get_vector("cam_left", "cam_right", "cam_up", "cam_down")
 	if Camps.level_menu and Camps.level_menu.is_open():
 		look = Vector2.ZERO  # las flechas mueven el menú, no la cámara
-	if look.length_squared() > 0.0:
+	var mouse: Vector2 = InputSetup.take_mouse_motion() * mouse_sensitivity
+	if look.length_squared() + mouse.length_squared() > 0.0:
 		_recentering = false
-	rotation.y -= look.x * sensitivity.x * delta
-	var y_sign: float = 1.0 if invert_y else -1.0
+	var turn: Vector2 = (look * sensitivity * delta + mouse) * Settings.camera_speed()
+	rotation.y -= turn.x
+	var y_sign: float = 1.0 if Settings.value(&"invert") == 1 else -1.0
 	_pitch.rotation.x = clampf(
-		_pitch.rotation.x + look.y * y_sign * sensitivity.y * delta,
+		_pitch.rotation.x + turn.y * y_sign,
 		deg_to_rad(pitch_min_degrees),
 		deg_to_rad(pitch_max_degrees)
 	)
@@ -145,6 +149,7 @@ func _free_look(delta: float) -> void:
 
 
 func _follow_lock_target(delta: float) -> void:
+	InputSetup.take_mouse_motion()  # Con un enemigo fijado manda la cámara; lo movido no se guarda para luego.
 	_recentering = false
 	var to: Vector3 = _target.lock_target.lock_point() - global_position
 	var desired_yaw: float = atan2(-to.x, -to.z)
