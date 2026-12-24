@@ -34,11 +34,14 @@ func _ready() -> void:
 	_check("Al acercarse Kael, el soldado de la aldea despierta", not soldier.asleep)
 	_check("…cerca de su puesto, sin saltos raros (%.2f m)" % soldier.global_position.distance_to(post), soldier.global_position.distance_to(post) < 3.0)
 	var states: Array[StringName] = []
-	# El de la aldea primero avisa (Warn, 3 s en guardia) y luego pelea.
-	for i in 50:
+	# El de la aldea primero avisa (Warn, 3 s en guardia) y luego pelea. La cuenta no empieza hasta que
+	# el narrador, que habla al llegar a la aldea, termina y el soldado puede decir su frase: hasta 14 s.
+	for i in 140:
 		await _wait(0.1)
 		if not soldier.state_name() in states:
 			states.append(soldier.state_name())
+		if soldier.state_name() in [&"Chase", &"Attack", &"Circle", &"Block"]:
+			break
 	_check("…y le ve y va a por él (%s)" % [states], soldier.alerted and states.any(func(s: StringName) -> bool: return s in [&"Chase", &"Attack", &"Circle", &"Block"]))
 
 	# Fuera del Paso de Hierro nadie duerme.
