@@ -59,6 +59,8 @@ const FORT := Color(0.45, 0.44, 0.42)
 
 var world: StaticBody3D
 var _materials: Dictionary = {}
+var _batch := BlockBatch.new()
+var _lamp_mesh: SphereMesh
 
 
 func _ready() -> void:
@@ -75,6 +77,7 @@ func _ready() -> void:
 	_build_arena()
 	for at in LANTERNS:
 		_lantern(at)
+	_batch.build(self)
 	# Ambiente: viento, el arroyo junto al sendero del atajo y pájaros lejanos.
 	var ambience := Ambience.new()
 	ambience.name = "Ambience"
@@ -451,13 +454,9 @@ func _exit_tree() -> void:
 
 ## Caja con colisión (en el cuerpo `world`), o solo de vista.
 func _box(at: Vector3, size: Vector3, color: Color, collide: bool = true, basis: Basis = Basis()) -> void:
-	var mesh := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = size
-	box.material = _mat(color)
-	mesh.mesh = box
-	mesh.transform = Transform3D(basis, at)
-	add_child(mesh)
+	_batch.add(box, Transform3D(basis, at), color)
 	if collide:
 		var shape := CollisionShape3D.new()
 		var box_shape := BoxShape3D.new()
@@ -480,18 +479,19 @@ func _lantern(at: Vector3) -> void:
 	_box(at + Vector3(0.0, 1.1, 0.0), Vector3(0.14, 2.2, 0.14), WOOD)
 	var lamp := MeshInstance3D.new()
 	lamp.add_to_group("lanterns")
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.17
-	sphere.height = 0.34
-	sphere.radial_segments = 8
-	sphere.rings = 4
-	var glow := StandardMaterial3D.new()
-	glow.albedo_color = Color(1.0, 0.7, 0.35)
-	glow.emission_enabled = true
-	glow.emission = Color(1.0, 0.62, 0.25)
-	glow.emission_energy_multiplier = 3.0
-	sphere.material = glow
-	lamp.mesh = sphere
+	if _lamp_mesh == null:
+		_lamp_mesh = SphereMesh.new()
+		_lamp_mesh.radius = 0.17
+		_lamp_mesh.height = 0.34
+		_lamp_mesh.radial_segments = 8
+		_lamp_mesh.rings = 4
+		var glow := StandardMaterial3D.new()
+		glow.albedo_color = Color(1.0, 0.7, 0.35)
+		glow.emission_enabled = true
+		glow.emission = Color(1.0, 0.62, 0.25)
+		glow.emission_energy_multiplier = 3.0
+		_lamp_mesh.material = glow
+	lamp.mesh = _lamp_mesh
 	lamp.position = at + Vector3(0.0, 2.35, 0.0)
 	lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(lamp)
@@ -549,15 +549,13 @@ func _ramp(from: Vector3, to: Vector3, width: float, color: Color) -> void:
 
 
 func _cylinder(at: Vector3, radius: float, height: float, color: Color) -> void:
-	var mesh := MeshInstance3D.new()
 	var cylinder := CylinderMesh.new()
 	cylinder.top_radius = radius
 	cylinder.bottom_radius = radius
 	cylinder.height = height
-	cylinder.material = _mat(color)
-	mesh.mesh = cylinder
-	mesh.position = at
-	add_child(mesh)
+	cylinder.radial_segments = 16
+	cylinder.rings = 1
+	_batch.add(cylinder, Transform3D(Basis(), at), color)
 	var shape := CollisionShape3D.new()
 	var cylinder_shape := CylinderShape3D.new()
 	cylinder_shape.radius = radius
