@@ -248,6 +248,8 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `dov_orders_1.wav` | orders | That is what I tell myself. Every night. | Subtítulo: Eso mismo me digo yo. Todas las noches. |
 | `dov_wait_1.wav` | wait | Past the second bridge. And do not run on the planks. | Subtítulo: Pasado el segundo puente. Y no corras por las tablas. |
 | `dov_after_1.wav` | after | People are coming up, Kael. People with carts. Is that an order too? | Subtítulo: Está subiendo gente, Kael. Gente con carros. ¿Eso también es una orden? |
+| `dov_after_truth_1.wav` | after_truth | You sat right there and told me the truth. So I am going down to see what is in those wagons. | Subtítulo: Tú te sentaste ahí y me dijiste la verdad. Así que yo voy a bajar a ver qué llevan esos carros. |
+| `dov_after_orders_1.wav` | after_orders | We follow orders, you said. Well. There they come, up the road. | Subtítulo: Cumplimos órdenes, dijiste. Pues mira. Ahí suben. |
 
 ## El muchacho (`boy`)
 
@@ -261,6 +263,7 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `boy_surrender_1.wav` | surrender | No, no, wait! I give up! I only watch the bridge. My mother is down there. Please. | Subtítulo: ¡No, no, espera! ¡Me rindo! Yo solo vigilo el puente. Mi madre está ahí abajo. Por favor. |
 | `boy_death_1.wav` | death | Ah... | short quiet breath out, teenage boy |
 | `boy_home_1.wav` | home | I have not told anyone it was you. | Subtítulo: No le he dicho a nadie que eras tú. |
+| `boy_home_after_1.wav` | home_after | She taught me to look where I step. Only that. She never let me set one. | Subtítulo: Ella me enseñó a mirar dónde piso. Solo eso. Nunca me dejó armar un cepo. |
 
 ## Frank (`frank`)
 
@@ -379,6 +382,9 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `villager_mountain_door_1_after.wav` | mountain_door_1_after | And who watches the road now? | Subtítulo: ¿Y ahora quién vigila el camino? |
 | `villager_mountain_door_2_after.wav` | mountain_door_2_after | Carts are coming up. I had never seen carts up here. | Subtítulo: Suben carros. Yo nunca había visto carros aquí arriba. |
 | `villager_mountain_door_3_after.wav` | mountain_door_3_after | Mama, when is the lady with the bow coming? | Subtítulo: Mamá, ¿cuándo viene la señora del arco? |
+| `villager_mountain_mother_1.wav` | mountain_mother | My son is up there, minding the bridge. He is only a boy. Please. | Subtítulo: Mi hijo está arriba, cuidando el puente. Es un crío. Por favor. |
+| `villager_mountain_mother_spared_1.wav` | mountain_mother_spared | He came back. He will not tell me what happened. ...Thank you, whoever you are. | Subtítulo: Ha vuelto. No me quiere contar qué pasó. …Gracias, sea quien sea. |
+| `villager_mountain_mother_killed_1.wav` | mountain_mother_killed | He is late. He is never late for supper. | Subtítulo: Tarda. Él nunca tarda a la hora de cenar. |
 | `villager_child_vow_stop_1.wav` | child_vow_stop | Are you here to stop them? The bad ones, I mean? | Subtítulo: ¿Usted viene a detenerlos? ¿A los malos, digo? |
 | `villager_mother_vow_stop_1.wav` | mother_vow_stop | Look, girl. Maybe this one listens. | Subtítulo: Mire, hija. Quizá este sí escucha. |
 | `villager_mother_vow_end_1.wav` | mother_vow_end | Come, girl. Away from him. | Subtítulo: Ven, hija. Lejos de él. |

@@ -28,7 +28,7 @@ static func village(l: IronPassLayout) -> void:
 		barrel(l, at)
 	for at: Vector3 in [Vector3(-14.7, 0, 42.0), Vector3(28.7, 0, 57.2), Vector3(-28.6, 0, 50.6)]:
 		crate(l, at, at.x)
-	_cart(l, Vector3(-15.0, 0.0, 66.5), 0.5)
+	cart(l, Vector3(-15.0, 0.0, 66.5), 0.5)
 	# El pozo: dos postes, travesaño, tejadillo y el cubo.
 	var well := Vector3(-17.0, 0.0, 30.0)
 	for side: float in [-1.0, 1.0]:
@@ -107,7 +107,7 @@ static func road(l: IronPassLayout) -> void:
 	for x: float in [-1.0, 1.0]:
 		l._box(Vector3(x, 0.022, 122.0), Vector3(0.28, 0.02, 9.0), StylePalette.EARTH, false)
 		l._box(Vector3(x, 0.022, 98.0), Vector3(0.28, 0.02, 28.0), StylePalette.EARTH, false)
-	_cart(l, Vector3(3.6, 0.0, 133.0), -0.5)
+	cart(l, Vector3(3.6, 0.0, 133.0), -0.5)
 	l._box(Vector3(2.0, 0.14, 131.5), Vector3(0.7, 0.28, 0.5), StylePalette.BONE.darkened(0.2), false, Basis(Vector3.UP, 0.6))
 	barrel(l, Vector3(-13.0, 0.0, 95.2))
 	crate(l, Vector3(-13.0, 0.0, 106.6), 0.3)
@@ -312,7 +312,7 @@ static func _firewood(l: LevelLayout, at: Vector3, yaw: float) -> void:
 			l._box(at + basis * log_at, Vector3(0.24, 0.24, 0.7), StylePalette.WOOD.darkened(0.08 * ((i + row) % 3)), false, basis * Basis(Vector3.BACK, i * 0.6))
 
 
-static func _cart(l: IronPassLayout, at: Vector3, yaw: float) -> void:
+static func cart(l: LevelLayout, at: Vector3, yaw: float) -> void:
 	var basis := Basis(Vector3.UP, yaw)
 	l._box(at + Vector3.UP * 0.75, Vector3(1.3, 0.12, 2.2), StylePalette.WOOD, true, basis)
 	for side: float in [-1.0, 1.0]:

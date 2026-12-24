@@ -227,6 +227,10 @@ func _build_refuge() -> void:
 	_letter(&"letter_ilse", StoryMarks.BOSS_ILSE, REFUGE_FIRE + Vector3(3.8, 0.0, -2.6))
 	# El cubo que se quedó en el suelo, junto al pozo.
 	_cylinder(Vector3(5.0, y + 0.15, -15.4), 0.17, 0.3, StylePalette.WOOD)
+	var wagons := RegentWagons.new()
+	wagons.name = "RegentWagons"
+	wagons.position = Vector3(-4.4, y, -5.0)
+	add_child(wagons)
 	var folk := RefugeFolk.new()
 	folk.name = "RefugeFolk"
 	add_child(folk)
