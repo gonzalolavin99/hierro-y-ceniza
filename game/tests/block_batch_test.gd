@@ -29,6 +29,14 @@ func _ready() -> void:
 	_check("Las normales miran hacia fuera (también la estirada)", outward)
 	_check("Cada pieza con su color", colors[0].is_equal_approx(Color.RED) and colors[47].is_equal_approx(Color.BLUE))
 
+	var cloth := BlockBatch.new()
+	cloth.cloth(Vector3(3.0, 2.0, 3.0), Vector2(1.0, 1.5), Color.GRAY)
+	var line := Node3D.new()
+	add_child(line)
+	cloth.build(line)
+	var bounds: AABB = (line.get_child(0) as MeshInstance3D).mesh.get_aabb()
+	_check("Una tela cuelga hacia abajo desde su borde", is_equal_approx(bounds.end.y, 2.0) and is_equal_approx(bounds.position.y, 0.5))
+
 	var level: Node = load("res://scenes/levels/iron_pass.tscn").instantiate()
 	add_child(level)
 	await get_tree().create_timer(0.3).timeout

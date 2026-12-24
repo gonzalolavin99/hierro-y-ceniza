@@ -8,6 +8,7 @@ const CELL: float = 32.0
 
 var pieces: int = 0
 var _cells: Dictionary[Vector2i, Array] = {}
+var _cloths: Dictionary[Vector2i, SurfaceTool] = {}
 
 
 func add(mesh: PrimitiveMesh, where: Transform3D, color: Color) -> void:
@@ -15,6 +16,28 @@ func add(mesh: PrimitiveMesh, where: Transform3D, color: Color) -> void:
 	if not _cells.has(cell):
 		_cells[cell] = []
 	_cells[cell].append([mesh, where, color])
+	pieces += 1
+
+
+## Una tela que cuelga y se mueve con el viento: `top` es el centro del borde de arriba y mira hacia el Z de `basis`.
+## `sway` (0 a 1): cuánto la mueve el viento; poco si está pegada a una pared.
+func cloth(top: Vector3, size: Vector2, color: Color, basis: Basis = Basis(), sway: float = 1.0) -> void:
+	const COLUMNS: int = 3
+	const ROWS: int = 6
+	var cell := Vector2i(floori(top.x / CELL), floori(top.z / CELL))
+	if not _cloths.has(cell):
+		_cloths[cell] = SurfaceTool.new()
+		_cloths[cell].begin(Mesh.PRIMITIVE_TRIANGLES)
+	var tool: SurfaceTool = _cloths[cell]
+	for row in ROWS:
+		for column in COLUMNS:
+			for corner: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+				var u: float = float(column + corner.x) / COLUMNS
+				var down: float = size.y * (row + corner.y) / ROWS
+				tool.set_normal(basis.z.normalized())
+				tool.set_color(Color(color, sway))
+				tool.set_uv(Vector2(u, down))
+				tool.add_vertex(top + basis * Vector3((u - 0.5) * size.x, -down, 0.0))
 	pieces += 1
 
 
@@ -54,6 +77,18 @@ func build(parent: Node3D) -> int:
 		node.mesh = mesh
 		node.add_to_group("level_blocks")
 		parent.add_child(node)
-	var made: int = _cells.size()
+	var made: int = _cells.size() + _cloths.size()
 	_cells.clear()
+	if not _cloths.is_empty():
+		var wind := ShaderMaterial.new()
+		wind.shader = load("res://scenes/levels/wind_cloth.gdshader")
+		for cell in _cloths:
+			var sheet := MeshInstance3D.new()
+			sheet.name = "Cloth_%d_%d" % [cell.x, cell.y]
+			sheet.mesh = _cloths[cell].commit()
+			sheet.material_override = wind
+			sheet.extra_cull_margin = 0.5
+			sheet.add_to_group("level_blocks")
+			parent.add_child(sheet)
+	_cloths.clear()
 	return made

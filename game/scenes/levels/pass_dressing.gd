@@ -174,9 +174,9 @@ static func fortress(l: IronPassLayout) -> void:
 		l._box(Vector3(-29.8, y + 1.9, -78.0 - i * 9.5), Vector3(0.9, 3.8, 1.3), IronPassLayout.FORT, true)
 	# Pendones de la capitana, a los lados del portón y del pasillo hacia su patio.
 	for x: float in [-13.0, 13.0]:
-		_banner(l, Vector3(x, y + 4.4, -69.62), 0.0)
+		_banner(l, Vector3(x, y + 4.4, -69.62), PI)
 	for z: float in [-120.4, -129.6]:
-		_banner(l, Vector3(29.9, y + 4.4, z), PI * 0.5)
+		_banner(l, Vector3(29.9, y + 4.4, z), -PI * 0.5)
 	# Pertrechos contra los muros: armeros, sacos, barriles y cajones.
 	for z: float in [-92.0, -96.5]:
 		_weapon_rack(l, Vector3(29.4, y, z), -PI * 0.5)
@@ -214,8 +214,9 @@ static func _battlements(l: IronPassLayout, from: Vector3, to: Vector3) -> void:
 static func _banner(l: IronPassLayout, top: Vector3, yaw: float) -> void:
 	var basis := Basis(Vector3.UP, yaw)
 	l._box(top, Vector3(1.5, 0.08, 0.1), StylePalette.WOOD, false, basis)
-	l._box(top + Vector3.DOWN * 1.2, Vector3(1.2, 2.3, 0.04), StylePalette.RUST.darkened(0.25), false, basis)
-	l._box(top + Vector3.DOWN * 1.1, Vector3(0.28, 1.4, 0.06), StylePalette.SLATE_DARK, false, basis)
+	var out: Vector3 = basis.z * 0.22  # Separado del muro: que no lo atraviese al moverse.
+	l._batch.cloth(top + out, Vector2(1.2, 2.3), StylePalette.RUST, basis, 0.5)
+	l._box(top + out * 0.5, Vector3(0.08, 0.08, 0.3), StylePalette.WOOD, false, basis)
 
 
 static func _weapon_rack(l: IronPassLayout, at: Vector3, yaw: float) -> void:
@@ -272,7 +273,7 @@ static func _drying_line(l: IronPassLayout, at: Vector3, yaw: float) -> void:
 	l._box(at + Vector3.UP * 1.9, Vector3(4.4, 0.03, 0.03), StylePalette.LEATHER, false, basis)
 	for i in 4:
 		var height: float = [1.1, 0.8, 1.2, 0.7][i]
-		l._box(at + basis * Vector3(-1.55 + i * 1.02, 1.9 - height * 0.5, 0.0), Vector3(0.8, height, 0.03), StylePalette.BONE.darkened(0.05 * i), false, basis)
+		l._batch.cloth(at + basis * Vector3(-1.55 + i * 1.02, 1.9, 0.0), Vector2(0.8, height), StylePalette.BONE.darkened(0.05 * i), basis)
 
 
 static func _garden(l: IronPassLayout, at: Vector3) -> void:
