@@ -260,13 +260,14 @@ func _campfire(at: Vector3, camp_name: String) -> Campfire:
 	return fire
 
 
-func _zone(event: StringName, at: Vector3, size: Vector3, act: int = 0) -> void:
+func _zone(event: StringName, at: Vector3, size: Vector3, act: int = 0) -> NarrationZone:
 	var zone := NarrationZone.new()
 	zone.event = event
 	zone.size = size
 	zone.act = act
 	zone.position = at
 	add_child(zone)
+	return zone
 
 
 func _cache(id: StringName, at: Vector3, xp: int, item: StringName = &"") -> void:

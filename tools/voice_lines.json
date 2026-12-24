@@ -1345,6 +1345,18 @@
       "text": "There were no grey cloths on the doors. Kael thought they had hidden them. Yes... that is what he thought."
     },
     {
+      "event": "story_vow_stop",
+      "id": "narrator_story_vow_stop",
+      "phrase": true,
+      "text": "He told the Regent he would stop them. He did not say how."
+    },
+    {
+      "event": "story_vow_end",
+      "id": "narrator_story_vow_end",
+      "phrase": true,
+      "text": "He promised the Regent he would finish them. And he was a man of his word. I wish he had not been."
+    },
+    {
       "event": "story_ilse_before",
       "id": "narrator_story_ilse_before",
       "phrase": true,

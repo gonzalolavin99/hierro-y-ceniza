@@ -40,6 +40,10 @@ const ITEMS: Dictionary[StringName, Dictionary] = {
 		"text": "«Maestro Orme: abra la presa y retire a sus hombres antes del invierno. La Corona sabrá agradecerlo en oro y en tierras. Si se niega, la Corona sabrá también qué hacer.» Lleva el sello del Regente. Está arrugada, como si alguien la hubiera querido tirar y no se hubiera atrevido."},
 	&"letter_varga": {"name": "Primera carta del Regente", "kind": "Objeto clave",
 		"text": "«Kael: sabía que podía contar contigo. El Paso está abierto, y esta noche dormiré mejor gracias a ti. Sé lo que te cuesta. Queda Ilse, en la montaña. Abrígate. — Malcor.» El papel huele a cera buena. No pregunta por nadie de la aldea."},
+	&"pass_tablet": {"name": "Tablilla del Mirador", "kind": "Objeto clave",
+		"text": "Una tabla escrita a cuchillo, de las que se clavan junto a un puente: «Quien suba, diez noches en la cabaña antes de cruzar. Leña y pan, a cuenta del pueblo. Nadie se salta la cuenta. Yo tampoco. — I.»"},
+	&"refuge_count": {"name": "Cuenta de Alto Refugio", "kind": "Objeto clave",
+		"text": "Una hoja con rayas, de cinco en cinco. «El invierno pasado, sesenta y dos. Este invierno, sesenta y dos.» Debajo, con otra letra: «Que no se entere nadie de abajo.»"},
 	&"letter_ilse": {"name": "Segunda carta del Regente", "kind": "Objeto clave",
 		"text": "«Kael: la montaña está abierta. Bien. Los carros ya suben. Sigue hasta el río y no te demores. — Malcor.» La tinta estaba seca hacía días: la escribieron antes de que Ilse cayera."},
 	&"messenger_bag": {"name": "Bolsa de los mensajeros", "kind": "Objeto clave",
@@ -55,7 +59,7 @@ const ORDER: Array[StringName] = [
 	&"sword", &"lira_ribbon", &"bandage",
 	&"crossbow", &"smoke", &"powder",
 	&"art_whirlwind", &"art_hammer", &"art_flurry",
-	&"varga_banner", &"poacher_note", &"grey_cloth", &"ration_list", &"bram_key", &"letter_varga", &"messenger_bag", &"letter_ilse", &"regent_letter", &"capital_register",
+	&"varga_banner", &"poacher_note", &"grey_cloth", &"ration_list", &"bram_key", &"letter_varga", &"pass_tablet", &"refuge_count", &"messenger_bag", &"letter_ilse", &"regent_letter", &"capital_register",
 ]
 const ALWAYS: Array[StringName] = [&"sword", &"lira_ribbon", &"bandage"]
 

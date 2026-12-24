@@ -1,6 +1,6 @@
 extends Node
 ## Prueba automática de la historia del Acto II que se cuenta alrededor de la pelea (guion §5 y §6), en el nivel real:
-## las cartas del Regente.
+## las cartas del Regente, la promesa del prólogo y lo que hay en los escondites.
 ## Ejecutar: Godot --headless --path game res://tests/act2_story_test.tscn
 
 const TEST_PATH: String = "user://save_act2_story_test.json"
@@ -20,6 +20,8 @@ func _ready() -> void:
 		_spoken.append("%s/%s" % [speaker, event]))
 	await _load_level()
 	await _letters()
+	await _vow()
+	await _finds()
 	Engine.time_scale = 1.0
 	SaveGame.erase()
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
@@ -27,6 +29,9 @@ func _ready() -> void:
 
 
 func _letters() -> void:
+	Story.mark_heard(StoryMarks.FRANK_MET)
+	Story.changed.emit()
+	await _wait(0.3)
 	for step: Array in [["LetterVarga", StoryMarks.BOSS_VARGA, &"letter_varga"], ["LetterIlse", StoryMarks.BOSS_ILSE, &"letter_ilse"]]:
 		var letter := _level.find_child(step[0], true, false) as SealedLetter
 		await _put(letter.global_position + Vector3(1.0, 0.1, 0.0))
@@ -41,12 +46,42 @@ func _letters() -> void:
 		await _wait(0.2)
 		_check("…queda en el inventario, sin experiencia", step[2] in _player.key_items and _player.xp == xp and not letter.visible)
 		_check("…el Regente la lee", _spoken.count("regent/%s" % step[2]) == 1)
-		if _player.frank.mode == Frank.Mode.PERCHED:
-			_check("…y Frank se agarra a Kael", _player.frank.pose == Frank.Pose.CLING)
+		_check("…y Frank se agarra a Kael", _player.frank.mode == Frank.Mode.PERCHED and _player.frank.pose == Frank.Pose.CLING)
 	_check("La segunda es más corta que la primera", _text(&"letter_ilse").length() < _text(&"letter_varga").length())
 	await _load_level()
 	_check("Al cargar la partida no vuelven a salir", not (_level.find_child("LetterIlse", true, false) as SealedLetter).visible
 		and &"letter_ilse" in _player.key_items)
+
+
+func _vow() -> void:
+	for promise: Array in [[StoryMarks.VOW_STOP, "narrator/story_vow_stop"], [StoryMarks.VOW_END, "narrator/story_vow_end"], [&"", ""]]:
+		SaveGame.erase()
+		Story.reset()
+		_spoken.clear()
+		await _load_level()
+		if promise[0] != &"":
+			Story.mark_heard(promise[0])
+		Voice.reset()
+		await _put(Vector3(0.0, HighMountainLayout.REFUGE_Y + 0.1, -46.0))
+		Voice.say(&"narrator", &"story_mountain_healthy")  # Ocupado: la frase de la promesa tiene que esperar.
+		await _put(Vector3(0.0, HighMountainLayout.REFUGE_Y + 3.6, -53.0))
+		if promise[0] == &"":
+			await _until(func() -> bool: return false, 9.0)
+			_check("Sin promesa guardada, el anciano no la nombra", not _spoken.any(func(s: String) -> bool: return s.begins_with("narrator/story_vow")))
+		else:
+			await _until(func() -> bool: return _spoken.has(promise[1]), 12.0)
+			_check("Camino de Ilse, el anciano recuerda la promesa (%s)" % promise[1], _spoken.count(promise[1]) == 1)
+
+
+func _finds() -> void:
+	for find: Array in [[&"mountain_lookout", &"pass_tablet"], [&"mountain_refuge", &"refuge_count"]]:
+		for node in get_tree().get_nodes_in_group("hidden_caches"):
+			var cache := node as HiddenCache
+			if cache.cache_id == find[0]:
+				await _put(cache.global_position + Vector3(0.0, 0.2, 0.8))
+				_check("El escondite %s se alcanza" % find[0], cache.can_pick(_player))
+				cache.pick(_player)
+		_check("…y da «%s»" % ItemLore.ITEMS[find[1]]["name"], find[1] in _player.key_items)
 
 
 func _text(id: StringName) -> String:
