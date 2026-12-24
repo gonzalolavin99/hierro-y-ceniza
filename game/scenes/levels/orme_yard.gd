@@ -13,8 +13,20 @@ const LEAVE: float = 5.0
 ## Carriles: z, y de qué lado viene el agua.
 const LANES: Array = [[-6.0, -1.0], [13.0, 1.0]]
 const LANE_MARKS: Array[Color] = [RiverCityLayout.MARK_1, RiverCityLayout.MARK_2]
-const PHASE_2: Dictionary = {}
+## A pie: más corta, y él se cansa. Golpea menos fuerte que un zapador, pero sin descanso, y dispara si Kael se aleja.
+const PHASE_2: Dictionary = {
+	"moveset": [&"orme_mallet", &"sapper_slam", &"orme_mallet", &"sapper_double"],
+	"ranged_patterns": [&"orme_bolt"],
+	"ranged_range": Vector2(5.0, 16.0),
+	"idle_wait": Vector2(0.35, 0.8),
+	"hits_before_answer": 3,
+	"answer_pattern": &"kick_push",
+	"lock_camera_distance": 0.0,
+	"posture_regen": 14.0,
+}
 
+## La escena de antes del duelo, mientras dura.
+var intro: OrmeIntro
 var machine: OrmeMachine
 var lanes: Array[FloodLane] = []
 var orme: Orme:
@@ -74,13 +86,23 @@ func start_fight() -> void:
 	if _active or orme == null or orme.is_dead():
 		return
 	_active = true
-	_begin_duel()
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if not Story.heard(StoryMarks.SCENE_ORME) and player:
+		intro = OrmeIntro.new()
+		intro.setup(player, orme)
+		intro.finished.connect(_begin_duel)
+		add_child(intro)
+	else:
+		_begin_duel()
 
 
 func _begin_duel() -> void:
 	orme.aggro_range = 60.0
 	orme.alerted = true
-	Voice.say(orme.voice, &"spot", orme.lock_point())
+	if intro == null:
+		Voice.say(orme.voice, &"spot", orme.lock_point())
+	intro = null
+	Story.mark_heard(StoryMarks.SCENE_ORME)
 	machine.wake()
 	_bar.show_boss(orme)
 	fight_started.emit()
@@ -117,5 +139,6 @@ func _on_phase_changed(new_phase: int) -> void:
 		Voice.say(orme.voice, &"phase", orme.lock_point())
 
 
+## El anciano solo se corrige («No… sí la leyó. La guardó.») si Kael guardó la carta.
 func _on_died() -> void:
-	_win(DEFEATED_FLAG, KEY_ITEM, &"", &"")
+	_win(DEFEATED_FLAG, KEY_ITEM, &"", &"story_orme_after" if Story.heard(StoryMarks.ORME_LETTER) else &"")

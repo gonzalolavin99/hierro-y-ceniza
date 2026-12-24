@@ -27,7 +27,16 @@ func _ready() -> void:
 	var orme: Orme = _yard.orme
 	_check("Orme está subido en su máquina, quieta", orme.riding and orme.global_position.y > RiverCityLayout.DAM_Y + 1.8 and _machine.move == OrmeMachine.Move.PARKED)
 	_stand(Vector3(0.0, 0.1, -12.0))
-	_check("Al entrar en el patio empieza el duelo", await _until(func() -> bool: return _yard.is_active() and _machine.move != OrmeMachine.Move.PARKED, 2.0))
+	_check("La primera vez, antes, la escena", await _until(func() -> bool: return _yard.intro != null, 2.0) and _machine.move == OrmeMachine.Move.PARKED)
+	Engine.time_scale = 6.0
+	var said: Array[String] = []
+	var listen := func(speaker: StringName, event: StringName, _id: String) -> void: said.append("%s/%s" % [speaker, event])
+	Voice.spoken.connect(listen)
+	_check("Hablan los dos, y termina sola", await _until(func() -> bool: return _yard.intro == null, 90.0) and said.has("orme/intro_4") and said.has("kael_scene/orme_2"))
+	Voice.spoken.disconnect(listen)
+	Engine.time_scale = 1.0
+	_check("…y Orme sigue arriba, con su postura", orme.riding and orme.state_name() == &"Ride" and orme.body.acting.manner == &"heavy")
+	_check("Empieza el duelo", await _until(func() -> bool: return _yard.is_active() and _machine.move != OrmeMachine.Move.PARKED, 2.0))
 	_check("…con su barra", _yard._bar.is_showing())
 	await _attacks()
 	await _legs(orme)
@@ -143,16 +152,28 @@ func _fall(orme: Orme) -> void:
 	_check("La máquina queda rota y él sigue a pie", _machine.move == OrmeMachine.Move.WRECK and orme.phase() == 2 and not orme.riding)
 	_check("Sus hombres se van", await _until(func() -> bool: return _machine.crew.all(func(m: Mannequin) -> bool: return not m.visible), 13.0))
 	_check("…y Orme pelea", not orme.riding and orme.state_name() not in [&"Ride", &"Rally"])
+	for pattern: StringName in [&"orme_mallet", &"orme_bolt"]:
+		orme.state_machine.transition_to(&"Idle", {"wait": 99.0})
+		_stand(Vector3(8.0, 0.1, -12.0))
+		var gap: float = 1.8 if pattern == &"orme_mallet" else 7.0
+		orme.global_position = _player.global_position + Vector3(-gap, 0.0, 0.0)
+		orme.reset_physics_interpolation()
+		await _wait(0.1)
+		var life: float = _player.health.current
+		orme.state_machine.transition_to(&"Attack", {"pattern": pattern, "delay": 0.0})
+		_check("A pie: %s alcanza a quien se queda quieto" % pattern, await _until(func() -> bool: return _player.health.current < life, 3.0))
 	Camps.reset_world()
 	await _wait(0.5)
 	_check("Al morir o descansar, todo vuelve a empezar", orme.riding and orme.phase() == 1 and _machine.move == OrmeMachine.Move.PARKED and _machine.broken_legs() == 0
 			and _machine.crew[0].visible and not _yard.is_active())
+	Story.mark_heard(StoryMarks.ORME_LETTER)
 	orme.riding = false
 	orme.machine.wreck()
 	orme.deathblows_left = 1
 	orme.receive_deathblow(_player)
 	await _wait(0.5)
 	_check("Vencido: queda guardado y Kael tiene sus cuadernos", Story.heard(StoryMarks.BOSS_ORME) and OrmeYard.KEY_ITEM in _player.key_items)
+	_check("Con la carta guardada, el anciano se corrige", await _until(func() -> bool: return Story.heard(&"story_orme_after"), 12.0))
 
 
 ## Pone la máquina (en el patio) mirando al norte, tranquila.

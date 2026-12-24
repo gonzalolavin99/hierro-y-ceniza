@@ -5,6 +5,11 @@ extends SluiceWheel
 var lane: FloodLane
 
 
+func _ready() -> void:
+	super()
+	remove_from_group("sluice_wheels")  # No mueve ningún canal.
+
+
 func _mark() -> Color:
 	return lane.mark
 

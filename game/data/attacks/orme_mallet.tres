@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.75
+active = 0.18
+after = 0.55
+track = 0.7
+anim = &""
+moves = &"swing"
+damage = 20.0
+posture = 28.0
+hit_size = Vector3(3, 1.6, 2.1)
+hit_offset = Vector3(0, 1.1, -1.25)
+
+[resource]
+script = ExtResource("1")
+notes = "Mazazo de lado de Orme, a pie: más corto y rápido que el del zapador. Se desvía."
+swings = Array[ExtResource("2")]([SubResource("swing_1")])

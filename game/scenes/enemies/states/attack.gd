@@ -325,7 +325,8 @@ func _throw_knives(count: int) -> void:
 
 ## Suelta las flechas de este tramo, al pecho de Kael o, si es un tiro rasante (peligroso), a los tobillos.
 func _shoot_arrows(swing: AttackSwing) -> void:
-	enemy.body.play_action(&"bow_shoot", 0.0, 1.0, 0.06)
+	if swing.moves == &"":
+		enemy.body.play_action(&"bow_shoot", 0.0, 1.0, 0.06)
 	Sfx.play(&"bow", enemy.lock_point(), -3.0)
 	if enemy.target == null:
 		return

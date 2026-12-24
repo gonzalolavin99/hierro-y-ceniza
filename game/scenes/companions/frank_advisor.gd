@@ -264,7 +264,7 @@ func _on_spoken(speaker: StringName, event: StringName, _id: String) -> void:
 			_later(1.6, &"kill", Frank.Pose.SAD, 3.0)
 	elif speaker == &"narrator" and ZONES.has(event):
 		_later(Voice.last_seconds + 0.6, ZONES[event], Frank.Pose.LOOK_OUT, 3.0)
-	elif speaker in [&"varga", &"ilse"] and event in [&"death", &"death_heard"]:
+	elif speaker in [&"varga", &"ilse", &"orme"] and event in [&"death", &"death_heard"]:
 		_quiet_until = _time + QUIET_AFTER_SAD
 		if _frank.mode == Frank.Mode.PERCHED:
 			_frank.gesture(Frank.Pose.SAD, 12.0)

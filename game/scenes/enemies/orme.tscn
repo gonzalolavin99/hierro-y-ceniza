@@ -34,7 +34,7 @@ body_color = Color(0.29, 0.314, 0.341, 1)
 max_health = 300.0
 
 [node name="Posture" parent="."]
-max_posture = 130.0
+max_posture = 165.0
 regen_rate = 5.0
 
 [node name="Ride" type="Node" parent="StateMachine"]
