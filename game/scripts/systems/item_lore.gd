@@ -48,6 +48,8 @@ const ITEMS: Dictionary[StringName, Dictionary] = {
 		"text": "Una hoja con rayas, de cinco en cinco. «El invierno pasado, sesenta y dos. Este invierno, sesenta y dos.» Debajo, con otra letra: «Que no se entere nadie de abajo.»"},
 	&"letter_ilse": {"name": "Segunda carta del Regente", "kind": "Objeto clave",
 		"text": "«Kael: la montaña está abierta. Bien. Los carros ya suben. Sigue hasta el río y no te demores. — Malcor.» La tinta estaba seca hacía días: la escribieron antes de que Ilse cayera."},
+	&"letter_orme": {"name": "Tercera carta del Regente", "kind": "Objeto clave",
+		"text": "«Kael: ¿ha caído ya su estandarte? — Malcor.» Una línea en una hoja entera. Orme no tenía estandarte."},
 	&"messenger_bag": {"name": "Bolsa de los mensajeros", "kind": "Objeto clave",
 		"text": "Cuero bueno, con el sello del Regente. Ilse la guardaba sin quemarla. Dentro hay cuatro órdenes iguales: «Contad las bocas de las aldeas altas. Donde no haya fiebre, abrid el camino.» Ninguna dice para qué."},
 	&"poacher_note": {"name": "Nota de los cazadores", "kind": "Objeto clave",
@@ -61,7 +63,7 @@ const ORDER: Array[StringName] = [
 	&"sword", &"lira_ribbon", &"bandage",
 	&"crossbow", &"smoke", &"powder",
 	&"art_whirlwind", &"art_hammer", &"art_flurry",
-	&"varga_banner", &"poacher_note", &"grey_cloth", &"ration_list", &"bram_key", &"letter_varga", &"pass_tablet", &"refuge_count", &"messenger_bag", &"letter_ilse", &"regent_letter", &"orme_notebooks", &"capital_register",
+	&"varga_banner", &"poacher_note", &"grey_cloth", &"ration_list", &"bram_key", &"letter_varga", &"pass_tablet", &"refuge_count", &"messenger_bag", &"letter_ilse", &"regent_letter", &"orme_notebooks", &"letter_orme", &"capital_register",
 ]
 const ALWAYS: Array[StringName] = [&"sword", &"lira_ribbon", &"bandage"]
 

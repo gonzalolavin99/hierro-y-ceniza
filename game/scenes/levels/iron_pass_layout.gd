@@ -235,7 +235,7 @@ func _build_village() -> void:
 	# la calle va de x -4 a 4) y lejos de los dos grupos de soldados.
 	_villager(Vector3(-7.0, 0.0, 58.0), 0.0, &"road_man", StylePalette.SLATE, 1.0, &"", &"gaze")  # Mira al sur, el camino de la capital.
 	_villager(Vector3(-7.0, 0.0, 50.0), 90.0, &"child", StylePalette.EARTH, 0.7, &"drawing")
-	_villager(Vector3(-7.0, 0.0, 43.0), 90.0, &"sweeper", StylePalette.LEATHER, 1.0, &"broom")  # Ante la casa de tela gris (-11, 42).
+	_villager(Vector3(-7.0, 0.0, 43.0), 90.0, &"sweeper", StylePalette.LEATHER, 1.0, &"broom").asks = &"river_ask_pass"  # Ante la casa de tela gris (-11, 42).
 	_villager(Vector3(5.0, 0.0, 45.5), 0.0, &"old_man", StylePalette.STONE, 1.0, &"", &"sit")  # Sentado en un tronco ante la hoguera de ropa (5, 50).
 	_box(Vector3(5.0, 0.2, 45.4), Vector3(1.5, 0.4, 0.4), WOOD)
 	var mother := _villager(Vector3(7.0, 0.0, 41.5), -90.0, &"mother", StylePalette.MOSS)

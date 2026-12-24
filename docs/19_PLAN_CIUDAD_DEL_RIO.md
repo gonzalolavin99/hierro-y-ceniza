@@ -121,7 +121,7 @@ esconde, ocupa el patio entero.
 8. ✅ La oficina de Orme y la carta (`OrmeLetter`, `OrmeLetterScene`; prueba `orme_letter_test`).
 9. ✅ Orme, fase 1: la máquina (`OrmeYard`, `OrmeMachine`, `Orme`, `FloodLane`; prueba `orme_test`).
 10. ✅ Orme, fase 2 a pie, su escena (`OrmeIntro`) y los Cuadernos.
-11. Lo que cambia después: agua, notarios, Dov y la carta del Regente.
+11. ✅ Lo que cambia después (`RiverNotaries`; prueba `river_after_test`): agua, notarios, Dov y la carta del Regente.
 12. Sonido y música del acto (por síntesis) y Frank en la ciudad.
 13. Prueba completa y documentos al día.
 

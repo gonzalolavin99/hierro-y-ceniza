@@ -2182,7 +2182,7 @@
     {
       "event": "river_ask_pass",
       "id": "villager_river_ask_pass_1",
-      "name": "Barrendera",
+      "name": "Aldeana",
       "phrase": true,
       "text": "The stream comes down cloudy. Did something happen up the river?"
     },

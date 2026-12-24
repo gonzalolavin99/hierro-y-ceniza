@@ -272,6 +272,19 @@ func _zone(event: StringName, at: Vector3, size: Vector3, act: int = 0) -> Narra
 	return zone
 
 
+## Una carta del Regente: el objeto, su lectura y su marca se llaman igual.
+func _letter(id: StringName, after: StringName, at: Vector3) -> void:
+	var letter := SealedLetter.new()
+	letter.name = String(id).to_pascal_case()
+	letter.cache_id = id
+	letter.reward_item = id
+	letter.reward_xp = 0
+	letter.reading = id
+	letter.after = after
+	letter.position = at
+	add_child(letter)
+
+
 func _cache(id: StringName, at: Vector3, xp: int, item: StringName = &"") -> void:
 	var cache := HiddenCache.new()
 	cache.cache_id = id

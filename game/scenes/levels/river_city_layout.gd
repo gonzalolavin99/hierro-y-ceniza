@@ -200,6 +200,10 @@ func _build_plaza() -> void:
 	var folk := PlazaFolk.new()
 	folk.name = "PlazaFolk"
 	add_child(folk)
+	_letter(&"letter_orme", StoryMarks.BOSS_ORME, PLAZA_FIRE + Vector3(2.6, 0.0, -2.4))
+	var notaries := RiverNotaries.new()
+	notaries.name = "RiverNotaries"
+	add_child(notaries)
 	_zone(&"story_river_wells", Vector3(0.0, y, 104.0), Vector3(12.0, 4.0, 3.0))
 	_cache(&"river_plaza", Vector3(24.0, y, 101.4), 200)
 
