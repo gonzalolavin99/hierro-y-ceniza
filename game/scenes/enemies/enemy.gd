@@ -140,6 +140,9 @@ const WARN_TIME: float = 3.0
 const WARN_CLOSE: float = 5.0
 const WARN_LEAVE: float = 12.0
 
+const WHISTLE_EVERY: float = 2.5
+static var _last_whistle: float = -100.0
+
 var target: Player
 ## Lo que ha aprendido de los hábitos del jugador (ver EnemyMind).
 var mind: EnemyMind = EnemyMind.new()
@@ -639,15 +642,28 @@ func alert() -> void:
 	if target:
 		last_known = target.global_position
 	_show_mark("!", Color(1.0, 0.2, 0.15), 1.2)
+	var calls: bool = false
 	for node in get_tree().get_nodes_in_group("enemies"):
 		var other := node as Enemy
 		if other and other != self and not other.alerted and not other.is_dead() \
 				and other.global_position.distance_to(global_position) <= ALARM_RADIUS:
 			other.hear_alarm(0.4)
+			calls = true
+	if calls and not boss:
+		whistle()
 	Events.enemy_alerted.emit(self)
 	var state: StringName = state_name()
 	if state == &"Patrol" or state == &"Suspicious" or state == &"Idle" or state == &"Warn":
 		state_machine.transition_to(&"Chase")
+
+
+## Silbido de alarma. No es una voz: suena al momento aunque alguien esté hablando (aviso del jugador, #25: el
+## soldado amenazaba tarde, porque esperaba su turno para hablar). Uno cada WHISTLE_EVERY s entre todos.
+func whistle() -> void:
+	if Squad.clock() - _last_whistle < WHISTLE_EVERY and Squad.clock() >= _last_whistle:
+		return
+	_last_whistle = Squad.clock()
+	Sfx.play(&"whistle", lock_point())
 
 
 ## Un compañero dio la alarma: se pone en alerta tras un instante (lo que tarda en reaccionar).

@@ -319,6 +319,19 @@ def chain(variant):
     return reverb(fade_out(x, 0.08), 0.3, 0.1)
 
 
+def whistle(variant):
+    """Silbido de alarma con los dedos: corto, sube y corta de golpe (avisa a los compañeros)."""
+    t = t_axis(0.42)
+    n = len(t) / SR
+    f = 1750 + 90 * variant + 950 * np.clip(t / 0.16, 0, 1) ** 1.6 - 500 * np.clip((t - 0.27) / 0.12, 0, 1)
+    f = f + 25 * np.sin(2 * np.pi * 31 * t)
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    env = np.clip(t / 0.02, 0, 1) * np.clip((n - 0.02 - t) / 0.05, 0, 1)
+    breath = band(rng.standard_normal(len(t)), 1500, 4500) * 0.12
+    x = (np.sin(phase) + 0.12 * np.sin(2 * phase) + breath) * env
+    return reverb(np.concatenate([x, np.zeros(int(SR * 0.3))]), 0.6, 0.25)
+
+
 SOUNDS = {
     "deflect": (deflect, 3),
     "block": (block, 3),
@@ -340,6 +353,7 @@ SOUNDS = {
     "slam": (slam, 2),
     "heavy_step": (heavy_step, 3),
     "chain": (chain, 3),
+    "whistle": (whistle, 3),
 }
 
 if __name__ == "__main__":

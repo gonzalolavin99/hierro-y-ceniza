@@ -4,6 +4,7 @@ extends Node3D
 ## va al canal Ambiente, que baja solo cuando alguien habla (AudioMix).
 ## - Viento en bucle; sopla más fuerte arriba, en la fortaleza.
 ## - Rumor del arroyo junto al sendero del atajo (sonido 3D: se oye más cerca de él).
+## - Murmullo de gente dentro de las casas de la aldea (3D). Se calla si hay un soldado en alerta cerca, y vuelve.
 ## - Pájaros lejanos de vez en cuando, en el camino, la aldea y el bosque (solo se oyen; aprobado por el
 ##   jugador el 2026-11-09). Callan en el duelo con un jefe.
 ## - Música de exploración muy suave, y una capa de tensión que entra cuando un enemigo cercano te descubre y se
@@ -15,6 +16,10 @@ const DIR: String = "res://assets/audio/ambient/"
 const WIND_DB: float = -17.0
 const WIND_HIGH_DB: float = -11.0
 const RIVER_DB: float = -6.0
+const MURMUR_DB: float = -7.0
+## Segundos de silencio en las casas tras una alerta, y a qué distancia (m) la oyen.
+const HUSH_TIME: float = 9.0
+const HUSH_RANGE: float = 30.0
 const BIRD_DB: float = -14.0
 ## Cada cuánto canta un pájaro (s) y a qué distancia de Kael (m).
 const BIRD_EVERY: Vector2 = Vector2(5.0, 13.0)
@@ -31,11 +36,15 @@ const TENSION_RANGE: float = 16.0
 
 ## Dónde suena el arroyo.
 @export var river_points: PackedVector3Array = PackedVector3Array()
+## Casas con gente dentro.
+@export var murmur_points: PackedVector3Array = PackedVector3Array()
 
 var wind: AudioStreamPlayer
 var explore: AudioStreamPlayer
 var tension: AudioStreamPlayer
 var birds_sung: int = 0
+var murmurs: Array[AudioStreamPlayer3D] = []
+var _hush_left: float = 0.0
 var _birds: Array[AudioStream] = []
 var _bird_player: AudioStreamPlayer3D
 var _bird_left: float = 3.0
@@ -64,6 +73,19 @@ func _ready() -> void:
 		river.autoplay = true
 		river.position = at
 		add_child(river)
+	for at in murmur_points:
+		var murmur := AudioStreamPlayer3D.new()
+		murmur.bus = AudioMix.AMBIENT
+		murmur.stream = _loop(DIR + "murmur_loop.wav")
+		murmur.volume_db = MURMUR_DB
+		murmur.unit_size = 3.0
+		murmur.max_distance = 16.0
+		murmur.position = at
+		add_child(murmur)
+		if murmur.stream:
+			murmur.play(_rng.randf() * murmur.stream.get_length())  # Cada casa, a lo suyo.
+		murmurs.append(murmur)
+	Events.enemy_alerted.connect(_on_enemy_alerted)
 	for i in range(1, 10):
 		var path: String = "%sbird_%d.wav" % [DIR, i]
 		if not ResourceLoader.exists(path):
@@ -83,6 +105,9 @@ func _process(delta: float) -> void:
 			return
 	var high: bool = _player.global_position.y > HIGH_Y
 	wind.volume_db = move_toward(wind.volume_db, WIND_HIGH_DB if high else WIND_DB, delta * 3.0)
+	_hush_left = maxf(_hush_left - delta, 0.0)
+	for murmur in murmurs:
+		murmur.volume_db = move_toward(murmur.volume_db, SILENT_DB if _hush_left > 0.0 else MURMUR_DB, delta * (90.0 if _hush_left > 0.0 else 25.0))
 	var fight: bool = _boss_fight()
 	var target_explore: float = SILENT_DB if fight else EXPLORE_DB
 	var target_tension: float = TENSION_DB if (not fight and in_danger()) else SILENT_DB
@@ -95,6 +120,14 @@ func _process(delta: float) -> void:
 		_bird_left = _rng.randf_range(BIRD_EVERY.x, BIRD_EVERY.y)
 		if not high and not _boss_fight():
 			sing()
+
+
+## Un soldado da la alarma: en las casas se callan de golpe.
+func _on_enemy_alerted(enemy: Node3D) -> void:
+	for murmur in murmurs:
+		if murmur.global_position.distance_to(enemy.global_position) <= HUSH_RANGE:
+			_hush_left = HUSH_TIME
+			return
 
 
 ## ¿Hay un enemigo cerca que ya ha visto a Kael y va a por él?

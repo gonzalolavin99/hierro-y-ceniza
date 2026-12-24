@@ -291,8 +291,8 @@ Plan completo y orden de los pasos: `docs/12_PLAN_PASO_DE_HIERRO.md`.
       - Hecho: el bus de eventos `Events`, estrenado con el susto de los aldeanos ante un soldado en alerta (#46).
       - Falta (según `docs/15_PLAN_DEL_ESTUDIO.md` §D): el resto de los gestos cotidianos (sentarse, mirar a lo lejos).
       - Falta: las voces Kokoro de soldados y aldeanos (guion y generador listos, #43; falta generarlas).
-      - Falta: el murmullo de gente de la aldea.
-      - Falta: el grito de alerta.
+      - Murmullo de gente dentro de las casas (calla con la alarma): hecho; falta el OK del jugador.
+      - Grito de alerta: es un **silbido** de los soldados al avisar o llamar a sus compañeros: hecho; falta el OK del jugador.
 - [ ] **Paso 5: Bram**, gigante de unos 3 m: antes, los ataques pasan a archivos de datos (`.tres`) y se crea la
       base `BossArena`; golpes lentos que se esquivan mejor que se paran, cadena y grillete; 2–6 intentos;
       **da el Golpe de Martillo** y la llave.
