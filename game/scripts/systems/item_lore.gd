@@ -38,6 +38,8 @@ const ITEMS: Dictionary[StringName, Dictionary] = {
 		"text": "Una llave de hierro grande, gastada de tanto girar. Abre el portón de la fortaleza del Paso. Bram la llevaba colgada del cuello y dormía con ella en la mano. Quien la tenga decide si esa puerta se abre."},
 	&"regent_letter": {"name": "Carta del Regente a Orme", "kind": "Objeto clave",
 		"text": "«Maestro Orme: abra la presa y retire a sus hombres antes del invierno. La Corona sabrá agradecerlo en oro y en tierras. Si se niega, la Corona sabrá también qué hacer.» Lleva el sello del Regente. Está arrugada, como si alguien la hubiera querido tirar y no se hubiera atrevido."},
+	&"orme_notebooks": {"name": "Cuadernos de Orme", "kind": "Objeto clave",
+		"text": "Once cuadernos de tapas mojadas. Cada día, una línea: la fecha, el pozo y una palabra. «Limpia.» «Limpia.» «Turbia. Cerrado hoy.» «Limpia.» No falta ningún día en nueve años. La última hoja tiene la fecha de hoy y nada más."},
 	&"letter_varga": {"name": "Primera carta del Regente", "kind": "Objeto clave",
 		"text": "«Kael: sabía que podía contar contigo. El Paso está abierto, y esta noche dormiré mejor gracias a ti. Sé lo que te cuesta. Queda Ilse, en la montaña. Abrígate. — Malcor.» El papel huele a cera buena. No pregunta por nadie de la aldea."},
 	&"pass_tablet": {"name": "Tablilla del Mirador", "kind": "Objeto clave",
@@ -59,7 +61,7 @@ const ORDER: Array[StringName] = [
 	&"sword", &"lira_ribbon", &"bandage",
 	&"crossbow", &"smoke", &"powder",
 	&"art_whirlwind", &"art_hammer", &"art_flurry",
-	&"varga_banner", &"poacher_note", &"grey_cloth", &"ration_list", &"bram_key", &"letter_varga", &"pass_tablet", &"refuge_count", &"messenger_bag", &"letter_ilse", &"regent_letter", &"capital_register",
+	&"varga_banner", &"poacher_note", &"grey_cloth", &"ration_list", &"bram_key", &"letter_varga", &"pass_tablet", &"refuge_count", &"messenger_bag", &"letter_ilse", &"regent_letter", &"orme_notebooks", &"capital_register",
 ]
 const ALWAYS: Array[StringName] = [&"sword", &"lira_ribbon", &"bandage"]
 

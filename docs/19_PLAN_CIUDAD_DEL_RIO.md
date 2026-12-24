@@ -7,7 +7,8 @@ jugador dé el OK.
 > **Estado (2026-12-24):** hechos los pasos 2 (textos y marcas; las frases son 🔶 y van solo con subtítulo) y 3
 > (la ciudad en bloques, `river_city.tscn`; se llega desde la garganta de Ilse). Paso 4: las
 > compuertas (`Canal`, `SluiceWheel`; prueba `sluice_test`). Pasos 5 y 6: el
-> ballestero y el zapador ya están en su sitio. Orme no está todavía: el patio está vacío. Prueba: `river_test`.
+> ballestero y el zapador ya están en su sitio. Paso 9: Orme ya
+> pelea subido en su máquina. Prueba: `river_test`.
 
 ## 1. Las reglas del acto
 
@@ -118,7 +119,7 @@ esconde, ocupa el patio entero.
 6. ✅ El zapador (`sapper.tscn`, `GroundWave`; prueba `sapper_test`).
 7. ✅ La Plaza de los Pozos y su gente (`PlazaFolk`; prueba `plaza_test`).
 8. ✅ La oficina de Orme y la carta (`OrmeLetter`, `OrmeLetterScene`; prueba `orme_letter_test`).
-9. Orme, fase 1: la máquina.
+9. ✅ Orme, fase 1: la máquina (`OrmeYard`, `OrmeMachine`, `Orme`, `FloodLane`; prueba `orme_test`).
 10. Orme, fase 2, escenas y recompensa.
 11. Lo que cambia después: agua, notarios, Dov y la carta del Regente.
 12. Sonido y música del acto (por síntesis) y Frank en la ciudad.

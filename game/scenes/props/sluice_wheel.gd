@@ -44,9 +44,18 @@ func _process(_delta: float) -> void:
 	_prompt.visible = offers_interaction(_player)
 	if not _prompt.visible:
 		return
-	_prompt.text = InputSetup.label(&"interact") + ("  Vaciar el canal" if canal.is_full() else "  Llenar el canal")
+	_prompt.text = InputSetup.label(&"interact") + _caption()
 	if Input.is_action_just_pressed("interact"):
 		turn()
+
+
+## El color de su aro.
+func _mark() -> Color:
+	return canal.mark
+
+
+func _caption() -> String:
+	return "  Vaciar el canal" if canal.is_full() else "  Llenar el canal"
 
 
 func _build() -> void:
@@ -63,7 +72,7 @@ func _build() -> void:
 	rim.outer_radius = 0.54
 	rim.rings = 20
 	rim.ring_segments = 6
-	var parts: Array = [[rim, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO), canal.mark]]
+	var parts: Array = [[rim, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO), _mark()]]
 	for i in 3:
 		var bar: Array = Canal._piece(Vector3.ZERO, Vector3(1.0, 0.07, 0.06), StylePalette.SLATE_DARK)
 		bar[1] = Transform3D(Basis(Vector3.BACK, i * PI / 3.0), Vector3.ZERO)

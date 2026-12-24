@@ -6,7 +6,7 @@ extends RefCounted
 ## derecha (en la izquierda va Frank), cinturón, brazales y botas. Piezas simples
 ## provisionales, colgadas de los huesos, con los colores de StylePalette.
 
-const KINDS: Array[StringName] = [&"soldier", &"spearman", &"archer", &"bandit", &"varga", &"bram", &"trapper", &"shield_guard", &"ilse", &"boy", &"crossbowman", &"sapper"]
+const KINDS: Array[StringName] = [&"soldier", &"spearman", &"archer", &"bandit", &"varga", &"bram", &"trapper", &"shield_guard", &"ilse", &"boy", &"crossbowman", &"sapper", &"orme"]
 ## Los de Kael y Dov van aparte: no son enemigos.
 const KAEL: StringName = &"kael"
 const DOV: StringName = &"dov"
@@ -100,6 +100,12 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 			_piece(&"Spine2", _tube(0.07, 0.07, 0.5), StylePalette.STRAW, Vector3(0, 0.17, -0.09), Vector3(0, 0, PI * 0.5))
 			_piece(&"Hips", _ring(0.075, 0.115), StylePalette.STRAW, Vector3(-0.23, -0.1, 0.0), Vector3(0, 0, PI * 0.5))
 			_limbs(body, StylePalette.SLATE_DARK, StylePalette.LEATHER)
+		&"orme":  # El Ingeniero: gorra plana de paño, bufanda, un compás y un rollo de planos a la espalda.
+			_piece(&"Head", _dome(0.115), StylePalette.SLATE, Vector3(0, 0.165, -0.01), Vector3.ZERO, Vector3(1.08, 0.5, 1.15))
+			_piece(&"Head", _block(Vector3(0.17, 0.014, 0.08)), StylePalette.SLATE, Vector3(0, 0.165, 0.14), Vector3(0.18, 0, 0))
+			_piece(&"Neck", _ring(0.05, 0.1), StylePalette.BONE, Vector3(0, 0.02, 0.005))
+			_piece(&"Spine2", _tube(0.045, 0.045, 0.52), StylePalette.BONE, Vector3(0.02, 0.02, -0.17), Vector3(0, 0, 0.7))
+			_limbs(body, StylePalette.SLATE, StylePalette.LEATHER)
 		&"ilse":  # Esclavina y capa corta del color de la nieve vieja, cuello de piel y la aljaba en la cadera.
 			_piece(&"Hips", _tube(0.055, 0.045, 0.42), StylePalette.LEATHER, Vector3(-0.21, -0.06, -0.06), Vector3(-0.45, 0, 0))
 			_piece(&"Hips", _tube(0.04, 0.04, 0.12), StylePalette.BONE, Vector3(-0.21, 0.16, -0.17), Vector3(-0.45, 0, 0))

@@ -40,6 +40,8 @@ func _ready() -> void:
 
 	var misplaced: Array[String] = []
 	for enemy: Enemy in spawned:
+		if enemy is Orme:  # Va subido en su máquina.
+			continue
 		if not enemy.is_on_floor() or enemy.global_position.distance_to(spawned[enemy]) > 0.6:
 			misplaced.append("%s %s→%s" % [enemy.display_name, spawned[enemy], enemy.global_position.snappedf(0.1)])
 	_check("Todos los enemigos (%d) sobre suelo firme %s" % [spawned.size(), misplaced], misplaced.is_empty() and spawned.size() >= 9)

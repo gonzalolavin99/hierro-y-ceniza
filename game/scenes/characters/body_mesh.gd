@@ -43,6 +43,7 @@ const LOOKS: Dictionary[StringName, Dictionary] = {
 		"hair": StylePalette.WOOD},
 	# Los de Orme: obreros, no soldados. Mandil de cuero y nada de rojo.
 	&"crossbowman": {"apron": [StylePalette.LEATHER, 0.4], "cowl": StylePalette.STRAW, "skirt": [StylePalette.SLATE, 0.2], "legs": StylePalette.SLATE_DARK, "hair": StylePalette.WOOD, "beard": StylePalette.WOOD, "gloves": StylePalette.LEATHER, "waist": 1.06},
+	&"orme": {"apron": [StylePalette.LEATHER, 0.62], "vest": StylePalette.SLATE, "strap": -1, "skirt": [StylePalette.SLATE, 0.3], "legs": StylePalette.EARTH, "gloves": StylePalette.LEATHER, "beard": StylePalette.ASH, "hair": StylePalette.ASH, "waist": 1.08, "chest": 0.97},
 	&"sapper": {"apron": [StylePalette.LEATHER, 0.5], "strap": -1, "skirt": [StylePalette.EARTH, 0.22], "legs": StylePalette.EARTH, "gloves": StylePalette.LEATHER, "beard": StylePalette.LEATHER, "hair": StylePalette.LEATHER, "chest": 1.14, "waist": 1.14, "hips": 1.06, "limbs": 1.18, "neck": 1.2, "jaw": 1.08},
 	&"ilse": {"vest": StylePalette.LEATHER, "mantle": [StylePalette.ASH, 0.215, 0.15], "cowl": StylePalette.BONE, "fur": true, "strap": -1, "skirt": [StylePalette.LEATHER, 0.3], "legs": StylePalette.EARTH, "hair": StylePalette.WOOD, "style": &"braid", "chest": 0.91, "waist": 0.84, "hips": 1.0, "limbs": 0.88,
 		"neck": 0.82, "jaw": 0.82, "brow": 0.55, "gloves": StylePalette.LEATHER},
