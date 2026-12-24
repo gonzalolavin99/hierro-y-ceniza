@@ -1,5 +1,5 @@
 extends Node
-## Opciones del jugador (Hito 9, paso 6b): volumen por canal, cámara, subtítulos, sangre y gráficos. Se guardan en
+## Opciones del jugador (Hito 9, paso 6b): volumen por canal, cámara, vibración, subtítulos, sangre y gráficos. Se guardan en
 ## user://settings.cfg (aparte de la partida: "Empezar de nuevo" no las toca), con una copia por si se rompe.
 ## Uso: Settings.value(&"music") · Settings.change(&"music", 1) · Settings.changed
 
@@ -14,6 +14,7 @@ const OPTIONS: Dictionary[StringName, Dictionary] = {
 	&"ambient": {"name": "Ambiente", "values": VOLUME, "default": 10},
 	&"camera": {"name": "Velocidad de la cámara", "values": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], "default": 4},
 	&"invert": {"name": "Cámara vertical", "values": ["Normal", "Invertida"], "default": 0},
+	&"vibration": {"name": "Vibración del mando", "values": ["No", "Sí"], "default": 1},
 	&"subtitles": {"name": "Subtítulos", "values": ["No", "Normales", "Grandes"], "default": 1},
 	&"blood": {"name": "Sangre", "values": ["No", "Sí"], "default": 1},
 	&"graphics": {"name": "Gráficos", "values": ["Bajos", "Medios", "Altos"], "default": 1},
@@ -110,7 +111,9 @@ func load_file() -> void:
 			file = _read(backup_path())
 		if file:
 			for key in OPTIONS:
-				var saved: Variant = file.get_value(SECTION, key, null)
+				if not file.has_section_key(SECTION, key):
+					continue  # Opción nueva: el archivo es de una versión anterior.
+				var saved: Variant = file.get_value(SECTION, key)
 				if saved is int and saved >= 0 and saved < OPTIONS[key]["values"].size():
 					_values[key] = saved
 	for key in OPTIONS:

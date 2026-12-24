@@ -498,6 +498,7 @@ func receive_hit(hit: HitData) -> int:
 		body.play_reaction(&"block_impact", 0.22, 0.05, 1.8)
 		push = -to_attacker * (0.4 if hit.ranged else 1.6)  # Choque de espadas: los dos retroceden
 		_spam_count = 0
+		InputSetup.rumble(0.9, 0.15, 0.1)  # Seco y agudo: el desvío se reconoce hasta con los ojos cerrados.
 		deflected.emit()
 		return HitData.Result.DEFLECTED
 

@@ -94,6 +94,20 @@ func _run() -> void:
 	menu.close()
 	await _wait(0.3)
 
+	# La vibración, solo con mando y si está puesta.
+	InputSetup.using_pad = true
+	InputSetup.last_rumble = Vector3.ZERO
+	CombatFX.shake(0.5)
+	_check("Lo que tiembla en pantalla vibra en el mando", InputSetup.last_rumble.y > 0.4 and InputSetup.last_rumble.z < 0.5)
+	Settings.set_value(&"vibration", 0)
+	InputSetup.last_rumble = Vector3.ZERO
+	CombatFX.shake(0.5)
+	_check("Con la opción en «No», nada", InputSetup.last_rumble == Vector3.ZERO)
+	Settings.set_value(&"vibration", 1)
+	InputSetup.using_pad = false
+	CombatFX.shake(0.5)
+	_check("Con teclado, tampoco", InputSetup.last_rumble == Vector3.ZERO)
+
 	# 5. El mando se desconecta jugando.
 	InputSetup.using_pad = false
 	Input.joy_connection_changed.emit(0, false)

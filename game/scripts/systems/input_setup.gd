@@ -22,11 +22,14 @@ signal device_changed(pad: bool)
 ## ¿Está usando el mando? (Si no, el teclado.) Al empezar: sí, si hay un mando conectado.
 var using_pad: bool = false
 var _mouse_motion: Vector2 = Vector2.ZERO
+## Última vibración pedida (motor fino, motor grueso, segundos): para las pruebas.
+var last_rumble: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # Que note el cambio de mando a teclado también en pausa.
 	using_pad = not Input.get_connected_joypads().is_empty()
+	(func() -> void: CombatFX.camera_shake_requested.connect(_on_shake)).call_deferred()  # Se carga después.
 	# Movimiento (stick izquierdo)
 	_axis("move_left", JOY_AXIS_LEFT_X, -1.0, KEY_A)
 	_axis("move_right", JOY_AXIS_LEFT_X, 1.0, KEY_D)
@@ -60,6 +63,22 @@ func _ready() -> void:
 	_button("item_prev", JOY_BUTTON_DPAD_LEFT, KEY_1)
 	_button("art_next", JOY_BUTTON_DPAD_UP, KEY_3)            # Cambiar de técnica (LB + RB)
 	_button("frank_throw", JOY_BUTTON_DPAD_DOWN, KEY_G)       # Frank lanza una fruta (distrae)
+
+
+## Hace vibrar el mando, si se está usando y la opción está puesta. `fine` es el motor agudo (choques secos, como el
+## desvío) y `heavy` el grave (golpes que duelen, pisadas de Bram); los dos de 0 a 1.
+func rumble(fine: float, heavy: float, seconds: float) -> void:
+	if not using_pad or Settings.value(&"vibration") == 0:
+		return
+	last_rumble = Vector3(clampf(fine, 0.0, 1.0), clampf(heavy, 0.0, 1.0), seconds)
+	for device in Input.get_connected_joypads():
+		Input.start_joy_vibration(device, last_rumble.x, last_rumble.y, seconds)
+
+
+## Todo lo que hace temblar la cámara se nota también en la mano, en la misma medida.
+func _on_shake(strength: float) -> void:
+	if strength >= 0.04:
+		rumble(strength * 0.4, strength, 0.08 + strength * 0.25)
 
 
 func _process(_delta: float) -> void:
