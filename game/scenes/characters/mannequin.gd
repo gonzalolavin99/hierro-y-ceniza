@@ -356,6 +356,8 @@ func stop_action_if(anim: StringName, fade: float = 0.2) -> void:
 
 ## Reproduce una acción corta y vuelve sola a la locomoción/guardia al cabo de `duration`.
 func play_reaction(anim: StringName, duration: float, from: float = 0.0, speed: float = 1.0) -> void:
+	if acting.manner == &"heavy":
+		return  # Bram apenas se inmuta: solo se sacude (flinch).
 	play_action(anim, from, speed, MIN_ACTION_FADE)
 	get_tree().create_timer(duration, false).timeout.connect(stop_action_if.bind(anim, 0.15))
 
