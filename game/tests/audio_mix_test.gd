@@ -62,9 +62,12 @@ func _ready() -> void:
 		_check("Un soldado da la alarma: silba", Sfx._pool.any(func(p: AudioStreamPlayer3D) -> bool: return p.playing and p.stream in Sfx._streams[&"whistle"]))
 		await _wait(0.8)
 		_check("…y en las casas se callan", ambience.murmurs.all(func(m: AudioStreamPlayer3D) -> bool: return m.volume_db <= Ambience.SILENT_DB + 0.1))
+		var windows: Array[Node] = get_tree().get_nodes_in_group("lit_windows")
+		_check("…y apagan las velas de las ventanas (%d)" % windows.size(), windows.size() == 6 and windows.all(func(w: Node) -> bool: return (w as LitWindow).level <= 0.0))
 		ambience._hush_left = 0.0
 		await _wait(2.5)
 		_check("Pasado el susto vuelven a hablar", ambience.murmurs.all(func(m: AudioStreamPlayer3D) -> bool: return m.volume_db >= Ambience.MURMUR_DB - 0.1))
+		_check("…y las encienden", windows.all(func(w: Node) -> bool: return (w as LitWindow).level >= 1.0))
 		_check("Canta un pájaro lejos", ambience.sing() and ambience._bird_player.global_position.distance_to(get_tree().get_first_node_in_group("player").global_position) >= 18.0)
 		_check("Suena la música de exploración, suave y en el canal Música", ambience.explore.playing and ambience.explore.bus == AudioMix.MUSIC and ambience.explore.volume_db < -8.0)
 		_check("Sin peligro, la capa de tensión calla (%.0f dB)" % ambience.tension.volume_db, ambience.tension.volume_db <= Ambience.SILENT_DB + 1.0)

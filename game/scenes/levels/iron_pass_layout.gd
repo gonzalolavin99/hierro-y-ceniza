@@ -100,6 +100,13 @@ func _ready() -> void:
 	# Casas habitadas: se oye hablar bajo dentro (paso 4).
 	ambience.murmur_points = PackedVector3Array([Vector3(-11.0, 1.4, 42.0), Vector3(13.0, 1.4, 66.0), Vector3(13.0, 1.4, 33.0)])
 	add_child(ambience)
+	# …y tienen una vela encendida: dos ventanas en la cara de la puerta (el mismo sitio que PassDressing.house).
+	for home: Array in [[Vector3(-11.0, 0.0, 42.0), -0.1], [Vector3(13.0, 0.0, 66.0), 0.15], [Vector3(13.0, 0.0, 33.0), -0.2]]:
+		var turn := Basis(Vector3.UP, home[1])
+		for z: float in [-1.9, 1.9]:
+			var window := LitWindow.new().setup(Vector3(0.03, 0.84, 0.64), ambience)
+			window.transform = Transform3D(turn, home[0] + turn * Vector3((-1.0 if home[0].x > 0.0 else 1.0) * 3.055, 1.8, z))
+			add_child(window)
 
 
 # --- A. Camino del Paso (tutorial) -------------------------------------------
@@ -529,10 +536,10 @@ func _lantern(at: Vector3) -> void:
 		_lamp_mesh.radial_segments = 8
 		_lamp_mesh.rings = 4
 		var glow := StandardMaterial3D.new()
-		glow.albedo_color = Color(1.0, 0.7, 0.35)
+		glow.albedo_color = StylePalette.EMBER.darkened(0.7)
 		glow.emission_enabled = true
-		glow.emission = Color(1.0, 0.62, 0.25)
-		glow.emission_energy_multiplier = 3.0
+		glow.emission = Color("e8913a")
+		glow.emission_energy_multiplier = 1.25
 		_lamp_mesh.material = glow
 	lamp.mesh = _lamp_mesh
 	lamp.position = at + Vector3(0.0, 2.35, 0.0)
