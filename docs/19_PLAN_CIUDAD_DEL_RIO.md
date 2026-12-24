@@ -4,11 +4,10 @@ Cómo será el Acto III, en bloques y sin arte. Sale del guion ([11_GUION](11_GU
 que la Montaña Alta ([18](18_PLAN_MONTANA_ALTA.md)). Lo que no estaba en el guion lleva 🔶: es una propuesta hasta que el
 jugador dé el OK.
 
-> **Estado (2026-12-24):** hechos los pasos 2 (textos y marcas; las frases son 🔶 y van solo con subtítulo) y 3
-> (la ciudad en bloques, `river_city.tscn`; se llega desde la garganta de Ilse). Paso 4: las
-> compuertas (`Canal`, `SluiceWheel`; prueba `sluice_test`). Pasos 5 y 6: el
-> ballestero y el zapador ya están en su sitio. Paso 9: Orme ya
-> pelea subido en su máquina. Prueba: `river_test`.
+> **Estado (2026-12-24):** el acto está **completo en bloques** (pasos 1 a 13): ciudad, compuertas, ballestero, zapador,
+> plaza, carta, Orme en dos fases, lo que pasa después, música y sonidos. Falta el **arte**, el OK del jugador a los
+> textos 🔶 y que él lo juegue con las animaciones de verdad: la dificultad de Orme no está probada con mando.
+> Pruebas: `river`, `sluice`, `crossbow`, `sapper`, `plaza`, `orme_letter`, `orme`, `river_after`.
 
 ## 1. Las reglas del acto
 
@@ -122,8 +121,8 @@ esconde, ocupa el patio entero.
 9. ✅ Orme, fase 1: la máquina (`OrmeYard`, `OrmeMachine`, `Orme`, `FloodLane`; prueba `orme_test`).
 10. ✅ Orme, fase 2 a pie, su escena (`OrmeIntro`) y los Cuadernos.
 11. ✅ Lo que cambia después (`RiverNotaries`; prueba `river_after_test`): agua, notarios, Dov y la carta del Regente.
-12. Sonido y música del acto (por síntesis) y Frank en la ciudad.
-13. Prueba completa y documentos al día.
+12. ✅ Sonido y música del acto (por síntesis: `gen_music.py rio`, crujido y campana del agua) y Frank en la ciudad.
+13. ✅ Prueba completa y documentos al día.
 
 El arte va después, como en los actos I y II.
 
