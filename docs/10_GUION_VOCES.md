@@ -94,6 +94,9 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `narrator_story_varga_before.wav` | story_varga_before | Captain Varga. The finest blade of the rebellion. And the cruelest, they said. | Subtítulo: La capitana Varga. La mejor espada de la rebelión. Y la más cruel, decían. |
 | `narrator_story_varga_after.wav` | story_varga_after | The Pass was free. The Regent's wagons rolled in the next morning. Free... yes. | Subtítulo: El Paso quedó libre. Las caravanas del Regente entraron a la mañana siguiente. Libre… sí. |
 | `narrator_story_mountain.wav` | story_mountain | The High Mountain. The villagers ran when they saw him. Fear of the war, I suppose. | Subtítulo: La Montaña Alta. Los aldeanos huían al verlo. Miedo a la guerra, supongo. |
+| `narrator_story_mountain_start.wav` | story_mountain_start | After Varga, the warrior climbed. The smoke did not reach that high. Nobody told him why. | Subtítulo: Después de Varga, el guerrero subió. Hasta allí no llegaba el humo. Nadie le explicó por qué. |
+| `narrator_story_mountain_bridge.wav` | story_mountain_bridge | They say she mended those bridges herself. Plank by plank. A strange thing for someone who wants nobody to cross. | Subtítulo: Dicen que los puentes los arreglaba ella. Tabla por tabla. Raro, para alguien que no quiere que pase nadie. |
+| `narrator_story_mountain_healthy.wav` | story_mountain_healthy | There were no grey cloths on the doors. Kael thought they had hidden them. Yes... that is what he thought. | Subtítulo: No había telas grises en las puertas. Kael pensó que las habían escondido. Sí… eso pensó. |
 | `narrator_story_ilse_before.wav` | story_ilse_before | Ilse the Huntress guarded the mountain road. Against whom, he never asked. | Subtítulo: Ilse, la Cazadora, vigilaba el camino de la montaña. Contra quién, él nunca lo preguntó. |
 | `narrator_story_ilse_after.wav` | story_ilse_after | The road was open. Others climbed it after him. Many others. | Subtítulo: El camino quedó abierto. Otros subieron detrás de él. Muchos otros. |
 | `narrator_story_river.wav` | story_river | The River City. Its wells were sealed, with signs he did not stop to read. | Subtítulo: La Ciudad del Río. Sus pozos estaban tapiados, con carteles que no se paró a leer. |
@@ -136,6 +139,13 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `kael_scene_varga_1b.wav` | varga_1b | It's closed because you close it. His wagons bring grain and physicians, and you turn them back while those people die behind your grey cloths. | Subtítulo: Está cerrado porque tú lo cierras. Sus carros traen grano y médicos, y tú los mandas de vuelta mientras esa gente se muere detrás de tus telas grises. |
 | `kael_scene_varga_1c.wav` | varga_1c | I don't need him to. My sister died of this same fever. Nobody came for her. I won't let you make anyone else wait. | Subtítulo: No necesito que me lo diga. Mi hermana murió de esta misma fiebre. Nadie vino a ayudarla. No dejaré que hagas esperar a nadie más. |
 | `kael_scene_varga_2.wav` | varga_2 | I have my orders. | Subtítulo: Tengo mis órdenes. |
+| `kael_dov_1.wav` | dov_1 | Did you bring the order? | Subtítulo: ¿Traes la orden? |
+| `kael_dov_2.wav` | dov_2 | They must be hiding the sick. | Subtítulo: Estarán escondiendo a los enfermos. |
+| `kael_dov_truth.wav` | dov_truth | No. I have not seen it. | Subtítulo: No. No lo he visto. |
+| `kael_dov_orders.wav` | dov_orders | We follow orders. | Subtítulo: Cumplimos órdenes. |
+| `kael_ilse_1.wav` | ilse_1 | Where are they? | Subtítulo: ¿Dónde están? |
+| `kael_ilse_2.wav` | ilse_2 | The Regent says you hunt them. | Subtítulo: El Regente dice que los cazas. |
+| `kael_ilse_3.wav` | ilse_3 | Step away from the road. | Subtítulo: Apártate del camino. |
 | `kael_scene_frank_1.wav` | frank_1 | Go on. Back to your own kind. | Subtítulo: Anda, vete. Vuelve con los tuyos. |
 | `kael_scene_frank_2.wav` | frank_2 | ...Do as you like. | Subtítulo: …Haz lo que quieras. |
 
@@ -189,6 +199,65 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `bram_death_1.wav` | death | The key... don't let them out. You don't know what you're doing. | Subtítulo: La llave… no los dejes salir. No sabes lo que haces. |
 | `bram_victory_1.wav` | victory | Sleep. Better you than all of them. | Subtítulo: Duerme. Mejor tú que todos ellos. |
 
+## Ilse (`ilse`)
+
+*Voz:* Ilse, la Cazadora: mujer de unos 45 años que vive sola en la montaña. Voz baja y seca, sin prisa; casi nunca la levanta. Kokoro: `bf_alice`, algo más grave y lenta.
+
+| Archivo | Cuándo suena | Lee | Cómo debería sonar / subtítulo |
+|---|---|---|---|
+| `ilse_spot_1.wav` | spot | Slowly, soldier. I heard you two bridges ago. | Subtítulo: Despacio, soldado. Te oigo desde hace dos puentes. |
+| `ilse_spot_2.wav` | spot | You again. The mountain is patient. So am I. | Subtítulo: Otra vez tú. La montaña tiene paciencia. Yo también. |
+| `ilse_attack_1.wav` | attack | Hsst! | short sharp breath through the teeth, adult woman, releasing a bowstring |
+| `ilse_attack_2.wav` | attack | Hah! | quick dry exhale, adult woman, knife slash |
+| `ilse_danger_1.wav` | danger | Haah! | tense effort cry, adult woman, low sweeping kick |
+| `ilse_hurt_1.wav` | hurt | Ngh! | short stifled grunt of pain, adult woman |
+| `ilse_hurt_2.wav` | hurt | Ah! | sharp gasp of pain, adult woman |
+| `ilse_broken_1.wav` | broken | Hah... hah... | out of breath, adult woman on one knee in the snow |
+| `ilse_hide_1.wav` | hide | Go on. Look for me. | Subtítulo: Anda. Búscame. |
+| `ilse_hide_2.wav` | hide | You make a lot of noise. | Subtítulo: Haces mucho ruido. |
+| `ilse_hide_3.wav` | hide | That is how they all look. Straight ahead. | Subtítulo: Así miran todos. Al frente. |
+| `ilse_intro_1.wav` | intro_1 | Four messengers came before you. None of them brought a sword. At least you do not pretend. | Subtítulo: Antes de ti vinieron cuatro mensajeros. Ninguno traía espada. Tú, al menos, no disimulas. |
+| `ilse_intro_2.wav` | intro_2 | Down there. I sent them back with an empty bag. Did he not tell you? | Subtítulo: Abajo. Los devolví con la bolsa vacía. ¿No te lo contó? |
+| `ilse_intro_3.wav` | intro_3 | I hunt whoever climbs up to steal. Nothing else has climbed up this winter. | Subtítulo: Cazo a los que suben a robar. Este invierno no ha subido otra cosa. |
+| `ilse_intro_4.wav` | intro_4 | Did you see one grey cloth in that village? Just one? ...Then the road stays shut. | Subtítulo: ¿Viste una tela gris en ese pueblo? ¿Una sola? …Pues el camino sigue cerrado. |
+| `ilse_phase_1.wav` | phase | Behind you there are others who also know the way now. You showed it to them. | Subtítulo: Detrás de ti hay otros que ahora también saben subir. Se lo enseñaste tú. |
+| `ilse_listen_1.wav` | listen_1 | ...You are not finishing it. How strange. | Subtítulo: …No rematas. Qué raro. |
+| `ilse_listen_2.wav` | listen_2 | There are eleven villages up here. Not one sick. Nobody comes up, nobody goes down. That was all my war. | Subtítulo: Aquí arriba hay once aldeas. Ni un enfermo. Nadie sube, nadie baja. Esa era toda mi guerra. |
+| `ilse_listen_3.wav` | listen_3 | When you go through, close it behind you. I do not need you to believe me. Just close it. | Subtítulo: Cuando pases, cierra detrás de ti. No hace falta que me creas. Solo cierra. |
+| `ilse_death_1.wav` | death | The road... do not leave it open... | Subtítulo: El camino… no lo dejes abierto… |
+| `ilse_death_heard_1.wav` | death_heard | Good. At least... someone heard it. | Subtítulo: Bien. Al menos… alguien lo oyó. |
+| `ilse_victory_1.wav` | victory | Go down. I do not chase anyone who goes down. | Subtítulo: Baja. Yo no persigo a nadie que baje. |
+| `ilse_victory_2.wav` | victory | One less. Tomorrow there will be another. | Subtítulo: Uno menos. Mañana subirá otro. |
+
+## Dov (`dov`)
+
+*Voz:* El sargento Dov: hombre de unos 50 años, veterano y amigo de Kael. Voz cálida y cansada, con humor. Kokoro: `am_michael`, algo más lenta.
+
+| Archivo | Cuándo suena | Lee | Cómo debería sonar / subtítulo |
+|---|---|---|---|
+| `dov_scene_1.wav` | scene_1 | You took less than I did to get up here. Sit down, man. The fire is free. | Subtítulo: Tardaste menos que yo en subir. Siéntate, hombre. El fuego es gratis. |
+| `dov_scene_2.wav` | scene_2 | The same as always. Ilse, up there, past the second bridge. After that, the river. | Subtítulo: La de siempre. Ilse, arriba, pasado el segundo puente. Después, el río. |
+| `dov_scene_3.wav` | scene_3 | Kael... have you noticed? Nobody coughs in this village. | Subtítulo: Kael… ¿te has fijado? En este pueblo no tose nadie. |
+| `dov_scene_4.wav` | scene_4 | Yes. They must be. | Subtítulo: Sí. Será eso. |
+| `dov_scene_5.wav` | scene_5 | We were told they poisoned the wells. I have been on this road for a year. Have you ever seen one of them poison a well? | Subtítulo: Nos dijeron que envenenaban los pozos. Llevo un año en este camino. ¿Tú has visto a alguno envenenar un pozo? |
+| `dov_truth_1.wav` | truth | ...Neither have I. Go on. I will stay a while, watching the fire. | Subtítulo: …Yo tampoco. Anda, ve. Yo me quedo un rato mirando el fuego. |
+| `dov_orders_1.wav` | orders | That is what I tell myself. Every night. | Subtítulo: Eso mismo me digo yo. Todas las noches. |
+| `dov_wait_1.wav` | wait | Past the second bridge. And do not run on the planks. | Subtítulo: Pasado el segundo puente. Y no corras por las tablas. |
+| `dov_after_1.wav` | after | People are coming up, Kael. People with carts. Is that an order too? | Subtítulo: Está subiendo gente, Kael. Gente con carros. ¿Eso también es una orden? |
+
+## El muchacho (`boy`)
+
+*Voz:* El muchacho que se rinde: quince o dieciséis años, muerto de miedo. Kokoro: `am_puck`, más aguda.
+
+| Archivo | Cuándo suena | Lee | Cómo debería sonar / subtítulo |
+|---|---|---|---|
+| `boy_spot_1.wav` | spot | Stop! I... I have a knife! | Subtítulo: ¡Quieto! ¡Que… que tengo un cuchillo! |
+| `boy_attack_1.wav` | attack | Hah! | nervous clumsy effort, teenage boy, knife slash |
+| `boy_hurt_1.wav` | hurt | Ow! | frightened gasp of pain, teenage boy |
+| `boy_surrender_1.wav` | surrender | No, no, wait! I give up! I only watch the bridge. My mother is down there. Please. | Subtítulo: ¡No, no, espera! ¡Me rindo! Yo solo vigilo el puente. Mi madre está ahí abajo. Por favor. |
+| `boy_death_1.wav` | death | Ah... | short quiet breath out, teenage boy |
+| `boy_home_1.wav` | home | I have not told anyone it was you. | Subtítulo: No le he dicho a nadie que eras tú. |
+
 ## Frank (`frank`)
 
 *Voz:* Frank, el tití: no habla, chilla. Chillidos sintetizados (tools/gen_frank.py, sin Kokoro): agudos, rápidos y tiernos. El subtítulo es lo que Kael entiende.
@@ -223,7 +292,20 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `frank_hint_varga_1.wav` | hint_varga | (chillido: chatter) | «Cuando salta, apártate. Cuando cae, ¡pégale!» |
 | `frank_hint_varga_2.wav` | hint_varga | (chillido: chatter) | «Sus cuchillos se paran con la espada. Como un golpe más.» |
 | `frank_hint_varga_3.wav` | hint_varga | (chillido: chatter) | «Cuando gira y barre en rojo… ¡salta!» |
+| `frank_hint_trapper_1.wav` | hint_trapper | (chillido: chatter) | «Ese deja los dientes de hierro donde vas a pisar. Hazlo pisar a él.» |
+| `frank_hint_shield_1.wav` | hint_shield | (chillido: chatter) | «De frente es una puerta. A las puertas se les da una patada.» |
+| `frank_hint_shield_2.wav` | hint_shield | (chillido: chatter) | «Detrás no tiene escudo. Lo he mirado bien.» |
+| `frank_hint_ilse_1.wav` | hint_ilse | (chillido: chatter) | «Cuando se esconde, busca el brillo del arco. Y corre.» |
+| `frank_hint_ilse_2.wav` | hint_ilse | (chillido: chatter) | «Las flechas también se paran con la espada. Una a una.» |
+| `frank_hint_ilse_3.wav` | hint_ilse | (chillido: chatter) | «Mira al suelo. Ella siempre mira al suelo.» |
 | `frank_hint_danger_1.wav` | hint_danger | (chillido: chatter) | «Rojo es que no se para. Si barre, salta; si pincha, ve hacia él.» |
+| `frank_zone_mountain_1.wav` | zone_mountain | (chillido: sad) | «Frío. Frío. Frío. ¿Lo he dicho ya? Frío.» |
+| `frank_zone_refuge_1.wav` | zone_refuge | (chillido: sad) | «Se esconden de ti, no de mí. Yo soy pequeño.» |
+| `frank_zone_bridge_1.wav` | zone_bridge | (chillido: sad) | «No mires abajo. Ya miré yo por los dos.» |
+| `frank_warn_trap_1.wav` | warn_trap | (chillido: alarm_talk) | «¡Eso muerde! ¡No lo pises!» |
+| `frank_trap_held_1.wav` | trap_held | (chillido: indignant) | «¡Te dije que mordía!» |
+| `frank_find_ilse_1.wav` | find_ilse | (chillido: chatter) | «¡Allí! ¡Allí brilla!» |
+| `frank_find_ilse_2.wav` | find_ilse | (chillido: chatter) | «¡Detrás de esa roca!» |
 | `frank_zone_village_1.wav` | zone_village | (chillido: twitter) | «Huele a pan… y a humo. Más a humo.» |
 | `frank_zone_forest_1.wav` | zone_forest | (chillido: happy) | «¡Árboles! Por fin algo de mi tamaño. Bueno, más grande.» |
 | `frank_zone_fortress_1.wav` | zone_fortress | (chillido: sad) | «Muros altos. No me gustan los muros altos.» |
@@ -284,6 +366,15 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `villager_road_man_after_1.wav` | road_man_after | Now the Regent's men will come. Those don't warn you. | Subtítulo: Ahora vendrán los del Regente. Esos no avisan. |
 | `villager_mother_1.wav` | mother | Don't look. He's one of the Regent's men. | Subtítulo: No mires. Es de los del Regente. |
 | `villager_mother_after_1.wav` | mother_after | Don't look, girl. He's leaving. | Subtítulo: No mires, hija. Ya se va. |
+| `villager_mountain_flee_1.wav` | mountain_flee | It is one from below! Inside! | Subtítulo: ¡Es uno de los de abajo! ¡Adentro! |
+| `villager_mountain_flee_2.wav` | mountain_flee | The door, the door! | Subtítulo: ¡La puerta, la puerta! |
+| `villager_mountain_flee_3.wav` | mountain_flee | Leave the bucket! Run! | Subtítulo: ¡Deja el cubo! ¡Corre! |
+| `villager_mountain_door_1.wav` | mountain_door_1 | Nobody is sick here. Go away. Please. | Subtítulo: Aquí no hay nadie enfermo. Váyase. Por favor. |
+| `villager_mountain_door_2.wav` | mountain_door_2 | Did you come to count us? The last one also came to count us. | Subtítulo: ¿Viene a contarnos? El último también venía a contarnos. |
+| `villager_mountain_door_3.wav` | mountain_door_3 | Mama, is that the one with the sword? | Subtítulo: Mamá, ¿ese es el de la espada? |
+| `villager_mountain_door_1_after.wav` | mountain_door_1_after | And who watches the road now? | Subtítulo: ¿Y ahora quién vigila el camino? |
+| `villager_mountain_door_2_after.wav` | mountain_door_2_after | Carts are coming up. I had never seen carts up here. | Subtítulo: Suben carros. Yo nunca había visto carros aquí arriba. |
+| `villager_mountain_door_3_after.wav` | mountain_door_3_after | Mama, when is the lady with the bow coming? | Subtítulo: Mamá, ¿cuándo viene la señora del arco? |
 | `villager_child_vow_stop_1.wav` | child_vow_stop | Are you here to stop them? The bad ones, I mean? | Subtítulo: ¿Usted viene a detenerlos? ¿A los malos, digo? |
 | `villager_mother_vow_stop_1.wav` | mother_vow_stop | Look, girl. Maybe this one listens. | Subtítulo: Mire, hija. Quizá este sí escucha. |
 | `villager_mother_vow_end_1.wav` | mother_vow_end | Come, girl. Away from him. | Subtítulo: Ven, hija. Lejos de él. |

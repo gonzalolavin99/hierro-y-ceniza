@@ -15,6 +15,9 @@ const VOICE_DESCRIPTIONS: Dictionary = {
 	&"lira": "Lira, la hermana de Kael, de niña (solo en el recuerdo del prólogo). Voz clara y dulce. Kokoro: `bf_emma`, más aguda.",
 	&"frank": "Frank, el tití: no habla, chilla. Chillidos sintetizados (tools/gen_frank.py, sin Kokoro): agudos, rápidos y tiernos. El subtítulo es lo que Kael entiende.",
 	&"narrator": "Kael anciano contando la historia junto a una fogata. Voz grave y gastada; habla despacio, dubitativo al corregirse. Kokoro: `bm_lewis`, más lenta y grave, con eco de sala.",
+	&"ilse": "Ilse, la Cazadora: mujer de unos 45 años que vive sola en la montaña. Voz baja y seca, sin prisa; casi nunca la levanta. Kokoro: `bf_alice`, algo más grave y lenta.",
+	&"dov": "El sargento Dov: hombre de unos 50 años, veterano y amigo de Kael. Voz cálida y cansada, con humor. Kokoro: `am_michael`, algo más lenta.",
+	&"boy": "El muchacho que se rinde: quince o dieciséis años, muerto de miedo. Kokoro: `am_puck`, más aguda.",
 	&"villager": "Gente de la aldea, cansada y con miedo (la fiebre, los soldados del Regente). Hablan bajo y sin adornos. Una voz por persona: Aldeana `bf_alice`, Viejo `am_adam` (más lento y grave), Niño `af_sky` (más aguda), Madre `bf_lily`, Aldeano `bm_fable`.",
 }
 

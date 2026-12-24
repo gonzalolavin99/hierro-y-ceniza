@@ -1,4 +1,42 @@
 {
+  "boy": [
+    {
+      "event": "spot",
+      "id": "boy_spot_1",
+      "phrase": true,
+      "text": "Stop! I... I have a knife!"
+    },
+    {
+      "event": "attack",
+      "id": "boy_attack_1",
+      "phrase": false,
+      "text": "Hah!"
+    },
+    {
+      "event": "hurt",
+      "id": "boy_hurt_1",
+      "phrase": false,
+      "text": "Ow!"
+    },
+    {
+      "event": "surrender",
+      "id": "boy_surrender_1",
+      "phrase": true,
+      "text": "No, no, wait! I give up! I only watch the bridge. My mother is down there. Please."
+    },
+    {
+      "event": "death",
+      "id": "boy_death_1",
+      "phrase": false,
+      "text": "Ah..."
+    },
+    {
+      "event": "home",
+      "id": "boy_home_1",
+      "phrase": true,
+      "text": "I have not told anyone it was you."
+    }
+  ],
   "bram": [
     {
       "event": "spot",
@@ -59,6 +97,62 @@
       "id": "bram_victory_1",
       "phrase": true,
       "text": "Sleep. Better you than all of them."
+    }
+  ],
+  "dov": [
+    {
+      "event": "scene_1",
+      "id": "dov_scene_1",
+      "phrase": true,
+      "text": "You took less than I did to get up here. Sit down, man. The fire is free."
+    },
+    {
+      "event": "scene_2",
+      "id": "dov_scene_2",
+      "phrase": true,
+      "text": "The same as always. Ilse, up there, past the second bridge. After that, the river."
+    },
+    {
+      "event": "scene_3",
+      "id": "dov_scene_3",
+      "phrase": true,
+      "text": "Kael... have you noticed? Nobody coughs in this village."
+    },
+    {
+      "event": "scene_4",
+      "id": "dov_scene_4",
+      "phrase": true,
+      "text": "Yes. They must be."
+    },
+    {
+      "event": "scene_5",
+      "id": "dov_scene_5",
+      "phrase": true,
+      "text": "We were told they poisoned the wells. I have been on this road for a year. Have you ever seen one of them poison a well?"
+    },
+    {
+      "event": "truth",
+      "id": "dov_truth_1",
+      "phrase": true,
+      "text": "...Neither have I. Go on. I will stay a while, watching the fire."
+    },
+    {
+      "event": "orders",
+      "id": "dov_orders_1",
+      "phrase": true,
+      "text": "That is what I tell myself. Every night."
+    },
+    {
+      "event": "wait",
+      "id": "dov_wait_1",
+      "phrase": true,
+      "text": "Past the second bridge. And do not run on the planks."
+    },
+    {
+      "event": "after",
+      "id": "dov_after_1",
+      "phrase": true,
+      "text": "People are coming up, Kael. People with carts. Is that an order too?"
     }
   ],
   "frank": [
@@ -287,10 +381,114 @@
       "text": ""
     },
     {
+      "chars": 69,
+      "chirp": "chatter",
+      "event": "hint_trapper",
+      "id": "frank_hint_trapper_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 62,
+      "chirp": "chatter",
+      "event": "hint_shield",
+      "id": "frank_hint_shield_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 44,
+      "chirp": "chatter",
+      "event": "hint_shield",
+      "id": "frank_hint_shield_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 55,
+      "chirp": "chatter",
+      "event": "hint_ilse",
+      "id": "frank_hint_ilse_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 56,
+      "chirp": "chatter",
+      "event": "hint_ilse",
+      "id": "frank_hint_ilse_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 44,
+      "chirp": "chatter",
+      "event": "hint_ilse",
+      "id": "frank_hint_ilse_3",
+      "phrase": false,
+      "text": ""
+    },
+    {
       "chars": 66,
       "chirp": "chatter",
       "event": "hint_danger",
       "id": "frank_hint_danger_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 42,
+      "chirp": "sad",
+      "event": "zone_mountain",
+      "id": "frank_zone_mountain_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 46,
+      "chirp": "sad",
+      "event": "zone_refuge",
+      "id": "frank_zone_refuge_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 41,
+      "chirp": "sad",
+      "event": "zone_bridge",
+      "id": "frank_zone_bridge_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 28,
+      "chirp": "alarm_talk",
+      "event": "warn_trap",
+      "id": "frank_warn_trap_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 22,
+      "chirp": "indignant",
+      "event": "trap_held",
+      "id": "frank_trap_held_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 22,
+      "chirp": "chatter",
+      "event": "find_ilse",
+      "id": "frank_find_ilse_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 22,
+      "chirp": "chatter",
+      "event": "find_ilse",
+      "id": "frank_find_ilse_2",
       "phrase": false,
       "text": ""
     },
@@ -639,6 +837,146 @@
       "text": ""
     }
   ],
+  "ilse": [
+    {
+      "event": "spot",
+      "id": "ilse_spot_1",
+      "phrase": true,
+      "text": "Slowly, soldier. I heard you two bridges ago."
+    },
+    {
+      "event": "spot",
+      "id": "ilse_spot_2",
+      "phrase": true,
+      "text": "You again. The mountain is patient. So am I."
+    },
+    {
+      "event": "attack",
+      "id": "ilse_attack_1",
+      "phrase": false,
+      "text": "Hsst!"
+    },
+    {
+      "event": "attack",
+      "id": "ilse_attack_2",
+      "phrase": false,
+      "text": "Hah!"
+    },
+    {
+      "event": "danger",
+      "id": "ilse_danger_1",
+      "phrase": false,
+      "text": "Haah!"
+    },
+    {
+      "event": "hurt",
+      "id": "ilse_hurt_1",
+      "phrase": false,
+      "text": "Ngh!"
+    },
+    {
+      "event": "hurt",
+      "id": "ilse_hurt_2",
+      "phrase": false,
+      "text": "Ah!"
+    },
+    {
+      "event": "broken",
+      "id": "ilse_broken_1",
+      "phrase": false,
+      "text": "Hah... hah..."
+    },
+    {
+      "event": "hide",
+      "id": "ilse_hide_1",
+      "phrase": true,
+      "text": "Go on. Look for me."
+    },
+    {
+      "event": "hide",
+      "id": "ilse_hide_2",
+      "phrase": true,
+      "text": "You make a lot of noise."
+    },
+    {
+      "event": "hide",
+      "id": "ilse_hide_3",
+      "phrase": true,
+      "text": "That is how they all look. Straight ahead."
+    },
+    {
+      "event": "intro_1",
+      "id": "ilse_intro_1",
+      "phrase": true,
+      "text": "Four messengers came before you. None of them brought a sword. At least you do not pretend."
+    },
+    {
+      "event": "intro_2",
+      "id": "ilse_intro_2",
+      "phrase": true,
+      "text": "Down there. I sent them back with an empty bag. Did he not tell you?"
+    },
+    {
+      "event": "intro_3",
+      "id": "ilse_intro_3",
+      "phrase": true,
+      "text": "I hunt whoever climbs up to steal. Nothing else has climbed up this winter."
+    },
+    {
+      "event": "intro_4",
+      "id": "ilse_intro_4",
+      "phrase": true,
+      "text": "Did you see one grey cloth in that village? Just one? ...Then the road stays shut."
+    },
+    {
+      "event": "phase",
+      "id": "ilse_phase_1",
+      "phrase": true,
+      "text": "Behind you there are others who also know the way now. You showed it to them."
+    },
+    {
+      "event": "listen_1",
+      "id": "ilse_listen_1",
+      "phrase": true,
+      "text": "...You are not finishing it. How strange."
+    },
+    {
+      "event": "listen_2",
+      "id": "ilse_listen_2",
+      "phrase": true,
+      "text": "There are eleven villages up here. Not one sick. Nobody comes up, nobody goes down. That was all my war."
+    },
+    {
+      "event": "listen_3",
+      "id": "ilse_listen_3",
+      "phrase": true,
+      "text": "When you go through, close it behind you. I do not need you to believe me. Just close it."
+    },
+    {
+      "event": "death",
+      "id": "ilse_death_1",
+      "phrase": true,
+      "text": "The road... do not leave it open..."
+    },
+    {
+      "event": "death_heard",
+      "id": "ilse_death_heard_1",
+      "phrase": true,
+      "text": "Good. At least... someone heard it."
+    },
+    {
+      "event": "victory",
+      "id": "ilse_victory_1",
+      "phrase": true,
+      "text": "Go down. I do not chase anyone who goes down."
+    },
+    {
+      "event": "victory",
+      "id": "ilse_victory_2",
+      "phrase": true,
+      "text": "One less. Tomorrow there will be another."
+    }
+  ],
   "kael": [
     {
       "event": "attack",
@@ -767,6 +1105,48 @@
       "id": "kael_scene_varga_2",
       "phrase": true,
       "text": "I have my orders."
+    },
+    {
+      "event": "dov_1",
+      "id": "kael_dov_1",
+      "phrase": true,
+      "text": "Did you bring the order?"
+    },
+    {
+      "event": "dov_2",
+      "id": "kael_dov_2",
+      "phrase": true,
+      "text": "They must be hiding the sick."
+    },
+    {
+      "event": "dov_truth",
+      "id": "kael_dov_truth",
+      "phrase": true,
+      "text": "No. I have not seen it."
+    },
+    {
+      "event": "dov_orders",
+      "id": "kael_dov_orders",
+      "phrase": true,
+      "text": "We follow orders."
+    },
+    {
+      "event": "ilse_1",
+      "id": "kael_ilse_1",
+      "phrase": true,
+      "text": "Where are they?"
+    },
+    {
+      "event": "ilse_2",
+      "id": "kael_ilse_2",
+      "phrase": true,
+      "text": "The Regent says you hunt them."
+    },
+    {
+      "event": "ilse_3",
+      "id": "kael_ilse_3",
+      "phrase": true,
+      "text": "Step away from the road."
     },
     {
       "event": "frank_1",
@@ -945,6 +1325,24 @@
       "id": "narrator_story_mountain",
       "phrase": true,
       "text": "The High Mountain. The villagers ran when they saw him. Fear of the war, I suppose."
+    },
+    {
+      "event": "story_mountain_start",
+      "id": "narrator_story_mountain_start",
+      "phrase": true,
+      "text": "After Varga, the warrior climbed. The smoke did not reach that high. Nobody told him why."
+    },
+    {
+      "event": "story_mountain_bridge",
+      "id": "narrator_story_mountain_bridge",
+      "phrase": true,
+      "text": "They say she mended those bridges herself. Plank by plank. A strange thing for someone who wants nobody to cross."
+    },
+    {
+      "event": "story_mountain_healthy",
+      "id": "narrator_story_mountain_healthy",
+      "phrase": true,
+      "text": "There were no grey cloths on the doors. Kael thought they had hidden them. Yes... that is what he thought."
     },
     {
       "event": "story_ilse_before",
@@ -1341,6 +1739,69 @@
       "name": "Madre",
       "phrase": true,
       "text": "Don't look, girl. He's leaving."
+    },
+    {
+      "event": "mountain_flee",
+      "id": "villager_mountain_flee_1",
+      "name": "Aldeana",
+      "phrase": true,
+      "text": "It is one from below! Inside!"
+    },
+    {
+      "event": "mountain_flee",
+      "id": "villager_mountain_flee_2",
+      "name": "Aldeano",
+      "phrase": true,
+      "text": "The door, the door!"
+    },
+    {
+      "event": "mountain_flee",
+      "id": "villager_mountain_flee_3",
+      "name": "Madre",
+      "phrase": true,
+      "text": "Leave the bucket! Run!"
+    },
+    {
+      "event": "mountain_door_1",
+      "id": "villager_mountain_door_1",
+      "name": "Aldeana",
+      "phrase": true,
+      "text": "Nobody is sick here. Go away. Please."
+    },
+    {
+      "event": "mountain_door_2",
+      "id": "villager_mountain_door_2",
+      "name": "Viejo",
+      "phrase": true,
+      "text": "Did you come to count us? The last one also came to count us."
+    },
+    {
+      "event": "mountain_door_3",
+      "id": "villager_mountain_door_3",
+      "name": "Niño",
+      "phrase": true,
+      "text": "Mama, is that the one with the sword?"
+    },
+    {
+      "event": "mountain_door_1_after",
+      "id": "villager_mountain_door_1_after",
+      "name": "Aldeana",
+      "phrase": true,
+      "text": "And who watches the road now?"
+    },
+    {
+      "event": "mountain_door_2_after",
+      "id": "villager_mountain_door_2_after",
+      "name": "Viejo",
+      "phrase": true,
+      "text": "Carts are coming up. I had never seen carts up here."
+    },
+    {
+      "event": "mountain_door_3_after",
+      "id": "villager_mountain_door_3_after",
+      "name": "Niño",
+      "phrase": true,
+      "text": "Mama, when is the lady with the bow coming?"
     },
     {
       "event": "child_vow_stop",
