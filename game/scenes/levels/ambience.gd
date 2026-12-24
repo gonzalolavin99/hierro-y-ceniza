@@ -130,6 +130,11 @@ func _on_enemy_alerted(enemy: Node3D) -> void:
 			return
 
 
+## ¿Están callados en las casas, porque acaban de oír la alarma?
+func is_hushed() -> bool:
+	return _hush_left > 0.0
+
+
 ## ¿Hay un enemigo cerca que ya ha visto a Kael y va a por él?
 func in_danger() -> bool:
 	for node in get_tree().get_nodes_in_group("enemies"):

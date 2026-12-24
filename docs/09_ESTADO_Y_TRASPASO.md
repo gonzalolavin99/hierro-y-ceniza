@@ -82,6 +82,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
   - 7f pinos de montaña en el bosque (`_pine_crown`): hecho; falta el OK del jugador.
   - 7g montañas de fondo del color de la niebla (`MountainRing`): hecho; falta el OK del jugador.
   - 7g las telas y los pendones se mueven con el viento (`BlockBatch.cloth`): hecho; falta el OK del jugador.
+  - 7g velas en las ventanas de las casas habitadas; se apagan con la alarma (`LitWindow`): hecho; falta el OK del jugador.
   - 7d siluetas provisionales: yelmo, casco cónico, capucha y aljaba, pañuelo, capa de Varga y collar con la llave de
     Bram (`Outfit`): hecho; falta verlas sobre el maniquí de Mixamo (hechas con uno provisional).
 
