@@ -32,6 +32,11 @@ func is_aiming() -> bool:
 	return machine.current == self and _phase != Phase.RECOVER
 
 
+## ¿Recargando? (solo la ballesta: su momento débil)
+func is_reloading() -> bool:
+	return false
+
+
 func physics_update(delta: float) -> void:
 	_timer += delta
 	enemy.move_horizontal(Vector3.ZERO, 0.0, delta, 10.0)

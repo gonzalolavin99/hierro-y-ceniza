@@ -85,6 +85,9 @@ var death_line: StringName = &"death"
 ## Guardia con escudo: de frente lo para todo, también mientras ataca, y casi no le sube la postura.
 @export var shield: bool = false
 
+## Clava delante un escudo de pie (Pavise) y no se mueve de detrás mientras siga en pie y Kael no llegue hasta él.
+@export var plants_pavise: bool = false
+
 @export_group("Sigilo")
 ## Empieza sin saber que estás ahí (patrulla o guardia). Si es false, está alerta desde el principio
 ## (el soldado de práctica de la arena).
@@ -204,6 +207,8 @@ const OFF_PLAYER_TIME: float = 0.35
 var _off_player_left: float = 0.0
 ## Dormido por estar lejos de Kael (Squad.update_sleep).
 var asleep: bool = false
+## Su escudo de pie, si lo planta (plants_pavise).
+var pavise: Pavise
 var _born: float = 0.0
 var _snares: Array[Snare] = []
 ## Si cae más que esto por debajo de su puesto (se salió del mapa), vuelve a él.
@@ -242,6 +247,10 @@ func _ready() -> void:
 	mind.configure(moveset, danger_moveset, danger_ratio)
 	post_direction = get_facing()
 	alerted = not starts_unaware and not warns_first
+	if plants_pavise:
+		pavise = Pavise.new()
+		add_child(pavise)
+		pavise.plant(global_transform)
 	if starts_unaware or warns_first:
 		state_machine.transition_to(&"Patrol")
 
@@ -271,6 +280,9 @@ func _physics_process(delta: float) -> void:
 		reset_physics_interpolation()
 	root_motion_velocity = body.consume_root_motion() / maxf(delta, 0.0001)
 	state_machine.physics_update(delta)
+	if pavise and pavise.standing and not too_close() and state_name() not in [&"Swept", &"Dead"]:
+		velocity.x = 0.0
+		velocity.z = 0.0
 	# El empujón se suma solo durante este movimiento: no se acumula en la velocidad.
 	if Squad.ledges:
 		_mind_the_ledge(delta)
@@ -490,6 +502,14 @@ func receive_hit(hit: HitData) -> int:
 	to_attacker.y = 0.0
 	to_attacker = to_attacker.normalized()
 	var contact: Vector3 = global_position + Vector3.UP * 1.3 + to_attacker * 0.55
+	if pavise and pavise.covers(self, hit.attacker.global_position):  # Lo para el escudo; de una patada se cae.
+		alert()
+		Sfx.play(&"block", pavise.global_position + Vector3.UP * 0.8)
+		CombatFX.sparks(contact, 6, 3.0)
+		if hit.guard_break:
+			pavise.fall()
+			state_machine.transition_to(&"Recoil", {"long": true})
+		return HitData.Result.BLOCKED
 	var facing_attacker: bool = get_facing().dot(to_attacker) > 0.0
 	# Desprevenido no se cubre; el golpe lo pone en alerta.
 	var unaware: bool = not alerted and not warns_first
@@ -538,7 +558,8 @@ func receive_hit(hit: HitData) -> int:
 	# Golpe directo (atacando, retrocediendo o de espaldas).
 	health.take_damage(hit.damage)
 	Voice.say(voice, &"hurt", lock_point())
-	var exposed: bool = state == &"Recoil" or state == &"Dazed"
+	var shooting := state_machine.current as EnemyShootState
+	var exposed: bool = state == &"Recoil" or state == &"Dazed" or (shooting != null and shooting.is_reloading())
 	posture.add(hit.posture_damage * (1.0 if exposed else 0.5))
 	Sfx.play(&"bolt_hit" if hit.ranged else &"hit", contact)
 	CombatFX.blood(contact)
@@ -662,6 +683,8 @@ func set_vulnerable(enabled: bool) -> void:
 
 func respawn() -> void:
 	global_transform = _spawn
+	if pavise:
+		pavise.plant(_spawn)
 	velocity = Vector3.ZERO
 	reset_physics_interpolation()
 	model.rotation = Vector3.ZERO

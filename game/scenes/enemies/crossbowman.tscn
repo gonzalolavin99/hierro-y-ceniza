@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/training_soldier.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scenes/enemies/states/crossbow_shoot.gd" id="2_shoot"]
+
+[node name="Crossbowman" instance=ExtResource("1_base")]
+display_name = "Ballestero"
+xp_reward = 70
+walk_speed = 2.2
+aggro_range = 22.0
+attack_range = 24.0
+moveset = Array[StringName]([&"kick_push"])
+danger_moveset = Array[StringName]([])
+danger_ratio = 0.0
+idle_wait = Vector2(0.3, 0.8)
+can_block = false
+keep_away_range = 2.6
+ranged = true
+plants_pavise = true
+
+[node name="Mannequin" parent="Model"]
+outfit = &"crossbowman"
+weapon = 4
+guard_anim = &"bow_aim"
+body_color = Color(0.431, 0.416, 0.392, 1)
+
+[node name="Shoot" parent="StateMachine"]
+script = ExtResource("2_shoot")
+
+[node name="Health" parent="."]
+max_health = 95.0
+
+[node name="Posture" parent="."]
+max_posture = 70.0
+regen_rate = 10.0

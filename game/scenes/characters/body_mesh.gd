@@ -41,6 +41,8 @@ const LOOKS: Dictionary[StringName, Dictionary] = {
 	&"trapper": {"vest": StylePalette.LEATHER, "cowl": StylePalette.EARTH, "fur": true, "strap": 1, "hood": StylePalette.WOOD, "peak": 0.02, "skirt": [StylePalette.EARTH, 0.28], "legs": StylePalette.EARTH, "beard": StylePalette.WOOD, "gloves": StylePalette.LEATHER},
 	&"shield_guard": {"vest": StylePalette.SLATE, "open": false, "cowl": StylePalette.BONE, "skirt": [StylePalette.SLATE, 0.32], "chest": 1.1, "waist": 1.1, "limbs": 1.1, "neck": 1.1, "legs": StylePalette.SLATE_DARK, "gloves": StylePalette.LEATHER,
 		"hair": StylePalette.WOOD},
+	# Los de Orme: obreros, no soldados. Mandil de cuero y nada de rojo.
+	&"crossbowman": {"apron": [StylePalette.LEATHER, 0.4], "cowl": StylePalette.STRAW, "skirt": [StylePalette.SLATE, 0.2], "legs": StylePalette.SLATE_DARK, "hair": StylePalette.WOOD, "beard": StylePalette.WOOD, "gloves": StylePalette.LEATHER, "waist": 1.06},
 	&"ilse": {"vest": StylePalette.LEATHER, "mantle": [StylePalette.ASH, 0.215, 0.15], "cowl": StylePalette.BONE, "fur": true, "strap": -1, "skirt": [StylePalette.LEATHER, 0.3], "legs": StylePalette.EARTH, "hair": StylePalette.WOOD, "style": &"braid", "chest": 0.91, "waist": 0.84, "hips": 1.0, "limbs": 0.88,
 		"neck": 0.82, "jaw": 0.82, "brow": 0.55, "gloves": StylePalette.LEATHER},
 	&"boy": {"vest": StylePalette.EARTH, "cowl": StylePalette.WOOD, "tail": true, "skirt": [StylePalette.EARTH, 0.34], "legs": StylePalette.WOOD, "hair": StylePalette.WOOD, "chest": 0.86, "waist": 0.86, "hips": 0.88, "limbs": 0.84, "neck": 0.8, "jaw": 0.86,

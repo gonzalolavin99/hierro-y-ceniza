@@ -19,9 +19,9 @@ const UPPER_BODY: Array[String] = [
 	"RightShoulder", "RightArm", "RightForeArm", "RightHand",
 ]
 
-enum Weapon { SWORD, SPEAR, BOW, NONE }
+enum Weapon { SWORD, SPEAR, BOW, NONE, CROSSBOW }
 
-## Arma que lleva: espada (por defecto), lanza (lancero), arco en la mano izquierda (arquero) o nada
+## Arma que lleva: espada (por defecto), lanza (lancero), arco o ballesta en la mano izquierda, o nada
 ## (personajes de las escenas).
 @export var weapon: Weapon = Weapon.SWORD
 ## Cinta azul de Lira atada a la muñeca izquierda (Kael).
@@ -794,6 +794,8 @@ func _setup_weapon() -> void:
 			_build_spear(sword)
 		Weapon.BOW:
 			_build_bow(sword)
+		Weapon.CROSSBOW:
+			_build_crossbow(sword)
 		Weapon.NONE:
 			for child in sword.get_children():
 				if child != _glint:
@@ -887,8 +889,8 @@ func _build_spear(sword: Node3D) -> void:
 	_glint.position = Vector3(0.0, SPEAR_SHAFT_CENTER + 1.47, 0.0)
 
 
-## Arco en la mano izquierda (la espada no se ve). El destello de aviso pasa al arco.
-func _build_bow(sword: Node3D) -> void:
+## Lo que se sujeta con la mano izquierda para disparar (la espada no se ve). Dentro: −Z hacia delante, Y arriba.
+func _left_grip(sword: Node3D) -> Node3D:
 	for child in sword.get_children():
 		if child != _glint:
 			(child as Node3D).visible = false
@@ -896,10 +898,37 @@ func _build_bow(sword: Node3D) -> void:
 	hand.name = "LeftHand"
 	hand.bone_name = Bones.name(&"LeftHand")
 	_skeleton.add_child(hand)
-	var bow := Node3D.new()
-	bow.name = "Bow"
-	hand.add_child(bow)
-	bow.transform = BOW_GRIP
+	var grip := Node3D.new()
+	grip.name = "Bow"
+	hand.add_child(grip)
+	grip.transform = BOW_GRIP
+	return grip
+
+
+## Ballesta de Orme: la caja de madera con su estribo, y el arco de hierro atravesado.
+func _build_crossbow(sword: Node3D) -> void:
+	var grip: Node3D = _left_grip(sword)
+	var parts: Array = []
+	for piece: Array in [[Vector3(0.0, 0.03, 0.08), Vector3(0.055, 0.07, 0.86), StylePalette.WOOD], [Vector3(0.0, 0.0, 0.46), Vector3(0.05, 0.12, 0.2), StylePalette.WOOD],
+			[Vector3(0.0, 0.075, 0.02), Vector3(0.018, 0.02, 0.5), StylePalette.STEEL], [Vector3(0.0, 0.03, -0.42), Vector3(0.16, 0.03, 0.03), StylePalette.SLATE_DARK]]:
+		var box := BoxMesh.new()
+		box.size = piece[1]
+		parts.append([box, Transform3D(Basis(), piece[0]), piece[2]])
+	for side: float in [-1.0, 1.0]:
+		for i in 3:
+			var limb := BoxMesh.new()
+			limb.size = Vector3(0.15, 0.045 - i * 0.008, 0.03)
+			parts.append([limb, Transform3D(Basis(Vector3.UP, -side * (0.12 + i * 0.2)), Vector3(side * (0.09 + i * 0.13), 0.05, -0.3 + i * i * 0.028 + i * 0.012)), StylePalette.SLATE_DARK])
+	var crossbow := MeshInstance3D.new()
+	crossbow.mesh = BlockBatch.merge(parts, true)
+	grip.add_child(crossbow)
+	_glint.reparent(grip, false)
+	_glint.position = Vector3(0.0, 0.08, -0.35)
+
+
+## Arco en la mano izquierda. El destello de aviso pasa al arco.
+func _build_bow(sword: Node3D) -> void:
+	var bow: Node3D = _left_grip(sword)
 	var wood: Material = Surface.painted(Color(0.3, 0.2, 0.12), Surface.Kind.WOOD_UP)
 	# Palas del arco: segmentos a lo largo de un arco de circunferencia (el centro, en la empuñadura).
 	var segments: int = 8

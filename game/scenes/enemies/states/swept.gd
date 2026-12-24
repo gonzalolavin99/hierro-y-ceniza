@@ -9,6 +9,8 @@ var _ride: WaterRide
 func enter(msg: Dictionary) -> void:
 	_ride = WaterRide.new(msg["path"])
 	enemy.push = Vector3.ZERO
+	if enemy.pavise:
+		enemy.pavise.fall()  # El agua se lleva también su escudo.
 	enemy.hitbox.deactivate()
 	enemy.body.set_trail(false)
 	enemy.body.set_blocking(false)
