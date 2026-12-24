@@ -34,6 +34,8 @@ const ZONES: Dictionary = {
 	&"aldea": [Color("8f8a82"), 0.012, Color("e8dcc8")],      # Gris, humo de la ropa ardiendo.
 	&"bosque": [Color("6f7766"), 0.016, Color("d8dcc4")],     # Verde apagado, más cerrado.
 	&"fortaleza": [Color("7d8590"), 0.010, Color("cfd8e2")],  # Fría, azulada; los braseros dan el calor.
+	&"montana": [Color("a3a9ad"), 0.013, Color("dfe4e8")],     # Blanca y abierta (Acto II, sin arte todavía).
+	&"atalaya": [Color("8b9299"), 0.018, Color("c9d2da")],     # Más cerrada: el sitio de Ilse.
 }
 
 

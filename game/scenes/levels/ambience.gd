@@ -36,6 +36,8 @@ const SILENT_DB: float = -60.0
 ## Un enemigo alerta y con Kael a esta distancia (o menos) pone la capa de tensión.
 const TENSION_RANGE: float = 16.0
 
+## ¿Suena la fortaleza (lona, cadenas, martillo) en lo alto? En la montaña no hay fortaleza.
+@export var fortress_above: bool = true
 ## Dónde suena el arroyo.
 @export var river_points: PackedVector3Array = PackedVector3Array()
 ## Casas con gente dentro.
@@ -119,7 +121,7 @@ func _process(delta: float) -> void:
 	_silence_left = maxf(_silence_left - delta, 0.0)
 	var silent: bool = is_silent()
 	wind.volume_db = move_toward(wind.volume_db, WIND_DB - 8.0 if silent else (WIND_HIGH_DB if high else WIND_DB), delta * (8.0 if silent else 3.0))
-	fortress.volume_db = move_toward(fortress.volume_db, FORTRESS_DB if high and not _boss_fight() else SILENT_DB, delta * 30.0)
+	fortress.volume_db = move_toward(fortress.volume_db, FORTRESS_DB if high and fortress_above and not _boss_fight() else SILENT_DB, delta * 30.0)
 	_hush_left = maxf(_hush_left - delta, 0.0)
 	for murmur in murmurs:
 		murmur.volume_db = move_toward(murmur.volume_db, SILENT_DB if _hush_left > 0.0 or silent else MURMUR_DB, delta * (90.0 if _hush_left > 0.0 else 25.0))

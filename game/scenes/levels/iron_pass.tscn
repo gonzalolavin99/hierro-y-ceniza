@@ -40,7 +40,7 @@ script = ExtResource("1_layout")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 140)
-start_facing_degrees = 180.0
+start_facing_degrees = 0.0
 start_with_all_arts = false
 
 [node name="HUD" parent="." instance=ExtResource("3_hud")]
