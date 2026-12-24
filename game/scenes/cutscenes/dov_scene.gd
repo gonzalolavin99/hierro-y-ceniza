@@ -24,6 +24,7 @@ func _begin() -> void:
 	_player.velocity = Vector3.ZERO
 	_player.reset_physics_interpolation()
 	_player.snap_facing(_dov.global_position - _player.global_position)
+	_player.body.look_at_point(_dov.global_position + Vector3.UP * _dov.head_height())
 
 
 func _run() -> void:

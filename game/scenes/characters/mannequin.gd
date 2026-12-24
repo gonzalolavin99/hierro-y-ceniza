@@ -41,6 +41,8 @@ enum Weapon { SWORD, SPEAR, BOW, NONE }
 @onready var _glint: Node3D = $YBot/Skeleton3D/RightHand/Sword/Glint
 @onready var _sword: Node3D = $YBot/Skeleton3D/RightHand/Sword
 
+## Respiración, mirada e inercia (BodyLife).
+var life: BodyLife
 var _tree: AnimationTree
 ## Orientación base del modelo de Mixamo (girado 180°), guardada al iniciar.
 var _bot_facing: Basis
@@ -98,6 +100,9 @@ func _ready() -> void:
 	_skeleton.skeleton_updated.connect(_apply_spear_thrust)
 	_bot_facing = _bot.basis
 	_paint()
+	life = BodyLife.new()
+	life.name = "Life"
+	_skeleton.add_child(life)
 	_glint.visible = false
 	_build_danger_flash()
 	_setup_weapon()
@@ -133,6 +138,7 @@ func _process(delta: float) -> void:
 	_tree.set("parameters/act_blend/blend_amount", smoothstep(0.0, 1.0, _action))
 	_update_shape(delta)
 	_action_time += _action_speed * delta
+	life.action = _action
 
 
 # --- API -------------------------------------------------------------------------
@@ -418,6 +424,17 @@ func flinch(from_direction: Vector3, strength: float = 1.0) -> void:
 	# 0,09 s: rápido, pero sin saltar de pose en uno o dos fotogramas.
 	_flinch_tween.tween_property(self, "_lean", target, 0.09).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
 	_flinch_tween.tween_property(self, "_lean", Vector3.ZERO, 0.35).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+
+
+## Gira la cabeza hacia ese punto del mundo (BodyLife).
+func look_at_point(point: Vector3) -> void:
+	life.look_point = point
+	life.looking = true
+
+
+## Vuelve a mirar al frente.
+func look_ahead() -> void:
+	life.looking = false
 
 
 ## Tambaleo de quien ha perdido el equilibrio: el cuerpo oscila cada vez menos durante `seconds`.

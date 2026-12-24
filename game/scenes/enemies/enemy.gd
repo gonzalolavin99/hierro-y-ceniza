@@ -256,6 +256,7 @@ func _physics_process(delta: float) -> void:
 	_update_mark(delta)
 	_watch_player_attack(delta)
 	_watch_player_heal()
+	_look()
 	# Con poca vida, la postura se recupera más lento (como en Sekiro).
 	posture.regen_multiplier = 0.25 + 0.75 * health.ratio()
 	velocity.y -= gravity * delta
@@ -355,6 +356,19 @@ func _slide_off_player(delta: float) -> void:
 
 
 # --- Utilidades para los estados ------------------------------------------------
+
+## Mira a Kael mientras pelea; vencido, rendido o aturdido, agacha la cabeza.
+func _look() -> void:
+	var state: StringName = state_name()
+	body.life.tired = clampf(1.0 - health.ratio() * 1.4, 0.0, 1.0)
+	body.life.amount = 0.0 if state == &"Dead" else 1.0
+	if state == &"Scripted":  # La escena decide a dónde mira.
+		return
+	if has_target() and state not in [&"Dead", &"Broken", &"Dazed", &"Surrender"]:
+		body.look_at_point(target.global_position + Vector3.UP * 1.6)
+	else:
+		body.look_ahead()
+
 
 func has_target() -> bool:
 	return alerted and target != null and not target.is_dead() and distance_to_target() <= aggro_range

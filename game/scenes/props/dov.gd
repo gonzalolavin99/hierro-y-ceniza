@@ -6,6 +6,8 @@ extends Node3D
 const MANNEQUIN: PackedScene = preload("res://scenes/characters/mannequin.tscn")
 const USE_RANGE: float = 2.6
 const TALK_RANGE: float = 4.5
+## Mira a Kael desde más lejos de lo que habla.
+const LOOK_RANGE: float = 9.0
 const COLOR := Color(0.36, 0.33, 0.3)
 const AFTER: StringName = &"dov_after"
 
@@ -82,6 +84,10 @@ func _process(_delta: float) -> void:
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group("player") as Player
 		return
+	if _distance(_player) < LOOK_RANGE:  # Levanta la vista del fuego.
+		body.look_at_point(_player.global_position + Vector3.UP * 1.6)
+	else:
+		body.look_ahead()
 	_prompt.visible = offers_interaction(_player)
 	if _prompt.visible:
 		_prompt.text = InputSetup.label(&"interact") + "  Hablar con Dov"
