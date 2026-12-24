@@ -31,6 +31,7 @@ func _ready() -> void:
 	_grid = WalkGrid.new(get_viewport().world_3d.direct_space_state, MIN, MAX)
 	var player := get_tree().get_first_node_in_group("player") as Player
 	_check("Kael empieza en el Puerto, de pie y mirando al norte", player.is_on_floor() and player.global_position.distance_to(HighMountainLayout.START) < 1.0 and player.get_facing().z < -0.9)
+	_sounds()
 	_check("Dos fogatas", get_tree().get_nodes_in_group("campfires").size() == 2)
 	_check("Un atajo", get_tree().get_nodes_in_group("latched_gates").size() == 1)
 	_check("Tres escondites", get_tree().get_nodes_in_group("hidden_caches").size() == 3)
@@ -103,6 +104,20 @@ func _fall(player: Player) -> void:
 	_check("…y el morral queda arriba, en el puente", bag != null and bag.global_position.distance_to(Vector3(0.0, HighMountainLayout.REFUGE_Y, 12.0)) < 2.6)
 	await get_tree().create_timer(2.5).timeout
 	_check("…y Kael vuelve al Puerto", not player.is_dead() and player.global_position.distance_to(HighMountainLayout.START) < 1.5)
+
+
+## Los sonidos y la música de la montaña existen (sintéticos: tools/gen_sounds.py y gen_music.py).
+func _sounds() -> void:
+	for sound: String in ["step_snow", "snare_snap", "snare_set", "bow"]:
+		_check("Suena: %s" % sound, ResourceLoader.exists("res://assets/audio/sfx/%s_1.wav" % sound) and Sfx.VOLUMES.has(StringName(sound)))
+	var base: float = (load("res://assets/audio/music/pass_explore.wav") as AudioStream).get_length()
+	var own: float = (load("res://assets/audio/music/mountain_explore.wav") as AudioStream).get_length()
+	_check("La música de la montaña dura como la del Paso (encaja la tensión)", absf(base - own) < 0.01)
+	var one: float = (load(IlseArena.MUSIC[0]) as AudioStream).get_length()
+	_check("Las dos fases de Ilse duran lo mismo", absf(one - (load(IlseArena.MUSIC[1]) as AudioStream).get_length()) < 0.01)
+	var ambience := get_tree().get_first_node_in_group("ambience") as Ambience
+	_check("Suena la suya, y hay murmullo en las casas", ambience.explore.stream != null and ambience.explore_track.begins_with("mountain") and ambience.murmurs.size() == HighMountainLayout.HOUSES.size())
+	_check("La nieve suena a nieve", LevelLayout._surface_of(LevelLayout.SNOW) == &"snow")
 
 
 func _check(label: String, ok: bool) -> void:

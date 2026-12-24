@@ -57,7 +57,7 @@ func physics_update(delta: float) -> void:
 
 func _release() -> void:
 	enemy.body.play_action(&"bow_shoot", 0.0, 1.0, 0.06)
-	Sfx.play(&"crossbow", enemy.lock_point(), -3.0)
+	Sfx.play(&"bow", enemy.lock_point(), -3.0)
 	var from: Vector3 = enemy.global_position + Vector3.UP * 1.45 + enemy.get_facing() * 0.6
 	var chest: Vector3 = enemy.target.global_position + Vector3.UP * 1.2
 	Arrow.spawn(enemy.get_parent(), from, chest, enemy)

@@ -374,6 +374,54 @@ def step_grass(variant):
     return fade_out(x, 0.05)
 
 
+def step_snow(variant):
+    """Pisada en nieve: se hunde y cruje (granos que se aprietan), sin golpe seco."""
+    r = np.random.default_rng(700 + variant)
+    t = t_axis(0.3)
+    x = thump(t, 70 + variant * 3, 45, 0.035, 0.45)
+    grains = band(r.standard_normal(len(t)), 900, 4200) * (r.random(len(t)) ** 4)
+    squeak = band(r.standard_normal(len(t)), 2100, 2900) * 0.25
+    x += (grains * 2.4 + squeak) * np.exp(-((t - 0.075 - 0.006 * variant) / 0.05) ** 2)
+    return fade_out(x, 0.06)
+
+
+def snare_snap(variant):
+    """Cepo que salta: el muelle suelta, dos mandíbulas de hierro chocan y la cadena tiembla."""
+    r = np.random.default_rng(720 + variant)
+    t = t_axis(0.7)
+    jaws = np.clip(t - 0.035, 0, None)
+    x = band(r.standard_normal(len(t)), 1500, 6000) * env_exp(t, 0.012) * 0.5  # El muelle.
+    x += (thump(jaws, 210 + 15 * variant, 80, 0.05, 1.5) + ring(jaws, 640 + 45 * variant, [1.0, 1.51, 2.7], [0.9, 0.5, 0.3], [0.11, 0.07, 0.04])) * (t >= 0.035)
+    x += band(r.standard_normal(len(t)), 900, 5500) * env_exp(jaws, 0.02) * (t >= 0.035) * 1.1
+    for k in range(4):
+        s = np.clip(t - 0.16 - 0.07 * k, 0, None)
+        x += ring(s, r.uniform(1500, 2300), [1.0, 1.9], [0.12, 0.06], [0.03, 0.02]) * (t >= 0.16 + 0.07 * k)
+    return reverb(fade_out(x, 0.1), 0.4, 0.12)
+
+
+def snare_set(variant):
+    """Montar un cepo: tres dientes de trinquete y el pestillo."""
+    r = np.random.default_rng(740 + variant)
+    t = t_axis(0.55)
+    x = np.zeros(len(t))
+    for k, at in enumerate([0.02, 0.11, 0.2, 0.36]):
+        s = np.clip(t - at, 0, None)
+        loud = 1.0 if k == 3 else 0.5
+        x += (ring(s, 900 + 130 * k + 40 * variant, [1.0, 2.3], [0.5, 0.2], [0.03, 0.015]) + band(r.standard_normal(len(t)), 1500, 6000) * env_exp(s, 0.006)) * (t >= at) * loud
+    return reverb(fade_out(x, 0.08), 0.3, 0.08)
+
+
+def bow(variant):
+    """Arco: la cuerda se suelta (nota corta y grave que vibra) y la flecha silba al salir."""
+    r = np.random.default_rng(760 + variant)
+    t = t_axis(0.45)
+    f = 128 + 9 * variant
+    x = sum(a * np.sin(2 * np.pi * f * k * t) * env_exp(t, 0.07 / k) for k, a in [(1, 1.0), (2, 0.6), (3, 0.4), (5, 0.2)])
+    x += band(r.standard_normal(len(t)), 1000, 5000) * env_exp(t, 0.01) * 0.8
+    x += band(r.standard_normal(len(t)), 2500, 7000) * np.exp(-((t - 0.07) / 0.05) ** 2) * 0.25
+    return reverb(fade_out(x, 0.08), 0.3, 0.1)
+
+
 def cloth(variant):
     """Roce de la ropa al rodar o lanzar un tajo: un tirón de tela blando, sin tono."""
     r = np.random.default_rng(660 + variant)
@@ -414,6 +462,10 @@ SOUNDS = {
     "step_wood": (step_wood, 5),
     "cloth": (cloth, 4),
     "step_grass": (step_grass, 5),
+    "step_snow": (step_snow, 5),
+    "snare_snap": (snare_snap, 3),
+    "snare_set": (snare_set, 2),
+    "bow": (bow, 3),
 }
 
 if __name__ == "__main__":
