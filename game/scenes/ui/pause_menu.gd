@@ -11,13 +11,13 @@ const TITLE_COLOR: Color = Color(0.95, 0.82, 0.6)
 ## Lista de controles (mando · teclado · qué hace).
 const CONTROLS: Array = [
 	["Stick izq. / WASD", "Moverse"],
-	["Stick der. / Flechas", "Cámara"],
+	["Stick der. / Ratón", "Cámara"],
 	["A / Espacio", "Saltar (en el aire junto al enemigo: pisotón)"],
 	["B / Shift", "Con dirección: rodar · Sin dirección: paso atrás · Mantener: correr"],
-	["RB / J", "Ataque (×3 combo) · al enemigo expuesto: golpe mortal"],
+	["RB / Clic", "Ataque (×3 combo) · al enemigo expuesto: golpe mortal"],
 	["RT / L", "Golpe pesado"],
-	["LB / K", "Mantener: guardia · Tocar a tiempo: desviar"],
-	["LB+RB / K+J", "Técnica equipada"],
+	["LB / Clic der.", "Mantener: guardia · Tocar a tiempo: desviar"],
+	["LB+RB / Clic der.+Clic", "Técnica equipada"],
 	["Y / F", "Patada: rompe la guardia"],
 	["Y / E junto a la fogata", "Descansar y subir atributos"],
 	["X / R", "Vendarse (cura; quieto y sin guardia)"],

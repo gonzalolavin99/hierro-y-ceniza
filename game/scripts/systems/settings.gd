@@ -1,5 +1,5 @@
 extends Node
-## Opciones del jugador (Hito 9, paso 6b): volumen por canal, subtítulos, sangre y gráficos. Se guardan en
+## Opciones del jugador (Hito 9, paso 6b): volumen por canal, cámara, subtítulos, sangre y gráficos. Se guardan en
 ## user://settings.cfg (aparte de la partida: "Empezar de nuevo" no las toca), con una copia por si se rompe.
 ## Uso: Settings.value(&"music") · Settings.change(&"music", 1) · Settings.changed
 
@@ -12,6 +12,8 @@ const OPTIONS: Dictionary[StringName, Dictionary] = {
 	&"voice": {"name": "Voces", "values": VOLUME, "default": 10},
 	&"sfx": {"name": "Efectos", "values": VOLUME, "default": 10},
 	&"ambient": {"name": "Ambiente", "values": VOLUME, "default": 10},
+	&"camera": {"name": "Velocidad de la cámara", "values": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], "default": 4},
+	&"invert": {"name": "Cámara vertical", "values": ["Normal", "Invertida"], "default": 0},
 	&"subtitles": {"name": "Subtítulos", "values": ["No", "Normales", "Grandes"], "default": 1},
 	&"blood": {"name": "Sangre", "values": ["No", "Sí"], "default": 1},
 	&"graphics": {"name": "Gráficos", "values": ["Bajos", "Medios", "Altos"], "default": 1},
@@ -136,6 +138,11 @@ func _apply(key: StringName) -> void:
 			_apply_graphics()
 		&"fullscreen":
 			_apply_window()
+
+
+## Cuánto gira la cámara respecto a lo normal (nivel 5 = ×1; de ×0,35 a ×2,1).
+func camera_speed() -> float:
+	return pow((value(&"camera") + 4.0) / 8.0, 1.5)
 
 
 func subtitles_on() -> bool:

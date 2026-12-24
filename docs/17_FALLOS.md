@@ -41,6 +41,7 @@ Mientras juegan: **mirar sin ayudar**. Apuntar dónde dudan, dónde mueren y si 
 | 4 | No se sabía desde dónde se mata por la espalda | Marca roja ◆ y aviso | `tutorial_hints_test` |
 | 5 | Varga se quedaba encima de Kael | Resbalar al suelo | `stack_test` |
 | 6 | Morir con un virote o la fruta en el aire: seguían volando | `Camps.reset_world` | `respawn_clean_test` |
+| 7 | El soldado amenazaba tarde: esperaba a que callara el narrador (#25) | Silba al momento; la frase va después | `audio_mix_test` |
 
 ## Opiniones de los probadores
 

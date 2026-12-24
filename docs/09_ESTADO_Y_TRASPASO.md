@@ -454,6 +454,7 @@ Archivos usados: Great Sword Pack + One/Two Hand Sword Combo + Sword Fight One +
   tajo en `EnemyAttackState.CLIP_STRIKES`.
 - **Mando o teclado**: `InputSetup.using_pad` cambia con lo último que se tocó (señal `device_changed`); los textos
   con botones usan `InputSetup.label(acción)`. Las pruebas usan InputEventAction, que no cambia el aparato.
+  El ratón mueve la cámara solo con teclado y jugando (`InputSetup.playing`); velocidad y sentido, en las opciones.
 
 ## 6. Reglas del proyecto (resumen)
 
