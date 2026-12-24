@@ -112,17 +112,57 @@ func _move(from: Vector3, step: float) -> void:
 				_before[i] += back * inside
 
 
+## La capa, con pliegues que se abren hacia abajo y los bordes echados hacia los hombros.
+const FOLDS: int = 9
+const FOLD_DEPTH: float = 0.028
+const WRAP: float = 0.09
+
+
+func _draw_cape() -> void:
+	var across: Vector3 = _anchor.global_basis.x.normalized()
+	var grid: Array[PackedVector3Array] = []
+	for i in count:
+		var along: Vector3 = (points[mini(i + 1, count - 1)] - points[maxi(i - 1, 0)]).normalized()
+		var side: Vector3 = (across - along * across.dot(along)).normalized()
+		var out: Vector3 = side.cross(along).normalized()
+		if out.dot(_anchor.global_basis.z) > 0.0:
+			out = -out  # Hacia fuera de la espalda.
+		var down: float = float(i) / (count - 1)
+		var half: float = 0.5 * lerpf(width.x, width.y, down)
+		var line := PackedVector3Array()
+		for f in FOLDS:
+			var u: float = f / float(FOLDS - 1) * 2.0 - 1.0
+			var fold: float = (1.0 if f % 2 == 0 else -1.0) * FOLD_DEPTH * lerpf(0.35, 1.0, down)
+			line.append(points[i] + side * u * half + out * (fold - u * u * WRAP * (1.0 - down * 0.5)))
+		grid.append(line)
+	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in count - 1:
+		for f in FOLDS - 1:
+			var a: Vector3 = grid[i][f]
+			var b: Vector3 = grid[i][f + 1]
+			var c: Vector3 = grid[i + 1][f + 1]
+			var d: Vector3 = grid[i + 1][f]
+			var normal: Vector3 = (c - a).cross(b - a).normalized()
+			_mesh.surface_set_normal(normal)
+			for point: Vector3 in [a, b, c, a, c, d]:
+				_mesh.surface_add_vertex(point)
+	_mesh.surface_end()
+
+
 func _draw_strip() -> void:
 	_mesh.clear_surfaces()
+	if cape:
+		_draw_cape()
+		return
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	for i in count:
 		var along: Vector3 = (points[mini(i + 1, count - 1)] - points[maxi(i - 1, 0)]).normalized()
 		var across: Vector3 = _anchor.global_basis.x.normalized()
-		var side: Vector3 = across - along * across.dot(along) if cape else along.cross(across)
+		var side: Vector3 = along.cross(across)
 		if side.length() < 0.1:
 			side = along.cross(Vector3.FORWARD if absf(along.z) < 0.9 else Vector3.RIGHT)
 		side = side.normalized()
-		var half: Vector3 = side * 0.5 * lerpf(width.x, width.y, float(i) / (count - 1)) * (0.6 if i == count - 1 and not cape else 1.0)
+		var half: Vector3 = side * 0.5 * lerpf(width.x, width.y, float(i) / (count - 1)) * (0.6 if i == count - 1 else 1.0)
 		_mesh.surface_set_normal(side.cross(along).normalized())
 		_mesh.surface_add_vertex(points[i] - half)
 		_mesh.surface_set_normal(side.cross(along).normalized())

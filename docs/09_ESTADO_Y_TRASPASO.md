@@ -130,6 +130,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.9 cuerpos de verdad en lugar de los maniquíes (`BodyMesh`): cara, manos, ropa, faldones que se abren con las piernas, pelo, barbas y capuchas para Kael, los diez enemigos, Dov, el desertor y la gente del prólogo; cara para los aldeanos; espada con filo y punta y escudo de tablas con hierro. Todo hecho aquí, sin descargar nada. Kael ya no va de rojo en el prólogo. Falta verlo con las animaciones de Mixamo.
 - A.10 el final del acto se ve: detrás de Ilse está el portón del camino que guardaba y la garganta que baja al río (`TravelPoint` sin nivel todavía: «Continuará en el Acto III»).
 - A.11 soltura (`BodyLife`): todos respiran (más hondo si están heridos), giran la cabeza hacia quien les importa y acompañan con el tronco al arrancar, frenar y girar. Durante un golpe se aparta: la punta de la espada cambia menos de 10 cm y los tiempos no se tocan. Kael y Dov, y Kael e Ilse, se miran en sus escenas.
+- A.12 capas con pliegues que caen por los hombros (Varga, Ilse, Dov), hombreras de placas y cascos que dejan ver la cara. Capturas: `docs/estilo/personajes_acto2.png` y `escena_dov.png` (con animaciones provisionales). Prueba nueva `body_test`; las 65 pruebas pasan.
 
 ### Hitos cerrados, en detalle
 
