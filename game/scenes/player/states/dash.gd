@@ -43,6 +43,8 @@ func enter(_msg: Dictionary) -> void:
 	player.invulnerable = true
 	Sfx.play(&"cloth", player.global_position + Vector3.UP, 0.0 if _roll else -3.0)
 	player.dashed.emit()
+	if player.is_on_floor():
+		CombatFX.scuff(player.global_position, player.footsteps.surface_under(), 6)
 	player.dash_direction = _direction
 	# Esquivar hacia el enemigo puede pisar la hoja de su estocada.
 	var to_enemy: Vector3 = player.direction_to_lock_target() if player.lock_target else player.get_facing()

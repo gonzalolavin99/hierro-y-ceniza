@@ -21,6 +21,7 @@ func _ready() -> void:
 	_check("Quieto no hay pisadas", _steps.count == before)
 	var run: int = await _walk(1.5)
 	_check("Corriendo pisa (%d en 1,5 s), en tierra" % run, run >= 4 and run <= 8 and _steps.last_surface == &"earth")
+	_check("Al trote no levanta polvo", _steps.scuffs == 0)
 	_player.crouching = true
 	var sneak: int = await _walk(1.5)
 	_check("Agachado, menos pasos (%d)" % sneak, sneak >= 1 and sneak < run)
@@ -34,7 +35,7 @@ func _ready() -> void:
 	before = _steps.count
 	_player.global_position += Vector3.UP * 1.5
 	await _wait(1.0)
-	_check("Al caer suena la caída", _steps.count == before + 1)
+	_check("Al caer suena la caída y levanta polvo", _steps.count == before + 1 and _steps.scuffs == 1)
 	var enemies: Array[Node] = get_tree().get_nodes_in_group("enemies")
 	_check("Los soldados también pisan; Bram tiene las suyas", enemies.all(func(e: Node) -> bool: return (_of(e) != null) == ((e as Enemy).heavy_step <= 0.0)))
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
