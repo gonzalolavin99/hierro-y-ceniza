@@ -49,16 +49,16 @@ static func dress(body: Mannequin, kind: StringName) -> void:
 static func _cut(body: Mannequin, kind: StringName) -> void:
 	match kind:
 		&"soldier":  # Yelmo redondo con ala, hombreras de hierro y faldón; la faja, del color de la capitana.
-			_piece(&"Head", _ball(0.15), StylePalette.SLATE, Vector3(0, 0.13, 0))
-			_piece(&"Head", _tube(0.235, 0.235, 0.025), StylePalette.SLATE_DARK, Vector3(0, 0.15, 0))
+			_piece(&"Head", _ball(0.128), StylePalette.SLATE, Vector3(0, 0.175, -0.004), Vector3.ZERO, Vector3(1, 0.95, 1.05))
+			_piece(&"Head", _tube(0.12, 0.225, 0.045), StylePalette.SLATE_DARK, Vector3(0, 0.168, 0))
 			_piece(&"Neck", _ring(0.07, 0.13), StylePalette.EARTH, Vector3(0, 0.02, 0))
 			for side: float in [-1.0, 1.0]:
-				_piece(&"Spine2", _ball(0.095), StylePalette.SLATE, Vector3(side * 0.17, 0.13, 0))
+				_pauldron(0.095, StylePalette.SLATE, side * 0.17, 0.13)
 			_piece(&"Hips", _block(Vector3(0.09, 0.3, 0.02)), StylePalette.RUST, Vector3(0.09, -0.07, 0.2), Vector3(-0.2, 0, 0))
 			_limbs(body, StylePalette.LEATHER, StylePalette.LEATHER)
 		&"spearman":  # Casco cónico de hierro, cota larga y clara.
-			_piece(&"Head", _tube(0.035, 0.155, 0.22), StylePalette.SLATE, Vector3(0, 0.25, 0))
-			_piece(&"Head", _tube(0.155, 0.17, 0.09), StylePalette.SLATE_DARK, Vector3(0, 0.1, -0.02))
+			_piece(&"Head", _tube(0.02, 0.122, 0.2), StylePalette.SLATE, Vector3(0, 0.285, 0))
+			_piece(&"Head", _tube(0.124, 0.13, 0.05), StylePalette.SLATE_DARK, Vector3(0, 0.168, -0.002))
 			_piece(&"Spine2", _tube(0.09, 0.2, 0.16), StylePalette.SLATE_DARK, Vector3(0, 0.15, 0), Vector3.ZERO, Vector3(1, 1, 0.8))
 			_limbs(body, StylePalette.SLATE_DARK, StylePalette.LEATHER)
 		&"archer":  # Capucha y aljaba; ligero.
@@ -69,7 +69,7 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 		&"bandit":  # Pañuelo y una sola hombrera; nada a juego.
 			_piece(&"Neck", _ring(0.075, 0.15), StylePalette.ASH, Vector3(0, 0.05, 0.01))
 			_piece(&"Neck", _block(Vector3(0.12, 0.3, 0.03)), StylePalette.ASH, Vector3(0.05, -0.08, -0.16), Vector3(0.25, 0, 0.2))
-			_piece(&"Spine2", _ball(0.115), StylePalette.LEATHER, Vector3(0.18, 0.12, 0))
+			_pauldron(0.115, StylePalette.LEATHER, 0.18, 0.12)
 			_piece(&"Spine2", _block(Vector3(0.045, 0.44, 0.02)), StylePalette.LEATHER, Vector3(0, 0, 0.122), Vector3(-0.04, 0, -0.6))
 			_piece(&"Hips", _block(Vector3(0.12, 0.13, 0.08)), StylePalette.EARTH, Vector3(0.17, 0.0, -0.05))
 			_limbs(body, StylePalette.BONE, StylePalette.LEATHER)
@@ -77,7 +77,7 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 			_piece(&"Spine2", _block(Vector3(0.42, 0.07, 0.1)), StylePalette.RUST, Vector3(0, 0.14, -0.1))
 			_piece(&"Spine2", _tube(0.185, 0.15, 0.3), StylePalette.SLATE_DARK, Vector3(0, 0.0, 0.0), Vector3.ZERO, Vector3(1, 1, 0.78))
 			for side: float in [-1.0, 1.0]:
-				_piece(&"Spine2", _ball(0.1), StylePalette.SLATE, Vector3(side * 0.18, 0.13, 0))
+				_pauldron(0.1, StylePalette.SLATE, side * 0.18, 0.13)
 			_piece(&"Neck", _tube(0.085, 0.1, 0.07), StylePalette.SLATE, Vector3(0, 0.02, 0))
 			_piece(&"Hips", _tube(0.172, 0.178, 0.05), StylePalette.RUST, Vector3(0, 0.1, 0))
 			_limbs(body, StylePalette.SLATE, StylePalette.SLATE)
@@ -88,7 +88,7 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 		&"shield_guard":  # Capacete plano y un escudo de tablas alto, en el brazo izquierdo.
 			_piece(&"Head", _tube(0.13, 0.15, 0.13), StylePalette.SLATE_DARK, Vector3(0, 0.18, 0))
 			_piece(&"Neck", _ring(0.07, 0.14), StylePalette.BONE, Vector3(0, 0.03, 0))
-			_piece(&"Spine2", _ball(0.105), StylePalette.SLATE_DARK, Vector3(-0.17, 0.13, 0))
+			_pauldron(0.105, StylePalette.SLATE_DARK, -0.17, 0.13)
 			_limbs(body, StylePalette.SLATE_DARK, StylePalette.LEATHER)
 		&"ilse":  # Capucha y capa corta del color de la nieve vieja, cuello de piel y la aljaba en la cadera.
 			_piece(&"Neck", _ring(0.07, 0.17), StylePalette.BONE, Vector3(0, 0.0, 0))
@@ -110,7 +110,7 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 			_limbs(body, StylePalette.LEATHER, StylePalette.SLATE_DARK)
 		KAEL:
 			_piece(&"Neck", _ring(0.07, 0.125), StylePalette.SLATE, Vector3(0, 0.02, 0))
-			_piece(&"Spine2", _ball(0.105), StylePalette.SLATE_DARK, Vector3(-0.17, 0.13, 0))
+			_pauldron(0.105, StylePalette.SLATE_DARK, -0.17, 0.13)
 			_piece(&"Spine2", _block(Vector3(0.045, 0.44, 0.02)), StylePalette.LEATHER, Vector3(0.0, 0.0, 0.122), Vector3(-0.04, 0, 0.62))
 			_piece(&"Hips", _block(Vector3(0.09, 0.11, 0.06)), StylePalette.EARTH, Vector3(-0.15, 0.0, 0.08))
 			_limbs(body, StylePalette.LEATHER, StylePalette.SLATE_DARK)
@@ -121,6 +121,13 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 			_piece(&"Hips", _tube(0.18, 0.19, 0.07), StylePalette.LEATHER, Vector3(0, 0.08, 0))
 			_piece(&"Hips", _block(Vector3(0.26, 0.4, 0.025)), StylePalette.LEATHER, Vector3(0, -0.12, 0.19), Vector3(-0.12, 0, 0))
 			_limbs(body, StylePalette.SLATE_DARK, StylePalette.LEATHER)
+
+
+## Hombrera: dos placas que se montan, caídas hacia fuera. `x` positivo es el hombro izquierdo.
+static func _pauldron(radius: float, color: Color, x: float, y: float) -> void:
+	var way: float = signf(x)
+	_piece(&"Spine2", _ball(radius), color, Vector3(x + way * 0.028, y - 0.035, 0), Vector3(0, 0, way * -0.75), Vector3(1.02, 0.5, 1.0))
+	_piece(&"Spine2", _ball(radius), color, Vector3(x, y + 0.005, 0), Vector3(0, 0, way * -0.45), Vector3(1.0, 0.55, 1.04))
 
 
 ## Brazales y botas.
