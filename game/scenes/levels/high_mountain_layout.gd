@@ -179,6 +179,11 @@ func _build_refuge() -> void:
 	var watcher := _enemy(ARCHER, Vector3(4.5, y, -1.0), 180.0)
 	watcher.aggro_range = 24.0
 	_campfire(REFUGE_FIRE, "Alto Refugio")
+	# El cubo que se quedó en el suelo, junto al pozo.
+	_cylinder(Vector3(5.0, y + 0.15, -15.4), 0.17, 0.3, StylePalette.WOOD)
+	var folk := RefugeFolk.new()
+	folk.name = "RefugeFolk"
+	add_child(folk)
 	_zone(&"story_mountain", Vector3(0.0, y, -5.0), Vector3(14.0, 4.0, 4.0))
 	_zone(&"story_mountain_healthy", Vector3(0.0, y, -30.0), Vector3(12.0, 4.0, 3.0))
 	_cache(&"mountain_refuge", Vector3(-22.6, y, -16.0), 120)
