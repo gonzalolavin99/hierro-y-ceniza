@@ -49,6 +49,9 @@ var _rig: Node3D
 var _head: Node3D
 var _mouth: MeshInstance3D
 var _eyes: Array[Node3D] = []
+var _brows: Array[Node3D] = []
+var _brow: Vector2 = Vector2.ZERO  # (subida, inclinación) actuales; inclinación > 0 = pena
+var _lids: float = 1.0  # 1 = ojos abiertos, 0 = cerrados
 var _arms: Array[Node3D] = []  # [izquierdo, derecho]
 var _legs: Array[Node3D] = []
 var _tail: Array[Node3D] = []
@@ -347,8 +350,14 @@ func _animate(delta: float) -> void:
 	if _time >= _blink_at:
 		_blink_end = _time + 0.12
 		_blink_at = _time + randf_range(2.5, 5.0)
+	var face: Vector3 = _expression(pose if flinch == 0.0 else Pose.CLING)
+	_brow = _brow.lerp(Vector2(face.x, face.y), minf(delta * 10.0, 1.0))
+	_lids = lerpf(_lids, face.z, minf(delta * 8.0, 1.0))
 	for eye in _eyes:
-		eye.scale.y = 0.15 if _time < _blink_end else 1.0
+		eye.scale.y = maxf(0.15, 0.0 if _time < _blink_end else _lids)
+	for i in 2:
+		_brows[i].position.y = 0.026 + 0.008 * _brow.x + (absf(sin(_time * 9.0)) * 0.002 if talking else 0.0)
+		_brows[i].rotation.z = (-1.0 if i == 0 else 1.0) * -_brow.y
 	# Cola: cuelga hacia atrás, se mece y la punta se enrosca (triste: se la abraza).
 	for i in _tail.size():
 		var k: float = float(i) / float(_tail.size())
@@ -360,6 +369,20 @@ func _animate(delta: float) -> void:
 			sway = sin(_time * 16.0 - i * 0.6) * 0.15
 			curl = 0.1
 		_tail[i].rotation = Vector3(curl, 0.0, sway)
+
+
+## La cara de cada pose: (cejas arriba, pena, ojos abiertos).
+func _expression(which: Pose) -> Vector3:
+	match which:
+		Pose.CLING, Pose.COVER_EYES:
+			return Vector3(1.0, 0.5, 1.1)
+		Pose.POINT:
+			return Vector3(0.9, -0.15, 1.1)
+		Pose.SAD:
+			return Vector3(0.2, 0.6, 0.65)
+		Pose.TOUCH_CURLS:
+			return Vector3(0.6, 0.15, 0.9)
+	return Vector3(0.0, 0.0, 1.0)
 
 
 ## Ángulos (x adelante/arriba, z hacia dentro/fuera) de los brazos [izquierdo, derecho] para cada pose.
@@ -406,9 +429,7 @@ static func _basis_facing(direction: Vector3) -> Basis:
 func _build() -> void:
 	var fur: StandardMaterial3D = _material(FUR)
 	var fur_dark: StandardMaterial3D = _material(FUR_DARK)
-	var face: StandardMaterial3D = _material(FACE)
 	var hands: StandardMaterial3D = _material(HANDS)
-	var curls: StandardMaterial3D = _material(CURLS)
 	var eye_mat: StandardMaterial3D = _material(Color(0.04, 0.03, 0.03))
 	eye_mat.roughness = 0.15
 	eye_mat.metallic_specular = 0.9
@@ -419,33 +440,39 @@ func _build() -> void:
 	_rig.name = "Rig"
 	add_child(_rig)
 	# Cuerpo (un huevo sentado) y la barriga clara.
-	_rig.add_child(_ball(Vector3(0.0, 0.095, 0.01), Vector3(0.07, 0.095, 0.065), fur))
-	_rig.add_child(_ball(Vector3(0.0, 0.09, -0.03), Vector3(0.05, 0.07, 0.04), face))
+	_rig.add_child(_blob([[Vector3(0.0, 0.095, 0.01), Vector3(0.07, 0.095, 0.065), FUR], [Vector3(0.0, 0.09, -0.03), Vector3(0.05, 0.07, 0.04), FACE]]))
 	# Patas dobladas (sentado) con los pies oscuros.
 	for side in [-1.0, 1.0]:
 		var hip := Node3D.new()
 		hip.position = Vector3(0.04 * side, 0.05, -0.01)
 		_rig.add_child(hip)
-		hip.add_child(_ball(Vector3(0.0, -0.035, 0.0), Vector3(0.026, 0.045, 0.026), fur))
-		hip.add_child(_ball(Vector3(0.0, -0.075, -0.012), Vector3(0.02, 0.012, 0.03), hands))
+		var foot: Array = [[Vector3(0.0, -0.035, 0.0), Vector3(0.026, 0.045, 0.026), FUR], [Vector3(0.0, -0.075, -0.008), Vector3(0.019, 0.012, 0.024), HANDS]]
+		for toe in 3:
+			foot.append([Vector3(0.012 * (toe - 1), -0.077, -0.033), Vector3(0.0055, 0.006, 0.012), HANDS])
+		hip.add_child(_blob(foot))
 		_legs.append(hip)
 	# Brazos: pivote en el hombro, el brazo cuelga hacia -Y.
 	for side in [-1.0, 1.0]:
 		var shoulder := Node3D.new()
 		shoulder.position = Vector3(0.055 * side, 0.16, -0.01)
 		_rig.add_child(shoulder)
-		shoulder.add_child(_ball(Vector3(0.0, -0.045, 0.0), Vector3(0.017, 0.05, 0.017), fur))
-		shoulder.add_child(_ball(Vector3(0.0, -0.095, 0.0), Vector3(0.016, 0.014, 0.016), hands))
+		var arm: Array = [[Vector3(0.0, -0.045, 0.0), Vector3(0.017, 0.05, 0.017), FUR], [Vector3(0.0, -0.094, 0.0), Vector3(0.013, 0.012, 0.011), HANDS]]
+		for finger in 3:
+			arm.append([Vector3(0.0085 * (finger - 1), -0.108, 0.0), Vector3(0.0042, 0.011, 0.0045), HANDS])
+		shoulder.add_child(_blob(arm))
 		_arms.append(shoulder)
 	# Cabeza: redonda, cara clara, ojos grandes con brillo, orejitas y los rulos.
 	_head = Node3D.new()
 	_head.name = "Head"
 	_head.position = Vector3(0.0, 0.215, -0.005)
 	_rig.add_child(_head)
-	_head.add_child(_ball(Vector3.ZERO, Vector3(0.062, 0.058, 0.06), fur))
-	_head.add_child(_ball(Vector3(0.0, -0.012, -0.04), Vector3(0.045, 0.04, 0.03), face))
-	_head.add_child(_ball(Vector3(0.0, -0.026, -0.064), Vector3(0.024, 0.018, 0.016), face))
-	_head.add_child(_ball(Vector3(0.0, -0.018, -0.079), Vector3(0.008, 0.005, 0.004), hands))  # Nariz.
+	var skull: Array = [[Vector3.ZERO, Vector3(0.062, 0.058, 0.06), FUR], [Vector3(0.0, -0.012, -0.04), Vector3(0.045, 0.04, 0.03), FACE],
+		[Vector3(0.0, -0.026, -0.064), Vector3(0.024, 0.018, 0.016), FACE], [Vector3(0.0, -0.018, -0.079), Vector3(0.008, 0.005, 0.004), HANDS]]
+	for side in [-1.0, 1.0]:  # Orejas, con su parte clara, y los mofletes peludos.
+		skull.append([Vector3(0.061 * side, 0.004, 0.005), Vector3(0.012, 0.02, 0.014), FUR_DARK])
+		skull.append([Vector3(0.065 * side, 0.003, -0.003), Vector3(0.0085, 0.013, 0.009), FACE.darkened(0.2)])
+		skull.append([Vector3(0.045 * side, -0.026, -0.022), Vector3(0.014, 0.021, 0.02), FUR])
+	_head.add_child(_blob(skull))
 	_mouth = _ball(Vector3(0.0, -0.036, -0.075), MOUTH_SIZE, hands)
 	_head.add_child(_mouth)
 	for side in [-1.0, 1.0]:
@@ -455,8 +482,12 @@ func _build() -> void:
 		eye.add_child(_ball(Vector3.ZERO, Vector3(0.0155, 0.0165, 0.012), eye_mat))
 		eye.add_child(_ball(Vector3(0.005 * side, 0.006, -0.009), Vector3(0.0045, 0.0045, 0.003), glint))
 		_eyes.append(eye)
-		_head.add_child(_ball(Vector3(0.058 * side, 0.004, 0.005), Vector3(0.012, 0.018, 0.008), fur_dark))
-	_build_curls(curls)
+		var brow := Node3D.new()
+		brow.position = Vector3(0.022 * side, 0.026, -0.064)
+		_head.add_child(brow)
+		brow.add_child(_ball(Vector3.ZERO, Vector3(0.012, 0.0032, 0.004), fur_dark))
+		_brows.append(brow)
+	_build_curls()
 	# Cola: cadena de articulaciones que nace detrás, abajo.
 	var parent: Node3D = _rig
 	var base := Node3D.new()
@@ -477,7 +508,7 @@ func _build() -> void:
 
 
 ## Rulos: anillitos (toros) sobre la coronilla, la nuca y los lados; ninguno en la cara.
-func _build_curls(material: StandardMaterial3D) -> void:
+func _build_curls() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var torus := TorusMesh.new()
@@ -485,20 +516,37 @@ func _build_curls(material: StandardMaterial3D) -> void:
 	torus.outer_radius = 0.016
 	torus.rings = 10
 	torus.ring_segments = 6
-	torus.material = material
+	var curls: Array = []
 	var placed: int = 0
 	while placed < 22:
 		var dir := Vector3(rng.randf_range(-1, 1), rng.randf_range(0.1, 1), rng.randf_range(-0.55, 1)).normalized()
 		if dir.z < -0.3 and dir.y < 0.6:
 			continue  # Deja la cara despejada.
-		var curl := MeshInstance3D.new()
-		curl.mesh = torus
-		curl.position = Vector3(dir.x * 0.06, dir.y * 0.056 + 0.006, dir.z * 0.058)
+		var at := Vector3(dir.x * 0.06, dir.y * 0.056 + 0.006, dir.z * 0.058)
 		var up: Vector3 = dir.cross(Vector3(rng.randf(), rng.randf(), rng.randf()).normalized()).normalized()
-		curl.basis = Basis(up, dir, up.cross(dir)).orthonormalized().scaled(Vector3.ONE * rng.randf_range(0.8, 1.15))
-		curl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_head.add_child(curl)
+		var turn: Basis = Basis(up, dir, up.cross(dir)).orthonormalized().scaled(Vector3.ONE * rng.randf_range(0.8, 1.15))
+		curls.append([torus, Transform3D(turn, at), CURLS.darkened(rng.randf_range(0.0, 0.16))])
 		placed += 1
+	var hair := MeshInstance3D.new()
+	hair.name = "Curls"
+	hair.mesh = BlockBatch.merge(curls)
+	hair.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_head.add_child(hair)
+
+
+## Varias bolas en una sola malla (se dibuja de una vez): cada una, [centro, radios, color].
+func _blob(balls: Array) -> MeshInstance3D:
+	var sphere := SphereMesh.new()
+	sphere.radius = 1.0
+	sphere.height = 2.0
+	sphere.radial_segments = 12
+	sphere.rings = 6
+	var parts: Array = []
+	for ball: Array in balls:
+		parts.append([sphere, Transform3D(Basis().scaled(ball[1]), ball[0]), ball[2]])
+	var body := MeshInstance3D.new()
+	body.mesh = BlockBatch.merge(parts)
+	return body
 
 
 func _ball(at: Vector3, radii: Vector3, material: Material) -> MeshInstance3D:
