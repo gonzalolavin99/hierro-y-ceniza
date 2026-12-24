@@ -67,7 +67,9 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
 - Paso 6b · opciones (volumen por canal, subtítulos, sangre, gráficos, pantalla completa) en la pausa y en el menú
   principal, guardadas en `user://settings.cfg`; pausa sola al desconectarse el mando: hecho; falta el OK del jugador
   y medir los FPS con gráficos bajos en su PC (objetivo: ≥ 45 en la peor zona).
-- Paso 7 · arte: falta.
+- Paso 7 · arte: en curso (en todo lo hecho falta el OK del jugador).
+  - 7g niebla y color del sol por zona (`ZoneMood`, colores de `StylePalette.ZONES`); estela de la espada gris acero: hecho.
+  - 7c la cinta de Lira cuelga y se mueve (`RibbonTail`): hecho.
 
 ### Hitos cerrados, en detalle
 

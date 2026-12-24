@@ -1,10 +1,10 @@
 class_name SwordTrail
 extends MeshInstance3D
 ## Estela del filo: una cinta que une las últimas posiciones de la base y la punta de la espada
-## y se desvanece. Solo es un rastro de aire cortado, sin brillo "mágico".
+## y se desvanece. Solo es un rastro de aire cortado, gris acero, sin brillo "mágico".
 
 @export var lifetime: float = 0.12
-@export var color: Color = Color(1.0, 0.97, 0.9, 0.35)
+@export var color: Color = Color(0.74, 0.82, 0.9, 0.32)
 
 var base_node: Node3D
 var tip_node: Node3D
