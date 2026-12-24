@@ -147,6 +147,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.26 Fuera la plasticina: superficies con dibujo y relieve en personajes y escenarios (`Surface`, texturas de `tools/gen_surfaces.py`), muros de sillares y pinos con ramas en punta (`BranchMesh`).
 - A.27 Frank rehecho: cuerpo fundido en una sola forma, pelaje rizado por capas, rulos de tirabuzón, orejas con mechones y cola a anillos (`FrankFur`).
 - A.28 Acto III, paso 4: las compuertas. Cada canal tiene dos ruedas de su color; lleno, la corriente devuelve a Kael a su orilla sin daño y se lleva a los enemigos; se guarda.
+- A.29 Acto III, paso 5: el ballestero. Escudo de pie que se tira de una patada (o se lo lleva el agua), virote pesado que casi rompe la guardia y una recarga larga, que es su momento débil.
 
 ### Hitos cerrados, en detalle
 

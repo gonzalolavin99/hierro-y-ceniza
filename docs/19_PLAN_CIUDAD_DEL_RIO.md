@@ -113,7 +113,7 @@ esconde, ocupa el patio entero.
 2. ✅ Los textos del acto (🔶) y sus marcas de historia.
 3. ✅ La zona en bloques, la puerta desde la garganta de Ilse y la prueba de "se llega a pie".
 4. ✅ Las compuertas: rueda, nivel del agua, empuje y guardado.
-5. El ballestero.
+5. ✅ El ballestero (`crossbowman.tscn`, `Pavise`, `Quarrel`; prueba `crossbow_test`).
 6. El zapador.
 7. La Plaza de los Pozos y su gente.
 8. La oficina de Orme y la carta.

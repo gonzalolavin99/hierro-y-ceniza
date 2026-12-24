@@ -23,7 +23,7 @@ const QUIET_AFTER_SAD: float = 25.0
 ## Pista según el enemigo que lo venció (por su nombre).
 const HINTS: Dictionary = {
 	"Soldado": &"hint_soldier", "Soldado de práctica": &"hint_soldier", "Lancero": &"hint_spear",
-	"Arquero": &"hint_archer", "Bandido": &"hint_bandit", "Capitana Varga": &"hint_varga",
+	"Arquero": &"hint_archer", "Ballestero": &"hint_archer", "Bandido": &"hint_bandit", "Capitana Varga": &"hint_varga",
 	"Trampero": &"hint_trapper", "Trampero joven": &"hint_trapper", "Guardia con escudo": &"hint_shield",
 	"Ilse, la Cazadora": &"hint_ilse",
 }

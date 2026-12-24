@@ -6,7 +6,7 @@ extends RefCounted
 ## derecha (en la izquierda va Frank), cinturón, brazales y botas. Piezas simples
 ## provisionales, colgadas de los huesos, con los colores de StylePalette.
 
-const KINDS: Array[StringName] = [&"soldier", &"spearman", &"archer", &"bandit", &"varga", &"bram", &"trapper", &"shield_guard", &"ilse", &"boy"]
+const KINDS: Array[StringName] = [&"soldier", &"spearman", &"archer", &"bandit", &"varga", &"bram", &"trapper", &"shield_guard", &"ilse", &"boy", &"crossbowman"]
 ## Los de Kael y Dov van aparte: no son enemigos.
 const KAEL: StringName = &"kael"
 const DOV: StringName = &"dov"
@@ -87,6 +87,13 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 				_piece(&"Head", _block(Vector3(0.012, 0.11, 0.075)), StylePalette.SLATE_DARK, Vector3(side * 0.099, 0.098, -0.01))
 			_pauldron(0.105, StylePalette.SLATE_DARK, -0.17, 0.13)
 			_limbs(body, StylePalette.SLATE_DARK, StylePalette.LEATHER)
+		&"crossbowman":  # Obrero de Orme: cofia acolchada, caja de virotes en la cadera y el gancho de tensar.
+			_piece(&"Head", _dome(0.115), StylePalette.STRAW, Vector3(0, 0.15, -0.012), Vector3(-0.1, 0, 0), Vector3(0.98, 1.05, 1.1))
+			_piece(&"Head", _ring(0.095, 0.122), StylePalette.LEATHER, Vector3(0, 0.152, -0.006), Vector3(-0.1, 0, 0), Vector3(1, 1.2, 1.08))
+			_piece(&"Hips", _block(Vector3(0.09, 0.24, 0.16)), StylePalette.WOOD, Vector3(-0.22, -0.08, -0.03), Vector3(0, 0, 0.1))
+			_piece(&"Hips", _block(Vector3(0.05, 0.1, 0.11)), StylePalette.BONE, Vector3(-0.21, 0.07, -0.03), Vector3(0, 0, 0.1))
+			_piece(&"Hips", _block(Vector3(0.025, 0.16, 0.03)), StylePalette.SLATE_DARK, Vector3(0.07, -0.08, 0.17))
+			_limbs(body, StylePalette.LEATHER, StylePalette.LEATHER)
 		&"ilse":  # Esclavina y capa corta del color de la nieve vieja, cuello de piel y la aljaba en la cadera.
 			_piece(&"Hips", _tube(0.055, 0.045, 0.42), StylePalette.LEATHER, Vector3(-0.21, -0.06, -0.06), Vector3(-0.45, 0, 0))
 			_piece(&"Hips", _tube(0.04, 0.04, 0.12), StylePalette.BONE, Vector3(-0.21, 0.16, -0.17), Vector3(-0.45, 0, 0))

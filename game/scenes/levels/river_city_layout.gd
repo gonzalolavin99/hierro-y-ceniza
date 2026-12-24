@@ -159,9 +159,8 @@ func _build_mills() -> void:
 		_mill(at)
 	_zone(&"story_river_work", Vector3(0.0, y, 50.0), Vector3(10.0, 4.0, 3.0))
 	_enemy(SPEARMAN, Vector3(0.0, y - CANAL_DEEP, 66.4), 0.0)
-	# Provisionales, hasta el paso 5 (el ballestero).
-	_enemy(ARCHER, Vector3(-6.0, y, 74.0), 0.0)
-	_enemy(ARCHER, Vector3(7.0, y, 84.0), 0.0)
+	_enemy(CROSSBOWMAN, Vector3(-6.0, y, 74.0), 0.0)
+	_enemy(CROSSBOWMAN, Vector3(7.0, y, 84.0), 0.0)
 	_cache(&"river_mills", Vector3(-20.0, y, 87.6), 200)
 	_ramp(Vector3(0.0, TOWN_Y, 100.0), Vector3(0.0, y, 90.0), 8.0, PATH)
 	_wall_x(-4.5, 90.0, 100.0, TOWN_Y, WALL + 3.0)
@@ -283,9 +282,9 @@ func _build_dam() -> void:
 		for z: float in [211.0, 220.0, 229.0]:
 			_box(Vector3(side * 4.7, y + 0.5, z), Vector3(0.6, 1.0, 5.0), FORT)
 	_box(Vector3(-4.7, y + 0.5, 202.0), Vector3(0.6, 1.0, 7.0), FORT)
-	# Provisionales, hasta los pasos 5 y 6.
+	# El soldado, provisional hasta el paso 6 (el zapador).
 	_enemy(SOLDIER, Vector3(0.0, y, 214.0), 0.0)
-	_enemy(ARCHER, Vector3(0.0, y, 230.0), 0.0)
+	_enemy(CROSSBOWMAN, Vector3(0.0, y, 230.0), 0.0)
 	var gate := LatchedGate.new()
 	gate.name = "ShortcutGate"
 	gate.gate_id = &"river_shortcut"
