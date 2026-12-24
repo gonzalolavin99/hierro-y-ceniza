@@ -31,7 +31,14 @@ func _ready() -> void:
 	player.reset_physics_interpolation()
 	await _wait(0.3)
 	_check("Al reaparecer lejos, va con él", _tail.points[-1].distance_to(player.global_position) < 2.5)
-	_check("Los soldados no la llevan", get_tree().get_nodes_in_group("enemies").all(func(e: Node) -> bool: return e.find_child("RibbonTail", true, false) == null))
+	_check("Los soldados no la llevan", get_tree().get_nodes_in_group("enemies").all(func(e: Node) -> bool: return (e.find_child("LeftWrist", true, false) != null) == (e.name == &"Varga")))
+	for path in DirAccess.get_files_at("res://scenes/enemies"):
+		if not path.ends_with(".tscn"):
+			continue
+		var enemy: Node = (load("res://scenes/enemies/" + path) as PackedScene).instantiate()
+		for body in enemy.find_children("*", "Mannequin", true, false):
+			_check("%s: la cinta azul solo la lleva Varga, como Kael" % path, (body as Mannequin).ribbon == (path == "varga.tscn"))
+		enemy.free()
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
 	get_tree().quit(_failures)
 
