@@ -63,6 +63,7 @@ func _ready() -> void:
 		_lantern(at)
 	MountainDressing.port(self)
 	MountainDressing.lookout(self, REFUGE_Y)
+	MountainDressing.refuge(self, REFUGE_Y, HOUSES)
 	_dress_ground()
 	_finish_world()
 	_build_air()
@@ -329,6 +330,17 @@ func _build_air() -> void:
 	for house: Array in HOUSES:
 		ambience.murmur_points.append((house[0] as Vector3) + Vector3.UP * 1.4)
 	add_child(ambience)
+	# Hay gente en todas las casas: humo en la chimenea y una vela en las dos ventanas de la puerta.
+	for house: Array in HOUSES:
+		var smoke := SmokeColumn.new().setup(7.0, 20)
+		smoke.position = MountainDressing.chimney_of(house[0], house[1])
+		add_child(smoke)
+		var turn := Basis(Vector3.UP, house[1])
+		var at: Vector3 = house[0]
+		for z: float in [-1.9, 1.9]:
+			var window := LitWindow.new().setup(Vector3(0.03, 0.84, 0.64), ambience)
+			window.transform = Transform3D(turn, at + turn * Vector3((-1.0 if at.x > 0.0 else 1.0) * 3.055, 1.8, z))
+			add_child(window)
 
 
 static func mood_at(at: Vector3) -> StringName:

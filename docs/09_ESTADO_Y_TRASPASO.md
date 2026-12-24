@@ -121,6 +121,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
 Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Colladito, rellano y Atalaya · A.4 aire y luz de la montaña · A.5 Ilse, Dov, el muchacho y la gente del pueblo · A.6 soldados, bandidos, Varga y Bram · A.7 comprobar rendimiento, avisos rojos y paleta.
 
 - A.1 roca con nieve, bordes de barranco, huellas, Puerto, Mirador y puentes (`MountainDressing`): hecho.
+- A.2 Alto Refugio: casas nevadas con humo y vela, ropa tendida de color, mesa, muñeco de nieve y pinos: hecho.
 
 ### Hitos cerrados, en detalle
 
