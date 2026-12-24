@@ -137,6 +137,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.16 (historia) la llave de Bram es ahora una decisión (una de las 6 del final bueno): abrir el lazareto o dejarla por el ventanuco. Varga lleva una cinta azul como la de Kael y la Tela gris se consigue en un escondite del bosque. Arreglado: en las casas del este la tela gris se dibujaba del revés, casi negra. Prueba `lazaret_door_test`. Textos 🔶.
 - A.17 La tela gris de la fiebre tiene color propio (`StylePalette.GREY_CLOTH`): antes era hueso y con la luz de la aldea se veía beige.
 - A.18 Segunda capa del Paso de Hierro (`PassLife`): en el patio de armas, tiendas, mesa, muñecos de entrenar, carros y paja; rodadas en la calle y la rampa; hierba y claros en el bosque. `pass_life_test` comprueba que nada estorba el paso.
+- A.19 Montaña Alta, segunda capa: ventisqueros redondeados al pie de las paredes, pinos nevados en lo alto y rampas con nieve en los lados, piedras, huellas y varas (`MountainDressing.drift`, `slope`).
 
 ### Hitos cerrados, en detalle
 

@@ -155,6 +155,7 @@ func _build_port() -> void:
 	_enemy(TRAPPER, Vector3(1.0, 0.0, 65.0), 180.0)
 	# La rampa al Mirador.
 	_ramp(Vector3(0.0, 0.0, 61.0), Vector3(0.0, REFUGE_Y, 43.4), 8.0, SNOW_PATH)
+	MountainDressing.slope(self, Vector3(0.0, 0.0, 61.0), Vector3(0.0, REFUGE_Y, 43.4), 8.0)
 	_rock_x(-4.5, 44.0, 60.0, 0.0, 13.0)
 	_rock_x(4.5, 44.0, 60.0, 0.0, 13.0)
 
@@ -264,6 +265,7 @@ static func door_of(at: Vector3, yaw: float, out: float = 0.03) -> Vector3:
 func _build_pass() -> void:
 	var y: float = HIGH_Y
 	_ramp(Vector3(0.0, REFUGE_Y, -43.0), Vector3(0.0, y, -62.6), 8.0, SNOW_PATH)
+	MountainDressing.slope(self, Vector3(0.0, REFUGE_Y, -43.0), Vector3(0.0, y, -62.6), 8.0)
 	_zone(&"story_vow", Vector3(0.0, REFUGE_Y, -54.0), Vector3(8.0, 9.0, 6.0)).by_vow = true
 	_rock_x(-4.5, -62.0, -44.0, REFUGE_Y, 14.0)
 	_rock_x(4.5, -62.0, -44.0, REFUGE_Y, 14.0)
@@ -315,6 +317,7 @@ func _build_shortcut() -> void:
 	_rock_z(-128.5, 16.0, 34.0, HIGH_Y)
 	_rock_z(-115.5, 16.0, 26.5, HIGH_Y)
 	_ramp(Vector3(30.0, REFUGE_Y, -59.0), Vector3(30.0, HIGH_Y, -116.6), 6.0, SNOW_PATH)
+	MountainDressing.slope(self, Vector3(30.0, REFUGE_Y, -59.0), Vector3(30.0, HIGH_Y, -116.6), 6.0)
 	_mesa(26.0, 34.0, -60.0, -43.9, REFUGE_Y)
 	_rock_x(26.5, -116.0, -44.0, REFUGE_Y, 13.0)
 	_rock_x(33.5, -128.0, -44.0, REFUGE_Y, 13.0)
