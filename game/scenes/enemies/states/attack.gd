@@ -469,6 +469,10 @@ func _set_phase(phase: Phase) -> void:
 		Phase.AFTER:
 			enemy.hitbox.deactivate()
 			enemy.body.set_trail(false)
+			if swing.wave > 0.0 and not _connected:
+				var at: Vector3 = enemy.hitbox_center()
+				at.y = enemy.global_position.y
+				GroundWave.spread(enemy, at, swing.wave)
 
 
 ## Daño del tajo: el suyo o, si no lo dice, el de siempre (los peligrosos pegan más).

@@ -238,9 +238,8 @@ func _build_workshops() -> void:
 		_box((at[0] as Vector3) + Vector3.UP * (size.y + 0.2), size * Vector3(1.0, 0.0, 1.0) + Vector3(0.8, 0.4, 0.8), ROOF, false)
 	for at: Vector3 in [Vector3(-7.0, y, 160.0), Vector3(6.0, y, 166.0), Vector3(-10.0, y, 180.0)]:  # Vigas apiladas.
 		_box(at + Vector3.UP * 0.5, Vector3(4.0, 1.0, 1.4), WOOD)
-	# Provisionales, hasta el paso 6 (el zapador).
-	_enemy(SOLDIER, Vector3(3.0, y, 152.0), 0.0)
-	_enemy(SOLDIER, Vector3(-3.0, y, 172.0), 0.0)
+	_enemy(SAPPER, Vector3(3.0, y, 152.0), 0.0)
+	_enemy(SAPPER, Vector3(-3.0, y, 172.0), 0.0)
 	_enemy(SHIELD, Vector3(2.0, y, 182.0), 0.0)
 	_build_office()
 	_ramp(Vector3(0.0, y, 187.0), Vector3(0.0, DAM_Y, 199.0), 8.0, PATH)
@@ -282,8 +281,7 @@ func _build_dam() -> void:
 		for z: float in [211.0, 220.0, 229.0]:
 			_box(Vector3(side * 4.7, y + 0.5, z), Vector3(0.6, 1.0, 5.0), FORT)
 	_box(Vector3(-4.7, y + 0.5, 202.0), Vector3(0.6, 1.0, 7.0), FORT)
-	# El soldado, provisional hasta el paso 6 (el zapador).
-	_enemy(SOLDIER, Vector3(0.0, y, 214.0), 0.0)
+	_enemy(SAPPER, Vector3(0.0, y, 214.0), 0.0)
 	_enemy(CROSSBOWMAN, Vector3(0.0, y, 230.0), 0.0)
 	var gate := LatchedGate.new()
 	gate.name = "ShortcutGate"

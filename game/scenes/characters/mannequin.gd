@@ -19,11 +19,13 @@ const UPPER_BODY: Array[String] = [
 	"RightShoulder", "RightArm", "RightForeArm", "RightHand",
 ]
 
-enum Weapon { SWORD, SPEAR, BOW, NONE, CROSSBOW }
+enum Weapon { SWORD, SPEAR, BOW, NONE, CROSSBOW, MAUL }
 
 ## Arma que lleva: espada (por defecto), lanza (lancero), arco o ballesta en la mano izquierda, o nada
 ## (personajes de las escenas).
 @export var weapon: Weapon = Weapon.SWORD
+## Postura propia (BodyActing.manner) desde el principio: &"heavy" para los que pelean con el peso. Vacío = la guardia.
+@export var stance: StringName = &""
 ## Cinta azul de Lira atada a la muñeca izquierda (Kael).
 @export var ribbon: bool = false
 ## Lo que lleva encima para reconocerlo por la silueta (Outfit.KINDS). Vacío = nada.
@@ -794,6 +796,8 @@ func _setup_weapon() -> void:
 			_build_spear(sword)
 		Weapon.BOW:
 			_build_bow(sword)
+		Weapon.MAUL:
+			_build_maul(sword)
 		Weapon.CROSSBOW:
 			_build_crossbow(sword)
 		Weapon.NONE:
@@ -803,11 +807,16 @@ func _setup_weapon() -> void:
 	if ribbon:
 		_build_ribbon()
 	Outfit.dress(self, outfit)
+	if stance != &"":
+		at_ease(stance)
 
 
 ## Tras posar el esqueleto: si hay estocada, la lanza deja de seguir el giro de la muñeca y apunta al
 ## frente, estirándose al golpear (la mano sigue siendo el punto de agarre).
 func _apply_spear_thrust() -> void:
+	if weapon == Weapon.MAUL:
+		_aim_maul()
+		return
 	if weapon != Weapon.SPEAR or _hand_bone < 0:
 		return
 	if _thrust <= 0.001:
@@ -824,6 +833,17 @@ func _apply_spear_thrust() -> void:
 	var basis_now: Basis = rest.basis.orthonormalized().slerp(target, aim).scaled_local(scale_now)
 	var wanted := Transform3D(basis_now, rest.origin + y * reach)
 	_sword.transform = hand.affine_inverse() * wanted
+
+
+## La maza sigue al antebrazo, vencida por su peso: arriba cae hacia la espalda y abajo llega al suelo.
+func _aim_maul() -> void:
+	var elbow: int = _skeleton.get_bone_parent(_hand_bone)
+	var hand: Transform3D = _skeleton.global_transform * _skeleton.get_bone_global_pose(_hand_bone)
+	var from: Vector3 = _skeleton.global_transform * _skeleton.get_bone_global_pose(elbow).origin
+	var y: Vector3 = ((hand.origin - from).normalized() + Vector3.DOWN * 0.38).normalized()
+	var x: Vector3 = y.cross(global_basis.z).normalized() if absf(y.dot(global_basis.z.normalized())) < 0.95 else y.cross(Vector3.UP).normalized()
+	var rest: Transform3D = hand * _sword_rest
+	_sword.transform = hand.affine_inverse() * Transform3D(Basis(x, y, x.cross(y)).scaled_local(rest.basis.get_scale()), hand.origin)
 
 
 ## Punto que sigue a un hueso del esqueleto (lo crea la primera vez). Lo usa Frank para ir en el hombro.
@@ -887,6 +907,24 @@ func _build_spear(sword: Node3D) -> void:
 	# La guarda pasa a ser el refuerzo bajo la punta (y la base de la estela).
 	(sword.get_node("Guard") as Node3D).position = Vector3(0.0, SPEAR_SHAFT_CENTER + 1.12, 0.0)
 	_glint.position = Vector3(0.0, SPEAR_SHAFT_CENTER + 1.47, 0.0)
+
+
+## Maza de obra: mango largo y un bloque de madera con aros de hierro.
+func _build_maul(sword: Node3D) -> void:
+	for child in sword.get_children():
+		if child != _glint:
+			(child as Node3D).visible = false
+	var parts: Array = []
+	for piece: Array in [[Vector3(0.0, 0.3, 0.0), Vector3(0.045, 1.15, 0.045), StylePalette.WOOD], [Vector3(0.0, 0.9, 0.0), Vector3(0.2, 0.2, 0.36), StylePalette.WOOD],
+			[Vector3(0.0, 0.9, 0.13), Vector3(0.22, 0.22, 0.05), StylePalette.SLATE_DARK], [Vector3(0.0, 0.9, -0.13), Vector3(0.22, 0.22, 0.05), StylePalette.SLATE_DARK]]:
+		var box := BoxMesh.new()
+		box.size = piece[1]
+		parts.append([box, Transform3D(Basis(), piece[0]), piece[2]])
+	var maul := MeshInstance3D.new()
+	maul.name = "Maul"
+	maul.mesh = BlockBatch.merge(parts, true)
+	sword.add_child(maul)
+	_glint.position = Vector3(0.0, 0.95, 0.0)
 
 
 ## Lo que se sujeta con la mano izquierda para disparar (la espada no se ve). Dentro: −Z hacia delante, Y arriba.
