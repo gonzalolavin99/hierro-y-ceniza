@@ -147,17 +147,17 @@ pasos de agua** del reino; y en el recuerdo, la puerta de la casa de Lira tiene 
 
 ### Ideas para dar más profundidad (propuesta 🔶)
 
-- **Frank le tiene miedo al sello del Regente.** Creció en la colección de animales del palacio. Cada vez que
+- **Frank le tiene miedo al sello del Regente.** ✅ (con las cartas) Creció en la colección de animales del palacio. Cada vez que
   Kael recoge algo con el sello (cartas, la espada al mirarla en el inventario), Frank se esconde detrás de su
   cuello. Es la primera pista, y no tiene palabras: el jugador la nota antes que Kael.
 - **La cinta azul no es solo un recuerdo.** En Vaelmar, las familias de los enfermos atan una cinta azul al que
   se va, para que vuelva ("Para que vuelvas. Prométemelo."). Lira se la ató a Kael **porque ella ya estaba
   enferma**, antes de que existiera ningún cordón. Al vencer a Varga, Kael ve que ella lleva una cinta igual,
   vieja y descolorida: Varga también perdió a alguien. Ninguno de los dos lo dice.
-- **Cartas del Regente en los campamentos.** Tras cada jefe llega un mensajero con una carta. La primera es
+- **Cartas del Regente en los campamentos.** ✅ (Acto II: tras Varga y tras Ilse) Tras cada jefe llega un mensajero con una carta. La primera es
   cariñosa ("Sabía que podía contar contigo"); cada una es un poco más corta y más fría. La última solo
   pregunta por los estandartes.
-- **La elección del prólogo vuelve.** El anciano la recuerda en voz alta en momentos clave, y los aldeanos
+- **La elección del prólogo vuelve.** ✅ (aldea del Paso y Acto II) El anciano la recuerda en voz alta en momentos clave, y los aldeanos
   reaccionan distinto si Kael prometió "detenerlos" (alguno se atreve a hablarle) o "acabar con ellos" (se
   apartan a su paso).
 
