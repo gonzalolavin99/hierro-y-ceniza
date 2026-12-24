@@ -53,7 +53,7 @@ static func village(l: IronPassLayout) -> void:
 
 
 ## Detalles de cada casa: zócalo de piedra, vigas en las esquinas, ventanas con contraventanas y chimenea.
-static func house(l: IronPassLayout, at: Vector3, basis: Basis, face: float, quarantine: bool) -> void:
+static func house(l: LevelLayout, at: Vector3, basis: Basis, face: float, quarantine: bool) -> void:
 	l._box(at + Vector3.UP * 0.22, Vector3(6.2, 0.44, 6.2), StylePalette.SLATE, false, basis)
 	for x: float in [-1.0, 1.0]:
 		for z: float in [-1.0, 1.0]:
@@ -234,21 +234,21 @@ static func _weapon_rack(l: IronPassLayout, at: Vector3, yaw: float) -> void:
 
 # --- Piezas ---------------------------------------------------------------------
 
-static func barrel(l: IronPassLayout, at: Vector3) -> void:
+static func barrel(l: LevelLayout, at: Vector3) -> void:
 	l._cylinder(at + Vector3.UP * 0.5, 0.38, 1.0, StylePalette.WOOD)
 	for y: float in [0.22, 0.78]:
 		l._ring(at + Vector3.UP * y, 0.4, 0.07, StylePalette.SLATE_DARK)
 	l._ring(at + Vector3.UP * 1.0, 0.31, 0.02, StylePalette.LEATHER)
 
 
-static func crate(l: IronPassLayout, at: Vector3, yaw: float, size: float = 0.9) -> void:
+static func crate(l: LevelLayout, at: Vector3, yaw: float, size: float = 0.9) -> void:
 	var basis := Basis(Vector3.UP, yaw)
 	l._box(at + Vector3.UP * size * 0.5, Vector3.ONE * size, StylePalette.WOOD, true, basis)
 	for y: float in [0.08, 0.92]:
 		l._box(at + Vector3.UP * size * y, Vector3(size + 0.05, size * 0.12, size + 0.05), StylePalette.WOOD.darkened(0.3), false, basis)
 
 
-static func _firewood(l: IronPassLayout, at: Vector3, yaw: float) -> void:
+static func _firewood(l: LevelLayout, at: Vector3, yaw: float) -> void:
 	var basis := Basis(Vector3.UP, yaw)
 	for row in 3:
 		for i in 7 - row:
@@ -285,7 +285,7 @@ static func _garden(l: IronPassLayout, at: Vector3) -> void:
 		fence(l, at + Vector3(-2.8, 0.0, z), at + Vector3(2.8, 0.0, z))
 
 
-static func fence(l: IronPassLayout, from: Vector3, to: Vector3) -> void:
+static func fence(l: LevelLayout, from: Vector3, to: Vector3) -> void:
 	var run: Vector3 = to - from
 	var basis := Basis(Vector3.UP, atan2(-run.z, run.x))
 	var posts: int = ceili(run.length() / 1.8)

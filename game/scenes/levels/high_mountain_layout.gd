@@ -40,6 +40,8 @@ const HOUSES: Array = [
 	[Vector3(-16.0, REFUGE_Y, -24.0), -0.08], [Vector3(15.0, REFUGE_Y, -26.0), 0.14],
 ]
 
+var _paths := PackedVector3Array()
+
 
 func _ready() -> void:
 	_start_world()
@@ -59,8 +61,27 @@ func _ready() -> void:
 	_build_crag()
 	for at in LANTERNS:
 		_lantern(at)
+	MountainDressing.port(self)
+	MountainDressing.lookout(self, REFUGE_Y)
+	_dress_ground()
 	_finish_world()
 	_build_air()
+
+
+## Camino pisado en la nieve, y apuntado para que nada de adorno caiga encima.
+func _trail(a: Vector3, b: Vector3, width: float) -> void:
+	_strip(a, b, width, SNOW_PATH)
+	MountainDressing.trail(self, a, b, width)
+	_paths.append_array([a, b])
+
+
+## El suelo de una zona, entre sus paredes; y los bordes que dan a un barranco. Al final, con los caminos ya puestos.
+func _dress_ground() -> void:
+	for zone: Array in [[-13.0, 13.0, 61.0, 99.0, 0.0], [-11.5, 11.5, 23.0, 43.0, REFUGE_Y], [-25.0, 33.0, -43.0, 0.5, REFUGE_Y],
+			[-19.0, 19.0, -90.5, -63.0, HIGH_Y], [-13.0, 15.0, -131.0, -113.5, HIGH_Y], [-18.5, 18.5, -170.5, -134.0, HIGH_Y]]:
+		MountainDressing.ground(self, Rect2(zone[0], zone[2], zone[1] - zone[0], zone[3] - zone[2]), zone[4], _paths)
+	for edge: Array in [[-12.0, 12.0, 22.0, REFUGE_Y, -1.0], [-26.0, 34.0, 2.0, REFUGE_Y, 1.0], [-20.0, 20.0, -92.0, HIGH_Y, -1.0], [-14.0, 16.0, -112.0, HIGH_Y, 1.0]]:
+		MountainDressing.brink(self, Vector3(edge[0], edge[3], edge[2]), Vector3(edge[1], edge[3], edge[2]), Vector3(0.0, 0.0, edge[4]))
 
 
 ## Bloque macizo de roca con la nieve encima, desde el fondo del barranco hasta `top`.
@@ -75,15 +96,18 @@ func _mesa(x0: float, x1: float, z0: float, z1: float, top: float) -> void:
 ## Pared de roca apoyada en `y` (las de LevelLayout salen del suelo 0).
 func _rock_x(x: float, z0: float, z1: float, y: float, height: float = 7.0) -> void:
 	_box(Vector3(x, y + height * 0.5, (z0 + z1) * 0.5), Vector3(1.0, height, absf(z1 - z0)), CLIFF)
+	MountainDressing.cliff(self, Vector3(x, y, minf(z0, z1)), Vector3(x, y, maxf(z0, z1)), height)
 
 
 func _rock_z(z: float, x0: float, x1: float, y: float, height: float = 7.0) -> void:
 	_box(Vector3((x0 + x1) * 0.5, y + height * 0.5, z), Vector3(absf(x1 - x0), height, 1.0), CLIFF)
+	MountainDressing.cliff(self, Vector3(minf(x0, x1), y, z), Vector3(maxf(x0, x1), y, z), height)
 
 
 ## Peñasco suelto: sirve para cubrirse de las flechas.
 func _boulder(at: Vector3, size: Vector3, yaw: float) -> void:
 	_box(at + Vector3.UP * size.y * 0.5, size, ROCK, true, Basis(Vector3.UP, yaw))
+	MountainDressing.boulder(self, at, size, yaw)
 
 
 ## Cepos a la vista, apoyados en el suelo.
@@ -104,7 +128,7 @@ func _build_port() -> void:
 	_rock_z(100.5, -14.0, 14.0, 0.0)
 	_rock_z(59.5, -14.0, -4.0, 0.0, 12.0)
 	_rock_z(59.5, 4.0, 14.0, 0.0, 12.0)
-	_strip(Vector3(0.0, 0.0, 99.0), Vector3(0.0, 0.0, 61.0), 3.0, SNOW_PATH)
+	_trail(Vector3(0.0, 0.0, 99.0), Vector3(0.0, 0.0, 61.0), 3.0)
 	_campfire(Vector3(-8.0, 0.0, 91.0), "Refugio del Puerto")
 	var back := TravelPoint.new()
 	back.name = "ToIronPass"
@@ -136,7 +160,7 @@ func _build_lookout() -> void:
 	_rock_x(12.5, 21.0, 45.0, REFUGE_Y)
 	_rock_z(44.5, -12.0, -4.0, REFUGE_Y)
 	_rock_z(44.5, 4.0, 12.0, REFUGE_Y)
-	_strip(Vector3(0.0, REFUGE_Y, 43.0), Vector3(0.0, REFUGE_Y, 23.0), 3.0, SNOW_PATH)
+	_trail(Vector3(0.0, REFUGE_Y, 43.0), Vector3(0.0, REFUGE_Y, 23.0), 3.0)
 	_boulder(Vector3(-5.0, REFUGE_Y, 27.0), Vector3(3.4, 1.8, 1.6), 0.2)
 	_boulder(Vector3(5.5, REFUGE_Y, 26.0), Vector3(3.0, 2.2, 1.6), -0.3)
 	_enemy(SHIELD, Vector3(0.0, REFUGE_Y, 34.0), 180.0)
@@ -157,6 +181,7 @@ func _build_bridge(from: Vector3, length: float) -> void:
 		for z: float in [0.6, -length - 0.6]:
 			_box(from + Vector3(x, 0.8, z), Vector3(0.22, 1.6, 0.22), WOOD)
 		_box(from + Vector3(x, 1.05, -length * 0.5), Vector3(0.05, 0.05, length + 1.2), StylePalette.LEATHER, false)
+	MountainDressing.bridge(self, from, length, BRIDGE_WIDTH)
 
 
 # --- C. Alto Refugio ------------------------------------------------------------------
@@ -168,8 +193,8 @@ func _build_refuge() -> void:
 	_rock_x(34.5, -45.0, 3.0, y)
 	_rock_z(-44.5, -26.0, -4.0, y)
 	_rock_z(-44.5, 4.0, 26.5, y)
-	_strip(Vector3(0.0, y, 1.0), Vector3(0.0, y, -43.0), 3.4, SNOW_PATH)
-	_strip(Vector3(0.0, y, -37.0), Vector3(30.0, y, -41.0), 2.6, SNOW_PATH)
+	_trail(Vector3(0.0, y, 1.0), Vector3(0.0, y, -43.0), 3.4)
+	_trail(Vector3(0.0, y, -37.0), Vector3(30.0, y, -41.0), 2.6)
 	for house: Array in HOUSES:
 		_house(house[0], house[1])
 	# El pozo, en medio del pueblo.
@@ -221,8 +246,8 @@ func _build_pass() -> void:
 	_rock_x(20.5, -93.0, -61.0, y)
 	_rock_z(-61.5, -20.0, -4.0, y)
 	_rock_z(-61.5, 4.0, 20.0, y)
-	_strip(Vector3(0.0, y, -62.0), Vector3(0.0, y, -76.0), 3.0, SNOW_PATH)
-	_strip(Vector3(0.0, y, -76.0), Vector3(BRIDGE_2_X, y, -91.0), 3.0, SNOW_PATH)
+	_trail(Vector3(0.0, y, -62.0), Vector3(0.0, y, -76.0), 3.0)
+	_trail(Vector3(0.0, y, -76.0), Vector3(BRIDGE_2_X, y, -91.0), 3.0)
 	_boulder(Vector3(-7.0, y, -70.0), Vector3(4.0, 3.0, 2.4), 0.3)
 	_boulder(Vector3(9.0, y, -74.0), Vector3(3.6, 2.6, 2.2), -0.4)
 	_boulder(Vector3(-8.5, y, -84.0), Vector3(1.8, 3.2, 6.0), 0.1)
@@ -244,7 +269,7 @@ func _build_landing() -> void:
 	_rock_x(16.5, -132.0, -123.8, y)
 	_rock_x(16.5, -120.2, -111.0, y)
 	_box(Vector3(16.5, y + 5.0, -122.0), Vector3(1.0, 4.0, 3.6), CLIFF)
-	_strip(Vector3(BRIDGE_2_X, y, -113.0), Vector3(0.0, y, -131.0), 3.0, SNOW_PATH)
+	_trail(Vector3(BRIDGE_2_X, y, -113.0), Vector3(0.0, y, -131.0), 3.0)
 	_snares([Vector3(5.2, y, -115.0), Vector3(7.0, y, -116.6), Vector3(3.6, y, -118.2)])
 	_enemy(TRAPPER, Vector3(4.0, y, -122.0), 180.0)
 	_boulder(Vector3(-7.0, y, -119.0), Vector3(3.4, 2.4, 2.0), 0.4)
