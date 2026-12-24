@@ -40,6 +40,7 @@ func _ready() -> void:
 			repeats += 1
 		last = current
 	_check("Doce desvíos seguidos sin repetir la misma variante dos veces (%d repeticiones)" % repeats, repeats == 0)
+	_check("Los choques tienen 5 variantes cada uno", [&"deflect", &"block", &"hit"].all(func(s: StringName) -> bool: return Sfx._streams[s].size() == 5))
 	var busy: int = Sfx._pool.filter(func(p: AudioStreamPlayer3D) -> bool: return p.playing).size()
 	_check("Cada sonido usó un reproductor libre (%d sonando de 12)" % busy, busy >= 12)
 

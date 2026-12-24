@@ -24,6 +24,7 @@ func enter(msg: Dictionary) -> void:
 	_elapsed = 0.0
 	player.consume_attack()
 	player.snap_facing(player.attack_direction())
+	Sfx.play(&"cloth", player.global_position + Vector3.UP * 1.2, -4.0)
 	player.body.set_blocking(false)
 	var hits: Array = _move["hits"]
 	player.body.play_shaped(_move["anim"], _move["from"], hits[0]["at"], _move["windup"])

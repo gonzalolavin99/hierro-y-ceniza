@@ -30,6 +30,7 @@ func enter(msg: Dictionary) -> void:
 		_direction = (back + right * side * 0.9).normalized()
 		anim = &"dodge_right" if side > 0.0 else &"dodge_left"
 	enemy.evading = true
+	Sfx.play(&"cloth", enemy.lock_point())
 	enemy.blocks_in_a_row = 0
 	enemy.body.set_blocking(false)
 	# El tramo en que la animación se desplaza (0,15 → 0,85 s), comprimido en lo que dura la esquiva.
