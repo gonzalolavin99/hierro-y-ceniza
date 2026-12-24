@@ -38,6 +38,8 @@ static func attack(id: StringName, windup: float, active: float, after: float) -
 			keys.append_array([[windup * 0.88, _throw_load()], [windup + active * 0.35, _throw_hit(), 2.0], [windup + active + 0.25, _throw_hit()],
 				[windup + active + 0.5, _pull(1.0)], [windup + active + 0.75, _pull(-1.0)], [end, _rest()]])
 			return keys
+		&"point":  # Orme apunta la ballesta del antebrazo izquierdo y dispara.
+			return [[windup * 0.45, _aim_arm(0.0)], [windup * 0.95, _aim_arm(0.0)], [hit + 0.05, _aim_arm(1.0), 2.6], [hit + 0.3, _aim_arm(0.2)], [end, _rest()]]
 	return []
 
 
@@ -118,6 +120,14 @@ static func _swing_past() -> PackedVector3Array:
 	p[P.ARM_R] = Vector3(-0.35, -0.3, 0.9); p[P.FORE_R] = Vector3(-0.75, -0.1, 0.65)
 	p[P.ARM_L] = Vector3(0.9, -0.6, -0.4); p[P.FORE_L] = Vector3(0.7, -0.5, 0.3)
 	_stance(p, Vector2(0.32, 0.3), Vector2(0.34, -0.22), 0.16, Vector2(0.12, 0.12))
+	return p
+
+
+static func _aim_arm(kick: float) -> PackedVector3Array:
+	var p: PackedVector3Array = _rest()
+	p[P.SPINE] = Vector3(0.05 - kick * 0.12, -0.35, 0.0); p[P.HEAD] = Vector3(0.05, 0.3, 0.0)
+	p[P.ARM_L] = Vector3(0.12, 0.08 + kick * 0.2, 1.0); p[P.FORE_L] = Vector3(-0.05, 0.1 + kick * 0.35, 1.0)
+	_stance(p, Vector2(0.24, 0.26), Vector2(0.3, -0.2), 0.08)
 	return p
 
 

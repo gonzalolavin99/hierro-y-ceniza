@@ -11,6 +11,7 @@ const MOODS: Dictionary[StringName, StringName] = {
 	&"varga_1b": &"angry", &"varga_1c": &"sad", &"intro_1b": &"calm", &"intro_2": &"angry", &"intro_2b": &"sad", &"intro_3": &"sad",
 	&"ilse_2": &"angry", &"ilse_3": &"angry", &"intro_4": &"angry",
 	&"scene_1": &"warm", &"scene_3": &"sad", &"scene_4": &"sad", &"scene_5": &"sad", &"truth": &"sad", &"orders": &"sad", &"dov_2": &"calm",
+	&"orme_1": &"angry", &"orme_2": &"angry",
 	&"frank_1": &"warm", &"frank_2": &"warm",
 }
 const EYES: float = 1.62

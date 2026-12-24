@@ -101,8 +101,10 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 			_piece(&"Hips", _ring(0.075, 0.115), StylePalette.STRAW, Vector3(-0.23, -0.1, 0.0), Vector3(0, 0, PI * 0.5))
 			_limbs(body, StylePalette.SLATE_DARK, StylePalette.LEATHER)
 		&"orme":  # El Ingeniero: gorra plana de paño, bufanda, un compás y un rollo de planos a la espalda.
-			_piece(&"Head", _dome(0.115), StylePalette.SLATE, Vector3(0, 0.165, -0.01), Vector3.ZERO, Vector3(1.08, 0.5, 1.15))
-			_piece(&"Head", _block(Vector3(0.17, 0.014, 0.08)), StylePalette.SLATE, Vector3(0, 0.165, 0.14), Vector3(0.18, 0, 0))
+			_piece(&"Head", _dome(0.115), StylePalette.EARTH, Vector3(0, 0.165, -0.01), Vector3.ZERO, Vector3(1.08, 0.5, 1.15))
+			_piece(&"Head", _block(Vector3(0.17, 0.014, 0.08)), StylePalette.EARTH, Vector3(0, 0.165, 0.14), Vector3(0.18, 0, 0))
+			_piece(&"LeftForeArm", _block(Vector3(0.05, 0.26, 0.05)), StylePalette.WOOD, Vector3(0, 0.13, 0.075))  # La ballesta de mano.
+			_piece(&"LeftForeArm", _block(Vector3(0.3, 0.025, 0.03)), StylePalette.SLATE_DARK, Vector3(0, 0.24, 0.09))
 			_piece(&"Neck", _ring(0.05, 0.1), StylePalette.BONE, Vector3(0, 0.02, 0.005))
 			_piece(&"Spine2", _tube(0.045, 0.045, 0.52), StylePalette.BONE, Vector3(0.02, 0.02, -0.17), Vector3(0, 0, 0.7))
 			_limbs(body, StylePalette.SLATE, StylePalette.LEATHER)

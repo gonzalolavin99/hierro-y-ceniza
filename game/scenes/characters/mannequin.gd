@@ -222,8 +222,12 @@ func at_ease(manner: StringName) -> void:
 		set_spear_thrust(0.5 if manner != &"" else 0.0, Vector3(0.06, 1.0, 0.0))
 
 
-## Guarda la espada en la cadera izquierda (con su vaina) o la vuelve a la mano. Las lanzas y los arcos no se guardan.
+## Guarda la espada en la cadera izquierda (con su vaina) o la vuelve a la mano. Las lanzas y los arcos no se guardan; la
+## maza, al hablar, se deja a un lado.
 func sheathe(away: bool) -> void:
+	if weapon == Weapon.MAUL:
+		_sword.visible = not away or acting.manner == &"heavy"
+		acting.relax_hands(0.0 if _sword.visible else 1.0)
 	if weapon != Weapon.SWORD:
 		return
 	if _scabbard == null and away:
