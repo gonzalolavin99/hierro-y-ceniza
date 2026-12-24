@@ -23,6 +23,8 @@ func _ready() -> void:
 	player.global_position = Vector3(0, 4, -90)
 	await _wait(8.0)
 	_check("La fortaleza, fría", _is(world, &"fortaleza") and world.environment.fog_light_color.b > world.environment.fog_light_color.r)
+	var far: Color = mood.mountains._materials[0].albedo_color
+	_check("Las montañas del fondo toman su color, algo más oscuras", far.b > far.r and far.v < world.environment.fog_light_color.v)
 	_check("El sendero del atajo no pasa por el bosque", ZoneMood.zone_at(Vector3(38, 0, 0)) == &"aldea")
 	Engine.time_scale = 1.0
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
