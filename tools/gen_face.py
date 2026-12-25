@@ -532,7 +532,7 @@ for r in range(ROWS):
     rows.append([add(shell(ys[r], a, True), ((rx + 0.5 + (rw - 1) * n / COLS) / ATLAS, (ry + 0.5 + (rh - 1) * r / (ROWS - 1)) / ATLAS)) for n, a in enumerate(np.linspace(-np.pi, np.pi, COLS + 1))])
 cap = add(np.mean([verts[i] for i in rows[0]], 0) + [0, 0.002, 0], ((rx + rw / 2) / ATLAS, (ry + 2) / ATLAS))
 al = atlas[ry:ry + rh, rx:rx + rw, 3]
-for n in range(COLS):
+for n in range(0 if CFG.get("no_shell") else COLS):  # Sin cáscara: el pelo lo pone tools/gen_sculpt.py (melena y barba).
     tri(cap, rows[0][n], rows[0][n + 1], mid)
     for r in range(ROWS - 1):
         cell = al[int(rh * r / (ROWS - 1)):int(rh * (r + 1) / (ROWS - 1)) + 1, int(rw * n / COLS):int(rw * (n + 1) / COLS) + 1]
@@ -604,7 +604,7 @@ os.makedirs(f"{ROOT}/game/assets/faces", exist_ok=True)
 bleed = atlas.copy()
 cv2.imwrite(f"{ROOT}/game/assets/faces/{WHO}.png", bleed)
 flat = lambda a, d=5: [round(float(v), d) for v in np.asarray(a).ravel()]
-json.dump({"points": flat(V), "normals": flat(N, 3), "uvs": flat(uvs), "triangles": [int(i) for t in faces for i in t],
+json.dump({"eye": round(float(EYE_Y), 5), "mouth": round(float(mouth_y), 5), "nose": round(float(P[:468, 2].max()), 5), "points": flat(V), "normals": flat(N, 3), "uvs": flat(uvs), "triangles": [int(i) for t in faces for i in t],
            "shapes": {n: {"at": [int(i) for i in s], "move": flat(list(s.values()))} for n, s in shapes.items()}},
           open(f"{ROOT}/game/assets/faces/{WHO}.json", "w"), separators=(",", ":"))
 print(len(V), "puntos", len(faces), "triángulos")

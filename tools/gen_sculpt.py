@@ -299,6 +299,8 @@ def grain(img, kind, seed):
         yy, xx = np.mgrid[0:h, 0:w]
         weave = np.sin(xx * np.pi / 2.0) * np.sin(yy * np.pi / 2.0 + (xx // 4) * np.pi)
         m = 0.035 * weave + 0.035 * cv2.GaussianBlur(noise, (0, 0), 0.8) * 1.6
+    elif kind == "hair":  # Hebras a lo largo.
+        m = 0.05 * cv2.GaussianBlur(noise, (0, 0), sigmaX=0.7, sigmaY=6) * 3
     elif kind == "leather":
         big = cv2.GaussianBlur(noise, (0, 0), 1.7) * 5
         m = 0.03 * big + 0.02 * noise
@@ -412,6 +414,11 @@ class Builder:
             legs = follow * float(smooth(0.05, 0.9, t))
             left = float(smooth(-0.11, 0.11, p[0]))
             return {"Hips": 1 - legs, "LeftUpLeg": legs * left, "RightUpLeg": legs * (1 - left)}
+        if kind == "head":
+            return {"Head": 1.0}
+        if kind == "hair":  # Melena: de la cabeza a los hombros, donde se apoya.
+            k = float(smooth(0.45, 1.0, t))
+            return {"Head": 1 - 0.85 * k, "Neck": 0.2 * k, "Spine2": 0.65 * k}
         if kind == "hips":
             return {"Hips": 1.0}
         if kind == "tail":
@@ -933,6 +940,13 @@ def build(who, c, sheet, plan):
         b.tail(d, name)
     for name, d in c["boots"].items():
         b.boot(d, name, 1 if name.endswith("l") else -1)
+    if "eye" in c["head"]:  # Con la melena esculpida, la cara se cuadra por los ojos y la boca.
+        face = json.load(open(f"{ROOT}/game/assets/faces/{who}.json")); h = c["head"]
+        q = np.array(face["points"]).reshape(-1, 3)
+        unit = (h["mouth"] - h["eye"]) * sheet.s / (face["eye"] - face["mouth"]); head = b.joint["Head"]
+        c["head"] = {"tall": round(unit * (q[:, 1].max() - q[q[:, 2] > 0.05][:, 1].min()), 4), "drop": round(head[1] - ((sheet.ground - h["eye"]) * sheet.s - face["eye"] * unit), 4),
+                     "front": round((h["nose"] - c["side_z"]) * sheet.s - face["nose"] * unit - head[2], 4)}
+        print("cabeza", c["head"])
     if "top" in c["head"]:  # La cabeza, a la altura y al fondo que tiene en la lámina: coronilla, barbilla y nariz, en píxeles.
         q = np.array(json.load(open(f"{ROOT}/game/assets/faces/{who}.json"))["points"]).reshape(-1, 3)
         h, chin = c["head"], q[q[:, 2] > 0.05][:, 1].min()
