@@ -3,7 +3,7 @@ extends RefCounted
 ## El reparto de una escena: quién habla con qué cuerpo. Pone a cada uno de pie con naturalidad (BodyActing), hace que
 ## el que habla gesticule y mueva la boca, y que los demás lo miren y escuchen. Lo usan LevelCutscene y PrologueScene.
 
-## El ánimo de cada frase (BodyActing.TALK y FACES). Las que no están, tranquilas.
+## El ánimo de cada frase (BodyActing.TALK y FACES); "quién/frase" manda sobre "frase". Las que no están, tranquilas.
 const MOODS: Dictionary[StringName, StringName] = {
 	&"prologue_rise": &"warm", &"prologue_lira": &"sad", &"prologue_grief": &"sad", &"prologue_hope": &"warm",
 	&"prologue_bram": &"table", &"prologue_varga": &"table", &"prologue_ilse": &"table", &"prologue_orme": &"table", &"prologue_aren": &"table",
@@ -13,6 +13,10 @@ const MOODS: Dictionary[StringName, StringName] = {
 	&"scene_1": &"warm", &"scene_3": &"sad", &"scene_4": &"sad", &"scene_5": &"sad", &"truth": &"sad", &"orders": &"sad", &"dov_2": &"calm",
 	&"orme_1": &"angry", &"orme_2": &"angry",
 	&"frank_1": &"warm", &"frank_2": &"warm",
+	&"register_1": &"sad", &"register_2": &"sad", &"aren_1": &"calm", &"aren_2": &"angry", &"aren_knows": &"sad", &"aren_silent": &"angry",
+	&"aren_raise": &"sad", &"aren_lower": &"sad", &"aren_proof": &"sad", &"aren_word": &"sad", &"aren_side": &"warm", &"aren_leave": &"sad",
+	&"aren/intro_2": &"calm", &"aren/intro_3": &"sad", &"aren/intro_4": &"calm", &"aren/intro_5": &"warm", &"aren/intro_6": &"warm", &"lower": &"warm", &"raise": &"sad", &"legend_thanks": &"warm",
+	&"trial_grandfather": &"warm", &"trial_you": &"warm", &"trial_again": &"warm", &"legend": &"sad",
 }
 const EYES: float = 1.62
 
@@ -28,14 +32,15 @@ func add(speaker: StringName, body: Mannequin, manner: StringName = &"calm") -> 
 ## `speaker` empieza una frase que dura `seconds`. Si no tiene cuerpo (el anciano), los demás solo escuchan.
 func spoke(speaker: StringName, event: StringName, seconds: float) -> void:
 	_speaker = speaker
+	var mood: StringName = MOODS.get(StringName("%s/%s" % [speaker, event]), MOODS.get(event, &"calm"))
 	for who in _bodies:
 		if not is_instance_valid(_bodies[who]):
 			continue
 		var acting: BodyActing = _bodies[who].acting
 		if who == speaker:
-			acting.talk(seconds, MOODS.get(event, &"calm"))
+			acting.talk(seconds, mood)
 		else:
-			acting.listen(&"sad" if MOODS.get(event, &"calm") in [&"sad", &"table"] else &"calm")
+			acting.listen(&"sad" if mood in [&"sad", &"table"] else &"calm")
 
 
 ## Cada fotograma: se miran entre ellos (el que habla, a quien le escucha).

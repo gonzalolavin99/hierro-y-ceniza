@@ -12,7 +12,7 @@ extends RefCounted
 ## Cualquier línea puede llevar `name` (opcional): el nombre propio que sale en su subtítulo, en vez del del personaje.
 
 ## Nombre que aparece en los subtítulos.
-const SPEAKER_NAMES: Dictionary = {&"kael": "Kael", &"soldier": "Soldado", &"narrator": "El anciano", &"regent": "El Regente", &"kael_scene": "Kael", &"varga": "Varga", &"bram": "Bram", &"frank": "Frank", &"lira": "Lira", &"villager": "Aldeano", &"ilse": "Ilse", &"dov": "Dov", &"boy": "El muchacho", &"orme": "Orme", &"worker": "Obrero"}
+const SPEAKER_NAMES: Dictionary = {&"kael": "Kael", &"soldier": "Soldado", &"narrator": "El anciano", &"regent": "El Regente", &"kael_scene": "Kael", &"varga": "Varga", &"bram": "Bram", &"frank": "Frank", &"lira": "Lira", &"villager": "Aldeano", &"ilse": "Ilse", &"dov": "Dov", &"boy": "El muchacho", &"orme": "Orme", &"worker": "Obrero", &"aren": "Aren", &"guard": "Hombre de Aren", &"child": "El niño"}
 ## Voces que no salen de un personaje del nivel (el narrador; el Regente en las escenas): suenan igual en
 ## todas partes (no posicionales) y mandan sobre las demás.
 const NARRATORS: Array[StringName] = [&"narrator", &"regent", &"kael_scene", &"lira"]
@@ -32,6 +32,7 @@ const EVENT_PRIORITY: Dictionary = {
 	&"surrender": 3, &"hide": 3, &"phase": 3, &"listen_1": 2, &"listen_2": 2, &"listen_3": 2, &"death_heard": 3,
 	&"hint_trapper": 3, &"hint_shield": 3, &"hint_ilse": 3, &"warn_trap": 3, &"find_ilse": 3,
 	&"hint_crossbow": 3, &"hint_sapper": 3, &"hint_orme": 3, &"seal_seen": 3, &"leg": 2,
+	&"truce": 3, &"hint_veteran": 3, &"hint_horn": 3, &"hint_aren": 3, &"register_seen": 3, &"phase_2": 3, &"phase_3": 3, &"like_varga": 2, &"like_bram": 2, &"like_ilse": 2,
 	&"poacher_note": 3, &"throw_go": 2, &"throw_hit": 3, &"throw_distract": 3, &"throw_boss": 3,
 }
 
@@ -237,6 +238,40 @@ const LINES: Dictionary = {
 		&"story_river_water": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_river_water", "en": "The water came down brown that afternoon. From the rain, they said. It had not rained.", "es": "Aquella tarde el agua bajó marrón. Por la lluvia, dijeron. No había llovido."},
 		]},
+		# Acto IV: por el camino, y las escenas de los dos finales (docs/20).
+		&"story_frontier_halt": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_frontier_halt", "en": "They asked him to lower his sword. He had been given many orders. Nobody had ever asked him.", "es": "Le pidieron que bajara la espada. Le habían ordenado muchas cosas. Pedir… nadie le había pedido nunca nada."},
+		]},
+		&"story_frontier_shelter": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_frontier_shelter", "en": "Behind that wall there was... people. Only people. Eating soup.", "es": "Detrás de aquella muralla había… gente. Solo gente. Comiendo sopa."},
+		]},
+		&"story_legend_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_legend_1", "en": "The Regent came in through the gate the warrior had opened. Behind him, the wagons. And behind the wagons, the fever.", "es": "El Regente entró por la puerta que el guerrero había abierto. Detrás de él, los carros. Y detrás de los carros, la fiebre."},
+		]},
+		&"story_legend_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_legend_2", "en": "They gave him a medal. In a very large hall. There was no one in it.", "es": "Le dieron una medalla. En una sala muy grande. No había nadie."},
+		]},
+		&"story_legend_fire": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_legend_fire", "en": "And so the kingdom was saved. And the warrior went home, and... no. There was no one at home.", "es": "Y así se salvó el reino. Y el guerrero volvió a su casa, y… no. En su casa no había nadie."},
+		]},
+		&"story_trial_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_trial_1", "en": "There was no battle. That is why there is no song.", "es": "No hubo batalla. Por eso no hay ninguna canción."},
+		]},
+		&"story_trial_proof": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_trial_proof", "en": "Aren took the proof to the capital, on foot. The nobles read it. One by one, they stopped looking at the Regent.", "es": "Aren llevó las pruebas a la capital, a pie. Los nobles las leyeron. Uno a uno, dejaron de mirar al Regente."},
+		]},
+		&"story_trial_word": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_trial_word", "en": "There were no papers. So Aren took the warrior. And the warrior talked for a whole day, and hid nothing.", "es": "No había papeles. Así que Aren llevó al guerrero. Y el guerrero habló un día entero, y no se calló nada."},
+		]},
+		&"story_trial_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_trial_2", "en": "Then they judged him, too. He said yes to everything. It was nine years.", "es": "Después lo juzgaron a él. Dijo que sí a todo. Fueron nueve años."},
+		]},
+		&"story_trial_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_trial_3", "en": "When he came out, he asked for work in a lazaret. He washed blankets. He boiled the bandages twice.", "es": "Al salir pidió trabajo en un lazareto. Lavaba mantas. Hervía las vendas dos veces."},
+		]},
+		&"story_trial_end": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_trial_end", "en": "Sit down, then. It is a long one.", "es": "Siéntate, entonces. Es larga."},
+		]},
 	},
 	# El Regente Malcor: solo habla en las escenas (no está en el nivel).
 	# El Regente (prólogo, versión 2): cálido, cercano, nunca dice "curar".
@@ -287,6 +322,10 @@ const LINES: Dictionary = {
 		]},
 		&"orme_offer": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "regent_orme_offer", "en": "Orme. Open the dam and go. There is gold for you and for your people. The city will have to manage.", "es": "Orme: abre la presa y márchate. Hay oro para ti y para los tuyos. La ciudad tendrá que arreglárselas."},
+		]},
+		# Final "La leyenda": la medalla.
+		&"legend_thanks": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "regent_legend_thanks", "en": "The kingdom thanks you, Kael. Rest. Tomorrow there will be work.", "es": "El reino te da las gracias, Kael. Descansa. Mañana habrá trabajo."},
 		]},
 	},
 	# Kael en las escenas (voz no posicional, como el narrador).
@@ -352,6 +391,37 @@ const LINES: Dictionary = {
 		]},
 		&"orme_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_orme_2", "en": "Open the dam.", "es": "Abre la presa."},
+		]},
+		# Acto IV: ante el libro y ante Aren.
+		&"register_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_register_1", "en": "Lira. Daughter of Doran. ...Inside the walls.", "es": "Lira. Hija de Doran. …Dentro de las murallas."},
+		]},
+		&"register_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_register_2", "en": "A month. A month before they closed anything.", "es": "Un mes. Un mes antes de que cerraran nada."},
+		]},
+		&"aren_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_aren_1", "en": "The Regent wants your banner.", "es": "El Regente quiere tu estandarte."},
+		]},
+		&"aren_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_aren_2", "en": "You closed the roads. My sister died waiting for help.", "es": "Cerraste los caminos. Mi hermana murió esperando ayuda."},
+		]},
+		&"aren_knows": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_aren_knows", "en": "...A month later. You closed them a month later.", "es": "…Un mes después. Los cerraste un mes después."},
+		]},
+		&"aren_silent": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_aren_silent", "en": "That does not matter now.", "es": "Eso ya no importa."},
+		]},
+		&"aren_raise": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_aren_raise", "en": "It is too late for me to go home.", "es": "Ya es tarde para que yo vuelva a casa."},
+		]},
+		&"aren_lower": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_aren_lower", "en": "I am tired, General.", "es": "Estoy cansado, general."},
+		]},
+		&"aren_proof": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_aren_proof", "en": "Take it. It has names. And his seal.", "es": "Toma. Tiene nombres. Y su sello."},
+		]},
+		&"aren_word": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_aren_word", "en": "I have no proof. I have what I did.", "es": "No tengo pruebas. Tengo lo que hice."},
 		]},
 	},
 	# Lira, la hermana de Kael, de niña (el recuerdo del prólogo).
@@ -609,6 +679,131 @@ const LINES: Dictionary = {
 		&"river_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "dov_river_1", "en": "I looked inside the wagons. Paper, Kael. Paper and ink. Not one bandage.", "es": "Miré dentro de los carros. Papel, Kael. Papel y tinta. Ni una venda."},
 		]},
+		# Acto IV: con los carros, si Kael le habló de órdenes; junto a Aren, si le dijo la verdad.
+		&"front_orders": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "dov_front_orders", "en": "The Regent is coming behind, with every wagon he has. I only walk beside them. Those are the orders, aren't they?", "es": "El Regente viene detrás, con todos sus carros. Yo solo camino al lado. Son las órdenes, ¿no?"},
+		]},
+		&"aren_side": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "dov_aren_side", "en": "I have seen them, Kael. They get well. Nobody ever told us they got well.", "es": "Los he visto, Kael. Se curan. Nadie nos dijo nunca que se curaban."},
+		]},
+		&"aren_leave": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "dov_aren_leave", "en": "I am not going to watch this.", "es": "Yo no voy a mirar esto."},
+		]},
+	},
+	# El general Aren (Acto IV). Tranquilo, cansado y sin rencor: es el único que se lo cuenta todo.
+	&"aren": {
+		&"intro_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_intro_1", "en": "Sit, if you like. I have been waiting for you all day. All winter, really.", "es": "Siéntate, si quieres. Llevo todo el día esperándote. Todo el invierno, en realidad."},
+		]},
+		&"intro_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_intro_2", "en": "I have none. Here we use the cloth for bandages.", "es": "No tengo. Aquí la tela la usamos para vendas."},
+		]},
+		&"intro_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_intro_3", "en": "Bram kept a door. Varga burned blankets. Ilse counted children. Orme tasted the water. I asked them to. All four.", "es": "Bram guardaba una puerta. Varga quemaba mantas. Ilse contaba niños. Orme probaba el agua. Se lo pedí yo. A los cuatro."},
+		]},
+		&"intro_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_intro_4", "en": "Is that what he told you? And when did I close them, Kael? What day?", "es": "¿Eso te dijo él? ¿Y cuándo los cerré, Kael? ¿Qué día?"},
+		]},
+		&"intro_5": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_intro_5", "en": "There are forty-three people behind that wall. A month ago, none of them could stand. Listen to them a moment.", "es": "Detrás de ese muro hay cuarenta y tres personas. Hace un mes no se tenía en pie ninguna. Escúchalas un momento."},
+		]},
+		&"intro_6": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_intro_6", "en": "Go home. I will tell no one you came. It can be an order, if you still need one.", "es": "Vete a casa. No le diré a nadie que viniste. Puede ser una orden, si todavía necesitas una."},
+		]},
+		&"raise": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_raise", "en": "Then quietly, please. There are people asleep.", "es": "Entonces, sin hacer ruido. Hay gente durmiendo."},
+		]},
+		&"lower": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_lower", "en": "I know. So am I. Come, get up. There is a great deal to do.", "es": "Lo sé. Yo también. Anda, levántate. Hay mucho que hacer."},
+		]},
+		&"again": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_again", "en": "You again. You can still go home, Kael.", "es": "Otra vez tú. Todavía puedes irte a casa, Kael."},
+		]},
+		&"phase_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_phase_2", "en": "Good. Now, the way I taught them.", "es": "Bien. Ahora, como se lo enseñé a ellos."},
+		]},
+		&"phase_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_phase_3", "en": "The shield was for them. This is for you.", "es": "El escudo era para ellos. Esto es para ti."},
+		]},
+		&"like_varga": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_like_varga", "en": "This one was Varga's.", "es": "Esta era de Varga."},
+		]},
+		&"like_bram": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_like_bram", "en": "This one, Bram's.", "es": "Esta, de Bram."},
+		]},
+		&"like_ilse": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_like_ilse", "en": "And this one, Ilse's.", "es": "Y esta, de Ilse."},
+		]},
+		&"death": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_death", "en": "He gave you the sword. I would have given you the truth.", "es": "Él te dio la espada. Yo te habría dado la verdad."},
+		]},
+		&"attack": {"chance": 0.35, "cooldown": 1.0, "lines": [
+			{"id": "aren_attack_1", "say": "Hah!", "effort": "short controlled exhale, older man swinging a sword"},
+			{"id": "aren_attack_2", "say": "Hm!", "effort": "low grunt of effort, older man"},
+		]},
+		&"danger": {"chance": 1.0, "cooldown": 1.0, "lines": [
+			{"id": "aren_danger_1", "say": "Haaah!", "effort": "firm shout of effort, older man, before a strong attack"},
+		]},
+		&"hurt": {"chance": 0.7, "cooldown": 0.6, "lines": [
+			{"id": "aren_hurt_1", "say": "Ugh.", "effort": "restrained grunt of pain, older man"},
+			{"id": "aren_hurt_2", "say": "Hng!", "effort": "pained grunt through closed teeth, older man"},
+		]},
+		&"broken": {"chance": 1.0, "cooldown": 1.0, "lines": [
+			{"id": "aren_broken_1", "say": "Hah... hah...", "effort": "out of breath, older man on one knee"},
+		]},
+		&"victory": {"chance": 1.0, "cooldown": 10.0, "lines": [
+			{"id": "aren_victory_1", "en": "Breathe. You can still go home.", "es": "Respira. Todavía puedes irte a casa."},
+		]},
+	},
+	# Los hombres de Aren: dan el alto antes de pelear, y dejan pasar a quien baja la espada (docs/20 §3).
+	&"guard": {
+		&"warn": {"chance": 1.0, "cooldown": 5.0, "lines": [
+			{"id": "guard_warn_1", "en": "Halt. Lower your sword and you may pass.", "es": "Alto. Baja la espada y podrás pasar."},
+			{"id": "guard_warn_2", "en": "That is far enough. The General will talk, if you put that away.", "es": "Hasta ahí. El general quiere hablar contigo, si guardas eso."},
+		]},
+		&"truce": {"chance": 1.0, "cooldown": 14.0, "lines": [
+			{"id": "guard_truce_1", "en": "Slowly. The General is waiting for you.", "es": "Despacio. El general te está esperando."},
+			{"id": "guard_truce_2", "en": "Let him through. Aren's orders.", "es": "Dejadlo pasar. Lo ha dicho Aren."},
+		]},
+		&"spot": {"chance": 1.0, "cooldown": 20.0, "lines": [
+			{"id": "guard_spot_1", "en": "He has drawn! Hold the line!", "es": "¡Ha desenvainado! ¡Aguantad!"},
+			{"id": "guard_spot_2", "en": "Not one step more.", "es": "Ni un paso más."},
+		]},
+		&"attack": {"chance": 0.4, "cooldown": 0.7, "lines": [
+			{"id": "guard_attack_1", "say": "Hah!", "effort": "short disciplined exhale, soldier striking"},
+			{"id": "guard_attack_2", "say": "Hup!", "effort": "short grunt, soldier behind a shield"},
+		]},
+		&"danger": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "guard_danger_1", "say": "Hoooh!", "effort": "deep shout of effort, soldier before a strong attack"},
+		]},
+		&"hurt": {"chance": 0.8, "cooldown": 0.6, "lines": [
+			{"id": "guard_hurt_1", "say": "Ugh!", "effort": "pained grunt, soldier"},
+			{"id": "guard_hurt_2", "say": "Agh!", "effort": "short cry of pain, soldier"},
+		]},
+		&"broken": {"chance": 1.0, "cooldown": 1.0, "lines": [
+			{"id": "guard_broken_1", "say": "Hah... agh...", "effort": "out of breath, soldier losing balance"},
+		]},
+		&"death": {"chance": 0.5, "cooldown": 8.0, "lines": [
+			{"id": "guard_death_1", "en": "The tents... do not go near the tents.", "es": "Las tiendas… no te acerques a las tiendas."},
+		]},
+		&"victory": {"chance": 1.0, "cooldown": 10.0, "lines": [
+			{"id": "guard_victory_1", "en": "Back to your posts. And someone bring a blanket.", "es": "A vuestros puestos. Y que alguien traiga una manta."},
+		]},
+	},
+	# El niño de la fogata: solo se le ve y se le oye en el epílogo.
+	&"child": {
+		&"legend": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "child_legend", "en": "And the people in the fort?", "es": "¿Y la gente del fuerte?"},
+		]},
+		&"trial_grandfather": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "child_trial_grandfather", "en": "My grandfather had a sword. He dropped it one day, in the forest, and a man let him go.", "es": "Mi abuelo tenía una espada. La soltó un día, en el bosque, y un hombre lo dejó marchar."},
+		]},
+		&"trial_you": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "child_trial_you", "en": "He wanted to know if it was you.", "es": "Quería saber si era usted."},
+		]},
+		&"trial_again": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "child_trial_again", "en": "Tell it to me again. But the way it was.", "es": "Cuéntemela otra vez. Pero como fue."},
+		]},
 	},
 	# El muchacho: un trampero de quince o dieciséis años que se rinde en mitad de la pelea.
 	&"boy": {
@@ -861,6 +1056,27 @@ const LINES: Dictionary = {
 		&"seal_seen": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "frank_seal_seen_1", "chirp": "sad", "es": "«Ese sello. Ahí. Ese papel.»"},
 		]},
+		# Acto IV: la Frontera.
+		&"zone_frontier": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_zone_frontier_1", "chirp": "chatter", "es": "«Nadie nos pega. Qué raro. No me fío.»"},
+		]},
+		&"truce": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_truce_1", "chirp": "whisper", "es": "«¿La guardas? …¿De verdad? Bien. Bien.»"},
+		]},
+		&"hint_veteran": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_hint_veteran_1", "chirp": "chatter", "es": "«Ese no te sigue. Vete para atrás y respira.»"},
+			{"id": "frank_hint_veteran_2", "chirp": "chatter", "es": "«Contra la madera, una patada.»"},
+		]},
+		&"hint_horn": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_hint_horn_1", "chirp": "chatter", "es": "«Al del cuerno, el primero.»"},
+		]},
+		&"hint_aren": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_hint_aren_1", "chirp": "chatter", "es": "«Eso lo hacía la capitana. Y eso otro, el grandote.»"},
+			{"id": "frank_hint_aren_2", "chirp": "chatter", "es": "«Te mira las manos. No hagas siempre lo mismo.»"},
+		]},
+		&"register_seen": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_register_seen_1", "chirp": "sad", "es": "«Un libro. Ahí.»"},
+		]},
 	},
 	# Aldeanos (pasos 4.2 y 4.5): cada uno tiene su frase de antes de Varga (`<x>`) y la de después (`<x>_after`,
 	# solo si Story tiene "boss_varga"). Cada frase se dice una vez por partida (Story "villager_<evento>").
@@ -979,6 +1195,28 @@ const LINES: Dictionary = {
 		]},
 		&"river_ask_mountain": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_river_ask_mountain_1", "name": "Aldeana", "en": "You came from below. Is the water still good there?", "es": "Usted viene de abajo. ¿Allí el agua sigue buena?"},
+		]},
+		# Acto IV: el Abrigo, detrás de la empalizada de Aren. Nadie se aparta de Kael.
+		&"shelter_healer": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_shelter_healer", "name": "Curandera", "en": "Wipe your boots. Everyone comes in here, but with clean boots.", "es": "Límpiese las botas. Aquí entra todo el mundo, pero con las botas limpias."},
+		]},
+		&"shelter_carter": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_shelter_carter", "name": "Carretero", "en": "They carried me in. Look: yesterday I walked once around the yard.", "es": "A mí me trajeron en brazos. Mire: ayer di una vuelta entera al patio."},
+		]},
+		&"shelter_girl": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_shelter_girl", "name": "Niña", "en": "Are you sick too? There is soup.", "es": "¿Usted también está malo? Hay sopa."},
+		]},
+		&"shelter_river": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_shelter_river", "name": "Aguadora", "en": "I came from the River City. Nobody can drink there now. Here they boil it twice.", "es": "Vengo de la Ciudad del Río. Allí ya no se puede beber. Aquí la hierven dos veces."},
+		]},
+		&"shelter_scribe": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_shelter_scribe", "name": "Escribano", "en": "I took a book from the capital. I lost it in the pinewood, with the cart. Only names. But all of the names.", "es": "Saqué un libro de la capital. Lo perdí en el pinar, con el carro. Solo eran nombres. Pero eran todos los nombres."},
+		]},
+		&"shelter_scribe_found": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_shelter_scribe_found", "name": "Escribano", "en": "You read it? ...I am sorry. I looked for someone in it, too.", "es": "¿Lo ha leído? …Lo siento. Yo también busqué a alguien."},
+		]},
+		&"legend_notary": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_legend_notary", "name": "Notario", "en": "Kael... how is that written?", "es": "Kael… ¿cómo se escribe?"},
 		]},
 	},
 }

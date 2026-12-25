@@ -26,9 +26,11 @@ const AUDIO_PENDING: Array[String] = ["soldier_warn_1", "villager_sweeper_1", "v
 	"regent_letter_orme", "regent_orme_offer", "narrator_story_river_work", "narrator_story_river_wells",
 	"narrator_story_river_water", "kael_orme_1", "kael_orme_2", "villager_river_queue_1",
 	"villager_river_queue_2", "villager_river_queue_3", "villager_river_queue_1_after", "villager_river_queue_2_after",
-	"villager_river_queue_3_after", "villager_river_notary_1", "villager_river_ask_pass_1", "villager_river_ask_mountain_1"]
-## Personajes de los actos II y III: todavía no tienen ninguna voz generada.
-const SPEAKERS_PENDING: Array[StringName] = [&"ilse", &"dov", &"boy", &"orme", &"worker"]
+	"villager_river_queue_3_after", "villager_river_notary_1", "villager_river_ask_pass_1", "villager_river_ask_mountain_1",
+	# Acto IV.
+	"narrator_story_frontier_halt", "narrator_story_frontier_shelter", "narrator_story_legend_1", "narrator_story_legend_2", "narrator_story_legend_fire", "narrator_story_trial_1", "narrator_story_trial_proof", "narrator_story_trial_word", "narrator_story_trial_2", "narrator_story_trial_3", "narrator_story_trial_end", "regent_legend_thanks", "kael_register_1", "kael_register_2", "kael_aren_1", "kael_aren_2", "kael_aren_knows", "kael_aren_silent", "kael_aren_raise", "kael_aren_lower", "kael_aren_proof", "kael_aren_word", "villager_shelter_healer", "villager_shelter_carter", "villager_shelter_girl", "villager_shelter_river", "villager_shelter_scribe", "villager_shelter_scribe_found", "villager_legend_notary"]
+## Personajes de los actos II, III y IV: todavía no tienen ninguna voz generada.
+const SPEAKERS_PENDING: Array[StringName] = [&"ilse", &"dov", &"boy", &"orme", &"worker", &"aren", &"guard", &"child"]
 
 var _player: Player
 var _enemy: Enemy
