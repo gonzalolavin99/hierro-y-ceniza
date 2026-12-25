@@ -49,7 +49,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
   - Los aldeanos se apartan a su paso con «Acabaré con ellos» (#41): hecho.
   - Bus de eventos `Events`, estrenado con el susto de los aldeanos ante un soldado en alerta (#46): hecho.
   - La hoguera crepita (#33): hecho.
-  - Voces Kokoro: guion y generador listos (#43); falta generarlas.
+  - Voces Kokoro: generadas todas (A.69).
   - Murmullo de gente dentro de tres casas, que calla con la alarma; y silbido de alarma de los soldados, que suena al momento aunque alguien hable (#25): hecho; falta el OK del jugador.
 - **Paso 5 · en curso:**
   - 5.1 Bram, gigante de ~3 m, quieto en el lazareto con su barra de jefe: hecho; falta el OK del jugador.
@@ -104,7 +104,7 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
 ### Hito 11, paso a paso (Acto II, sin arte)
 
 - 11.1 plan del acto ([18_PLAN_MONTANA_ALTA](18_PLAN_MONTANA_ALTA.md)): hecho; falta el OK del jugador.
-- 11.2 textos del acto: Ilse, Dov, el muchacho, el pueblo, el anciano y Frank (solo subtítulos; faltan las voces de Kokoro): hecho; falta el OK del jugador.
+- 11.2 textos del acto: Ilse, Dov, el muchacho, el pueblo, el anciano y Frank (con voz desde A.69): hecho; falta el OK del jugador.
 - 11.3 partidas con más de un nivel: Kael viaja con todo lo suyo, «Continuar» abre el acto donde se quedó y el morral espera en su nivel: hecho.
 - 11.4 la zona en bloques, de la entrada a la Atalaya de Ilse, con dos puentes (caerse mata), dos fogatas, atajo y puerta desde el patio de Varga: hecho; falta que el jugador la recorra. De paso: en el Paso, Kael empieza mirando al camino (miraba a la roca).
 - 11.5 los cepos: sujetan a Kael 1,1 s sin matarlo; se saltan, se cruzan con el paso rápido o se desarman de un tajo; también atrapan enemigos: hecho; falta que el jugador los sienta.
@@ -189,6 +189,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.66 **Nadie se queda clavado**: en guardia, un enemigo ya no descansa dos veces seguidas (Aren podía quedarse quieto unos 4 s por azar).
 - A.67 **El prólogo, repasado tras ver el video**: los nombres del mapa ya no tapan las respuestas de Kael; las velas tienen llama de verdad (`Campfire.candle_flame`); el cuarto de Lira tiene sus cuatro paredes; por la puerta de la ciudad se ve la calle con sus casas; y los subtítulos de las cinemáticas van dentro de la banda negra.
 - A.68 **Todos caminan de verdad en las cinemáticas** (aviso del jugador: resbalaban sin mover las piernas). Paso calculado en `BodyActing` («Andar»): talón, dedos, rodilla, cadera, brazos; el pie apoyado queda clavado al suelo (`gait_test`: menos de 2 mm). Se vuelven dando pasitos, arrancan y frenan poco a poco, y las pisadas suenan cuando pisan. Kael se arrodilla con una rodilla en tierra, las faldas y mandiles siguen a las piernas, y por la capital pasea gente.
+- A.69 **Todos los diálogos se oyen**: generadas las 487 voces que faltaban (ya no queda ninguna frase sin audio salvo los chillidos de Frank, que son otra cosa) con las mismas voces de Kokoro del PC, y comprobadas una a una transcribiéndolas. `gen_voices.py` admite `KOKORO_MODELS` para usar otra carpeta de modelos. `voice_test` exige ahora audio en todas.
 
 ### Hitos cerrados, en detalle
 
