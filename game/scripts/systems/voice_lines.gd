@@ -34,6 +34,7 @@ const EVENT_PRIORITY: Dictionary = {
 	&"hint_crossbow": 3, &"hint_sapper": 3, &"hint_orme": 3, &"seal_seen": 3, &"leg": 2,
 	&"truce": 3, &"hint_veteran": 3, &"hint_horn": 3, &"hint_aren": 3, &"register_seen": 3, &"phase_2": 3, &"phase_3": 3, &"like_varga": 2, &"like_bram": 2, &"like_ilse": 2,
 	&"suspicious": 2, &"calm": 1, &"lost": 1, &"ally_down": 2, &"mercy": 3,
+	&"half": 2, &"parried": 2, &"far": 2, &"heal_seen": 2, &"again": 3, &"thanks": 3,
 	&"poacher_note": 3, &"throw_go": 2, &"throw_hit": 3, &"throw_distract": 3, &"throw_boss": 3,
 }
 
