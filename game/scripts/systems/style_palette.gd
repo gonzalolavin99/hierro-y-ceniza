@@ -6,6 +6,7 @@ extends RefCounted
 ## rojo óxido = peligro (ataques rojos, Varga) · naranja = fuego y lugar seguro · azul acero = el metal, el desvío.
 
 const SLATE_DARK := Color("2e3236")   ## Sombras, rocas lejanas, hierro viejo.
+const IRON := Color("5f656d")         ## Hierro pulido por el uso: hombreras y corazas de las láminas.
 const SLATE := Color("4a5057")        ## Muros de la fortaleza, rocas.
 const STONE := Color("6e6a64")        ## Piedra de las casas, caminos empedrados.
 const ASH := Color("9a958c")          ## Ceniza, polvo, cielo nublado.
@@ -25,7 +26,7 @@ const STEEL := Color("6f8fa6")        ## ACENTO: metal de las armas, el destello
 const DANGER := Color(1.0, 0.12, 0.08)
 
 const ALL: Dictionary = {
-	"pizarra oscura": SLATE_DARK, "pizarra": SLATE, "piedra": STONE, "ceniza": ASH, "hueso": BONE, "tela gris": GREY_CLOTH, "paja": STRAW,
+	"pizarra oscura": SLATE_DARK, "pizarra": SLATE, "hierro": IRON, "piedra": STONE, "ceniza": ASH, "hueso": BONE, "tela gris": GREY_CLOTH, "paja": STRAW,
 	"tierra": EARTH, "madera": WOOD, "musgo": MOSS, "cuero": LEATHER, "piel": SKIN,
 	"óxido": RUST, "brasa": EMBER, "acero": STEEL,
 }

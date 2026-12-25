@@ -8,6 +8,9 @@ extends CanvasLayer
 signal finished
 
 const HOLD_TO_SKIP: float = 1.0
+## Hasta este giro (unos 110°) no se para: anda en curva.
+const CURVES_UNDER: float = 1.9
+const CURVE_STEPS: int = 24
 const KAEL_COLOR: Color = Color(0.37, 0.3, 0.24)  # El de player.tscn.
 const MANNEQUIN: PackedScene = preload("res://scenes/characters/mannequin.tscn")
 ## Dónde está cada decorado dentro del mundo de la escena.
@@ -39,6 +42,8 @@ var _sub_tween: Tween
 var _walkers: Dictionary = {}
 ## Los que se están volviendo: cuerpo → [ángulo de salida, giro, segundos, tiempo].
 var _turns: Dictionary = {}
+## A quién le han pedido volverse mientras andaba: lo hará al llegar.
+var _after: Dictionary[Mannequin, float] = {}
 ## Montando un plano nuevo, con la pantalla en negro: nadie tiene que volverse a la vista.
 var _cutting: bool = false
 ## Paseos en marcha: [desde, hasta, segundos, lo que lleva].
@@ -173,12 +178,16 @@ func _face(body: Mannequin, at: Vector3) -> void:
 ## Vuelve a alguien hacia `yaw`. Con la escena en negro, ya está; a la vista, tarda lo suyo y da pasitos.
 func _turn_body(body: Mannequin, yaw: float) -> void:
 	var angle: float = absf(wrapf(yaw - body.rotation.y, -PI, PI))
+	if _paths.has(body) and not _cutting and _black.color.a <= 0.9:  # Andando no se gira en seco: mira hacia allí y se vuelve al llegar.
+		_after[body] = yaw
+		return
 	if _cutting or angle < 0.06 or _black.color.a > 0.9:
 		_turns.erase(body)
+		body.acting.lead = 0.0
 		body.rotation.y = yaw
 		body.acting.turning = 0.0
 		return
-	_turns[body] = [body.rotation.y, wrapf(yaw - body.rotation.y, -PI, PI), 0.3 + angle * 0.36, 0.0]
+	_turns[body] = [body.rotation.y, wrapf(yaw - body.rotation.y, -PI, PI), 0.55 + angle * 0.5, 0.0]
 
 
 ## Hacia dónde mira `body`, o hacia dónde mirará cuando acabe de volverse.
@@ -193,11 +202,14 @@ func _advance_turns(delta: float) -> void:
 		var turn: Array = _turns[body]
 		turn[3] += delta
 		var before: float = body.rotation.y
-		body.rotation.y = turn[0] + turn[1] * smoothstep(0.0, 1.0, turn[3] / turn[2])
+		var t: float = clampf((float(turn[3]) / float(turn[2]) - 0.14) / 0.86, 0.0, 1.0)  # Primero la cabeza; el cuerpo, detrás.
+		body.rotation.y = turn[0] + turn[1] * t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
+		body.acting.lead = wrapf(turn[0] + turn[1] - body.rotation.y, -PI, PI)
 		body.acting.turning = (body.rotation.y - before) / maxf(delta, 0.0001)
 		if turn[3] >= turn[2]:
 			_turns.erase(body)
 			body.acting.turning = 0.0
+			body.acting.lead = 0.0
 
 
 func _start_music() -> void:
@@ -222,14 +234,31 @@ func _walk(body: Mannequin, to: Vector3, speed: float) -> float:
 		return 0.1
 	var yaw: float = atan2(-flat.x, -flat.z)
 	var angle: float = absf(wrapf(yaw - body.rotation.y, -PI, PI))
-	_turn_body(body, yaw)
+	_after.erase(body)
+	var line := PackedVector3Array([from, to])
+	if _cutting or _black.color.a > 0.9 or angle < 0.06:
+		_paths.erase(body)
+		_turn_body(body, yaw)
+	elif angle < CURVES_UNDER:  # Sin pararse a girar: sale hacia donde mira y el camino se va curvando.
+		_turns.erase(body)
+		var bend: Vector3 = from + -body.global_basis.z * minf(far * 0.45, 1.3)
+		line.clear()
+		for i in CURVE_STEPS + 1:
+			var t: float = float(i) / CURVE_STEPS
+			line.append(from.lerp(bend, t).lerp(bend.lerp(to, t), t))
+		far = 0.0
+		for i in CURVE_STEPS:
+			far += line[i].distance_to(line[i + 1])
+	else:
+		_paths.erase(body)
+		_turn_body(body, yaw)
 	var going: float = clampf((_walkers.get(body, Vector3.ZERO) as Vector3).length() / speed, 0.0, 1.0)
 	var brake: float = minf(0.55, far / speed)
 	var start: float = brake * (1.0 - going)
-	var pause: float = maxf(angle - 0.6, 0.0) * 0.3 if _turns.has(body) else 0.0  # Si estaba de espaldas, primero se vuelve.
+	var pause: float = maxf(angle - 0.6, 0.0) * 0.45 if _turns.has(body) else 0.0  # Si estaba de espaldas, primero se vuelve.
 	var seconds: float = far / speed + (start + brake) * 0.5
-	_walkers[body] = flat / far * speed * going
-	_paths[body] = {"from": from, "to": to, "speed": speed, "far": far, "start": start, "brake": brake, "seconds": seconds, "time": -pause}
+	_walkers[body] = (line[1] - line[0]).normalized() * speed * going
+	_paths[body] = {"line": line, "speed": speed, "far": far, "start": start, "brake": brake, "seconds": seconds, "time": -pause}
 	return seconds + pause
 
 
@@ -253,8 +282,21 @@ func _advance(delta: float) -> void:
 			done = float(path["far"]) - speed * left * 0.5
 		else:
 			done = float(path["far"]) - speed * (left - float(path["brake"]) * 0.5)
-		var way: Vector3 = (path["to"] - path["from"]) / float(path["far"])
-		body.global_position = path["from"] + way * done
+		var line: PackedVector3Array = path["line"]
+		var ahead: float = maxf(done, 0.0)
+		var i: int = 0
+		while i < line.size() - 2 and ahead > line[i].distance_to(line[i + 1]):
+			ahead -= line[i].distance_to(line[i + 1])
+			i += 1
+		var way: Vector3 = (line[i + 1] - line[i]).normalized()
+		body.global_position = (line[i] + way * ahead) if left > 0.0 else line[-1]
+		if line.size() > 2:  # En la curva, el cuerpo sigue al camino y la cabeza ya mira a donde va.
+			var before: float = body.rotation.y
+			body.rotation.y = lerp_angle(before, atan2(-way.x, -way.z), 1.0 - exp(-5.0 * delta))
+			var end: Vector3 = line[-1] - line[-2]
+			body.acting.lead = wrapf(atan2(-end.x, -end.z) - body.rotation.y, -PI, PI) * 0.8
+		if _after.has(body):
+			body.acting.lead = wrapf(_after[body] - body.rotation.y, -PI, PI)
 		_walkers[body] = Vector3(way.x, 0.0, way.z) * (speed if path["time"] > 0.0 else 0.0)
 		if left <= 0.0:
 			_stop_walking(body)
@@ -265,13 +307,21 @@ func _stop_walking(body: Mannequin) -> void:
 	_paths.erase(body)
 	_strides.erase(body)
 	body.update_locomotion(Vector3.ZERO, -body.global_basis.z)
+	if _after.has(body):
+		var yaw: float = _after[body]
+		_after.erase(body)
+		_turn_body(body, yaw)
+	elif not _turns.has(body):
+		body.acting.lead = 0.0
 
 
 ## Lo planta en otro sitio, mirando a `look` (corta el paseo que llevara).
 func _stand_at(body: Mannequin, at: Vector3, look: Vector3) -> void:
 	body.global_position = at
 	_turns.erase(body)
+	_after.erase(body)
 	body.acting.turning = 0.0
+	body.acting.lead = 0.0
 	body.rotation.y = atan2(at.x - look.x, at.z - look.z)
 	_stop_walking(body)
 

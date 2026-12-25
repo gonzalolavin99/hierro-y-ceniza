@@ -21,7 +21,7 @@ func _ready() -> void:
 		enemy.body.process_mode = Node.PROCESS_MODE_ALWAYS
 		var pieces: Array[Node] = enemy.body.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return n.is_in_group("outfit"))
 		var look: String = str(pieces.map(func(n: Node) -> String: return "%s%s" % [(n as MeshInstance3D).mesh.get_class(), (n as MeshInstance3D).mesh.get_aabb().size]))
-		_check("%s: %d piezas, distintas de los demás" % [kind, pieces.size()], enemy.body.outfit == kind and not pieces.is_empty() and look not in seen)
+		_check("%s: %d piezas, distintas de los demás" % [kind, pieces.size()], enemy.body.outfit == kind and (PaintedBody.has(kind) or (not pieces.is_empty() and look not in seen)))
 		seen.append(look)
 		_check("…con colores de la paleta", pieces.all(func(n: Node) -> bool: return _colors(n).all(func(c: Color) -> bool: return StylePalette.has(c))))
 		if kind == &"varga":
@@ -37,6 +37,11 @@ func _ready() -> void:
 	await get_tree().create_timer(0.3).timeout
 	var worn: Array[Node] = kael.body.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return n.is_in_group("outfit"))
 	var sewn: int = worn.reduce(func(sum: int, n: Node) -> int: return sum + _colors(n).size(), 0)
+	if PaintedBody.has(&"kael"):  # Su ropa es la de la lámina: va en el cuerpo, no en piezas.
+		_check("Kael lleva la ropa de su lámina", worn.is_empty())
+		print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
+		get_tree().quit(_failures)
+		return
 	_check("Kael va vestido (%d piezas en %d mallas) con la paleta" % [sewn, worn.size()], sewn >= 8 and worn.all(func(n: Node) -> bool: return _colors(n).all(func(c: Color) -> bool: return StylePalette.has(c))))
 	for pair: Array in [[&"LeftLeg", &"LeftFoot"], [&"RightForeArm", &"RightHand"]]:
 		var from: Node3D = kael.body.bone_attachment(Bones.name(pair[0]))

@@ -228,9 +228,9 @@ face_z = LinearNDInterpolator(P[:468, :2], P[:468, 2])
 for up, low, iris in ((R_EYE_UP, R_EYE_LOW, 468), (L_EYE_UP, L_EYE_LOW, 473)):
     c0 = P[up + low].mean(0)
     ring = up + low[1:-1][::-1]
-    deep = [add(P[i] + [0, 0, -0.0002], fuv(front[i, 0], front[i, 1])) for i in ring]
-    ball = [add((P[i] + (c0 - P[i]) * 0.45) * [1, 1, 0] + [0, 0, c0[2] + 0.0012], fuv(*(front[i, :2] + (front[up + low, :2].mean(0) - front[i, :2]) * 0.45))) for i in ring]
-    core = add(np.array([c0[0], c0[1], c0[2] + 0.0022]), fuv(*front[up + low, :2].mean(0)))
+    deep = [add(P[i], fuv(front[i, 0], front[i, 1])) for i in ring]
+    ball = [add((P[i] + (c0 - P[i]) * 0.45) + [0, 0, 0.0004], fuv(*(front[i, :2] + (front[up + low, :2].mean(0) - front[i, :2]) * 0.45))) for i in ring]
+    core = add(np.array([c0[0], c0[1], c0[2] + 0.0012]), fuv(*front[up + low, :2].mean(0)))
     for n in range(len(ring)):
         m = (n + 1) % len(ring)
         quad(deep[n], deep[m], ball[m], ball[n], c0 - [0, 0, 0.05]); tri(ball[n], ball[m], core, c0 - [0, 0, 0.05])
@@ -335,7 +335,7 @@ def span(mask, box, y_px):
 fb, sb, bb = CFG["front"], CFG["side"], CFG["back"]
 y_top = max(Y(np.nonzero(hair[fb[1]:fb[1] + fb[3], fb[0]:fb[0] + fb[2]].any(1))[0][0] + fb[1]), 0.18)
 y_bot = Y(CFG["hair_bottom"])
-ROWS, COLS = 30, 44
+ROWS, COLS = 37, 56
 ys = y_top - (y_top - y_bot) * (np.linspace(0, 1, ROWS) ** 1.35)
 wl, wr, zf, zb = [], [], [], []
 for y in ys:
@@ -380,11 +380,17 @@ def shell(y, a):
             free = free * free * (3 - 2 * free)
             fz -= max(y - top, 0) * 1.1  # Por encima de la cara, la frente se va hacia atrás.
             off = 0.0026 + 0.003 * np.clip((roof(x) - y) / 0.02, 0, 1)
+            if not STRANDS and not MANE and y > EYE_Y:  # El borde de abajo se mete en la frente: sin escalón.
+                off -= 0.0056 * np.clip((roof(x) - y + 0.002) / 0.013, 0, 1) * np.clip((0.86 - abs(x) / edge) / 0.1, 0, 1)
             close = max(min(z, fz + off + (0.006 if STRANDS else 0)), fz + off)
             loose = max(z, fz + off) if abs(x) < edge else z
             z = close * (1 - free) + loose * free
             if not STRANDS:  # En la sien, la cáscara sale de donde acaba la cara, no por delante (saldría la ceja dos veces).
-                z = min(z, fz + off + 0.05 * np.clip((y - top + 0.025) / 0.025, 0, 1))
+                # Y de ahí a la oreja, en curva: una cabeza es redonda, no una caja.
+                span_x = max((g(wr) if np.sin(a) > 0 else g(wl)) - edge * 0.93, 1e-4)
+                bend = np.sqrt(max(1 - np.clip((abs(x) - edge * 0.93) / span_x, 0, 1) ** 2, 0))
+                cap = 0.008 + (fz + off - 0.008) * bend
+                z = min(z, cap + 0.05 * np.clip((y - top + 0.025) / 0.025, 0, 1))
             if MANE and abs(x) > edge * 0.93:  # De la cara a la oreja, en diagonal: se ve igual de frente que de lado.
                 lean = fz + off - (abs(x) - edge * 0.93) * 0.9
                 z = min(z, lean + 0.16 * np.clip((CFG["mane"]["beard_y"] + 0.03 - y) / 0.11, 0, 1) ** 1.5 + 0.2 * np.clip((y - top + 0.01) / 0.03, 0, 1))
@@ -474,8 +480,10 @@ if not STRANDS:
         tones = np.stack([gaussian_filter1d(np.interp(np.arange(len(ys)), np.nonzero(known)[0], tones[known, q]), 2.5) for q in range(3)], 1)
         put = low_front & (big[..., 0] * s > 0)
         row_y = big[..., 1][put]
-        brow_skin[put] = np.stack([np.interp(-row_y, -ys, tones[:, q]) for q in range(3)], 1) + np.random.default_rng(3).normal(0, 2.5, (put.sum(), 1))
-    temple = np.where(low_front, 1 - ahead, temple)
+        near_edge = np.clip(1 - (np.abs(big[..., 0][put]) - wide[put] * 0.93) / 0.012, 0, 1) * np.clip((row_y - EYE_Y + 0.004) / 0.02, 0, 1)
+        near_edge = (near_edge * near_edge * (3 - 2 * near_edge))[:, None]  # Se funde con el perfil hacia la oreja y hacia abajo.
+        brow_skin[put] = side_skin[put] * (1 - near_edge) + near_edge * np.stack([np.interp(-row_y, -ys, tones[:, q]) for q in range(3)], 1) + near_edge * np.random.default_rng(3).normal(0, 2.5, (put.sum(), 1))
+    temple = np.where(low_front, 0, temple)
     brow_skin = brow_skin * (1 - temple[..., None]) + side_skin * temple[..., None]
 bare = (big[..., 1] > roof(big[..., 0]) - 0.013) & (big[..., 1] > EYE_Y + 0.02) & (np.cos(an) > 0) & (alpha < 1)
 if not STRANDS:  # Las sienes, hasta la oreja: un solo dibujo (el de perfil), sin línea de corte.
@@ -530,6 +538,12 @@ for a, b_, c in faces:
 N = np.array([N[g].sum(0) for g in weld]); N /= np.maximum(np.linalg.norm(N, axis=1), 1e-12)[:, None]
 for n in range(ROWS):  # La costura de la nuca.
     s = N[rows[n][0]] + N[rows[n][-1]]; N[rows[n][0]] = N[rows[n][-1]] = s / max(np.linalg.norm(s), 1e-9)
+# La luz, sin cantos: hacia los lados y en el pelo, la de una cabeza redonda.
+ball = V * [1, 1, 1] - [0, 0.1, 0.0]
+ball = ball / np.array([0.078, 0.125, 0.1]) ** 2; ball /= np.linalg.norm(ball, axis=1)[:, None]
+soft_w = np.where(np.arange(len(V)) < 468, 0.75 * np.clip(np.abs(V[:, 0]) / 0.066, 0, 1) ** 2, 0.7)
+soft_w = np.where((ball * N).sum(1) < -0.1, 0, soft_w)[:, None]
+N = N * (1 - soft_w) + ball * soft_w; N /= np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None]
 os.makedirs(f"{ROOT}/game/assets/faces", exist_ok=True)
 bleed = atlas.copy()
 cv2.imwrite(f"{ROOT}/game/assets/faces/{WHO}.png", bleed)

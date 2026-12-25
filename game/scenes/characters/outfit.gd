@@ -36,7 +36,7 @@ static func dress(body: Mannequin, kind: StringName) -> void:
 		body.bone_attachment(Bones.name(bone)).add_child(piece)
 	match kind:  # Lo que se mueve solo.
 		&"varga":
-			_cape(body, StylePalette.RUST, 9, 0.4, 0.75, 0.15)
+			_cape(body, StylePalette.RUST, 10, 0.5, 0.86, 0.15)
 		&"ilse":
 			_cape(body, StylePalette.ASH, 6, 0.32, 0.56, 0.125, 0.05)
 		DOV:
@@ -47,6 +47,14 @@ static func dress(body: Mannequin, kind: StringName) -> void:
 
 ## Las piezas de cada uno, apuntadas por hueso.
 static func _cut(body: Mannequin, kind: StringName) -> void:
+	if PaintedBody.has(kind):  # Su ropa ya está pintada (docs/23); aquí, solo lo que hace bulto.
+		match kind:
+			&"varga":
+				for side: float in [-1.0, 1.0]:
+					_pauldron(0.1, StylePalette.IRON, side * 0.18, 0.13)
+			&"aren":
+				_pauldron(0.108, StylePalette.IRON, -0.17, 0.13)
+		return
 	match kind:
 		&"soldier":  # Yelmo redondo con ala, hombreras de hierro y faldón; la faja, del color de la capitana.
 			_piece(&"Head", _dome(0.112), StylePalette.SLATE, Vector3(0, 0.16, -0.004), Vector3.ZERO, Vector3(0.95, 1.12, 1.04))
@@ -181,7 +189,8 @@ static func _cape(body: Mannequin, color: Color, rows: int, top: float, bottom: 
 	var cape := RibbonTail.new()
 	cape.name = "Cape"
 	cape.make_cape(rows, 0.12, top, bottom, body.bone_attachment(Bones.name(&"Hips")))
-	cape.setup(clasp, Surface.painted(color, Surface.Kind.CLOTH, true))
+	cape.drawn = PaintedBody.cape(body.outfit) != null
+	cape.setup(clasp, PaintedBody.cape(body.outfit) if cape.drawn else Surface.painted(color, Surface.Kind.CLOTH, true))
 	body.add_child(cape)
 
 
@@ -219,6 +228,8 @@ static func _shield(body: Mannequin) -> void:
 	board.add_to_group("outfit")
 	var holder := ShieldHolder.new()
 	holder.body = body
+	if body.outfit == &"aren":
+		board.position.z = -0.08  # Que no lo atraviese el delantal.
 	holder.add_child(board)
 	body.add_child(holder)
 
@@ -243,7 +254,7 @@ static func _sleeve(body: Mannequin, bone: StringName, child: StringName, mesh: 
 
 ## El color de los filos y ribetes de una pieza: el vecino de la paleta.
 static func _edge(color: Color) -> Color:
-	return {StylePalette.SLATE: StylePalette.SLATE_DARK, StylePalette.SLATE_DARK: StylePalette.SLATE, StylePalette.BONE: StylePalette.ASH,
+	return {StylePalette.IRON: StylePalette.SLATE, StylePalette.SLATE: StylePalette.SLATE_DARK, StylePalette.SLATE_DARK: StylePalette.SLATE, StylePalette.BONE: StylePalette.ASH,
 		StylePalette.LEATHER: StylePalette.EARTH}.get(color, StylePalette.LEATHER)
 
 

@@ -109,6 +109,16 @@ const TALL: Dictionary[StringName, float] = {
 	&"bandit": 0.98, &"sapper": 0.96, &"orme": 0.95, &"crossbowman": 0.98, &"ilse": 0.95, &"trapper": 1.01, &"dov": 0.98, &"washer": 0.94,
 }
 
+## Los que van pintados con su lámina (PaintedBody): sin los detalles que ya están dibujados, y con el largo que tienen allí.
+const PAINTED_COMMON: Dictionary = {"gear": [], "tassets": null, "chain": false, "patch": null, "strap": 0, "vest": null, "apron": null, "studs": false, "quilt": false, "knees": null, "tails": 0.0}
+const PAINTED: Dictionary[StringName, Dictionary] = {
+	&"kael": {"skirt": [StylePalette.LEATHER, 0.37], "tail": false},
+	&"regent": {"skirt": [StylePalette.SLATE_DARK, 0.8]},
+	&"aren": {"skirt": [StylePalette.SLATE, 0.62], "tail": false},
+	&"varga": {"skirt": [StylePalette.SLATE_DARK, 0.4], "sash": null},
+	&"bram": {"skirt": [StylePalette.LEATHER, 0.55]},
+}
+
 static var _made: Dictionary[String, ArrayMesh] = {}
 
 var _skeleton: Skeleton3D
@@ -117,6 +127,10 @@ var _shirt: Color
 var _acts: bool = false
 ## De quién es la cabeza sacada de su lámina (PortraitHead); vacío: se esculpe con HeadMesh.
 var _portrait: StringName = &""
+## Quien tiene lámina de cuerpo entero va pintado con ella (PaintedBody). `_part`: qué se está cosiendo.
+var _painted: StringName = &""
+var _part: StringName = &"trunk"
+var _parts: Array[StringName] = []
 var _unit: float
 var _points := PackedVector3Array()
 var _normals := PackedVector3Array()
@@ -144,6 +158,9 @@ static func wear(skeleton: Skeleton3D, kind: StringName, shirt: Color) -> MeshIn
 		var maker := BodyMesh.new()
 		maker._skeleton = skeleton
 		maker._look = COMMON.merged(LOOKS.get(kind, {}), true).merged(KIT.get(kind, {}), true)
+		if PaintedBody.has(kind):  # Lo pequeño ya está en el dibujo: solo se cose el bulto grande.
+			maker._painted = kind
+			maker._look.merge(PAINTED_COMMON.merged(PAINTED.get(kind, {}), true), true)
 		maker._shirt = maker._look["shirt"] if maker._look["shirt"] else shirt
 		maker._acts = kind in ACTORS
 		maker._portrait = kind if PortraitHead.has(kind) else &""
@@ -222,7 +239,9 @@ func _make() -> ArrayMesh:
 	_head()
 	_unit /= HEAD
 	for side: StringName in [&"Left", &"Right"]:
+		_part = &"arm_l" if side == &"Left" else &"arm_r"
 		_arm(side)
+		_part = &"leg_l" if side == &"Left" else &"leg_r"
 		_leg(side)
 	return _sew()
 
@@ -239,6 +258,8 @@ func _sew() -> ArrayMesh:
 		for k in range(i, i + 3):
 			var p: Vector3 = _points[k]
 			places[k] = Vector2(p.x, p.z) if out.y > maxf(out.x, out.z) else (Vector2(p.z, p.y) if out.x > out.z else Vector2(p.x, p.y))
+	if _painted:
+		places = _places()
 	surface[Mesh.ARRAY_TEX_UV] = places
 	var made_of: Array[Surface.Kind] = []
 	for i in _colors.size():
@@ -251,6 +272,9 @@ func _sew() -> ArrayMesh:
 			if _look["skirt"] and absf(p.x) < 0.24:
 				under += 0.3 * smoothstep(0.0, 0.1, hip - p.y) * smoothstep(-0.12, 0.06, p.y - (hip + 0.08 - float(_look["skirt"][1]))) * (1.0 if Vector2(p.x, p.z).length() < 0.15 else 0.0)
 			under += 0.16 * smoothstep(0.12, 0.0, p.y)
+		if _painted:
+			_colors[i] = Color.WHITE.darkened(clampf(under + (0.3 if _parts[i] == &"skin" else 0.0), 0.0, 0.6))  # El cuello, a la sombra de la barbilla.
+			continue
 		var grain: float = 0.05 * (absf(fmod(_points[i].dot(Vector3(127.1, 311.7, 74.7)) * 43.7, 1.0)) - 0.5)
 		_colors[i] = _colors[i].darkened(under + grain) if under + grain > 0.0 else _colors[i].lightened(-under - grain)
 		_colors[i] = Surface.tag(_colors[i], made_of[i])
@@ -260,10 +284,28 @@ func _sew() -> ArrayMesh:
 		surface[Mesh.ARRAY_WEIGHTS] = _weights
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface, _shapes(mesh) if _acts else [])
-	mesh.surface_set_material(0, Surface.material(true))
+	mesh.surface_set_material(0, PaintedBody.material(_painted) if _painted else Surface.material(true))
 	if _portrait:
 		PortraitHead.sew(mesh, _portrait, _at(&"Head") + _v(0, -HEAD_DROP, 0) * HEAD, _unit * HEAD, _skeleton.find_bone(Bones.name(&"Head")), SHAPES if _acts else ([] as Array[StringName]))
 	return mesh
+
+
+## Dónde cae cada punto en la lámina.
+func _places() -> PackedVector2Array:
+	var hips: float = _at(&"Hips").y
+	var arm: float = _at(&"LeftArm").y
+	var belt: float = hips + 0.08 * _unit
+	var heights: Dictionary = {"neck": _at(&"Neck").y + 0.05 * _unit, "arm": arm + 0.02 * _unit, "chest": lerpf(belt, arm, 0.55), "belt": belt,
+		"hem": belt - (0.035 + (float(_look["skirt"][1]) if _look["skirt"] else 0.2)) * _unit, "cape_top": arm + 0.085 * _unit,
+		"cape_hem": arm - (0.035 + (float(_look["mantle"][2]) if _look["mantle"] else 0.2)) * _unit}
+	var limbs: Dictionary = {}
+	for side: Array in [[&"Left", "_l"], [&"Right", "_r"]]:
+		var hand: Vector3 = _at(StringName(side[0] + "Hand"))
+		var fore: Vector3 = _at(StringName(side[0] + "ForeArm"))
+		var foot: Vector3 = _at(StringName(side[0] + "Foot"))
+		limbs[StringName("arm" + side[1])] = [_at(StringName(side[0] + "Arm")), fore, hand, hand + (hand - fore).normalized() * 0.16 * _unit]
+		limbs[StringName("leg" + side[1])] = [_at(StringName(side[0] + "UpLeg")), _at(StringName(side[0] + "Leg")), foot, Vector3(foot.x, 0.0, foot.z)]
+	return PaintedBody.places(_painted, _points, _parts, heights, limbs)
 
 
 ## De qué es cada color del cuerpo: la piel y el pelo los dice su `look`; el cuero es pardo oscuro; lo demás, tela.
@@ -641,6 +683,7 @@ func _clothes() -> void:
 		var top := Vector3(neck.x, up, neck.z)
 		var folds: Callable = func(i: int) -> Color: return color if i % 2 == 0 else color.darkened(0.08)
 		var hem: Color = _look["trim"] if _look["trim"] else color.darkened(0.28)
+		_part = &"mantle"
 		_loft([
 			_ring(top + _v(0, 0.085, 0), 0.075, 0.07, 0.074, chest, folds),
 			_ring(top + _v(0, 0.062, 0), 0.13, 0.094, 0.1, chest, folds, 0.002),
@@ -649,6 +692,7 @@ func _clothes() -> void:
 			_ring(top + _v(0, -0.02 - long * 0.85, 0), wide * 1.05, 0.165, 0.155, chest, hem, 0.013),
 			_ring(top + _v(0, -0.035 - long, 0), wide * 1.055, 0.166, 0.156, chest, hem, 0.014),
 		], 0.96)
+	_part = &"trunk"
 	if _look["cowl"]:
 		_cowl(neck, _look["cowl"])
 
@@ -985,6 +1029,7 @@ func _triangle(p: Array, normals: Array, weights: Array, color: Variant, inside:
 		_normals.append(out.normalized() if normals.is_empty() else normals[i])
 		_colors.append(color[i] if color is Array else color)
 		_kinds.append(_as)
+		_parts.append(&"skin" if _part == &"trunk" and _painted and (color is Color) and color == _look["skin"] else _part)
 		_on_head.append(1 if (weights[i] as Dictionary).has(&"Head") else 0)
 		_shifts.append(_morph.call(p[i]) if _morph.is_valid() else {})
 		if _skeleton == null:
