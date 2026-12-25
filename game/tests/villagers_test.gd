@@ -25,6 +25,7 @@ func _ready() -> void:
 	Voice.spoken.connect(func(speaker: StringName, event: StringName, _id: String) -> void:
 		_spoken.append("%s/%s" % [speaker, event]))
 	await _load_level()
+	_looks()
 	await _villagers()
 	await _vow()
 	await _gestures()
@@ -535,6 +536,20 @@ func _any_vow() -> bool:
 		if "_vow_" in s:
 			return true
 	return false
+
+
+## Nadie se parece a nadie (docs/21 §B): cada aldeano, su ropa y su cara.
+func _looks() -> void:
+	var people: Array[Node] = get_tree().get_nodes_in_group("villagers")
+	var heads: Array = []
+	var guises: Dictionary = {}
+	for one: Villager in people:
+		heads.append((one._head.get_child(0) as MeshInstance3D).mesh)
+		guises[one.guise] = true
+	var same: int = 0
+	for i in heads.size():
+		same += heads.count(heads[i]) - 1
+	_check("Cada aldeano tiene su cara (%d repetidas) y hay %d maneras de vestir" % [same, guises.size()], same == 0 and guises.size() >= 4)
 
 
 ## ¿Se dijo alguna frase de promesa de ese aldeano?

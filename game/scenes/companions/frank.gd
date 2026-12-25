@@ -528,11 +528,13 @@ func _build() -> void:
 		eye.add_child(_ball(Vector3.ZERO, Vector3(0.0135, 0.0142, 0.0085), iris))
 		eye.add_child(_ball(Vector3(0.004 * side, 0.0052, -0.0085), Vector3(0.0034, 0.0034, 0.002), glint))
 		eye.add_child(_ball(Vector3(0.0, 0.0, -0.0028), Vector3(0.0088, 0.0098, 0.0067), pupil))
+		eye.add_child(_ball(Vector3(0.0, 0.0, 0.0022), Vector3(0.0162, 0.0166, 0.0072), hands))  # El borde del párpado.
 		_eyes.append(eye)
 		var brow := Node3D.new()
-		brow.position = Vector3(0.022 * side, 0.026, -0.058)
+		brow.position = Vector3(0.022 * side, 0.026, -0.0545)
 		_head.add_child(brow)
-		brow.add_child(_ball(Vector3.ZERO, Vector3(0.0125, 0.0034, 0.0045), _material(_tone(FUR_DARK))))
+		for k in 3:  # Tres mechones, no un palote.
+			brow.add_child(_ball(Vector3((k - 1) * 0.0072 * side, 0.0012 * (1 - absi(k - 1)), 0.0016 * absi(k - 1)), Vector3(0.0058, 0.0036 - 0.0006 * k, 0.0044), _material(_tone(FUR_DARK))))
 		_brows.append(brow)
 	_build_curls()
 	# Cola: larga, peluda y a anillos (como la de los titíes); una cadena de articulaciones que nace detrás, abajo.

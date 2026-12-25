@@ -140,8 +140,9 @@ func _build_road() -> void:
 	_box(ROAD_AT + Vector3(0.0, 5.0, 0.0), Vector3(5.4, 0.4, 0.6), StylePalette.WOOD.darkened(0.2))
 
 
-func _villager(at: Vector3, look: Vector3, robe: Color, scarf: Color, prop: StringName = &"", gesture: StringName = &"") -> Villager:
+func _villager(at: Vector3, look: Vector3, robe: Color, scarf: Color, prop: StringName = &"", gesture: StringName = &"", guise: StringName = &"") -> Villager:
 	var villager := Villager.new()
+	villager.guise = guise
 	villager.robe = robe
 	villager.scarf = scarf
 	villager.prop = prop

@@ -34,7 +34,7 @@ func _build() -> void:
 	_regent.at_ease(&"behind")
 	for i in NOBLES.size():
 		var at: Vector3 = HALL_AT + Vector3(-2.4 if i % 2 == 0 else 2.4, 0.0, -3.4 + (i / 2) * 1.7)
-		_nobles.append(_villager(at, HALL_AT + Vector3(0.0, 0.0, -6.0), NOBLES[i], StylePalette.BONE if i % 3 else StylePalette.STRAW))
+		_nobles.append(_villager(at, HALL_AT + Vector3(0.0, 0.0, -6.0), NOBLES[i], StylePalette.BONE if i % 3 else StylePalette.STRAW, &"", &"", &"noble"))
 	_build_cell()
 	_build_lazaret()
 
