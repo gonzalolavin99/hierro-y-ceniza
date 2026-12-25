@@ -587,8 +587,10 @@ func _build_screen() -> void:
 	_subtitle.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_subtitle.offset_left = -700.0
 	_subtitle.offset_right = 700.0
-	_subtitle.offset_top = -150.0
-	_subtitle.offset_bottom = -80.0
+	_subtitle.offset_top = -90.0  # Dentro de la banda negra: se lee siempre, sea cual sea el fondo.
+	_subtitle.offset_bottom = -4.0
+	_subtitle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_subtitle.add_theme_constant_override("line_spacing", -4)
 	_subtitle.modulate.a = 0.0
 	add_child(_subtitle)
 	_skip_label = Label.new()
