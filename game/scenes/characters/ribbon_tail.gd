@@ -30,6 +30,8 @@ var width: Vector2 = Vector2(WIDTH, WIDTH)
 var cape: bool = false
 ## Si la capa trae dibujo (PaintedBody.cape), va entero, de broche a bajo.
 var drawn: bool = false
+## Lo que los bordes se echan hacia delante, arriba y abajo (m).
+var wrap: Vector2 = Vector2(WRAP, WRAP * 0.5)
 ## Cabo de bufanda: su sitio en la lámina de pintura. Lleva dos caras, con grosor.
 var part := Rect2()
 var hip_back: float = HIP_BACK
@@ -148,16 +150,19 @@ func _keep_behind(from: Vector3) -> void:
 
 
 ## La capa, con pliegues que se abren hacia abajo y los bordes echados hacia los hombros.
-const FOLDS: int = 9
+const FOLDS: int = 15
 ## El cabo de la cinta no cuelga como una tabla: se ondula y se retuerce, más cuanto más abajo.
 const CURL: float = 0.016
 const TWIST: float = 1.5
-const FOLD_DEPTH: float = 0.028
+const FOLD_DEPTH: float = 0.022
 const WRAP: float = 0.09
 
 
 func _draw_cape() -> void:
 	var across: Vector3 = _anchor.global_basis.x.normalized()
+	var ahead: Vector3 = _anchor.global_basis.z
+	ahead.y = 0.0
+	ahead = ahead.normalized()
 	var grid: Array[PackedVector3Array] = []
 	for i in count:
 		var along: Vector3 = (points[mini(i + 1, count - 1)] - points[maxi(i - 1, 0)]).normalized()
@@ -170,26 +175,28 @@ func _draw_cape() -> void:
 		var line := PackedVector3Array()
 		for f in FOLDS:
 			var u: float = f / float(FOLDS - 1) * 2.0 - 1.0
-			var fold: float = (1.0 if f % 2 == 0 else -1.0) * FOLD_DEPTH * lerpf(0.35, 1.0, down)
-			line.append(points[i] + side * u * half + out * (fold - u * u * WRAP * (1.0 - down * 0.5)))
+			var fold: float = (sin(u * 12.0 + 0.6) + 0.45 * sin(u * 21.0 + down * 1.4)) * FOLD_DEPTH * lerpf(0.25, 1.0, down)
+			line.append(points[i] + side * u * half + out * fold + ahead * u * u * lerpf(wrap.x, wrap.y, down))
 		grid.append(line)
+	var normals: Array[PackedVector3Array] = []  # Suaves: la tela no tiene cantos.
+	for i in count:
+		var line := PackedVector3Array()
+		for f in FOLDS:
+			var wide: Vector3 = grid[i][mini(f + 1, FOLDS - 1)] - grid[i][maxi(f - 1, 0)]
+			var long: Vector3 = grid[mini(i + 1, count - 1)][f] - grid[maxi(i - 1, 0)][f]
+			line.append(long.cross(wide).normalized())
+		normals.append(line)
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in count - 1:
 		for f in FOLDS - 1:
-			var a: Vector3 = grid[i][f]
-			var b: Vector3 = grid[i][f + 1]
-			var c: Vector3 = grid[i + 1][f + 1]
-			var d: Vector3 = grid[i + 1][f]
-			var normal: Vector3 = (c - a).cross(b - a).normalized()
-			_mesh.surface_set_normal(normal)
-			var ua := Vector2(f * 0.07, 1.4 - i * spacing)  # Metros de tela: para su dibujo (Surface).
-			var uc := Vector2(ua.x + 0.07, ua.y - spacing)
-			if drawn:  # Vista de espaldas, la izquierda del dibujo es la izquierda de quien la lleva.
-				ua = Vector2(1.0 - f / (FOLDS - 1.0), i / (count - 1.0))
-				uc = Vector2(1.0 - (f + 1.0) / (FOLDS - 1.0), (i + 1.0) / (count - 1.0))
-			for point: Array in [[a, ua], [b, Vector2(uc.x, ua.y)], [c, uc], [a, ua], [c, uc], [d, Vector2(ua.x, uc.y)]]:
-				_mesh.surface_set_uv(point[1])
-				_mesh.surface_add_vertex(point[0])
+			for corner: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+				var at: Vector2i = Vector2i(f, i) + corner
+				_mesh.surface_set_normal(normals[at.y][at.x])
+				if drawn:  # Vista de espaldas, la izquierda del dibujo es la izquierda de quien la lleva.
+					_mesh.surface_set_uv(Vector2(1.0 - at.x / (FOLDS - 1.0), at.y / (count - 1.0)))
+				else:  # Metros de tela: para su dibujo (Surface).
+					_mesh.surface_set_uv(Vector2(at.x * 0.07 * 8.0 / (FOLDS - 1.0), 1.4 - at.y * spacing))
+				_mesh.surface_add_vertex(grid[at.y][at.x])
 	_mesh.surface_end()
 
 

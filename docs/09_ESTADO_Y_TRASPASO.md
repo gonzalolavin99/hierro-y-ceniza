@@ -206,6 +206,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.83 Kael aprobado: su acabado es el mínimo para todo el elenco. Pulido final (botas con suela, puño que rodea el mango, bufanda con física, hombros, postura con el peso en una pierna, cinta apagada). Detalle en docs/24. **Mirar en el PC**: la hoja va girada 38° respecto a la mano.
 - A.84 Regente esculpido desde su lámina: hombros estrechos, algo de vientre, esclavina y túnica con caída y ribetes, cadena en 3D, anillo solo en la mano derecha, botas propias. Arreglado de paso un defecto de las caras (triángulos del revés en el carrillo) también en Kael.
 - A.85 Aren esculpido: ancho y cargado de espaldas, gambesón acolchado limpio debajo del delantal, tirantes y lazada en 3D, hombrera propia y escudo sacado de la lámina (el mismo que se apoya en su patio). El escudo llega a la mano y no lo atraviesa el delantal.
+- A.86 Varga esculpida: armadura por piezas (gorguera, coraza, hombreras dobles, faldones, rodilleras), embozo y capa que envuelve la espalda, fajín y cuchillos en relieve; el moño, cerrado y con pelo debajo.
 
 ### Hitos cerrados, en detalle
 
