@@ -28,6 +28,7 @@ func _ready() -> void:
 	_yard.rotation.y = PI  # Mira hacia +Z, por donde llega Kael.
 	add_child(_yard)
 	await _wait(0.5)
+	Story.mark_heard(StoryMarks.SCENE_BRAM)
 	await _run()
 	Engine.time_scale = 1.0
 	SaveGame.erase()
@@ -54,6 +55,16 @@ func _run() -> void:
 func _enter_and_leave() -> void:
 	var bram: Enemy = _yard.bram
 	var bar: BossBar = _yard.find_children("*", "BossBar", true, false)[0]
+	# La primera vez, antes de pelear, hablan.
+	Story.reset()
+	await _teleport(Vector3(0.0, 0.1, 6.0))
+	await _wait(0.4)
+	_check("La primera vez sale su escena, y Bram espera", _yard.intro != null and not _yard.is_active() and bram.state_name() == &"Scripted")
+	_yard.intro._finish()
+	await _wait(0.3)
+	_check("…y al acabar empieza la pelea (solo una vez)", _yard.intro == null and _yard.is_active() and Story.heard(StoryMarks.SCENE_BRAM))
+	await _teleport(FAR)
+	await _wait(0.6)
 	_check("Con Kael lejos, quieto y sin barra", bram.state_name() == &"Scripted" and not bar.is_showing())
 	await _teleport(Vector3(0.0, 0.1, 6.0))
 	await _wait(0.4)

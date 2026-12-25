@@ -7,6 +7,7 @@ extends RefCounted
 # Escenas ya vistas.
 const SCENE_PROLOGUE: StringName = &"scene_prologue"
 const SCENE_VARGA: StringName = &"scene_varga"
+const SCENE_BRAM: StringName = &"scene_bram"
 const SCENE_DOV: StringName = &"scene_dov"
 const SCENE_ILSE: StringName = &"scene_ilse"
 const SCENE_ORME: StringName = &"scene_orme"
@@ -51,7 +52,7 @@ const BOY_KILLED: StringName = &"boy_killed"
 
 ## Todas las marcas fijas (al agregar una constante arriba, agregarla aquí).
 const FIXED: Array[StringName] = [
-	SCENE_PROLOGUE, SCENE_VARGA, BOSS_VARGA, BOSS_BRAM, VOW_STOP, VOW_END,
+	SCENE_PROLOGUE, SCENE_BRAM, SCENE_VARGA, BOSS_VARGA, BOSS_BRAM, VOW_STOP, VOW_END,
 	FRANK_MET, FRANK_FREED, FRANK_REST_FIRST,
 	DESERTER_SURRENDERED, DESERTER_SPARED, DESERTER_KILLED,
 	SCENE_DOV, SCENE_ILSE, BOSS_ILSE, ILSE_LISTENED, DOV_TRUTH, DOV_ORDERS,
@@ -69,7 +70,8 @@ const PREFIX_GATE: String = "gate_"  # Puertas con pestillo abiertas (latched_ga
 const PREFIX_CACHE: String = "cache_"  # Escondites ya saqueados (hidden_cache).
 const PREFIX_SLUICE: String = "sluice_"  # Canales del Acto III que no están como al empezar (canal).
 const PREFIX_TALK: String = "talk_"  # Conversaciones ya oídas: de soldados (overheard) y con Frank (camp_talk).
-const PREFIXES: Array[String] = [PREFIX_NARRATION, PREFIX_HINT, PREFIX_VILLAGER, PREFIX_GATE, PREFIX_CACHE, PREFIX_SLUICE, PREFIX_TALK]
+const PREFIX_AFTER: String = "after_"  # La calma de después de un jefe, ya vista (after_scene).
+const PREFIXES: Array[String] = [PREFIX_AFTER, PREFIX_NARRATION, PREFIX_HINT, PREFIX_VILLAGER, PREFIX_GATE, PREFIX_CACHE, PREFIX_SLUICE, PREFIX_TALK]
 
 
 static func hint(id: StringName) -> StringName:
@@ -100,6 +102,10 @@ static func cache(id: StringName) -> StringName:
 
 static func sluice(id: StringName) -> StringName:
 	return StringName(PREFIX_SLUICE + String(id))
+
+
+static func after(boss: StringName) -> StringName:
+	return StringName(PREFIX_AFTER + String(boss))
 
 
 static func talk(id: StringName) -> StringName:

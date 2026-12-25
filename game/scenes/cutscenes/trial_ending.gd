@@ -3,7 +3,7 @@ extends EndingScene
 ## Final "El juicio" (docs/20 §8): Kael bajó la espada. Aren lleva lo que hay —los papeles, o al propio Kael— a la capital; los
 ## nobles dejan de mirar al Regente; a Kael lo juzgan también, y dice que sí a todo. Después, un lazareto. En la fogata el
 ## niño se queda, con un tití viejo en el hombro. Si Kael perdonó al desertor, el niño es su nieto.
-## Planos: road, nobles, judged, cell, lazaret, blanket, fire, elder, child, stay.
+## Planos: road, nobles, seal, judged, cell, lazaret, blanket, fire, elder, child, stay.
 
 const CELL_AT: Vector3 = Vector3(600.0, 0.0, 0.0)
 const LAZARET_AT: Vector3 = Vector3(800.0, 0.0, 0.0)
@@ -66,7 +66,12 @@ func _run() -> void:
 	await _wait(maxf(long * 0.45 - 0.42 * _nobles.size(), 0.0) + 1.0)
 	if _done:
 		return
-	# 3. A él también.
+	# 3. El Regente, en su silla, sin nadie delante.
+	if not await _cut_to(&"seal", _the_chair, 1.0, 1.2):
+		return
+	if not await _line(&"narrator", &"story_trial_regent", 2.4):
+		return
+	# 4. A Kael también.
 	if not await _cut_to(&"judged", _alone_in_the_hall):
 		return
 	Voice.say(&"narrator", &"story_trial_2")
@@ -76,12 +81,12 @@ func _run() -> void:
 	await _wait(3.6)
 	if _done:
 		return
-	# 4. Las mantas.
+	# 5. Las mantas.
 	if not await _cut_to(&"lazaret", _in_the_lazaret, 1.2, 1.4) or not await _line(&"narrator", &"story_trial_3", 1.6):
 		return
 	if not await _cut_to(&"blanket", _the_other_end, 0.7, 0.9) or not await _line(&"narrator", &"story_trial_name", 2.4):
 		return
-	# 5. La fogata. El tití viejo va en el hombro del niño.
+	# 6. La fogata. El tití viejo va en el hombro del niño.
 	_perch_frank(_child, true).name = "OldFrank"
 	if not await _to_the_fire():
 		return
@@ -134,7 +139,20 @@ func _before_the_nobles(papers: bool) -> void:
 	_push_camera(HALL_AT + Vector3(-1.0, 2.0, 4.2), 12.0, HALL_AT + Vector3(0.0, 1.2, -4.0))
 
 
+func _the_chair() -> void:
+	for noble in _nobles:
+		noble.visible = false
+	_aren.visible = false
+	_kael.visible = false
+	_stand_at(_regent, HALL_AT + Vector3(0.0, 0.62, -7.45), HALL_AT + Vector3(0.0, 0.62, 5.0))
+	_regent.at_ease(&"sit")
+	_place_camera(HALL_AT + Vector3(0.9, 1.9, -2.2), HALL_AT + Vector3(0.0, 1.5, -7.4))
+	_push_camera(HALL_AT + Vector3(0.5, 2.6, 3.4), 11.0, HALL_AT + Vector3(0.0, 1.7, -7.4))
+
+
 func _alone_in_the_hall() -> void:
+	for noble in _nobles:
+		noble.visible = true
 	var lamp := OmniLight3D.new()  # La luz del estrado, que ahora le da en la cara a él.
 	lamp.light_color = Color(1.0, 0.78, 0.55)
 	lamp.light_energy = 3.0

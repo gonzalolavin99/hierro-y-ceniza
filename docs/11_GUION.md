@@ -170,6 +170,24 @@ todas las noches a diecinueve niños; Orme explica que primero fue el agua y des
 guantes que Kael le dio. **Los finales**: en La leyenda, Kael deja la medalla en la cama vacía; en El juicio, una mujer
 le pregunta quién es, él se lo dice, y ella le sujeta la otra punta de la manta.
 
+### Prólogo, versión 4 ✅ (en el juego; lo nuevo es 🔶)
+
+Todo lo de la versión 3 sigue. Se añaden seis momentos (dura unos nueve minutos):
+
+- **El pozo viejo** (en la capital): la gente baja con los cubos. *"Como siempre."*
+- **La guardia** (después de la puerta de Lira): nieva; Kael lleva cuatro noches en los escalones de palacio. El Regente sale
+  solo, se interesa, pregunta **dónde vive ella** (*"En la calle del pozo viejo"*), calla un momento y promete: *"Dos noches
+  más. Luego vas con ella y te llevas a mi médico."* La primera vez parece bondad. La segunda, no.
+- **Otra vez la fogata**: *"¿Y por qué no abrió la puerta?" "Ella le pidió que no entrara." "Pero podía." "…Sí. Podía."*
+- **Los cinco, en silueta**: cada uno aparece un instante tal como lo cuenta el Regente. De Aren, solo la espalda.
+- **La última noche**: Kael dormía en el pasillo. Entra, enciende la vela de Lira y deja la espada donde dormía ella.
+- **Los que vuelven del Paso**: un carretero y su familia. *"Nos dieron pan para la vuelta. Y nos dijeron que no bebiéramos
+  de ningún pozo de aquí abajo."* · *"Raro, ¿verdad? Bandidos que dan pan."*
+
+**Otras escenas nuevas 🔶.** Bram habla antes de pelear, bajito (*"Chsss. Se acaban de dormir."*). Tras Varga, Ilse y Orme hay
+unos segundos de calma (`AfterScene`): la ropa que sigue ardiendo y la cinta igual que la de Kael; *"Aquella noche nadie contó a
+los niños"*; el vaso de Orme. En La leyenda se ven las casas vacías; en El juicio, al Regente en su silla, sin nadie delante.
+
 ### Ideas para dar más profundidad (propuesta 🔶)
 
 - **Frank le tiene miedo al sello del Regente.** ✅ (con las cartas) Creció en la colección de animales del palacio. Cada vez que

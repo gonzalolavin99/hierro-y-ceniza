@@ -96,25 +96,45 @@ func _win(flag: StringName, key_item: StringName, art: StringName, after: String
 	_active = false
 	Story.mark_heard(flag)
 	var player := get_tree().get_first_node_in_group("player") as Player
-	_reward(player, key_item, art, 1.5)
+	var later: bool = flag in AfterScene.BOSSES  # Con escena después, el aviso espera a que acabe.
+	var fresh: bool = _reward(player, key_item, art, -1.0 if later else 1.5)
+	var notice: Callable = RewardNotice.show_reward.bind(self, key_item, art, 0.6) if later and fresh else Callable()
 	_bar.hide_boss(2.5)
 	_stop_music(3.5)
-	if after != &"":
-		get_tree().create_timer(AFTER_DELAY, false).timeout.connect(Story.narrate.bind(after))
+	get_tree().create_timer(AFTER_DELAY, false).timeout.connect(_tell_after.bind(flag, after, notice))
 	# Al final del fotograma: la experiencia del jefe se suma justo después de avisar de que ha muerto.
 	SaveGame.save.call_deferred(player)
 	boss_defeated.emit()
 
 
-## Da el objeto y la técnica (si aún no los tiene) y lo anuncia en pantalla.
-func _reward(player: Player, key_item: StringName, art: StringName, delay: float) -> void:
-	if player == null or (key_item in player.key_items and (art == &"" or art in player.arts.unlocked)):
+## La calma de después: su escena (AfterScene) o, si no puede salir, solo la frase del anciano.
+func _tell_after(flag: StringName, after: StringName, notice: Callable) -> void:
+	if AfterScene.can_play(get_tree(), flag) and not Story.heard(StoryMarks.after(flag)):
+		Story.mark_heard(StoryMarks.after(flag))
+		var scene := AfterScene.new()
+		scene.setup(self, get_tree().get_first_node_in_group("player") as Player, flag, after)
+		if notice.is_valid():
+			scene.finished.connect(notice)
+		add_child(scene)
 		return
+	if notice.is_valid():
+		notice.call()
+	if after != &"":
+		Story.narrate(after)
+
+
+## Da el objeto y la técnica (si aún no los tiene) y lo anuncia en pantalla a los `delay` segundos (menos de 0: ya se
+## anunciará). Devuelve si había algo que dar.
+func _reward(player: Player, key_item: StringName, art: StringName, delay: float) -> bool:
+	if player == null or (key_item in player.key_items and (art == &"" or art in player.arts.unlocked)):
+		return false
 	if not key_item in player.key_items:
 		player.key_items.append(key_item)
 	if art != &"":  # Ilse no enseña nada: deja una prueba.
 		player.arts.unlock(art)
-	RewardNotice.show_reward(self, key_item, art, delay)
+	if delay >= 0.0:
+		RewardNotice.show_reward(self, key_item, art, delay)
+	return true
 
 
 # --- Música ----------------------------------------------------------------------------------

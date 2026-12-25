@@ -376,7 +376,7 @@ func _cloth(at: Vector3, size: Vector3, basis: Basis = Basis()) -> void:
 	# La tela cuelga del borde de arriba; mira hacia su lado más fino.
 	var across: bool = size.x < size.z
 	var turn: Basis = basis * Basis(Vector3.UP, PI * 0.5) if across else basis
-	_batch.cloth(at + Vector3.UP * size.y * 0.5, Vector2(size.z if across else size.x, size.y), CLOTH, turn, 0.12)
+	_batch.cloth(at + Vector3.UP * size.y * 0.5, Vector2(size.z if across else size.x, size.y), CLOTH.darkened(0.32), turn, 0.12)  # Al sol, sin oscurecerla, se quemaba en blanco.
 
 
 func _sign(at: Vector3, text: String) -> void:

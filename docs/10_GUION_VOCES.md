@@ -190,6 +190,11 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `narrator_story_prologue_candle.wav` | story_prologue_candle | This time he went in. He lit her candle, and laid the sword where she used to sleep. | Subtítulo: Esta vez entró. Encendió la vela de ella y dejó la espada donde ella dormía. |
 | `narrator_story_prologue_leave.wav` | story_prologue_leave | At dawn he picked it up again. The candle he left burning. | Subtítulo: Al amanecer la volvió a coger. La vela la dejó encendida. |
 | `narrator_story_prologue_stone.wav` | story_prologue_stone | The warrior found it strange. He put it away, the way you put a pebble in your pocket. | Subtítulo: Al guerrero le pareció raro. Se lo guardó, como se guarda una piedra en el bolsillo. |
+| `narrator_story_varga_ribbon.wav` | story_varga_ribbon | On her wrist she wore a blue ribbon, an old one. The same as his. The warrior saw it. He said nothing. | Subtítulo: En la muñeca llevaba una cinta azul, vieja. Igual que la de él. El guerrero la vio. No dijo nada. |
+| `narrator_story_ilse_count.wav` | story_ilse_count | That night, no one counted the children. | Subtítulo: Aquella noche nadie contó a los niños. |
+| `narrator_story_orme_cup.wav` | story_orme_cup | A tin cup hung from his belt. Every morning he drank the water first, before anyone. | Subtítulo: Del cinto le colgaba un vaso. Todas las mañanas bebía él primero, antes que nadie. |
+| `narrator_story_legend_houses.wav` | story_legend_houses | In spring they wrote down the empty houses. They fit on one page. | Subtítulo: En primavera apuntaron las casas vacías. Cabían en una página. |
+| `narrator_story_trial_regent.wav` | story_trial_regent | No one shouted at the Regent. They took away his seal, and left him the chair. | Subtítulo: Al Regente nadie le gritó. Le quitaron el sello y le dejaron la silla. |
 
 ## El Regente (`regent`)
 
@@ -302,6 +307,11 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `kael_scene_prologue_street.wav` | prologue_street | On the street of the old well. | Subtítulo: En la calle del pozo viejo. |
 | `kael_scene_prologue_thanks.wav` | prologue_thanks | Thank you, my lord. | Subtítulo: Gracias, mi señor. |
 | `kael_scene_prologue_sent.wav` | prologue_sent | Did they throw you out? | Subtítulo: ¿Os echaron? |
+| `kael_bram_1.wav` | bram_1 | Open that door. | Subtítulo: Abre esa puerta. |
+| `kael_bram_2.wav` | bram_2 | You have them locked in. | Subtítulo: Los tienes encerrados. |
+| `kael_bram_3.wav` | bram_3 | Give me the key. | Subtítulo: Dame la llave. |
+| `kael_after_ilse.wav` | after_ilse | Come on, Frank. | Subtítulo: Vamos, Frank. |
+| `kael_after_orme.wav` | after_orme | One left. | Subtítulo: Queda uno. |
 
 ## Lira (`lira`)
 
@@ -375,6 +385,10 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `bram_far_1.wav` | far | Stay there. There is fine. | Subtítulo: Quédate ahí. Ahí estás bien. |
 | `bram_far_2.wav` | far | Leave now and I won't tell anyone you came. | Subtítulo: Si te vas ahora, no le digo a nadie que viniste. |
 | `bram_half_1.wav` | half | One more song and they'll be asleep. Go before it ends. | Subtítulo: Una canción más y se duermen. Vete antes de que acabe. |
+| `bram_intro_1.wav` | intro_1 | Shh. They have only just fallen asleep. | Subtítulo: Chsss. Se acaban de dormir. |
+| `bram_intro_2.wav` | intro_2 | And where would they go? With you? | Subtítulo: ¿Y adónde van a ir? ¿Contigo? |
+| `bram_intro_3.wav` | intro_3 | I sleep out here. On this side. Someone has to hear them if they call. | Subtítulo: Yo duermo aquí fuera. De este lado. Alguien tiene que oírlos si llaman. |
+| `bram_intro_4.wav` | intro_4 | Go home, lad. Don’t make me make noise. | Subtítulo: Vete a casa, muchacho. No me hagas hacer ruido. |
 
 ## Ilse (`ilse`)
 
@@ -751,6 +765,8 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `frank_path_dam_4.wav` | path_dam_4 | (chillido: sad) | «Entonces mírala bien. Antes de entrar.» |
 | `frank_path_carts_2.wav` | path_carts_2 | (chillido: chatter) | «¿Y las de vuelta?» |
 | `frank_path_carts_4.wav` | path_carts_4 | (chillido: sad) | «…No me gusta contar así.» |
+| `frank_after_varga_1.wav` | after_varga | (chillido: sad) | «¿Y ahora quién les lleva el agua?» |
+| `frank_after_ilse_1.wav` | after_ilse | (chillido: sad) | «Diecinueve. Yo sí me acuerdo.» |
 
 ## Aldeano (`villager`)
 
