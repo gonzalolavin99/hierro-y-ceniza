@@ -65,6 +65,10 @@ encima de cualquier color de la paleta.
 - **Alto Refugio**: el sitio más claro y cálido del juego. Está sano, y se tiene que notar sin decirlo: humo en las
   chimeneas, velas, ropa tendida **de color** (la gris es la de la cuarentena), comida en la mesa.
 - **Atalaya**: azulada, con más niebla y viento. Ningún fuego: Ilse no quiere que la vean.
+- **Ciudad del Río**: tarde clara y cálida. Una ciudad cuidada: sillares, casas de vigas con tejado de pizarra y
+  contraventanas pintadas (nunca verdes: `Surface` las toma por musgo), hiedra y agua corriendo. Velas y humo en la plaza.
+- **La presa y el patio de Orme**: más fríos, con el embalse a un lado y el vacío al otro. Todo medido: marcas de tiro,
+  planos, saetas en fila.
 - Luz: un sol bajo y cálido, sombra suave en las esquinas (SSAO, calidad baja) y luces naranjas de guía.
 
 ## 6. Cómo se hacen las cosas (cuando llegue el paso 7)

@@ -40,8 +40,8 @@ const ZONES: Dictionary = {
 	&"montana": [Color("a0a7ad"), 0.013, Color("ecdfca")],     # Blanca y abierta: sol bajo y cálido, sombras frías.
 	&"refugio": [Color("a9a69f"), 0.009, Color("f2dcb8")],     # El pueblo sano: el sitio más claro y cálido del juego.
 	&"atalaya": [Color("868e97"), 0.019, Color("c5cfd9")],     # Más cerrada y sin sol: el sitio de Ilse.
-	&"ciudad": [Color("9aa09a"), 0.009, Color("e6dfc9")],      # La Ciudad del Río: clara y húmeda.
-	&"presa": [Color("8b969c"), 0.012, Color("d6dcdd")],       # La presa: más fría, con el agua a los dos lados.
+	&"ciudad": [Color("a9a08e"), 0.0062, Color("ffe3b8")],      # La Ciudad del Río: tarde clara y húmeda.
+	&"presa": [Color("8b969c"), 0.0075, Color("dcdfdc")],       # La presa: más fría, con el agua a los dos lados.
 }
 
 

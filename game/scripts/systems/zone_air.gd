@@ -11,6 +11,8 @@ const KINDS: Dictionary[StringName, Array] = {
 	&"fortaleza": [40, Vector3(0.016, 0.004, 0.016), Color("8c8a84"), Vector3(1.8, 0.0, 0.5), 0.12],
 	&"montana": [170, Vector3(0.045, 0.045, 0.045), Color("d5d9dc"), Vector3(0.9, 0.0, 0.3), 0.7],
 	&"refugio": [100, Vector3(0.045, 0.045, 0.045), Color("d5d9dc"), Vector3(0.2, 0.0, 0.1), 0.5],
+	&"ciudad": [16, Vector3(0.05, 0.004, 0.035), Color("8f8250"), Vector3(0.5, 0.0, 0.3), 0.55],  # Hojas de tilo.
+	&"presa": [60, Vector3(0.018, 0.018, 0.018), Color("aab6ba"), Vector3(1.2, 0.0, 0.3), 0.15],  # Agua en el aire.
 	&"atalaya": [230, Vector3(0.04, 0.04, 0.04), Color("cfd4d8"), Vector3(2.6, 0.0, 0.8), 0.6],
 }
 const BOX: Vector3 = Vector3(11.0, 5.0, 11.0)
