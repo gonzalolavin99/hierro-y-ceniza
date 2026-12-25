@@ -290,7 +290,7 @@
       "event": "phase",
       "id": "bram_phase_1",
       "phrase": true,
-      "text": "I carried them here. One by one. You will not undo it."
+      "text": "I brought them here. One by one. You are not taking them from me."
     },
     {
       "event": "death",
@@ -374,7 +374,7 @@
       "event": "intro_3",
       "id": "bram_intro_3",
       "phrase": true,
-      "text": "I sleep out here. On this side. Someone has to hear them if they call."
+      "text": "Nobody leaves. I sleep against the door. If they scratch, I hear them."
     },
     {
       "event": "intro_4",
@@ -450,7 +450,7 @@
       "event": "prologue_sword",
       "id": "dov_prologue_sword",
       "phrase": true,
-      "text": "...And for that he gives you a sword?"
+      "text": "Good sword. Hardly weighs a thing, does it?"
     },
     {
       "event": "prologue_fire",
@@ -667,6 +667,22 @@
       "text": ""
     },
     {
+      "chars": 29,
+      "chirp": "whisper",
+      "event": "heal",
+      "id": "frank_heal_3",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 32,
+      "chirp": "chatter",
+      "event": "heal",
+      "id": "frank_heal_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
       "chars": 48,
       "chirp": "chatter",
       "event": "bandages_out",
@@ -699,6 +715,14 @@
       "text": ""
     },
     {
+      "chars": 33,
+      "chirp": "sad",
+      "event": "death_first",
+      "id": "frank_death_first_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
       "chars": 35,
       "chirp": "chatter",
       "event": "death_again",
@@ -711,6 +735,22 @@
       "chirp": "happy",
       "event": "death_again",
       "id": "frank_death_again_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 61,
+      "chirp": "chatter",
+      "event": "death_again",
+      "id": "frank_death_again_3",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 36,
+      "chirp": "happy",
+      "event": "death_again",
+      "id": "frank_death_again_4",
       "phrase": false,
       "text": ""
     },
@@ -947,6 +987,30 @@
       "text": ""
     },
     {
+      "chars": 59,
+      "chirp": "twitter",
+      "event": "rest",
+      "id": "frank_rest_3",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 51,
+      "chirp": "happy",
+      "event": "rest",
+      "id": "frank_rest_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 49,
+      "chirp": "whisper",
+      "event": "rest",
+      "id": "frank_rest_5",
+      "phrase": false,
+      "text": ""
+    },
+    {
       "chars": 23,
       "chirp": "alarm_talk",
       "event": "stagger",
@@ -963,9 +1027,33 @@
       "text": ""
     },
     {
+      "chars": 28,
+      "chirp": "chatter",
+      "event": "kill",
+      "id": "frank_kill_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 52,
+      "chirp": "whisper",
+      "event": "kill",
+      "id": "frank_kill_5",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 37,
+      "chirp": "twitter",
+      "event": "kill",
+      "id": "frank_kill_6",
+      "phrase": false,
+      "text": ""
+    },
+    {
       "chars": 50,
       "chirp": "sad",
-      "event": "kill",
+      "event": "kill_2",
       "id": "frank_kill_1",
       "phrase": false,
       "text": ""
@@ -973,7 +1061,7 @@
     {
       "chars": 28,
       "chirp": "sad",
-      "event": "kill",
+      "event": "kill_2",
       "id": "frank_kill_2",
       "phrase": false,
       "text": ""
@@ -981,8 +1069,64 @@
     {
       "chars": 60,
       "chirp": "chatter",
-      "event": "kill",
+      "event": "kill_3",
       "id": "frank_kill_3",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 25,
+      "chirp": "sad",
+      "event": "kill_3",
+      "id": "frank_kill_7",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 44,
+      "chirp": "happy",
+      "event": "clang",
+      "id": "frank_clang_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 29,
+      "chirp": "happy",
+      "event": "clang",
+      "id": "frank_clang_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 31,
+      "chirp": "alarm_talk",
+      "event": "pale",
+      "id": "frank_pale_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 42,
+      "chirp": "alarm_talk",
+      "event": "pale",
+      "id": "frank_pale_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 43,
+      "chirp": "sad",
+      "event": "safe",
+      "id": "frank_safe_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 45,
+      "chirp": "twitter",
+      "event": "safe",
+      "id": "frank_safe_2",
       "phrase": false,
       "text": ""
     },
@@ -1007,6 +1151,38 @@
       "chirp": "twitter",
       "event": "idle_long",
       "id": "frank_idle_long_3",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 52,
+      "chirp": "twitter",
+      "event": "idle_long",
+      "id": "frank_idle_long_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 53,
+      "chirp": "chatter",
+      "event": "idle_long",
+      "id": "frank_idle_long_5",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 51,
+      "chirp": "happy",
+      "event": "idle_long",
+      "id": "frank_idle_long_6",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 67,
+      "chirp": "whisper",
+      "event": "idle_long",
+      "id": "frank_idle_long_7",
       "phrase": false,
       "text": ""
     },
@@ -1087,6 +1263,14 @@
       "chirp": "happy",
       "event": "found_item",
       "id": "frank_found_item_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 23,
+      "chirp": "chatter",
+      "event": "found_item",
+      "id": "frank_found_item_3",
       "phrase": false,
       "text": ""
     },
@@ -1387,7 +1571,7 @@
       "text": ""
     },
     {
-      "chars": 33,
+      "chars": 53,
       "chirp": "sad",
       "event": "talk_gate",
       "id": "frank_talk_gate",
@@ -1395,7 +1579,7 @@
       "text": ""
     },
     {
-      "chars": 42,
+      "chars": 46,
       "chirp": "twitter",
       "event": "talk_singing",
       "id": "frank_talk_singing",
@@ -1503,6 +1687,86 @@
       "chirp": "chatter",
       "event": "camp_9",
       "id": "frank_camp_9",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 42,
+      "chirp": "chatter",
+      "event": "path_pine_2",
+      "id": "frank_path_pine_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 46,
+      "chirp": "sad",
+      "event": "path_pine_4",
+      "id": "frank_path_pine_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 18,
+      "chirp": "whisper",
+      "event": "path_fort_1",
+      "id": "frank_path_fort_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 29,
+      "chirp": "whisper",
+      "event": "path_fort_3",
+      "id": "frank_path_fort_3",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 28,
+      "chirp": "chatter",
+      "event": "path_scarf_2",
+      "id": "frank_path_scarf_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 22,
+      "chirp": "happy",
+      "event": "path_scarf_4",
+      "id": "frank_path_scarf_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 42,
+      "chirp": "chatter",
+      "event": "path_mill_1",
+      "id": "frank_path_mill_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 16,
+      "chirp": "indignant",
+      "event": "path_mill_3",
+      "id": "frank_path_mill_3",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 34,
+      "chirp": "happy",
+      "event": "path_cook_1",
+      "id": "frank_path_cook_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 41,
+      "chirp": "sad",
+      "event": "path_cook_3",
+      "id": "frank_path_cook_3",
       "phrase": false,
       "text": ""
     },
@@ -2519,6 +2783,60 @@
       "text": "You could leave now. I would understand."
     },
     {
+      "event": "path_pine_1",
+      "id": "kael_path_pine_1",
+      "phrase": true,
+      "text": "Before me, who looked after you?"
+    },
+    {
+      "event": "path_pine_3",
+      "id": "kael_path_pine_3",
+      "phrase": true,
+      "text": "What became of her?"
+    },
+    {
+      "event": "path_fort_2",
+      "id": "kael_path_fort_2",
+      "phrase": true,
+      "text": "No."
+    },
+    {
+      "event": "path_fort_4",
+      "id": "kael_path_fort_4",
+      "phrase": true,
+      "text": "...Sorry."
+    },
+    {
+      "event": "path_scarf_1",
+      "id": "kael_path_scarf_1",
+      "phrase": true,
+      "text": "Stop chewing the scarf."
+    },
+    {
+      "event": "path_scarf_3",
+      "id": "kael_path_scarf_3",
+      "phrase": true,
+      "text": "It's wet."
+    },
+    {
+      "event": "path_mill_2",
+      "id": "kael_path_mill_2",
+      "phrase": true,
+      "text": "You have been complaining since the Pass."
+    },
+    {
+      "event": "path_cook_2",
+      "id": "kael_path_cook_2",
+      "phrase": true,
+      "text": "Is it her?"
+    },
+    {
+      "event": "path_cook_4",
+      "id": "kael_path_cook_4",
+      "phrase": true,
+      "text": "We'll keep looking."
+    },
+    {
       "event": "path_climb_1",
       "id": "kael_path_climb_1",
       "phrase": true,
@@ -2994,7 +3312,7 @@
       "event": "story_vow_end",
       "id": "narrator_story_vow_end",
       "phrase": true,
-      "text": "He promised the Regent he would finish them. And he was a man of his word. I wish he had not been."
+      "text": "He promised the Regent he would finish them. And he was a man of his word."
     },
     {
       "event": "story_ilse_before",
@@ -3198,7 +3516,7 @@
       "event": "story_prologue_obey",
       "id": "narrator_story_prologue_obey",
       "phrase": true,
-      "text": "He was obedient. From far away, the two look much the same."
+      "text": "Nobody ever saw him take one step back."
     },
     {
       "event": "story_prologue_well",
@@ -3258,7 +3576,7 @@
       "event": "story_prologue_stone",
       "id": "narrator_story_prologue_stone",
       "phrase": true,
-      "text": "The warrior found it strange. He put it away, the way you put a pebble in your pocket."
+      "text": "The warrior carried it with him, the way you carry a pebble in your boot."
     },
     {
       "event": "story_varga_ribbon",
@@ -3793,21 +4111,21 @@
       "id": "soldier_talk_cape_2",
       "name": "Lino",
       "phrase": true,
-      "text": "I burned mine. With the rest."
+      "text": "I burned it. Orders. We all burned ours."
     },
     {
       "event": "talk_cape_3",
       "id": "soldier_talk_cape_3",
       "name": "Berto",
       "phrase": true,
-      "text": "Nobody asked you to."
+      "text": "In the middle of winter?"
     },
     {
       "event": "talk_cape_4",
       "id": "soldier_talk_cape_4",
       "name": "Lino",
       "phrase": true,
-      "text": "An old man was watching. If mine does not burn, why should his?"
+      "text": "The captain threw hers in first. Try arguing with that."
     },
     {
       "event": "talk_cape_5",
@@ -3842,21 +4160,21 @@
       "id": "soldier_talk_gate_4",
       "name": "Iago",
       "phrase": true,
-      "text": "Then he does not reach Bram's door."
+      "text": "Then he does not reach Bram's door. What is in there does not come out."
     },
     {
       "event": "talk_gate_5",
       "id": "soldier_talk_gate_5",
       "name": "Nuño",
       "phrase": true,
-      "text": "I have never hurt anyone, Iago."
+      "text": "Have you seen them?"
     },
     {
       "event": "talk_gate_6",
       "id": "soldier_talk_gate_6",
       "name": "Iago",
       "phrase": true,
-      "text": "Good. Let's keep it that way."
+      "text": "I have heard them. That is enough for me."
     },
     {
       "event": "talk_singing_1",
@@ -3870,7 +4188,7 @@
       "id": "soldier_talk_singing_2",
       "name": "Goyo",
       "phrase": true,
-      "text": "The old woman at the back. She sings sitting up now."
+      "text": "At the back. No words. Always the same tune."
     },
     {
       "event": "talk_singing_3",
@@ -3884,14 +4202,14 @@
       "id": "soldier_talk_singing_4",
       "name": "Goyo",
       "phrase": true,
-      "text": "Outside the door, humming along. Very badly."
+      "text": "Sitting against the door. Listening."
     },
     {
       "event": "talk_singing_5",
       "id": "soldier_talk_singing_5",
       "name": "Marcial",
       "phrase": true,
-      "text": "Best thing I have heard all winter."
+      "text": "...Tonight I sleep in the yard."
     },
     {
       "event": "talk_eleven_1",
@@ -3992,7 +4310,7 @@
       "event": "ally_down",
       "id": "soldier_ally_down_3",
       "phrase": true,
-      "text": "He had two children..."
+      "text": "You will pay for that!"
     },
     {
       "event": "talk_kitchen_1",
@@ -4082,19 +4400,19 @@
       "event": "intro_1",
       "id": "varga_intro_1",
       "phrase": true,
-      "text": "Stop there. That smoke is not a village burning. It's their clothes. The sick ones."
+      "text": "Stop there. Nobody crosses this pass. Not with a seal, not with grain, not with tears."
     },
     {
       "event": "intro_1b",
       "id": "varga_intro_1b",
       "phrase": true,
-      "text": "The Regent says many things. Did he also tell you why this pass is closed?"
+      "text": "I have burned many things this winter. I do not regret a single one."
     },
     {
       "event": "intro_2b",
       "id": "varga_intro_2b",
       "phrase": true,
-      "text": "...Then you know what it does. And still you can't see what I'm doing here."
+      "text": "Then you know what it is to stand on the wrong side of a door. This one stays shut."
     },
     {
       "event": "intro_name",
@@ -4106,19 +4424,19 @@
       "event": "intro_name_2",
       "id": "varga_intro_name_2",
       "phrase": true,
-      "text": "Lira. ...I ask them too, when I bring the water. Every one. So that somebody knows."
+      "text": "Lira. ...I will not forget it. I am good with names."
     },
     {
       "event": "intro_2",
       "id": "varga_intro_2",
       "phrase": true,
-      "text": "And did he tell you why his wagons are in such a hurry to cross a closed pass?"
+      "text": "Such a hurry, those wagons. Have you never wondered why?"
     },
     {
       "event": "intro_3",
       "id": "varga_intro_3",
       "phrase": true,
-      "text": "Then come. I hope you live long enough to regret them."
+      "text": "And I have mine. I gave them to myself. Draw."
     },
     {
       "event": "phase",
@@ -4226,7 +4544,7 @@
       "id": "villager_old_man_1",
       "name": "Viejo",
       "phrase": true,
-      "text": "My son's blankets... they burned them yesterday. Better that than the other thing."
+      "text": "My son's blankets... they burned them yesterday. All of them. He was standing there."
     },
     {
       "event": "old_man_after",
@@ -4240,7 +4558,7 @@
       "id": "villager_child_1",
       "name": "Niño",
       "phrase": true,
-      "text": "That's the captain. She brings us water when there's none."
+      "text": "That's the captain. She says we can't come out."
     },
     {
       "event": "child_after",
@@ -4261,14 +4579,14 @@
       "id": "villager_road_man_after_1",
       "name": "Aldeano",
       "phrase": true,
-      "text": "Now the Regent's men will come. Those don't warn you."
+      "text": "They say the Regent's wagons are coming at last. I hope they bring physicians."
     },
     {
       "event": "mother",
       "id": "villager_mother_1",
       "name": "Madre",
       "phrase": true,
-      "text": "Don't look. He's one of the Regent's men."
+      "text": "Don't look, girl. Keep walking."
     },
     {
       "event": "mother_after",
@@ -4562,14 +4880,14 @@
       "id": "villager_road_man_more",
       "name": "Aldeano",
       "phrase": true,
-      "text": "I wrote three letters to the capital. They came back closed. All three."
+      "text": "I wrote three letters to the capital. I don't know if anyone lets them through."
     },
     {
       "event": "road_man_after_more",
       "id": "villager_road_man_after_more",
       "name": "Aldeano",
       "phrase": true,
-      "text": "First they write down the houses. Then the carts come. Then the houses are nobody's."
+      "text": "Some gentlemen came by with a book. They were writing down the houses. It must be for the bread."
     },
     {
       "event": "mother_more",
@@ -4702,14 +5020,14 @@
       "id": "villager_prologue_bread_back_1",
       "name": "Carretero",
       "phrase": true,
-      "text": "They gave us bread for the way back. And told us not to drink from any well down here."
+      "text": "A woman with a sword turned us back. She threw a sack of bread in the cart, as you would to a dog."
     },
     {
       "event": "prologue_odd",
       "id": "villager_prologue_odd_1",
       "name": "Su mujer",
       "phrase": true,
-      "text": "Strange, isn’t it? Bandits who hand out bread."
+      "text": "And not to drink along the way, she said. As if the water were hers too."
     },
     {
       "event": "road_carter",

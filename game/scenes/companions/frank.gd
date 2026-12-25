@@ -32,7 +32,7 @@ const MOUTH_SIZE: Vector3 = Vector3(0.011, 0.005, 0.004)
 const IDLE_CHATTER_EVERY: Vector2 = Vector2(90.0, 180.0)
 ## Comentarios "de charla" (no avisos ni pistas): entre dos de ellos pasan al menos `chat_gap` segundos,
 ## para que Frank acompañe sin agobiar.
-const CHATTY: Array[StringName] = [&"idle", &"idle_long", &"heal", &"heal_danger", &"kill", &"rest", &"stagger",
+const CHATTY: Array[StringName] = [&"idle", &"idle_long", &"heal", &"heal_danger", &"kill", &"kill_2", &"kill_3", &"clang", &"safe", &"rest", &"stagger",
 	&"scared", &"found_item", &"death_first", &"death_again", &"throw_hit", &"happy", &"bandages_out"]
 
 var mode: Mode = Mode.HIDDEN

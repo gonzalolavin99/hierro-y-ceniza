@@ -7,7 +7,8 @@ extends Node
 ## - Al morir Kael se tapa los ojos; al reaparecer, un ánimo; desde la segunda muerte con el mismo
 ##   enemigo, una pista para ese enemigo (alternando con un ánimo).
 ## - Al entrar en las zonas (después del anciano), al descansar, al llevar rato quieto, y a veces tras un
-##   golpe mortal: la conciencia de Kael ("¿Seguro que eran rebeldes?").
+##   golpe mortal: en el Acto I lo anima; las dudas ("¿Seguro que eran rebeldes?") llegan con los actos.
+## - Al parar bien varios golpes seguidos, al quedarle muy poca vida y al salir de esa: lo que siente por él.
 ## - Momentos serios: en los duelos con jefes no bromea (solo pistas), y tras la muerte de Varga se queda
 ##   quieto y cabizbajo un buen rato.
 ## - Avisos (paso 3): un arquero tensa el arco contra Kael, un enemigo lo descubre por la espalda, o uno
@@ -44,6 +45,10 @@ const SUSPICIOUS_RANGE: float = 20.0
 const TRAP_RANGE: float = 5.5
 ## Ilse se esconde: cuánto tarda en encontrarla, una vez en su peñasco.
 const FIND_AFTER: float = 0.7
+## Paradas buenas seguidas que celebra, vida con la que se asusta y cuánto espera para decir que se asustó.
+const STREAK: int = 4
+const PALE: float = 0.22
+const SAFE_AFTER: float = 3.0
 
 ## Muertes de Kael por enemigo (nombre -> veces), en esta sesión.
 var deaths_by: Dictionary = {}
@@ -56,7 +61,11 @@ var _quiet_until: float = 0.0
 var doze_after: float = 6.0
 var _still: float = 0.0
 var _killer: String = ""
+var _health: float = INF
 var _was_dead: bool = false
+var _streak: int = 0
+## Estuvo a punto de caer: al acabar la pelea, Frank lo dice.
+var _scare: float = 0.0
 
 
 func setup(frank: Frank, player: Player) -> void:
@@ -68,6 +77,8 @@ func _ready() -> void:
 	_player.state_machine.state_changed.connect(_on_state_changed)
 	_player.bandages_changed.connect(_on_bandages_changed)
 	_player.posture.broken.connect(_on_guard_broken)
+	_player.deflected.connect(_on_deflected)
+	_player.health.changed.connect(_on_health)
 	Voice.spoken.connect(_on_spoken)
 	_watch_enemies.call_deferred()
 
@@ -179,6 +190,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	_look_for_caches()
 	_look_for_traps()
+	_wait_safe(delta)
 	# Rato quieto sin pelear: una broma.
 	var calm: bool = _player.state_machine.current.name == &"Ground" and _player.lock_target == null \
 		and Vector2(_player.velocity.x, _player.velocity.z).length() < 0.2
@@ -255,6 +267,38 @@ func _on_bandages_changed(count: int) -> void:
 		_later(1.8, &"bandages_out")
 
 
+## Lo que dice tras un golpe mortal, según el acto.
+static func kill_event() -> StringName:
+	return [&"kill", &"kill_2", &"kill_3"][clampi(Story.act, 1, 3) - 1]
+
+
+func _on_deflected() -> void:
+	_streak += 1
+	if _streak >= STREAK:
+		_streak = 0
+		if can_talk() and not is_quiet() and _frank.say(&"clang"):
+			_frank.gesture(Frank.Pose.CHEER, 1.6)
+
+
+func _on_health(current: float, maximum: float) -> void:
+	if current < _health:
+		_streak = 0
+		if current > 0.0 and current <= maximum * PALE and _scare <= 0.0:
+			_scare = SAFE_AFTER
+			if can_talk() and _frank.say(&"pale"):
+				_frank.gesture(Frank.Pose.CLING, 2.0)
+	_health = current
+
+
+## Pasado el susto (unos segundos sin nadie encima), se lo dice.
+func _wait_safe(delta: float) -> void:
+	if _scare <= 0.0 or _enemy_watching() or in_boss_fight():
+		return
+	_scare -= delta
+	if _scare <= 0.0 and can_talk() and not _player.is_dead() and _frank.say(&"safe"):
+		_frank.gesture(Frank.Pose.CLING, 3.0)
+
+
 func _on_guard_broken() -> void:
 	if can_talk():
 		_frank.gesture(Frank.Pose.CLING, 1.0)
@@ -264,7 +308,7 @@ func _on_guard_broken() -> void:
 func _on_spoken(speaker: StringName, event: StringName, _id: String) -> void:
 	if speaker == &"kael" and event == &"deathblow":
 		if can_talk() and not is_quiet():
-			_later(1.6, &"kill", Frank.Pose.SAD, 3.0)
+			_later(1.6, kill_event(), Frank.Pose.CLING if Story.act == 1 else Frank.Pose.SAD, 3.0)
 	elif speaker == &"narrator" and ZONES.has(event):
 		_later(Voice.last_seconds + 0.6, ZONES[event], Frank.Pose.LOOK_OUT, 3.0)
 	elif speaker in [&"varga", &"ilse", &"orme"] and event in [&"death", &"death_heard"]:

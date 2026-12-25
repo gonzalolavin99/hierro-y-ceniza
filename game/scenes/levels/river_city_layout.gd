@@ -65,6 +65,7 @@ func _ready() -> void:
 	_build_streets()
 	for at in LANTERNS:
 		_lantern(at)
+	_path_talk(&"mill", Vector3(0.0, TOWN_Y, 84.0))
 	_path_talk(&"canal", Vector3(0.0, TOWN_Y, 66.0))
 	_path_talk(&"wells", Vector3(0.0, TOWN_Y, 120.0), 9.0)
 	_path_talk(&"dam", Vector3(0.0, DAM_Y, 206.0))

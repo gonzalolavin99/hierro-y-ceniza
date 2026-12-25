@@ -73,6 +73,16 @@ conocidas (D11).
 - **Orme:** "El agua… alguien tiene que cuidar el agua."
 - **Aren** (solo en el final principal): "Él te dio la espada. Yo te habría dado la verdad."
 
+**La sospecha llega por pasos** ✅ (pedido por el jugador, 2026-12-25; **esto manda sobre las frases antiguas de este documento**):
+el jugador no debe adivinar en el Acto I que está en el bando equivocado.
+
+| Acto | Qué debe creer el jugador | Cómo se consigue |
+|---|---|---|
+| **I** | «Son rebeldes duros y raros, pero hago lo correcto» | Todo lo que se dice es verdad, pero se entiende al revés: *«De aquí no sale nadie. Si arañan, los oigo»* (Bram), *«He quemado muchas cosas este invierno»* (Varga), *«Lo que hay ahí dentro no sale»* (soldados). Frank solo anima y acompaña. Lo único que rompe esa idea es lo que se ve **al vencer** a cada jefe |
+| **II** | «Aquí hay algo que no me han contado» | Frank empieza a dudar (*«¿Seguro que eran rebeldes?»*); la carta de Ilse |
+| **III** | «El Regente me ha usado» | Frank ya lo dice claro; Orme y la presa |
+| **IV** | La verdad entera | Aren |
+
 **Conversación antes del duelo con Varga** (ampliada el 2026-11-11 a petición del jugador: la razón para
 luchar era muy vaga). Kael cree de verdad que ella deja morir a la gente, y lleva su herida (Lira):
 1. Varga: "Alto ahí. Ese humo no es una aldea ardiendo. Es su ropa. La de los enfermos."
