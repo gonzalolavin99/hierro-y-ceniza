@@ -174,6 +174,15 @@ func _mountains(parent: Node3D, material: Material) -> void:
 			var d: float = outside(x, z)
 			outs.append(d)
 			all.append(Vector3(x + relief.bend(z), height(x, z, d, 0.35) - 4.0 * smoothstep(NEAR + 14.0, NEAR, d), z) if d > 1.0 else Vector3(x, -90.0, z))
+	for turn in 2:  # Se liman las agujas: el ruido fino no cabe en una malla tan tosca.
+		var before: PackedVector3Array = all.duplicate()
+		for j in range(1, nz - 1):
+			for i in range(1, nx - 1):
+				var k: int = j * nx + i
+				var soft: float = 0.75 * smoothstep(22.0, 55.0, outs[k])
+				if soft > 0.0:
+					var around: float = (before[k - 1].y + before[k + 1].y + before[k - nx].y + before[k + nx].y) * 0.25
+					all[k].y = lerpf(before[k].y, around, soft)
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var shades := PackedColorArray()

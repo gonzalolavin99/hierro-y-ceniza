@@ -23,7 +23,7 @@ func _ready() -> void:
 	_folk = get_tree().get_first_node_in_group("plaza_folk") as PlazaFolk
 	_check("Hay cola ante el pozo, con cubos", _seen() == PlazaFolk.PEOPLE.size() and not _folk.scattered)
 	var near: Array = get_tree().get_nodes_in_group("enemies").filter(func(e: Enemy) -> bool:
-		return e.global_position.distance_to(RiverCityLayout.PLAZA_FIRE) < 25.0)
+		return e.global_position.distance_to(Relief.to_world(RiverCityLayout.PLAZA_FIRE)) < 25.0)
 	_check("Nadie pelea en la plaza", near.is_empty())
 	for villager in _folk.people:
 		_check("%s no está dentro de nada" % villager.event, _clear(villager))

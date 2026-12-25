@@ -167,6 +167,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.46 Los dos finales: `StagedScene` (sacada de PrologueScene: decorado propio, cámara, subtítulos, saltar con A) → `EndingScene` → `LegendEnding` y `TrialEnding`. Los lanza `Story.play_ending`, desde `ArenYard.ended`. Al acabar: créditos (`credits.tscn`), menú, y la partida queda en la última fogata con Aren esperando.
 - A.47 En una escena con decorado, `Voice.staged` hace que todos hablen como el narrador (el juego está en pausa y el reloj de las voces, parado: sin esto, el niño y el notario no llegaban a hablar).
 - A.48 Falta en el Acto IV: el arte, las voces de Kokoro de las frases nuevas, y probar en el PC la dificultad de Aren (medida solo con un jugador automático), los FPS y las animaciones reales.
+- A.49 Los tres primeros actos tienen relieve de verdad (docs/21): los niveles siguen pensándose sobre un plano y `Relief`/`Terrain` los posan sobre la montaña. Los patios de jefe, las casas, los canales y las fogatas se quedan en llano: ningún combate cambia de medidas.
 
 ### Hitos cerrados, en detalle
 

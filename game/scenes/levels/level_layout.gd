@@ -121,6 +121,52 @@ func _box(at: Vector3, size: Vector3, color: Color, collide: bool = true, basis:
 		_solid(Transform3D(basis, at), size, _surface_of(color))
 
 
+## Suelo en cuesta de una sola pieza: sigue el relieve punto a punto, sin escalones ni juntas. Con sus costados, de `deep` m.
+func _slope(area: Rect2, top: float, deep: float, color: Color) -> void:
+	var nx: int = maxi(ceili(area.size.x / 1.6), 1)
+	var nz: int = maxi(ceili(area.size.y / 1.6), 1)
+	var rows: Array[PackedVector3Array] = []
+	for j in nz + 1:
+		var row := PackedVector3Array()
+		for i in nx + 1:
+			row.append(relief.place(Vector3(area.position.x + area.size.x * i / nx, top, area.position.y + area.size.y * j / nz)))
+		rows.append(row)
+	var faces := PackedVector3Array()
+	for j in nz:
+		for i in nx:
+			faces.append_array([rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j][i], rows[j + 1][i + 1], rows[j + 1][i]])
+	var edge := PackedVector3Array()  # Se recorre de modo que cada costado mire hacia fuera.
+	for i in nx:
+		edge.append_array([rows[0][i + 1], rows[0][i], rows[nz][i], rows[nz][i + 1]])
+	for j in nz:
+		edge.append_array([rows[j][0], rows[j + 1][0], rows[j + 1][nx], rows[j][nx]])
+	var down: Vector3 = Vector3.DOWN * deep
+	for i in range(0, edge.size(), 2):
+		var a: Vector3 = edge[i]
+		var b: Vector3 = edge[i + 1]
+		faces.append_array([a, b, b + down, a, b + down, a + down])
+	var normals := PackedVector3Array()
+	for i in range(0, faces.size(), 3):
+		var normal: Vector3 = (faces[i + 2] - faces[i]).cross(faces[i + 1] - faces[i]).normalized()
+		normals.append_array([normal, normal, normal])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = faces
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(range(faces.size()))
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_batch.relief = null  # Ya está en su sitio.
+	_batch.add(mesh, Transform3D(), color)
+	_batch.relief = relief
+	var shape := CollisionShape3D.new()
+	var ground := ConcavePolygonShape3D.new()
+	ground.set_faces(faces)
+	shape.shape = ground
+	shape.set_meta(Footsteps.SURFACE, _surface_of(color))
+	world.add_child(shape)
+
+
 ## Colisión de una caja, sin malla. Con el suelo inclinado se inclina igual que lo que se ve.
 func _solid(where: Transform3D, size: Vector3, surface: StringName) -> void:
 	var shape := CollisionShape3D.new()

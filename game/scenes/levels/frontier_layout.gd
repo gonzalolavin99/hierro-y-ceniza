@@ -114,7 +114,7 @@ func _build_road() -> void:
 	back.name = "ToRiverCity"
 	back.action_text = "Volver a la Ciudad del Río"
 	back.to_level = &"river_city"
-	back.arrival = RiverCityLayout.YARD_AT + Vector3(0.0, 0.0, RiverCityLayout.YARD_HALF - 3.0)
+	back.arrival = Relief.arrival(&"river_city", RiverCityLayout.YARD_AT + Vector3(0.0, 0.0, RiverCityLayout.YARD_HALF - 3.0))
 	back.arrival_facing = 0.0
 	back.position = Vector3(0.0, y, 0.4)
 	add_child(back)

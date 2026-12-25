@@ -31,6 +31,9 @@ func _ready() -> void:
 	add_to_group("world_changers")
 	world = StaticBody3D.new()
 	add_child(world)
+	relief = Relief.current
+	_batch.relief = relief
+	_occluders.relief = relief
 	for wagon: Array in WAGONS:
 		PassDressing.cart(self, wagon[0], wagon[1])
 		PassDressing.crate(self, wagon[0] + Vector3(-1.6, 0.0, 0.5), wagon[1] + 0.3, 0.7)
@@ -51,7 +54,7 @@ func _ready() -> void:
 		notary.prop = &"ledger"
 		notary.position = man[0]
 		notary.rotation.y = PlazaFolk._facing(man[0], man[1])
-		add_child(notary)
+		_put(notary)
 		men.append(notary)
 	_build_dov()
 	_show()
@@ -68,7 +71,7 @@ func _build_dov() -> void:
 	dov.body_color = Dov.COLOR
 	dov.outfit = Outfit.DOV
 	dov.position = DOV_AT
-	add_child(dov)
+	_put(dov)
 	var to: Vector3 = (WAGONS[0][0] as Vector3) - DOV_AT
 	dov.rotation.y = atan2(-to.x, -to.z)
 	dov.at_ease(&"plain")
@@ -81,7 +84,7 @@ func _build_dov() -> void:
 	shape.position.y = 0.9
 	_dov_wall.add_child(shape)
 	_dov_wall.position = DOV_AT
-	add_child(_dov_wall)
+	_put(_dov_wall)
 
 
 ## Al descansar, morir o cargar la partida.
