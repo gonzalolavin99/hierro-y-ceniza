@@ -49,6 +49,7 @@ var life: BodyLife
 var acting: BodyActing
 var _face: MeshInstance3D
 var _scabbard: Node3D
+var _age: float = 0.0
 var _tree: AnimationTree
 ## Orientación base del modelo de Mixamo (girado 180°), guardada al iniciar.
 var _bot_facing: Basis
@@ -131,6 +132,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_age += delta
 	_wobble_left = maxf(_wobble_left - delta, 0.0)
 	_apply_offsets()
 	if _tree == null:
@@ -225,6 +227,8 @@ func at_ease(manner: StringName) -> void:
 ## Guarda la espada en la cadera izquierda (con su vaina) o la vuelve a la mano. Las lanzas y los arcos no se guardan; la
 ## maza, al hablar, se deja a un lado.
 func sheathe(away: bool) -> void:
+	if weapon == Weapon.SWORD and is_sheathed() != away and _age > 1.0 and is_inside_tree():  # Al cargar el nivel, no.
+		Sfx.play(&"sheathe" if away else &"draw", global_position + Vector3.UP)
 	if weapon == Weapon.MAUL:
 		_sword.visible = not away or acting.manner == &"heavy"
 		acting.relax_hands(0.0 if _sword.visible else 1.0)

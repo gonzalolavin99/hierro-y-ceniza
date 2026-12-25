@@ -5,7 +5,7 @@ extends Node
 ## SURFACE (tierra si no dice nada). Agachado apenas se oyen, como dice el sigilo.
 
 const SURFACE: StringName = &"surface"
-const SOUNDS: Dictionary[StringName, StringName] = {&"earth": &"step_earth", &"stone": &"step_stone", &"wood": &"step_wood", &"grass": &"step_grass", &"snow": &"step_snow"}
+const SOUNDS: Dictionary[StringName, StringName] = {&"earth": &"step_earth", &"stone": &"step_stone", &"wood": &"step_wood", &"grass": &"step_grass", &"snow": &"step_snow", &"water": &"step_water"}
 ## Zancada (m) al andar despacio y al correr a tope, y esas velocidades (m/s).
 const STRIDE: Vector2 = Vector2(0.65, 1.75)
 const SPEEDS: Vector2 = Vector2(1.0, 8.0)
@@ -25,6 +25,8 @@ static var refine: Callable = Callable()
 ## Volumen extra (dB) y a cuántos metros de la cámara deja de sonar (no gasta reproductores). 0 = siempre.
 var volume: float = 0.0
 var hearing: float = 0.0
+## ¿Lleva hierro encima? Cada paso lo mueve: se oye venir a un soldado, y por eso un cazador no lo lleva.
+var armored: bool = false
 var count: int = 0
 var scuffs: int = 0
 var last_surface: StringName = &""
@@ -71,6 +73,8 @@ func _step(db: float) -> void:
 	last_surface = surface_under()
 	count += 1
 	Sfx.play(SOUNDS.get(last_surface, &"step_earth"), _body.global_position, db + volume)
+	if armored:
+		Sfx.play(&"armor", _body.global_position + Vector3.UP, db + volume, 0.12)
 
 
 ## Qué pisa ahora.
@@ -83,4 +87,6 @@ func surface_under() -> StringName:
 	var ground := hit["collider"] as CollisionObject3D
 	var shape: Object = ground.shape_owner_get_owner(ground.shape_find_owner(hit["shape"]))
 	var surface: StringName = shape.get_meta(SURFACE, &"earth") if shape else &"earth"
+	if Canal.is_bed(at):
+		return &"water"
 	return refine.call(at) if surface == &"earth" and refine.is_valid() else surface

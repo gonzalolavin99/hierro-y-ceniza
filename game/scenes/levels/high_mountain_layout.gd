@@ -435,6 +435,7 @@ func _build_air() -> void:
 	ambience.name = "Ambience"
 	ambience.fortress_above = false
 	ambience.explore_track = "mountain_explore.wav"
+	ambience.wind_track = "wind_high_loop.wav"
 	for house: Array in HOUSES:
 		ambience.murmur_points.append(relief.place((house[0] as Vector3) + Vector3.UP * 1.4))
 	add_child(ambience)

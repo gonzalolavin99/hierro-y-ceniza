@@ -69,7 +69,7 @@ func take() -> void:
 	Story.mark_heard(StoryMarks.CAPITAL_REGISTER)
 	if not StoryMarks.CAPITAL_REGISTER in _player.key_items:
 		_player.key_items.append(StoryMarks.CAPITAL_REGISTER)
-	Sfx.play(&"pickup", global_position)
+	Sfx.play(&"page", global_position)
 	if _player.frank and _player.frank.is_with_kael():  # Un buen rato callado, y triste.
 		_player.frank.advisor.keep_quiet(60.0)
 		_player.frank.gesture(Frank.Pose.SAD, 9.0)

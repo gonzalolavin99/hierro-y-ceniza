@@ -250,6 +250,7 @@ func _ready() -> void:
 		var steps := Footsteps.new()
 		steps.volume = -3.0
 		steps.hearing = 20.0
+		steps.armored = not ranged and wears_iron()
 		add_child(steps)
 	posture.broken.connect(_on_posture_broken)
 	health.died.connect(_on_health_depleted)
@@ -340,6 +341,11 @@ func _stamp(delta: float) -> void:
 	Sfx.play(&"heavy_step", global_position)
 	CombatFX.dust(global_position + Vector3.UP * 0.05, 0.35)
 	CombatFX.shake(0.16 * clampf(1.0 - distance_to_target() / 14.0, 0.0, 1.0))
+
+
+## ¿Va cubierto de hierro? Los cazadores, los saqueadores y los obreros, no: esos no se oyen venir.
+func wears_iron() -> bool:
+	return body.outfit in [&"soldier", &"spearman", &"shield_guard", &"hornblower", &"varga", &"aren"]
 
 
 ## ¿Puede dormirse ahora? Solo si está tranquilo (quieto, de ronda o muerto) y no es un jefe ni tiene el turno.
@@ -515,7 +521,7 @@ func receive_hit(hit: HitData) -> int:
 	var contact: Vector3 = global_position + Vector3.UP * 1.3 + to_attacker * 0.55
 	if pavise and pavise.covers(self, hit.attacker.global_position):  # Lo para el escudo; de una patada se cae.
 		alert()
-		Sfx.play(&"block", pavise.global_position + Vector3.UP * 0.8)
+		Sfx.play(&"block_wood", pavise.global_position + Vector3.UP * 0.8)
 		CombatFX.sparks(contact, 6, 3.0)
 		if hit.guard_break:
 			pavise.fall()
@@ -532,7 +538,7 @@ func receive_hit(hit: HitData) -> int:
 	var can_guard: bool = can_block and not unaware and (state != &"Attack" or shield) and state != &"Recoil" and state != &"Dazed" and facing_attacker
 	if hit.guard_break and can_guard:
 		posture.add(hit.posture_damage)
-		Sfx.play(&"block", contact, -4.0)
+		Sfx.play(&"block_wood" if shield else &"block", contact, -4.0)
 		CombatFX.hitstop(0.05)
 		CombatFX.shake(0.2)
 		push = -to_attacker * 3.0
@@ -545,13 +551,13 @@ func receive_hit(hit: HitData) -> int:
 	if can_guard and hit.ranged:
 		# Virote bloqueado con la espada: chispa y un poco de postura, sin reacción grande.
 		posture.add(guarded_posture)
-		Sfx.play(&"block", contact, -6.0)
+		Sfx.play(&"block_wood" if shield else &"block", contact, -6.0)
 		CombatFX.sparks(contact, 6, 3.0)
 		return HitData.Result.BLOCKED
 
 	if can_guard:
 		posture.add(guarded_posture)
-		Sfx.play(&"block", contact)
+		Sfx.play(&"block_wood" if shield else &"block", contact)
 		CombatFX.sparks(contact, 10, 4.0)
 		CombatFX.hitstop(0.035)
 		if state == &"Attack":
@@ -783,6 +789,8 @@ func alert() -> void:
 	if target:
 		last_known = target.global_position
 	_show_mark("!", Color(1.0, 0.2, 0.15), 1.2)
+	if starts_unaware and body.weapon == Mannequin.Weapon.SWORD:
+		Sfx.play(&"draw", lock_point(), -3.0)  # Echa mano a la espada: se oye antes de verlo.
 	var calls: bool = false
 	for node in get_tree().get_nodes_in_group("enemies"):
 		var other := node as Enemy

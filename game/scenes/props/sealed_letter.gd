@@ -32,6 +32,7 @@ func _process(delta: float) -> void:
 
 
 func _react(player: Player) -> void:
+	Sfx.play(&"page", global_position + Vector3.UP)
 	Voice.say(&"regent", reading)
 	if player.frank and player.frank.mode == Frank.Mode.PERCHED:
 		player.frank.gesture(Frank.Pose.CLING, 5.0)

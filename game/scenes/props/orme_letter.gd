@@ -82,7 +82,7 @@ func keep() -> void:
 	Story.mark_heard(StoryMarks.ORME_LETTER)
 	if not ITEM in _player.key_items:
 		_player.key_items.append(ITEM)
-	Sfx.play(&"pickup", global_position)
+	Sfx.play(&"page", global_position)
 	# «No… sí la leyó. La guardó.» Si Orme sigue en pie, el anciano lo contará al final.
 	if Story.heard(StoryMarks.BOSS_ORME):
 		get_tree().create_timer(1.5, false).timeout.connect(Story.narrate.bind(&"story_orme_after"))

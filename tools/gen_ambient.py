@@ -3,6 +3,8 @@ Ejecutar: python tools/gen_ambient.py  ->  game/assets/audio/ambient/*.wav
 
 - wind_loop.wav: viento en bucle (sin corte al repetirse), con ráfagas suaves.
 - river_loop.wav: rumor de agua corriendo, en bucle.
+- far_*.wav: lo que se oye lejos en cada zona (ráfagas, hojas, piedras, un hacha, un cubo, una puerta, una tos…).
+- wind_high_loop.wav: el viento de la montaña, que silba.
 - bird_1..6.wav: cantos cortos de pájaros lejanos (solo se oyen; no son animales del juego).
 """
 import os
@@ -172,8 +174,195 @@ def fortress(seconds=26.0):
     return make_loop(x + lowpass(hammer, 1500) * 0.16)
 
 
+def _far(x, cut, delay_s=0.17, mix=0.35):
+    """Lejos: sin agudos y con un eco que rebota en las paredes del valle."""
+    x = lowpass(np.concatenate([x, np.zeros(int(SR * 0.7))]), cut)
+    d = int(SR * delay_s)
+    wet = np.zeros_like(x)
+    wet[d:] += x[:-d] * mix
+    wet[2 * d:] += x[:-2 * d] * mix * 0.5
+    return x + wet
+
+
+def _t(seconds):
+    return np.arange(int(SR * seconds)) / SR
+
+
+def far_gust(r):
+    """Una ráfaga que aúlla entre las peñas."""
+    s = r.uniform(3.2, 4.6)
+    t = _t(s)
+    swell = np.sin(np.pi * t / s) ** 2
+    f = r.uniform(330, 520) * (1.0 + 0.28 * swell)
+    howl = band(r.standard_normal(len(t)), 220, 900) * 0.0
+    n = r.standard_normal(len(t))
+    for i in range(0, len(t), 2048):
+        b, a = signal.iirpeak(f[i], 14, fs=SR)
+        howl[i:i + 2048] = signal.lfilter(b, a, n[i:i + 2048])
+    return (band(n, 120, 700) * 0.5 + howl * 2.2) * swell
+
+
+def far_leaves(r):
+    """El viento pasa por las copas."""
+    s = r.uniform(2.6, 4.0)
+    t = _t(s)
+    n = band(r.standard_normal(len(t)), 1500, 6500)
+    return n * np.sin(np.pi * t / s) ** 1.6 * (0.6 + 0.4 * smooth_noise(s, 9.0)[:len(t)])
+
+
+def far_branch(r):
+    """Una rama que se parte y cae."""
+    t = _t(0.9)
+    x = band(r.standard_normal(len(t)), 500, 3800) * np.exp(-t / 0.012)
+    for _ in range(5):
+        i = int(SR * r.uniform(0.12, 0.6))
+        x[i:] += 0.3 * band(r.standard_normal(len(t) - i), 700, 3500) * np.exp(-t[:len(t) - i] / 0.03)
+    return _far(x, 3200)
+
+
+def far_pebbles(r):
+    """Piedras sueltas que bajan rebotando por la ladera."""
+    t = _t(2.4)
+    x = np.zeros_like(t)
+    at, gap = 0.02, 0.3
+    while at < 2.0:
+        i = int(at * SR)
+        s = t[:len(t) - i]
+        f = r.uniform(500, 1500)
+        x[i:] += r.uniform(0.3, 1.0) * (1.0 - at / 2.4) * np.sin(2 * np.pi * f * s) * np.exp(-s / 0.014)
+        at += gap * r.uniform(0.4, 1.1)
+        gap = max(gap * 0.88, 0.05)
+    return _far(x, 2600, 0.21)
+
+
+def far_ice(r):
+    """El hielo o la nieve de las cumbres, que se asienta: un trueno sordo y largo."""
+    t = _t(3.4)
+    n = r.standard_normal(len(t))
+    return _far(lowpass(n, 130) * np.clip(t / 0.25, 0, 1) * np.exp(-t / 0.9) * 3.0 + band(n, 200, 900) * np.exp(-t / 0.05) * 0.25, 900, 0.33, 0.5)
+
+
+def far_hammer(r):
+    """Alguien trabaja el hierro, calles más allá: cuatro o cinco golpes con su compás."""
+    t = _t(3.6)
+    x = np.zeros_like(t)
+    beat = r.uniform(0.52, 0.66)
+    for k in range(r.integers(4, 6)):
+        i = int((0.05 + k * beat + r.uniform(-0.02, 0.02)) * SR)
+        s = t[:len(t) - i]
+        x[i:] += r.uniform(0.6, 1.0) * sum(g * np.sin(2 * np.pi * f * s) * np.exp(-s / d) for f, g, d in ((880, 1.0, 0.13), (1390, 0.6, 0.09), (2240, 0.35, 0.05)))
+    return _far(x, 2400)
+
+
+def far_axe(r):
+    """Un hacha que parte leña."""
+    t = _t(3.4)
+    x = np.zeros_like(t)
+    for k in range(r.integers(2, 4)):
+        i = int((0.05 + k * r.uniform(0.95, 1.1)) * SR)
+        s = t[:len(t) - i]
+        x[i:] += np.sin(2 * np.pi * 210 * s) * np.exp(-s / 0.05) + 0.7 * band(r.standard_normal(len(s)), 400, 2600) * np.exp(-s / 0.02)
+    return _far(x, 2200)
+
+
+def far_bucket(r):
+    """El cubo del pozo: baja la polea, golpea y chapotea."""
+    t = _t(2.5)
+    x = np.zeros_like(t)
+    for k in range(9):
+        i = int((0.05 + k * 0.12) * SR)
+        s = t[:len(t) - i]
+        x[i:] += 0.25 * np.sin(2 * np.pi * r.uniform(1150, 1500) * s) * np.exp(-s / 0.018)
+    i = int(1.25 * SR)
+    s = t[:len(t) - i]
+    x[i:] += np.sin(2 * np.pi * 155 * s) * np.exp(-s / 0.07) + 0.8 * band(r.standard_normal(len(s)), 350, 2300) * np.exp(-s / 0.16)
+    return _far(x, 2600, 0.12)
+
+
+def far_door(r):
+    """Una puerta que se cierra calle abajo."""
+    t = _t(0.9)
+    x = np.sin(2 * np.pi * r.uniform(88, 120) * t) * np.exp(-t / 0.09) + 0.6 * band(r.standard_normal(len(t)), 200, 1400) * np.exp(-t / 0.035)
+    return _far(x, 1500)
+
+
+def far_flap(r):
+    """Una lona que da en el viento."""
+    t = _t(1.5)
+    x = np.zeros_like(t)
+    at = 0.02
+    for _ in range(r.integers(3, 6)):
+        i = int(at * SR)
+        s = t[:len(t) - i]
+        x[i:] += r.uniform(0.4, 1.0) * band(r.standard_normal(len(s)), 110, 950) * np.exp(-s / 0.045) * np.minimum(s / 0.008, 1.0)
+        at += r.uniform(0.13, 0.27)
+    return _far(x, 1900, 0.1, 0.2)
+
+
+def far_spoon(r):
+    """Una cuchara en un cuenco de barro: alguien come."""
+    t = _t(1.9)
+    x = np.zeros_like(t)
+    at = 0.03
+    f = r.uniform(1150, 1500)
+    while at < 1.4:
+        i = int(at * SR)
+        s = t[:len(t) - i]
+        x[i:] += r.uniform(0.3, 0.9) * (np.sin(2 * np.pi * f * s) + 0.4 * np.sin(2 * np.pi * f * 2.6 * s)) * np.exp(-s / 0.028)
+        at += r.uniform(0.16, 0.5)
+    return _far(x, 3400, 0.05, 0.2)
+
+
+def far_cough(r):
+    """Una tos cansada, detrás de una pared. Dos o tres golpes de aire, sin dramatismo."""
+    t = _t(1.7)
+    x = np.zeros_like(t)
+    pitch = r.uniform(120, 200)
+    for k in range(r.integers(2, 4)):
+        i = int((0.05 + k * r.uniform(0.36, 0.44)) * SR)
+        s = t[:len(t) - i]
+        env = np.minimum(s / 0.012, 1.0) * np.exp(-s / 0.085)
+        breath = band(r.standard_normal(len(s)), 450, 1500) + 0.5 * band(r.standard_normal(len(s)), 1500, 2600)
+        voice = band(np.sign(np.sin(2 * np.pi * pitch * s * (1.0 - 0.3 * s))), 350, 1100)
+        x[i:] += (breath + 0.35 * voice) * env * (1.0 - 0.2 * k)
+    return _far(x, 1100, 0.06, 0.3)
+
+
+FAR = {"gust": (far_gust, 4), "leaves": (far_leaves, 4), "branch": (far_branch, 3), "pebbles": (far_pebbles, 3), "ice": (far_ice, 3), "hammer": (far_hammer, 3),
+       "axe": (far_axe, 3), "bucket": (far_bucket, 3), "door": (far_door, 3), "flap": (far_flap, 3), "spoon": (far_spoon, 4), "cough": (far_cough, 4)}
+
+
+def wind_high(seconds=24.0):
+    """El viento de la montaña: más hueco que el de abajo y con un silbido que sube y baja."""
+    r = np.random.default_rng(1200)
+    n = r.standard_normal(int(SR * seconds))
+    gust = smooth_noise(seconds, 0.3)
+    out = lowpass(n, 320) * (0.5 + 0.5 * gust)
+    for base, amount in ((410, 1.1), (640, 0.6)):
+        drift = smooth_noise(seconds, 0.35)
+        tone = np.zeros_like(n)
+        zi = None
+        for i in range(0, len(n), 1024):
+            b, a = signal.iirpeak(base * (0.85 + 0.35 * drift[i]), 11, fs=SR)
+            if zi is None:
+                zi = np.zeros(2)
+            tone[i:i + 1024], zi = signal.lfilter(b, a, n[i:i + 1024], zi=zi)
+        out += tone * amount * drift ** 2
+    return make_loop(out)
+
+
+def far_all():
+    for i, (name, (fn, count)) in enumerate(FAR.items()):
+        for v in range(1, count + 1):
+            save(f"far_{name}_{v}.wav", fn(np.random.default_rng(2000 + i * 20 + v)), peak_db=-5.0)
+    save("wind_high_loop.wav", wind_high())
+
+
 if __name__ == "__main__":
     print("Ambiente del Paso de Hierro:")
+    if "far" in sys.argv[1:]:  # Solo lo que se oye lejos y el viento de la montaña.
+        far_all()
+        sys.exit()
     if "fortress" in sys.argv[1:]:  # Solo la fortaleza.
         save("fortress_loop.wav", fortress(), peak_db=-6.0)
         sys.exit()
@@ -186,3 +375,4 @@ if __name__ == "__main__":
     save("river_loop.wav", river())
     for v in range(1, 7):
         save(f"bird_{v}.wav", bird(v), peak_db=-6.0)
+    far_all()
