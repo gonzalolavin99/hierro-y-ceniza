@@ -16,6 +16,7 @@ const TALK: Dictionary[StringName, Array] = {
 	&"warm": [&"both", &"chest", &"open_r", &"rest"],
 	&"sad": [&"rest", &"chest", &"rest", &"open_l"],
 	&"angry": [&"point", &"both", &"rest", &"fist"],
+	&"still": [&"rest"],  # Habla sin mover las manos: las tiene ocupadas.
 	&"table": [&"table", &"table_far", &"table", &"open_l"],
 }
 ## Cara de cada ánimo: cuánto de cada gesto (BodyMesh.SHAPES).
@@ -24,6 +25,7 @@ const FACES: Dictionary[StringName, Dictionary] = {
 	&"warm": {&"smile": 0.6, &"brows_up": 0.35},
 	&"sad": {&"brows_sad": 0.9, &"smile": -0.4},
 	&"angry": {&"brows_down": 1.0, &"smile": -0.5},
+	&"still": {&"smile": 0.35, &"brows_sad": 0.3},
 	&"table": {&"brows_sad": 0.4, &"smile": -0.15},
 }
 ## Largo de la pierna en la unidad de las posturas (HIPS).

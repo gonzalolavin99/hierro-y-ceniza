@@ -66,19 +66,23 @@ func _run() -> void:
 	Input.action_release("ui_accept")
 	await _wait(1.6)
 
-	# 2. Entera (a velocidad x4): pasa por todos los planos; en la elección, el jugador elige con el mando.
+	# 2. Entera (a velocidad x9): pasa por todos los planos; en la elección, el jugador elige con el mando.
 	Story.reset()
 	var spoken: Array[String] = []
 	var on_spoken := func(speaker: StringName, event: StringName, _id: String) -> void: spoken.append("%s/%s" % [speaker, event])
 	Voice.spoken.connect(on_spoken)
-	Engine.time_scale = 4.0
+	Engine.time_scale = 9.0
 	scene = Story.play_prologue()
 	var shots: Array[StringName] = []
 	var music_in_hall: bool = false
 	var tinted_memory: bool = false
 	var chose: bool = false
 	var sting: bool = false
-	for i in 1200:  # Hasta 120 s reales (la escena dura ~2,5 min a velocidad normal; aquí, ~40 s).
+	var faces_hidden: bool = true
+	var token_down: bool = false
+	var has_sword: bool = false
+	var sword_early: bool = false
+	for i in 1200:  # Hasta 120 s reales (la escena dura unos 5,5 min a velocidad normal; aquí, ~40 s).
 		await _wait(0.1)
 		if not scene.shot in shots:
 			shots.append(scene.shot)
@@ -86,6 +90,14 @@ func _run() -> void:
 			music_in_hall = true
 		if scene.shot == &"memory" and scene._tint.visible:
 			tinted_memory = true
+		if scene.shot == &"fire" and scene._talkers() == scene._fire_cast and not scene._fire_cast.still:
+			faces_hidden = false
+		if scene.shot == &"alone" and scene._tokens[0].rotation.z > 1.0:
+			token_down = true
+		if scene.shot == &"gate" and scene._road_kael.is_sheathed():
+			has_sword = true
+		if scene.shot in [&"hall", &"regent", &"kael", &"map"] and scene._kael.is_sheathed():
+			sword_early = true
 		if scene.shot == &"title" and scene._sting.playing:
 			sting = true
 		if scene.is_choosing() and not chose:
@@ -100,7 +112,7 @@ func _run() -> void:
 	Engine.time_scale = 1.0
 	Voice.spoken.disconnect(on_spoken)
 	_check("Recorre los planos en orden %s" % str(shots),
-		shots == [&"fire", &"hall", &"regent", &"memory", &"kael", &"map", &"choice", &"ribbon", &"title"])
+		shots == [&"fire", &"city", &"cloth", &"hall", &"regent", &"memory", &"door", &"bed", &"kael", &"map", &"choice", &"sword", &"alone", &"gate", &"road", &"ribbon", &"title"])
 	_check("Música cálida en el salón", music_in_hall)
 	_check("El Regente baja y le dice que se levante; habla de Lira antes que de nada",
 		spoken.find("regent/prologue_rise") >= 0 and spoken.find("regent/prologue_lira") < spoken.find("regent/prologue_hope"))
@@ -117,6 +129,13 @@ func _run() -> void:
 	_check("Eligió «Acabaré con ellos» y el Regente estuvo de acuerdo",
 		scene.vow == &"end" and spoken.has("kael_scene/prologue_choice_end") and spoken.has("regent/prologue_vow_end"))
 	_check("La elección queda guardada en la partida", Story.heard(&"vow_end") and not Story.heard(&"vow_stop"))
+	_check("El niño pide la historia, y ni él ni el anciano vuelven la cara", spoken.find("child/prologue_ask") == 0 and faces_hidden)
+	_check("La capital come del Regente, y en una puerta hay tela gris", spoken.has("villager/prologue_bread") and spoken.has("narrator/story_prologue_cloth"))
+	_check("Lira no le abre; él promete volver en cinco días y tarda seis",
+		spoken.find("lira/memory_stay") < spoken.find("kael_scene/memory_orders") and spoken.find("lira/memory_then") < spoken.find("narrator/story_prologue_six"))
+	_check("Entra sin espada; se la da el Regente y sale con ella", not sword_early and has_sword and spoken.has("regent/prologue_sword"))
+	_check("A solas, el Regente tumba la primera ficha", token_down)
+	_check("Dov hace la pregunta que Kael no hace", spoken.has("dov/prologue_sword"))
 	_check("Al final, la nota grave que no cuadra", sting)
 	_check("Termina sola y devuelve el juego", scene.is_done() and not get_tree().paused)
 	await _wait(1.6)

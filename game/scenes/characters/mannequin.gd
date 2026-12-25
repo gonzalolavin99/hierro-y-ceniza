@@ -46,6 +46,7 @@ enum Weapon { SWORD, SPEAR, BOW, NONE, CROSSBOW, MAUL }
 ## Respiración, mirada e inercia (BodyLife).
 var life: BodyLife
 ## Posturas por código: de pie, conversación, golpes de Bram (BodyActing).
+var _unarmed: bool = false
 var acting: BodyActing
 var _face: MeshInstance3D
 var _scabbard: Node3D
@@ -239,7 +240,21 @@ func sheathe(away: bool) -> void:
 	if _scabbard:
 		_scabbard.visible = away
 	_sword.visible = not away
+	if _unarmed:
+		unarm()
 	acting.relax_hands(1.0 if away else 0.0)
+
+
+## Sin espada ni vaina (en una escena, antes de que se la den), hasta que `unarm(false)` se la da envainada.
+func unarm(on: bool = true) -> void:
+	_unarmed = on
+	if not on:
+		sheathe(true)
+		return
+	_sword.visible = false
+	if _scabbard:
+		_scabbard.visible = false
+	acting.relax_hands(1.0)
 
 
 func is_sheathed() -> bool:

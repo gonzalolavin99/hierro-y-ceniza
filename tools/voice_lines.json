@@ -253,6 +253,18 @@
   ],
   "child": [
     {
+      "event": "prologue_ask",
+      "id": "child_prologue_ask",
+      "phrase": true,
+      "text": "Tell me the one about the warrior."
+    },
+    {
+      "event": "prologue_true",
+      "id": "child_prologue_true",
+      "phrase": true,
+      "text": "And is it true?"
+    },
+    {
       "event": "legend",
       "id": "child_legend",
       "phrase": true,
@@ -278,6 +290,24 @@
     }
   ],
   "dov": [
+    {
+      "event": "prologue_what",
+      "id": "dov_prologue_what",
+      "phrase": true,
+      "text": "The Regent himself. What did he want?"
+    },
+    {
+      "event": "prologue_sword",
+      "id": "dov_prologue_sword",
+      "phrase": true,
+      "text": "...And for that he gives you a sword?"
+    },
+    {
+      "event": "prologue_fire",
+      "id": "dov_prologue_fire",
+      "phrase": true,
+      "text": "I go back up to the mountain tomorrow. If you ever come by, there's a fire."
+    },
     {
       "event": "scene_1",
       "id": "dov_scene_1",
@@ -1735,6 +1765,42 @@
   ],
   "kael_scene": [
     {
+      "event": "memory_open",
+      "id": "kael_scene_memory_open",
+      "phrase": true,
+      "text": "Lira. It's me. Open the door."
+    },
+    {
+      "event": "memory_orders",
+      "id": "kael_scene_memory_orders",
+      "phrase": true,
+      "text": "I have to go. Five days. Those are the orders."
+    },
+    {
+      "event": "memory_always",
+      "id": "kael_scene_memory_always",
+      "phrase": true,
+      "text": "Always."
+    },
+    {
+      "event": "prologue_who",
+      "id": "kael_scene_prologue_who",
+      "phrase": true,
+      "text": "Who told them to close the roads?"
+    },
+    {
+      "event": "prologue_knew",
+      "id": "kael_scene_prologue_knew",
+      "phrase": true,
+      "text": "You knew them all."
+    },
+    {
+      "event": "prologue_farewell",
+      "id": "kael_scene_prologue_farewell",
+      "phrase": true,
+      "text": "For the fever to end."
+    },
+    {
       "event": "prologue_need",
       "id": "kael_scene_prologue_need",
       "phrase": true,
@@ -1983,6 +2049,24 @@
   ],
   "lira": [
     {
+      "event": "memory_stay",
+      "id": "lira_memory_stay",
+      "phrase": true,
+      "text": "Don't come in. If you come in, you take it with you."
+    },
+    {
+      "event": "memory_worn",
+      "id": "lira_memory_worn",
+      "phrase": true,
+      "text": "It's always orders. ...Are you wearing it?"
+    },
+    {
+      "event": "memory_then",
+      "id": "lira_memory_then",
+      "phrase": true,
+      "text": "Then you'll come back."
+    },
+    {
       "event": "memory_promise",
       "id": "lira_memory_promise",
       "phrase": true,
@@ -2067,6 +2151,42 @@
       "id": "narrator_story_frank_left",
       "phrase": true,
       "text": "The warrior walked right past him. He was not proud of it. The monkey followed him anyway."
+    },
+    {
+      "event": "story_prologue_long",
+      "id": "narrator_story_prologue_long",
+      "phrase": true,
+      "text": "That one? It is long. And the night is cold. Come closer to the fire."
+    },
+    {
+      "event": "story_prologue_true",
+      "id": "narrator_story_prologue_true",
+      "phrase": true,
+      "text": "That is how everyone told it. Listen... and then you tell me."
+    },
+    {
+      "event": "story_prologue_city",
+      "id": "narrator_story_prologue_city",
+      "phrase": true,
+      "text": "That winter, in the capital, the bread came from the palace. Every morning. For everyone."
+    },
+    {
+      "event": "story_prologue_city_2",
+      "id": "narrator_story_prologue_city_2",
+      "phrase": true,
+      "text": "People said the Regent's name the way you say good morning."
+    },
+    {
+      "event": "story_prologue_cloth",
+      "id": "narrator_story_prologue_cloth",
+      "phrase": true,
+      "text": "The warrior knew that cloth well. He did not look at it twice."
+    },
+    {
+      "event": "story_prologue_six",
+      "id": "narrator_story_prologue_six",
+      "phrase": true,
+      "text": "It took him six."
     },
     {
       "event": "story_prologue_order",
@@ -2509,6 +2629,30 @@
       "id": "regent_prologue_lira",
       "phrase": true,
       "text": "I heard about Lira. I'm sorry. Truly. The fever doesn't care whose daughter she was."
+    },
+    {
+      "event": "prologue_duty",
+      "id": "regent_prologue_duty",
+      "phrase": true,
+      "text": "You were on watch that week. Here, for me. I have not forgotten it, Kael."
+    },
+    {
+      "event": "prologue_fear",
+      "id": "regent_prologue_fear",
+      "phrase": true,
+      "text": "Fear did. When no one rules, fear does."
+    },
+    {
+      "event": "prologue_loved",
+      "id": "regent_prologue_loved",
+      "phrase": true,
+      "text": "I loved them all. That is why I ask you, and not an army."
+    },
+    {
+      "event": "prologue_sword",
+      "id": "regent_prologue_sword",
+      "phrase": true,
+      "text": "Take it. It was my father's. He used to say it weighs less if you ask it no questions."
     },
     {
       "event": "prologue_grief",
@@ -3046,6 +3190,13 @@
     }
   ],
   "villager": [
+    {
+      "event": "prologue_bread",
+      "id": "villager_prologue_bread_1",
+      "name": "Aldeana",
+      "phrase": true,
+      "text": "Are you going to the palace? Tell him thank you. Tell him my children have eaten."
+    },
     {
       "event": "sweeper",
       "id": "villager_sweeper_1",

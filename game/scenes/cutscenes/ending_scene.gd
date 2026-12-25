@@ -47,17 +47,6 @@ func _daylight(on: bool, fog: float = 0.012) -> void:
 	_env.ambient_light_energy = 1.3 if on else 0.5
 
 
-## Pasa por negro a otro sitio: `move` coloca la cámara y lo demás mientras no se ve.
-func _cut_to(name: StringName, move: Callable, out: float = 0.8, into: float = 1.0) -> bool:
-	await _fade(1.0, out)
-	if _done:
-		return false
-	shot = name
-	move.call()
-	await _fade(0.0, into)
-	return not _done
-
-
 ## A los créditos, sin volver al nivel.
 func _leave() -> void:
 	_black.color.a = 1.0
@@ -104,20 +93,6 @@ func _sitter(at: Vector3, size: float, look: StringName, ribbon: bool) -> Manneq
 	return body
 
 
-func _stump(at: Vector3, height: float) -> void:
-	var mesh_instance := MeshInstance3D.new()
-	var trunk := CylinderMesh.new()
-	trunk.top_radius = 0.24
-	trunk.bottom_radius = 0.28
-	trunk.height = height
-	trunk.radial_segments = 11
-	trunk.rings = 1
-	trunk.material = StylePalette.material(StylePalette.WOOD)
-	mesh_instance.mesh = trunk
-	mesh_instance.position = at + Vector3.UP * height * 0.5
-	_world.add_child(mesh_instance)
-
-
 # --- El camino de la frontera ------------------------------------------------------------------------
 
 ## La puerta que guardaba Aren, abierta: a este lado (z > 0) el camino; al otro, el Abrigo.
@@ -139,17 +114,3 @@ func _build_road() -> void:
 			_world.add_child(tent)
 	_box(ROAD_AT + Vector3(0.0, 5.0, 0.0), Vector3(5.4, 0.4, 0.6), StylePalette.WOOD.darkened(0.2))
 
-
-func _villager(at: Vector3, look: Vector3, robe: Color, scarf: Color, prop: StringName = &"", gesture: StringName = &"", guise: StringName = &"") -> Villager:
-	var villager := Villager.new()
-	villager.guise = guise
-	villager.robe = robe
-	villager.scarf = scarf
-	villager.prop = prop
-	villager.gesture = gesture
-	villager.bold = true
-	villager.position = at
-	var to: Vector3 = look - at
-	villager.rotation.y = atan2(to.x, to.z)
-	_world.add_child(villager)
-	return villager
