@@ -49,8 +49,8 @@ const WELLS: Array = [[Vector3(4.5, TOWN_Y, 112.0), false], [Vector3(-5.5, TOWN_
 
 
 func _ready() -> void:
+	relief = make_relief()
 	_start_world()
-	_box(Vector3(0.0, RIVER_Y - 0.5, 138.0), Vector3(420.0, 1.0, 460.0), StylePalette.SLATE)
 	var fall := FallZone.new()
 	fall.size = Vector3(420.0, 3.0, 460.0)
 	fall.position = Vector3(0.0, RIVER_Y + 1.5, 138.0)
@@ -61,12 +61,79 @@ func _ready() -> void:
 	_build_workshops()
 	_build_dam()
 	_build_yard()
-	RiverDressing.skyline(self)
+	_build_terrain()
 	_build_streets()
 	for at in LANTERNS:
 		_lantern(at)
 	_finish_world()
 	_build_air()
+
+
+# --- El terreno (docs/21) ------------------------------------------------------------
+
+## La ciudad cae con el río por la ladera, en terrazas: los canales, las casas y los pozos están en llano; las calles que
+## los unen bajan y tuercen. Desde los Talleres hasta el Patio, todo está a la altura del agua embalsada.
+static func make_relief() -> Relief:
+	var r := Relief.new(9)
+	r.climbs = [[186.0, 0.0], [178.0, 0.9], [157.0, 0.9], [143.0, 3.0], [136.0, 3.8], [101.0, 7.0], [90.0, 8.6], [75.5, 10.2], [55.5, 10.2], [47.0, 11.6], [35.0, 14.2], [16.0, 14.2], [2.0, 16.6]]
+	r.bends = [[186.0, 0.0], [144.0, 0.0], [136.0, -2.6], [101.0, -2.6], [90.0, -6.0], [48.0, -6.0], [35.0, 0.0]]
+	r.tilts = [[136.0, 0.0], [126.0, 0.035], [106.0, 0.035], [99.0, 0.0]]
+	r.tilt_span = Vector2(-26.0, 26.0)
+	r.pads = [[PLAZA_FIRE.x, PLAZA_FIRE.z, 3.0], [-7.0, 10.0, 3.0], [-14.0, 151.0, 6.5], [15.0, 153.0, 7.5]]
+	for house: Array in HOUSES:
+		r.pads.append([house[0].x, house[0].z, 5.6])
+	for well: Array in WELLS:
+		r.pads.append([well[0].x, well[0].z, 2.0])
+	return r
+
+
+static func level_at(z: float) -> float:
+	if z < 47.0:
+		return lerpf(AQUEDUCT_Y, MILLS_Y, clampf((z - 36.0) / 11.0, 0.0, 1.0))
+	return lerpf(MILLS_Y, TOWN_Y, clampf((z - 90.0) / 10.0, 0.0, 1.0))
+
+
+## El monte de alrededor. Bajo la ciudad queda hundido: ahí el suelo son sus losas y sus canales.
+func _build_terrain() -> void:
+	var t := Terrain.new(41)
+	t.relief = relief
+	t.rooms = [Rect2(-12.5, -0.5, 25.0, 37.0), Rect2(-4.5, 36.0, 9.0, 11.0), Rect2(-22.5, 46.0, 45.0, 45.0), Rect2(-4.5, 90.0, 9.0, 10.0), Rect2(-26.5, 99.0, 53.0, 38.0), Rect2(26.0, 125.0, 8.5, 75.0),
+		Rect2(-4.5, 136.0, 9.0, 7.0), Rect2(-22.5, 142.0, 47.0, 46.0), Rect2(-46.5, 159.0, 25.0, 18.0), Rect2(-4.5, 187.0, 9.0, 12.0), Rect2(-5.0, 198.0, 10.0, 39.0), Rect2(5.0, 198.0, 29.5, 8.5),
+		Rect2(-20.5, 235.5, 41.0, 41.0)]
+	t.area = Rect2(-66.0, -22.0, 120.0, 322.0)
+	t.base = func(_x: float, z: float) -> float: return lerpf(level_at(z) - 3.6, -13.0, smoothstep(186.0, 199.0, z))
+	t.side = _side_at
+	t.paint = _paint
+	t.surface = &"earth"
+	t.wall = 6.0
+	t.climb = 0.62
+	t.abyss = 16.0
+	t.colors = {"ground": DIRT, "path": PATH, "grass": Color("4c5338"), "rock": Color("56585a"), "snow": Color("8d9296")}
+	t.build(self, world)
+	RiverDressing.skyline(self, t)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 91
+	var trees: Array = []
+	for i in 6500:
+		var x: float = rng.randf_range(-170.0, 170.0)
+		var z: float = rng.randf_range(-130.0, 420.0)
+		var d: float = t.outside(x, z)
+		if d < 5.0 or d > 125.0 or rng.randf() < 0.25 + 0.35 * smoothstep(50.0, 8.0, d) or t.height(x, z) < RIVER_Y + 14.0:
+			continue
+		if absf(t.height(x + 1.5, z) - t.height(x - 1.5, z)) + absf(t.height(x, z + 1.5) - t.height(x, z - 1.5)) > 4.6:
+			continue
+		var s: float = rng.randf_range(0.6, 1.2)
+		trees.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.2), s)), t.spot(x, z)), Color(0.60, 0.66, 0.46).darkened(rng.randf_range(0.0, 0.3))])
+	Greenery.pines(self, trees, false)
+
+
+## Monte a los lados de la ciudad; desde la presa, agua: el embalse a poniente, el río a levante, y al fondo otra vez monte.
+static func _side_at(x: float, z: float) -> float:
+	return 1.0 - 2.0 * smoothstep(189.0, 201.0 + maxf(absf(x) - 30.0, 0.0) * 1.1, z)
+
+
+static func _paint(x: float, z: float) -> Color:
+	return Color(0.0, 0.8 + 0.2 * sin(x * 0.13 + z * 0.09), 0.0, 0.0)
 
 
 ## La calle mayor cruza la ciudad de punta a punta; los canales la cortan.
@@ -88,7 +155,12 @@ func _build_streets() -> void:
 
 ## Terreno macizo, desde el fondo del río hasta `top`.
 func _land(x0: float, x1: float, z0: float, z1: float, top: float, color: Color = PAVING) -> void:
-	_box(Vector3((x0 + x1) * 0.5, (top + DEEP) * 0.5, (z0 + z1) * 0.5), Vector3(x1 - x0, top - DEEP, z1 - z0), color)
+	var middle := Vector3((x0 + x1) * 0.5, (top + DEEP) * 0.5, (z0 + z1) * 0.5)
+	var size := Vector3(x1 - x0, top - DEEP, z1 - z0)
+	if relief.is_flat(middle, size, Basis()):
+		_box(middle, size, color)
+	else:
+		_slope(Rect2(x0, z0, x1 - x0, z1 - z0), top, 9.0, color)
 
 
 func _wall_x(x: float, z0: float, z1: float, y: float, height: float = WALL) -> void:
@@ -133,7 +205,7 @@ func _water(id: StringName, at: Vector3, yaw: float, ends: Vector2, full: bool, 
 	canal.mark = mark
 	canal.position = at
 	canal.rotation.y = yaw
-	add_child(canal)
+	_put(canal)
 	for side: float in [-1.0, 1.0]:
 		var wheel := SluiceWheel.new()
 		wheel.setup(canal)
@@ -166,7 +238,7 @@ func _build_aqueduct() -> void:
 	back.arrival = Relief.arrival(&"high_mountain", HighMountainLayout.CRAG_AT + Vector3(0.0, 0.0, 3.0 - HighMountainLayout.CRAG_HALF))
 	back.arrival_facing = 180.0
 	back.position = Vector3(0.0, y, 0.4)
-	add_child(back)
+	_put(back)
 	_zone(&"story_river", Vector3(0.0, y, 9.0), Vector3(24.0, 4.0, 4.0), 3)
 	_enemy(SOLDIER, Vector3(2.0, y, 34.0), 0.0)
 	_ramp(Vector3(0.0, MILLS_Y, 47.0), Vector3(0.0, y, 36.0), 8.0, RiverDressing.STREET.darkened(0.2))
@@ -241,7 +313,7 @@ func _noon_bell(at: Vector3) -> void:
 	var bell := WaterBell.new()
 	bell.name = "WaterBell"
 	bell.position = at + Vector3.UP * 2.15
-	add_child(bell)
+	_put(bell)
 
 
 ## Cartel de un pozo, para quien llega del norte (y, por detrás, para quien vuelve).
@@ -257,7 +329,7 @@ func _well_sign(at: Vector3, words: String) -> void:
 	text.shaded = true
 	text.position = at + Vector3(0.0, 1.5, -0.035)
 	text.rotation.y = PI
-	add_child(text)
+	_put(text)
 
 
 func _well(at: Vector3, shut: bool) -> void:
@@ -331,7 +403,7 @@ func _build_office() -> void:
 	var letter := OrmeLetter.new()
 	letter.name = "OrmeLetter"
 	letter.position = OFFICE_AT + LETTER_AT
-	add_child(letter)
+	_put(letter)
 
 
 # --- E. La Coronación de la presa, y el atajo ----------------------------------------------------
@@ -354,7 +426,7 @@ func _build_dam() -> void:
 	gate.needs_frank = false
 	gate.position = SHORTCUT_AT
 	gate.rotation.y = PI * 0.5  # Se abre desde la presa (oeste).
-	add_child(gate)
+	_put(gate)
 	_land(5.0, 34.0, 199.0, 206.0, y)
 	_wall_x(5.2, 199.0, SHORTCUT_AT.z - 1.8, y)
 	_wall_x(5.2, SHORTCUT_AT.z + 1.8, 206.0, y)
@@ -395,7 +467,7 @@ func _build_yard() -> void:
 	road.arrival_facing = FrontierLayout.START_FACING
 	road.position = Vector3(0.0, y, south - 0.4)
 	road.rotation.y = PI
-	add_child(road)
+	_put(road)
 
 
 # --- Aire ---------------------------------------------------------------------------------------------
@@ -407,7 +479,7 @@ func _build_air() -> void:
 	add_child(mood)
 	mood.mountains = MountainRing.new()
 	mood.mountains.position = Vector3(0.0, -14.0, 138.0)
-	mood.mountains.scale.y = 0.55  # Río abajo ya no hay cumbres: cerros.
+	mood.mountains.scale.y = 0.3  # Río abajo ya no hay cumbres: cerros.
 	add_child(mood.mountains)
 	var air := ZoneAir.new()
 	air.name = "ZoneAir"
@@ -420,7 +492,7 @@ func _build_air() -> void:
 	ambience.explore_track = "river_explore.wav"
 	ambience.river_points = PackedVector3Array([Vector3(-24.0, RIVER_Y, 200.0), Vector3(24.0, RIVER_Y, 200.0)])
 	for house: Array in HOUSES:
-		ambience.murmur_points.append((house[0] as Vector3) + Vector3.UP * 1.4)
+		ambience.murmur_points.append(relief.place((house[0] as Vector3) + Vector3.UP * 1.4))
 	add_child(ambience)
 	for house: Array in HOUSES:
 		RiverDressing.town_life(self, house[0], house[1], ambience)

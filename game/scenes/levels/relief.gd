@@ -124,6 +124,8 @@ static func of(level: StringName) -> Relief:
 			return load("res://scenes/levels/iron_pass_layout.gd").make_relief()  # `load`: el nivel ya depende de este.
 		&"high_mountain":
 			return load("res://scenes/levels/high_mountain_layout.gd").make_relief()
+		&"river_city":
+			return load("res://scenes/levels/river_city_layout.gd").make_relief()
 	return null
 
 

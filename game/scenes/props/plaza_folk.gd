@@ -30,7 +30,7 @@ func _ready() -> void:
 		villager.scarf = person[4]
 		villager.size = person[5]
 		villager.prop = person[6]
-		villager.position = person[0]
+		villager.position = Relief.to_world(person[0])
 		villager.rotation.y = _facing(person[0], person[1])
 		add_child(villager)
 		people.append(villager)
@@ -48,7 +48,7 @@ func on_world_reset() -> void:
 		people[i].visible = here
 		people[i].set_solid(here)
 		var at: Vector3 = after if scattered and here else person[0]
-		people[i].walk_to(to_global(at), _facing(at, person[1]))
+		people[i].walk_to(Relief.to_world(at), _facing(at, person[1]))
 
 
 static func _facing(from: Vector3, to: Vector3) -> float:

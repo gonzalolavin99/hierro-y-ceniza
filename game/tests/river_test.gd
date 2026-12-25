@@ -28,7 +28,7 @@ func _ready() -> void:
 	await get_tree().create_timer(1.5).timeout
 	_grid = WalkGrid.new(get_viewport().world_3d.direct_space_state, MIN, MAX)
 	var player := get_tree().get_first_node_in_group("player") as Player
-	_check("Kael empieza en el Acueducto, de pie y mirando al sur", player.is_on_floor() and player.global_position.distance_to(RiverCityLayout.START) < 1.0 and player.get_facing().z > 0.9)
+	_check("Kael empieza en el Acueducto, de pie y mirando al sur", player.is_on_floor() and Relief.to_plan(player.global_position).distance_to(RiverCityLayout.START) < 1.0 and player.get_facing().z > 0.9)
 	_check("Dos fogatas, un atajo y dos escondites", get_tree().get_nodes_in_group("campfires").size() == 2
 			and get_tree().get_nodes_in_group("latched_gates").size() == 1 and get_tree().get_nodes_in_group("hidden_caches").size() == 2)
 	var back := get_tree().root.find_child("ToHighMountain", true, false) as TravelPoint
@@ -84,7 +84,7 @@ func _ready() -> void:
 
 	var lit: int = 0
 	for node in get_tree().get_nodes_in_group("lanterns"):
-		var spot: Vector3 = (node as Node3D).global_position - Vector3.UP * 2.35
+		var spot: Vector3 = Relief.to_plan((node as Node3D).global_position) - Vector3.UP * 2.35
 		if [Vector3.ZERO, Vector3(1.5, 0, 0), Vector3(-1.5, 0, 0)].any(func(d: Vector3) -> bool: return WalkGrid.reached(reach, spot + d)):
 			lit += 1
 	_check("Los farolillos (%d) están junto al camino" % lit, lit == RiverCityLayout.LANTERNS.size())
@@ -122,7 +122,7 @@ func _sounds(player: Player) -> void:
 	_check("Ballesteros y zapadores hablan como gente del taller (%d)" % workers.size(), not workers.is_empty() and workers.all(func(e: Enemy) -> bool: return e.voice == &"worker"))
 	var bell := get_tree().root.find_child("WaterBell", true, false) as WaterBell
 	var at: Vector3 = player.global_position
-	player.global_position = RiverCityLayout.PLAZA_FIRE
+	player.global_position = Relief.to_world(RiverCityLayout.PLAZA_FIRE)
 	bell.ring()
 	_check("La campana del agua suena", bell.rung == 1)
 	Story.mark_heard(StoryMarks.BOSS_ORME)

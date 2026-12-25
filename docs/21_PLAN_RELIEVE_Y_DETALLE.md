@@ -11,7 +11,7 @@ terminado se prueba y pasa a `main`.
 | A1 | El **Relieve**: el nivel se piensa sobre un plano y se posa sobre un terreno con cuestas y curvas | ✅ |
 | A2 | Acto I: garganta que serpentea y sube, aldea en bancales, bosque en ladera, fortaleza en lo alto, sendero colgado sobre el valle | ✅ |
 | A3 | Acto II: el Puerto en cuesta, el Mirador colgado, puentes sobre barrancos, el pueblo en bancales y la Atalaya en la cumbre | ✅ |
-| A4 | Acto III: la Ciudad del Río entre laderas | ⬜ |
+| A4 | Acto III: la ciudad baja por la ladera en terrazas, calles en curva, casas colgadas del monte, y la presa entre el embalse y el valle | ✅ |
 
 ### Cómo funciona
 

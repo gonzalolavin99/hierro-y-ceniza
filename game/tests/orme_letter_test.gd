@@ -23,7 +23,7 @@ func _ready() -> void:
 	_letter = get_tree().get_first_node_in_group("orme_letter") as OrmeLetter
 	Story.mark_heard(StoryMarks.FRANK_MET)
 	_player.frank.sync_with_story()
-	_player.global_position = RiverCityLayout.OFFICE_AT + Vector3(2.6, 0.1, 0.0)
+	_player.global_position = Relief.to_world(RiverCityLayout.OFFICE_AT + Vector3(2.6, 0.1, 0.0))
 	_player.reset_physics_interpolation()
 	_check("Frank ve el sello", await _until(func() -> bool: return _spoken.has("frank/seal_seen"), 20.0))
 	_check("…y señala la carta", await _until(func() -> bool: return _player.frank.pose == Frank.Pose.POINT, 5.0))

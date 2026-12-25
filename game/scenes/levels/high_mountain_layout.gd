@@ -404,7 +404,7 @@ func _build_crag() -> void:
 	gate.locked_text = "Atrancado. Ilse guarda este camino"
 	gate.action_text = "Bajar a la Ciudad del Río"
 	gate.to_level = &"river_city"
-	gate.arrival = RiverCityLayout.START
+	gate.arrival = Relief.arrival(&"river_city", RiverCityLayout.START)
 	gate.arrival_facing = RiverCityLayout.START_FACING
 	gate.position = Vector3(0.0, y, north - 0.4)
 	_put(gate)
