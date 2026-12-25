@@ -11,8 +11,8 @@ const STREET := Color("877f70")   ## Las losas de la calle mayor.
 const FOOT := Color("47463f")     ## El pie de los muros, siempre húmedo.
 const BEAM := Color("4b3725")     ## Vigas viejas.
 const IVY := Color("46523a")
-## Contraventanas: cada casa, su color (ninguno es de los que avisan de algo).
-const PAINTS: Array[Color] = [Color("52665f"), Color("5d6a4a"), Color("6a5a3c"), Color("4d5d6b")]
+## Contraventanas: cada casa, su color (ninguno es de los que avisan de algo; verdes no: Surface los toma por musgo).
+const PAINTS: Array[Color] = [Color("4a6568"), Color("7a6338"), Color("66525e"), Color("4d5d6b")]
 
 
 # --- Murallas y puertas -------------------------------------------------------------
@@ -465,3 +465,117 @@ static func aqueduct_yard(l: LevelLayout, y: float) -> void:
 	for x: float in [-5.4, 5.4]:
 		planter(l, Vector3(x, y, 35.2))
 		planter(l, Vector3(x, y, 0.8))
+
+
+# --- C. La Plaza de los Pozos ---------------------------------------------------------------------
+
+## Una casa de la plaza mide esto; se vive dentro: humo en la chimenea y luz en las dos ventanas de la puerta.
+const TOWN_HOUSE := Vector3(8.0, 5.6, 7.0)
+
+
+static func town_house(l: LevelLayout, at: Vector3, yaw: float, id: int) -> void:
+	house(l, at, Basis(Vector3.UP, yaw), TOWN_HOUSE, 1.0 if at.x < 0.0 else -1.0, PAINTS[id % PAINTS.size()])
+
+
+static func town_life(l: LevelLayout, at: Vector3, yaw: float, ambience: Ambience) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var face: float = 1.0 if at.x < 0.0 else -1.0
+	var smoke := SmokeColumn.new().setup(8.0, 18)
+	smoke.position = chimney_of(at, turn, TOWN_HOUSE, face)
+	l.add_child(smoke)
+	for z: float in [-0.31, 0.31]:
+		var glow := LitWindow.new().setup(Vector3(0.03, 0.96, 0.7), ambience)
+		glow.transform = Transform3D(turn, at + turn * Vector3(face * (TOWN_HOUSE.x * 0.5 + 0.178), 1.5, z * TOWN_HOUSE.z))
+		l.add_child(glow)
+
+
+## Lo que rodea a un pozo: el brocal de sillares, su grada, cubos y, si está abierto, el tejadillo.
+static func well(l: LevelLayout, at: Vector3, shut: bool) -> void:
+	l._ring(at + Vector3.UP * 0.04, 1.75, 0.08, TRIM.darkened(0.2))
+	for i in 12:
+		var turn := Basis(Vector3.UP, TAU * i / 12.0)
+		l._box(at + turn * Vector3(0.0, 0.86, 1.0), Vector3(0.52, 0.18, 0.36), TRIM.darkened(0.08 * (i % 2)), false, turn)
+		l._box(at + turn * Vector3(0.0, 0.32 + 0.2 * (i % 2), 1.05), Vector3(0.4, 0.26, 0.18), LevelLayout.HOUSE.darkened(0.12 * (i % 3)), false, turn)
+	bucket(l, at + Vector3(1.35, 0.08, 0.9))
+	if shut:
+		clump(l, at + Vector3(-1.1, 0.1, 0.7), Vector3(0.6, 0.3, 0.4), IVY)
+		return
+	bucket(l, at + Vector3(1.6, 0.08, 0.4))
+	for side: float in [-1.0, 1.0]:
+		var slope := Basis(Vector3.RIGHT, side * 0.6)
+		for i in 2:
+			l._box(at + Vector3(0.0, 2.72, 0.0) + slope * Vector3(0.0, 0.0, side * (0.4 + i * 0.62)), Vector3(3.0, 0.09, 0.7), TILES.darkened(0.08 * i), false, slope * Basis(Vector3.RIGHT, side * -0.05))
+		l._box(at + Vector3(side * 1.15, 2.42, 0.0), Vector3(0.12, 0.12, 1.7), BEAM, false)
+	l._box(at + Vector3.UP * 2.8, Vector3(3.1, 0.14, 0.24), TILES.darkened(0.25), false)
+
+
+## Tilo dentro de un banco redondo de piedra. Choca.
+static func tree(l: LevelLayout, at: Vector3, size: float = 1.0) -> void:
+	var rng := MountainDressing._rng(at, Vector3.ONE * size)
+	l._cylinder(at + Vector3.UP * 0.22, 1.25, 0.44, LevelLayout.FORT)
+	l._ring(at + Vector3.UP * 0.46, 1.36, 0.08, TRIM)
+	l._ring(at + Vector3.UP * 0.48, 0.95, 0.08, StylePalette.EARTH.darkened(0.2))
+	var bark := StylePalette.WOOD.darkened(0.35)
+	l._batch.add(MountainDressing._cone(0.15 * size, 0.27 * size, 2.6 * size), Transform3D(Basis(), at + Vector3.UP * 1.6 * size), bark)
+	for i in 4:
+		var limb := Basis(Vector3.UP, i * 1.7) * Basis(Vector3.RIGHT, 0.75)
+		l._batch.add(MountainDressing._cone(0.05 * size, 0.11 * size, 1.7 * size), Transform3D(limb, at + Vector3.UP * 2.7 * size + limb * Vector3(0.0, 0.7 * size, 0.0)), bark)
+	for i in 11:
+		var angle: float = i * 2.4
+		var out: float = 0.0 if i == 0 else rng.randf_range(0.8, 1.35)
+		var spot := Vector3(cos(angle) * out, 4.7 if i == 0 else rng.randf_range(3.2, 4.4), sin(angle) * out) * size
+		leaves(l, at + spot, Vector3(1.9, 1.35, 1.9) * size * rng.randf_range(0.75, 1.05), StylePalette.MOSS.lightened(rng.randf_range(0.0, 0.14)).darkened(0.12 if spot.y < 3.6 * size else 0.0), Basis(Vector3.UP, angle))
+
+
+## Copa de un árbol: una bola facetada con más caras que `clump`.
+static func leaves(l: LevelLayout, at: Vector3, size: Vector3, color: Color, turn: Basis) -> void:
+	var ball := SphereMesh.new()
+	ball.radius = 0.5
+	ball.height = 1.0
+	ball.radial_segments = 8
+	ball.rings = 4
+	l._batch.add(ball, Transform3D(turn.scaled_local(size), at), color)
+
+
+## Puesto del mercado: mostrador, toldo a rayas y género. El +Z de `turn` mira al comprador.
+static func stall(l: LevelLayout, at: Vector3, yaw: float, paint: Color, goods: int) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	l._box(at + Vector3.UP * 0.46, Vector3(2.6, 0.92, 0.9), StylePalette.WOOD, true, turn)
+	l._box(at + Vector3.UP * 0.95, Vector3(2.8, 0.07, 1.06), StylePalette.WOOD.lightened(0.08), false, turn)
+	for i in 6:
+		l._box(at + turn * Vector3(-1.1 + i * 0.44, 0.46, 0.455), Vector3(0.03, 0.86, 0.02), BEAM, false, turn)
+	for x: float in [-1.35, 1.35]:
+		for z: float in [-0.75, 0.75]:
+			l._box(at + turn * Vector3(x, 1.2 if z > 0.0 else 1.35, z), Vector3(0.09, 2.4 if z > 0.0 else 2.7, 0.09), BEAM, false, turn)
+	var slope := turn * Basis(Vector3.RIGHT, 0.19)
+	for i in 6:
+		var stripe: Color = paint if i % 2 == 0 else PLASTER
+		l._box(at + turn * Vector3(-1.25 + i * 0.5, 2.58, 0.05), Vector3(0.5, 0.035, 2.0), stripe, false, slope)
+		l._batch.cloth(at + turn * Vector3(-1.25 + i * 0.5, 2.4, 1.03), Vector2(0.5, 0.26), stripe, turn, 0.3)
+	for i in goods:
+		var spot: Vector3 = at + turn * Vector3(-0.95 + i * 0.63, 1.0, 0.05)
+		l._box(spot + Vector3.UP * 0.07, Vector3(0.55, 0.16, 0.66), BEAM.lightened(0.12), false, turn)
+		var tone: Color = [Color("8c6d3a"), Color("5d6f3a"), Color("8a7a5c"), Color("6d5a6e")][i % 4]
+		for k in 7:
+			clump(l, spot + turn * Vector3(-0.16 + 0.16 * (k % 3), 0.18 + 0.06 * int(k == 4), -0.2 + 0.2 * int(k / 3)), Vector3.ONE * 0.19, tone.lightened(0.05 * (k % 3)), turn)
+
+
+static func plaza(l: LevelLayout, y: float) -> void:
+	tree(l, Vector3(-9.5, y, 130.6), 1.15)
+	tree(l, Vector3(14.6, y, 131.8), 1.0)
+	tree(l, Vector3(12.0, y, 114.2), 0.95)
+	stall(l, Vector3(10.6, y, 102.2), 0.12, PAINTS[1], 4)
+	stall(l, Vector3(-13.0, y, 101.8), -0.08, PAINTS[3], 4)
+	sacks(l, Vector3(13.6, y, 101.4), 4)
+	PassDressing.crate(l, Vector3(8.0, y, 101.4), 0.3, 0.7)
+	MountainDressing._washing(l, Vector3(-21.0, y, 116.6), 0.1)
+	MountainDressing._washing(l, Vector3(21.8, y, 114.2), -0.12)
+	fountain(l, Vector3(26.0, y, 114.0), Basis(Vector3.UP, -PI * 0.5))
+	bench(l, Vector3(-26.0, y, 112.4), Basis(Vector3.UP, PI * 0.5))
+	bench(l, Vector3(-10.0, y, 136.0), Basis(Vector3.UP, PI))
+	bench(l, Vector3(10.0, y, 136.0), Basis(Vector3.UP, PI))
+	for at: Vector3 in [Vector3(-14.4, y, 109.0), Vector3(-14.4, y, 103.0), Vector3(14.3, y, 110.2), Vector3(-14.4, y, 129.2), Vector3(13.4, y, 118.2), Vector3(5.6, y, 135.2), Vector3(-5.6, y, 135.2)]:
+		planter(l, at, 0.85)
+	for at: Vector3 in [Vector3(-25.4, y, 121.6), Vector3(-24.6, y, 121.2), Vector3(24.6, y, 125.0)]:
+		PassDressing.barrel(l, at)
+	PassDressing.cart(l, Vector3(22.4, y, 131.0), 0.9)

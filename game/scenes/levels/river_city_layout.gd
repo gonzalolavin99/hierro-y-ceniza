@@ -213,8 +213,9 @@ func _build_plaza() -> void:
 	_wall_gap(99.5, 27.0, y)
 	_wall_z(136.5, -27.0, -4.0, y)
 	_wall_z(136.5, 4.0, 27.0, y)
-	for house: Array in HOUSES:
-		_house(house[0], house[1])
+	for i in HOUSES.size():
+		RiverDressing.town_house(self, HOUSES[i][0], HOUSES[i][1], i)
+	RiverDressing.plaza(self, y)
 	for well: Array in WELLS:
 		_well(well[0], well[1])
 	_campfire(PLAZA_FIRE, "Plaza de los Pozos")
@@ -259,16 +260,8 @@ func _well_sign(at: Vector3, words: String) -> void:
 	add_child(text)
 
 
-func _house(at: Vector3, yaw: float) -> void:
-	var turn := Basis(Vector3.UP, yaw)
-	_box(at + Vector3.UP * 2.0, Vector3(8.0, 4.0, 7.0), HOUSE, true, turn)
-	for side: float in [-1.0, 1.0]:
-		_box(at + turn * Vector3(side * 2.1, 4.9, 0.0), Vector3(5.0, 0.28, 7.8), ROOF, false, turn * Basis(Vector3.FORWARD, side * 0.55))
-	var way: float = 1.0 if at.x < 0.0 else -1.0
-	_box(at + turn * Vector3(way * 4.02, 1.1, 0.0), Vector3(0.06, 2.2, 1.2), StylePalette.LEATHER, false, turn)
-
-
 func _well(at: Vector3, shut: bool) -> void:
+	RiverDressing.well(self, at, shut)
 	_cylinder(at + Vector3.UP * 0.45, 1.1, 0.9, StylePalette.STONE)
 	_ring(at + Vector3.UP * 0.92, 0.85, 0.03, StylePalette.SLATE_DARK)
 	if shut:
@@ -418,6 +411,8 @@ func _build_air() -> void:
 	for house: Array in HOUSES:
 		ambience.murmur_points.append((house[0] as Vector3) + Vector3.UP * 1.4)
 	add_child(ambience)
+	for house: Array in HOUSES:
+		RiverDressing.town_life(self, house[0], house[1], ambience)
 
 
 static func mood_at(at: Vector3) -> StringName:

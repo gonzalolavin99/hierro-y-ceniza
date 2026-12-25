@@ -107,6 +107,8 @@ func _ready() -> void:
 func _art() -> void:
 	var wheels: Array[Node] = get_tree().get_nodes_in_group("mill_wheels")
 	_check("Cuatro ruedas de molino", wheels.size() == 4)
+	var homes: int = RiverCityLayout.HOUSES.size()
+	_check("En cada casa de la plaza vive alguien: humo y dos velas", find_children("*", "SmokeColumn", true, false).size() >= homes and get_tree().get_nodes_in_group("lit_windows").size() == homes * 2)
 
 
 ## La música y los sonidos propios (sintéticos: tools/gen_music.py y gen_sounds.py), y las voces de los nuevos.
