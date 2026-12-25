@@ -102,6 +102,7 @@ func _run() -> void:
 	shot = &"alone"
 	_cast.dismiss(&"child")
 	_child.at_ease(&"calm")
+	_child.global_position += Vector3(0.15, 0.0, -0.45)  # A un lado del tocón, para no cruzarlo al irse.
 	_place_camera(FIRE_AT + Vector3(2.9, 1.5, 3.4), FIRE_AT + Vector3(-0.2, 0.6, 0.0))
 	_push_camera(FIRE_AT + Vector3(4.4, 2.2, 5.4), 11.0, FIRE_AT + Vector3(0.2, 0.5, 0.0))
 	await _wait(1.6)

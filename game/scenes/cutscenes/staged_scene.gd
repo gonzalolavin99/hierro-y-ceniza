@@ -91,6 +91,7 @@ func _process(delta: float) -> void:
 		body.update_locomotion(_walkers[body], -body.global_basis.z)
 	for frank in _perched:
 		frank.global_transform = perch_on(_perched[frank])
+		frank.visible = _perched[frank].visible  # Si no está él, tampoco.
 	if _follow_target:
 		var want: Vector3 = _follow_target.global_position + _follow_offset
 		_camera.global_position = _camera.global_position.lerp(want, 1.0 - exp(-_follow_smooth * delta))
