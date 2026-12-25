@@ -12,6 +12,8 @@ uniform vec3 rock : source_color = vec3(0.24, 0.26, 0.28);
 // Dónde empieza la roca: 1 = llano.
 uniform float rock_from = 0.80;
 uniform float rock_full = 0.62;
+// Altura desde la que hay nieve en las laderas.
+uniform float snow_line = 66.0;
 
 varying vec3 place;
 varying vec3 face;
@@ -54,14 +56,18 @@ void fragment() {
 	float stone = texture(world, place.zy * bed).g * w.x + texture(world, place.xy * bed).g * w.z + texture(world, place.xz * 0.2).g * w.y;
 	float crack = texture(world, place.zy * bed * 2.7).g * w.x + texture(world, place.xy * bed * 2.7).g * w.z + texture(world, place.xz * 0.6).g * w.y;
 	float band = texture(world, vec2(place.y * 0.055 + cloud * 0.12, 0.5 + mid * 0.05)).a;
-	vec3 cliff = tone(rock) * (0.45 + 0.75 * stone + 0.45 * (crack - 0.5)) * mix(vec3(0.8, 0.82, 0.88), vec3(1.22, 1.14, 1.02), band);
-	float steep = n.y + (stone - 0.5) * 0.22 + (mid - 0.5) * 0.12;
+	// De lejos, vetas anchas y barrancas oscuras: que el monte no sea una duna.
+	float massif = texture(world, vec2((place.x + place.z) * 0.013, place.y * 0.03)).g * 0.6 + texture(world, place.xz * 0.021).g * 0.4;
+	massif = smoothstep(0.34, 0.66, massif);
+	vec3 cliff = tone(rock) * (0.45 + 0.75 * stone + 0.45 * (crack - 0.5)) * mix(vec3(0.8, 0.82, 0.88), vec3(1.22, 1.14, 1.02), band) * (0.5 + 0.85 * massif);
+	float steep = n.y + (stone - 0.5) * 0.22 + (mid - 0.5) * 0.12 + (massif - 0.5) * 0.16 * smoothstep(0.97, 0.85, n.y);
 	float rock_k = 1.0 - smoothstep(rock_full, rock_from, steep);
 	rock_k *= 1.0 - path_k * 0.7;
 	cliff = mix(cliff, tone(grass) * 0.8, smoothstep(0.55, 0.85, n.y + grit * 0.2) * step(0.3, COLOR.g) * 0.6);
 	color = mix(color, cliff, rock_k);
 	color = mix(color, vec3(dot(color, vec3(0.3, 0.5, 0.2))) * vec3(1.02, 1.0, 0.95), 0.45 * smoothstep(0.98, 0.8, n.y) * (1.0 - path_k));  // En cuesta, tonos de monte.
 	// La nieve se queda en lo que no es pared, repisas incluidas.
+	snow_k = max(snow_k, smoothstep(snow_line, snow_line + 16.0, place.y + (cloud - 0.5) * 34.0) * (1.0 - path_k));
 	float lies = smoothstep(0.42, 0.7, n.y + (stone - 0.5) * 0.35);
 	vec3 white = tone(snow) * (0.86 + 0.22 * grit) * (0.9 + 0.2 * cloud);
 	color = mix(color, white, snow_k * lies * (1.0 - path_k * 0.75));

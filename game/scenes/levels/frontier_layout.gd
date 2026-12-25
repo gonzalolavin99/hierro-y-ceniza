@@ -283,7 +283,7 @@ func _build_air() -> void:
 	add_child(mood)
 	mood.mountains = MountainRing.new()
 	mood.mountains.position = Vector3(0.0, -8.0, 136.0)
-	mood.mountains.scale.y = 0.4  # La frontera es llanura: solo cerros.
+	mood.mountains.tall = 0.45  # La frontera es llanura: las montañas quedan atrás.
 	add_child(mood.mountains)
 	var air := ZoneAir.new()
 	air.name = "ZoneAir"
