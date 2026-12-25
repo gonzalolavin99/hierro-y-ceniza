@@ -525,6 +525,52 @@ class Builder:
         self.add(P, N, U, W, self.face_out(P, N, tris), Tan)
         self.log[name] = len(tris)
 
+    def rod(self, d, name):
+        """Un tubo entre dos puntos (aljaba, flechas, rollos): line [[x, y, z, medio ancho]…], pintado con una franja del dibujo: look [[x, y, medio ancho]…]."""
+        S = self.S
+        line = np.array(d["line"], np.float64)
+        at = np.array([self.place(q[:3]) for q in line])
+        n, sides = len(line), d.get("sides", 12)
+        way = at[-1] - at[0]; way /= np.linalg.norm(way)
+        ref = np.array([1.0, 0, 0]) if abs(way[0]) < 0.8 else np.array([0, 0, 1.0])
+        e1 = np.cross(way, ref); e1 /= np.linalg.norm(e1); e2 = np.cross(way, e1)
+        flat = d.get("flat", 1.0)
+        look = np.array(d["look"], np.float64)
+        run = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(look[:, :2], axis=0).T))]); run /= run[-1]
+        h, w = d.get("texels", [int(np.hypot(*(look[-1, :2] - look[0, :2])) * 2.6), int(look[:, 2].max() * 7)])
+        g, k = np.meshgrid(np.linspace(0, 1, w), np.linspace(0, 1, h))
+        cx, cy, half = [np.interp(k, run, look[:, i]) for i in range(3)]
+        ax = look[-1, :2] - look[0, :2]; ax /= np.linalg.norm(ax)
+        swing = np.sin(g * 2 * np.pi) * 0.92 * half
+        img = S.look(cx - ax[1] * swing, cy + ax[0] * swing, True) * d.get("light", 1.0)
+        x, y, w, h = self.put(img, np.ones((h, w), np.float32), d.get("stuff", "leather"), wrap=False)
+        long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(at, axis=0), axis=1))]); long /= long[-1]
+        P, N, U, tris = [], [], [], []
+        for i in range(n):
+            for j in range(sides + 1):
+                a = 2 * np.pi * j / sides
+                m = e1 * np.cos(a) + e2 * np.sin(a) * flat
+                P.append(at[i] + m * line[i, 3] * S.s); N.append(m / np.linalg.norm(m))
+                U.append([(x + w * j / sides) / SIZE, (y + h * long[i]) / SIZE])
+        for i in range(n - 1):
+            for j in range(sides):
+                a = i * (sides + 1) + j
+                tris += [[a, a + 1, a + sides + 2], [a, a + sides + 2, a + sides + 1]]
+        tris = self.face_out(P, N, tris)
+        for end, out in ((0, -way), (n - 1, way)):  # Las tapas; la boca de una aljaba, oscura y algo hundida.
+            if not d.get("caps", True): continue
+            b = len(P); dark = d.get("mouth") and end == 0
+            if dark:
+                ink = np.full((24, 24, 3), 26, np.float32); mx, my, mw, mh = self.put(ink, np.ones((24, 24), np.float32), "leather", wrap=False, strength=0)
+            ring = [at[end] + (P[end * (sides + 1) + j] - at[end]) * (0.86 if dark else 1.0) + (way * 6 * S.s if dark else 0) for j in range(sides)]
+            for q in ring + [at[end] + (way * 6 * S.s if dark else 0)]:
+                P.append(q); N.append(out)
+                U.append([(mx + 12) / SIZE, (my + 12) / SIZE] if dark else [(x + w * 0.5) / SIZE, (y + h * (0.03 if end == 0 else 0.97)) / SIZE])
+            tris += self.face_out(P, N, [[b + j, b + (j + 1) % sides, b + sides] for j in range(sides)])
+        weights = d["weights"] if isinstance(d["weights"], dict) else None
+        self.add(P, N, U, [weights or self.weigh(d["weights"], q) for q in P], tris)
+        self.log[name] = len(tris)
+
     def on(self, part, x, y, behind):
         """El punto de la pieza que en el dibujo se ve en (x, y)."""
         if behind:
@@ -918,6 +964,7 @@ def main(who):
     sheet = Sheet(who, c)
     first = build(who, c, sheet, None)
     build(who, c, sheet, Builder.pack(first.sizes)).save(who)
+    if c.get("cape"): cape(who, sheet, c["cape"])
 
 
 def build(who, c, sheet, plan):
@@ -936,6 +983,8 @@ def build(who, c, sheet, plan):
         b.buckle(parts[d["on"]], d, name)
     for name, d in c.get("links", {}).items():
         b.links(parts[d["on"]], d, name)
+    for name, d in c.get("rods", {}).items():
+        b.rod(d, name)
     for name, d in c.get("tails", {}).items():
         b.tail(d, name)
     for name, d in c["boots"].items():
@@ -959,6 +1008,17 @@ def build(who, c, sheet, plan):
     for side in ("Left", "Right"):
         b.hand(side, b.hand_paint(c["hand"], c["ring"]) if side == "Left" and c.get("ring") else paint)
     return b
+
+
+
+def cape(who, sheet, d):
+    """La tela de la capa que se mueve (RibbonTail): medio paño limpio de la vista de espaldas, y el otro medio en espejo."""
+    w, h = 512, 512
+    g, k = np.meshgrid(np.linspace(-1, 1, w), np.linspace(0, 1, h))
+    x0, x1 = d["x"]; y = d["y"][0] + k * (d["y"][1] - d["y"][0]); clean = d["clean"]
+    y = np.where(y < clean, pingpong(y, clean, d["y"][1] - 14), y)
+    img = sheet.look(x0 + np.abs(g) * (x1 - x0), y, False)
+    cv2.imwrite(f"{ROOT}/game/assets/sculpts/{who}_cape.png", np.dstack([np.clip(img, 0, 255), np.full((h, w), 255.0)]).astype(np.uint8))
 
 
 if __name__ == "__main__":

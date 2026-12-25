@@ -97,7 +97,9 @@ static func has(who: StringName) -> bool:
 
 ## La capa dibujada de `who`, o null.
 static func cape(who: StringName) -> StandardMaterial3D:
-	var path: String = "%s%s_cape.png" % [FOLDER, who]
+	var path: String = "res://assets/sculpts/%s_cape.png" % who
+	if not ResourceLoader.exists(path):
+		path = "%s%s_cape.png" % [FOLDER, who]
 	if not ResourceLoader.exists(path):
 		return null
 	var key := StringName("%s_cape" % who)
