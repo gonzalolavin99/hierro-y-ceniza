@@ -202,6 +202,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.79 **Ilse, de su lámina**: cara, canas, cicatrices, trenza por encima del hombro, capa, aljaba con flechas y la cuerda de nudos. Las cabezas de todos, sin restos del papel del dibujo.
 - A.80 Arreglo: al dejar la llave en el lazareto mientras alguien hablaba, la respuesta de dentro se perdía; ahora espera su turno.
 - A.81 **Orme, de su lámina**: calva, bigotazo, delantal con sus herramientas, gafas de alambre y tiza en la oreja (de bulto) y su ballesta de mano. Las caras de todos, sin cortes en las sienes: cara, sien y oreja sacan el dibujo del perfil por su hondura. Gola de hierro para Varga y nuca de Ilse.
+- A.82 Revisión de personajes ([docs/24](24_REVISION_DE_PERSONAJES.md)): piloto de Kael con cuerpo esculpido desde las tres vistas de su lámina y cabeza a escala y bien iluminada. **Espera la aprobación del jugador antes de tocar a los demás o pasar a main.** Originales en `docs/personajes_originales/`. Guardadas las láminas de Dov, Frank, Lira y Kael anciano.
 
 ### Hitos cerrados, en detalle
 
