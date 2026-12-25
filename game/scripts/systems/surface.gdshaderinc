@@ -12,10 +12,10 @@ uniform int fixed_kind = -1;
 
 const int KINDS = 14;
 //                                  liso  tela  cuero piel  pelo  metal mad.| mad.- piedra tierra nieve musgo rulos sillares
-const float SCALE[KINDS] = float[](1.0,  3.2,  3.0,  3.4,  4.2,  2.4,  0.8,  0.8,  0.42,  0.38, 0.3,  0.55, 9.0, 0.42);
-const float TINT[KINDS] = float[](0.0,  0.6,  0.7,  0.09, 1.0,  0.5,  0.75, 0.75, 0.62,  0.6,  0.12, 0.85, 1.0, 0.55);
-const float DIRT[KINDS] = float[](0.0,  0.45, 0.55, 0.16, 0.3,  0.5,  0.4,  0.4,  0.42,  0.45, 0.1,  0.5,  0.35, 0.4);
-const float BUMP[KINDS] = float[](0.0,  0.5,  0.7,  0.08, 0.9,  0.4,  0.9,  0.9,  1.3,   1.0,  0.35, 1.0,  1.0, 1.2);
+const float SCALE[KINDS] = float[](1.0,  7.0,  5.2,  3.4,  4.6,  3.2,  0.8,  0.8,  0.42,  0.38, 0.3,  0.55, 9.0, 0.42);
+const float TINT[KINDS] = float[](0.0,  0.42, 0.5,  0.09, 0.9,  0.22, 0.75, 0.75, 0.62,  0.6,  0.12, 0.85, 1.0, 0.55);
+const float DIRT[KINDS] = float[](0.0,  0.34, 0.45, 0.16, 0.26, 0.42, 0.4,  0.4,  0.42,  0.45, 0.1,  0.5,  0.35, 0.4);
+const float BUMP[KINDS] = float[](0.0,  0.62, 0.8,  0.08, 0.9,  0.22, 0.9,  0.9,  1.3,   1.0,  0.35, 1.0,  1.0, 1.2);
 const float ROUGH[KINDS] = float[](0.6, 0.95, 0.62, 0.55, 0.6,  0.42, 0.88, 0.88, 0.93,  1.0,  0.75, 1.0,  0.85, 0.92);
 
 varying flat int kind;
@@ -69,6 +69,9 @@ void fragment() {
 		}
 		float shade = 1.0 + (detail - 0.5) * 2.0 * TINT[kind] + (cloud - 0.5) * 2.0 * DIRT[kind];
 		vec3 color = base * clamp(shade, 0.25, 1.9);
+		if (kind == 1 || kind == 12) {  // El lino y la lana clara no son papel: el sol no los quema.
+			color *= mix(1.0, 0.62, smoothstep(0.28, 0.7, base.g));
+		}
 		if (kind == 5) {  // El hierro, gastado donde brilla y con algo de óxido viejo en las manchas.
 			float old = smoothstep(0.56, 0.78, cloud);
 			color = mix(color, base * vec3(1.05, 0.72, 0.5), old * 0.55);
@@ -80,6 +83,10 @@ void fragment() {
 		}
 		ALBEDO = OUTPUT_IS_SRGB ? pow(color, vec3(1.0 / 2.2)) : color;
 		ROUGHNESS = clamp(ROUGH[kind] - (detail - 0.5) * 0.35, 0.2, 1.0);
+		if (on_body) {  // La pelusa del paño y del pelo coge la luz por el canto: separa a la gente del fondo.
+			RIM = kind == 1 || kind == 4 ? 0.13 : 0.06;
+			RIM_TINT = 0.5;
+		}
 		SPECULAR = kind == 1 || kind >= 8 ? 0.2 : 0.42;
 		// Relieve sin otra textura: lo que cambia el dibujo de un píxel al de al lado.
 		vec3 dx = dFdx(VERTEX);
