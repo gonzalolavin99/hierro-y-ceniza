@@ -20,12 +20,15 @@ func _ready() -> void:
 		var others: Array[Node] = skeleton.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D and not n.is_in_group("bodies"))
 		var body := made[0] as MeshInstance3D
 		var points: PackedVector3Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-		var triangles: int = points.size() / 3
+		var corners: Variant = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+		var triangles: int = ((corners as PackedInt32Array).size() if corners else points.size()) / 3
 		if body.mesh.get_surface_count() > 1:  # La cabeza hecha con la lámina (docs/23) es otra superficie.
 			triangles += (body.mesh.surface_get_arrays(1)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 		var limit: int = 8000  # Con la cara esculpida (docs/21 §B).
 		if kind in [&"varga", &"ilse", &"aren", &"bram", &"orme"]:
 			limit = 9000  # Los jefes, uno solo en pantalla, pueden llevar más (hasta 15.000).
+		if SculptedBody.has(kind):
+			limit = 15000  # Esculpido con sus tres vistas: como un jefe, porque también es uno solo en pantalla.
 		_check("%s: un cuerpo de %d triángulos, y el maniquí no se ve" % [kind, triangles],
 				made.size() == 1 and body.mesh.get_surface_count() == (2 if PortraitHead.has(kind) else 1) and triangles <= limit and others.all(func(n: MeshInstance3D) -> bool: return not n.visible))
 		var weights: PackedFloat32Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_WEIGHTS]
@@ -88,7 +91,7 @@ func _growth(skeleton: Skeleton3D, body: MeshInstance3D) -> float:
 	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
 	var turn: Array[Transform3D] = []
 	for i in skeleton.get_bone_count():
-		turn.append(skeleton.get_bone_global_pose(i) * skeleton.get_bone_global_rest(i).affine_inverse())
+		turn.append(skeleton.get_bone_global_pose(i) * body.skin.get_bind_pose(i))
 	var posed := PackedVector3Array()
 	for i in rest.size():
 		var at := Vector3.ZERO
@@ -97,9 +100,12 @@ func _growth(skeleton: Skeleton3D, body: MeshInstance3D) -> float:
 				at += turn[bones[i * 4 + slot]] * rest[i] * weights[i * 4 + slot]
 		posed.append(at)
 	var worst: float = 0.0
-	for i in range(0, rest.size(), 3):
+	var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] else PackedInt32Array(range(rest.size()))
+	for i in range(0, order.size(), 3):
 		for pair: Vector2i in [Vector2i(0, 1), Vector2i(1, 2), Vector2i(2, 0)]:
-			worst = maxf(worst, posed[i + pair.x].distance_to(posed[i + pair.y]) - rest[i + pair.x].distance_to(rest[i + pair.y]))
+			var a: int = order[i + pair.x]
+			var b: int = order[i + pair.y]
+			worst = maxf(worst, posed[a].distance_to(posed[b]) - rest[a].distance_to(rest[b]))
 	return worst
 
 

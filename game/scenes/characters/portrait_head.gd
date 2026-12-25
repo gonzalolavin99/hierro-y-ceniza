@@ -19,8 +19,21 @@ static func _load(who: StringName) -> Dictionary:
 	return _data[who]
 
 
+## Alto de la cabeza en su propia medida, de la barbilla a la coronilla (la cola del pelo no cuenta).
+static func tall(who: StringName) -> float:
+	var flat: Array = _load(who)["points"]
+	var top: float = -INF
+	var chin: float = INF
+	for i in range(0, flat.size(), 3):
+		top = maxf(top, flat[i + 1])
+		if flat[i + 2] > 0.05:
+			chin = minf(chin, flat[i + 1])
+	return top - chin
+
+
 ## Añade la cabeza a `mesh` como otra superficie. `at`: la unión con el cuello; `bone`: el hueso (−1: sin esqueleto).
-static func sew(mesh: ArrayMesh, who: StringName, at: Vector3, unit: float, bone: int, names: Array[StringName]) -> void:
+## `outward`: las caras del archivo están al revés (el juego las ilumina por el lado contrario); con true se les da la vuelta.
+static func sew(mesh: ArrayMesh, who: StringName, at: Vector3, unit: float, bone: int, names: Array[StringName], outward: bool = false) -> void:
 	var data: Dictionary = _load(who)
 	var points := _vectors(data["points"], at, unit)
 	var normals := _vectors(data["normals"], Vector3.ZERO, 1.0)
@@ -34,7 +47,13 @@ static func sew(mesh: ArrayMesh, who: StringName, at: Vector3, unit: float, bone
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_TEX_UV] = places
-	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(data["triangles"])
+	var order := PackedInt32Array(data["triangles"])
+	if outward:
+		for i in range(0, order.size(), 3):
+			var last: int = order[i + 2]
+			order[i + 2] = order[i + 1]
+			order[i + 1] = last
+	arrays[Mesh.ARRAY_INDEX] = order
 	# Las superficies de una malla con gestos llevan todas lo mismo: también el color.
 	var white := PackedColorArray()
 	white.resize(points.size())
@@ -50,6 +69,12 @@ static func sew(mesh: ArrayMesh, who: StringName, at: Vector3, unit: float, bone
 			weights[i * 4] = 1.0
 		arrays[Mesh.ARRAY_BONES] = bones
 		arrays[Mesh.ARRAY_WEIGHTS] = weights
+	var tangents := PackedFloat32Array()  # Solo si el cuerpo los trae (SculptedBody): todas las superficies llevan lo mismo.
+	if mesh.get_surface_count() > 0 and mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TANGENT:
+		for i in points.size():
+			var side: Vector3 = Vector3.UP.cross(normals[i]).normalized() if absf(normals[i].y) < 0.99 else Vector3.RIGHT
+			tangents.append_array([side.x, side.y, side.z, 1.0])
+		arrays[Mesh.ARRAY_TANGENT] = tangents
 	var shapes: Array[Array] = []
 	for shape in names:
 		var moved: PackedVector3Array = points.duplicate()
@@ -60,6 +85,8 @@ static func sew(mesh: ArrayMesh, who: StringName, at: Vector3, unit: float, bone
 		made.resize(Mesh.ARRAY_MAX)
 		made[Mesh.ARRAY_VERTEX] = moved
 		made[Mesh.ARRAY_NORMAL] = normals
+		if not tangents.is_empty():
+			made[Mesh.ARRAY_TANGENT] = tangents
 		shapes.append(made)
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, shapes)
 	mesh.surface_set_material(mesh.get_surface_count() - 1, material(who))
