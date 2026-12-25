@@ -27,6 +27,8 @@ var volume: float = 0.0
 var hearing: float = 0.0
 ## ¿Lleva hierro encima? Cada paso lo mueve: se oye venir a un soldado, y por eso un cazador no lo lleva.
 var armored: bool = false
+## Lleva cosas colgadas del cinto (Kael): al correr se oyen, un paso sí y otro no.
+var loaded: bool = false
 var count: int = 0
 var scuffs: int = 0
 var last_surface: StringName = &""
@@ -75,6 +77,8 @@ func _step(db: float) -> void:
 	Sfx.play(SOUNDS.get(last_surface, &"step_earth"), _body.global_position, db + volume)
 	if armored:
 		Sfx.play(&"armor", _body.global_position + Vector3.UP, db + volume, 0.12)
+	if loaded and db > SLOW_DB * 0.4 and count % 2 == 0:
+		Sfx.play(&"gear", _body.global_position + Vector3.UP, db + volume - 7.0, 0.12)
 
 
 ## Qué pisa ahora.

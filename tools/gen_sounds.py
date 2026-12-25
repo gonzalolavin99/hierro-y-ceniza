@@ -577,6 +577,27 @@ def block_wood(variant):
     return x + 0.06 * ring(t, 1450 + 90 * variant, [1.0, 1.5], [1.0, 0.5], [0.12, 0.08])
 
 
+def hit_armor(variant):
+    """El filo que resbala en una placa antes de entrar: chasquido de hierro corto, encima del golpe."""
+    t = t_axis(0.4)
+    f = [980, 1160, 860][(variant - 1) % 3]
+    x = ring(t, f, [1.0, 1.62, 2.41, 3.3], [1.0, 0.7, 0.45, 0.3], [0.06, 0.045, 0.03, 0.02])
+    return x + noise_burst(t, 1500, 7000, 0.02, 1.1) + 0.8 * thump(t, 210, 110, 0.05, 1.0)
+
+
+def gear(variant):
+    """Lo que cuelga del cinto: cuero que cruje, la calabaza que chapotea y una hebilla."""
+    t = t_axis(0.34)
+    x = np.zeros_like(t)
+    for _ in range(int(rng.integers(3, 6))):
+        s = np.clip(t - rng.uniform(0.0, 0.14), 0, None)
+        x += (s > 0) * np.exp(-s / 0.02) * band(rng.standard_normal(len(t)), 320, 1500) * rng.uniform(0.5, 1.2)
+    s = np.clip(t - 0.08, 0, None)
+    x += 0.35 * (s > 0) * np.sin(2 * np.pi * (360 + 900 * s) * s) * np.exp(-s / 0.045)
+    s = np.clip(t - rng.uniform(0.02, 0.1), 0, None)
+    return x + 0.12 * (s > 0) * ring(s, 2300 + 180 * variant, [1.0, 1.5], [1.0, 0.4], [0.02, 0.012])
+
+
 # Las variantes 4 y 5 de los choques quedan entre las tres primeras (que ya gustaron), no más agudas.
 BETWEEN = {4: 1.5, 5: 2.5}
 
@@ -625,6 +646,8 @@ SOUNDS = {
     "heartbeat": (heartbeat, 1),
     "step_water": (step_water, 5),
     "block_wood": (block_wood, 4),
+    "hit_armor": (hit_armor, 3),
+    "gear": (gear, 5),
 }
 
 if __name__ == "__main__":

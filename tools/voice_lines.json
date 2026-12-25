@@ -131,6 +131,48 @@
       "id": "aren_victory_1",
       "phrase": true,
       "text": "Breathe. You can still go home."
+    },
+    {
+      "event": "heal_seen",
+      "id": "aren_heal_seen_1",
+      "phrase": true,
+      "text": "Take your time. Nobody else is in a hurry here."
+    },
+    {
+      "event": "heal_seen",
+      "id": "aren_heal_seen_2",
+      "phrase": true,
+      "text": "My first bandage was worse than that one."
+    },
+    {
+      "event": "parried",
+      "id": "aren_parried_1",
+      "phrase": true,
+      "text": "Good. You look before you move."
+    },
+    {
+      "event": "parried",
+      "id": "aren_parried_2",
+      "phrase": true,
+      "text": "Someone taught you patience. It wasn't him."
+    },
+    {
+      "event": "far",
+      "id": "aren_far_1",
+      "phrase": true,
+      "text": "At my age one doesn't chase. One waits."
+    },
+    {
+      "event": "far",
+      "id": "aren_far_2",
+      "phrase": true,
+      "text": "Breathe. In there they are learning to, as well."
+    },
+    {
+      "event": "half",
+      "id": "aren_half_1",
+      "phrase": true,
+      "text": "Do you hear? They've woken. They want to know who it is."
     }
   ],
   "boy": [
@@ -249,6 +291,48 @@
       "id": "bram_mercy_2",
       "phrase": true,
       "text": "I do not want to carry you as well."
+    },
+    {
+      "event": "heal_seen",
+      "id": "bram_heal_seen_1",
+      "phrase": true,
+      "text": "Yes, patch it up. That's good."
+    },
+    {
+      "event": "heal_seen",
+      "id": "bram_heal_seen_2",
+      "phrase": true,
+      "text": "I have bandages too. Inside. They are not for this."
+    },
+    {
+      "event": "parried",
+      "id": "bram_parried_1",
+      "phrase": true,
+      "text": "You hold on. So do they."
+    },
+    {
+      "event": "parried",
+      "id": "bram_parried_2",
+      "phrase": true,
+      "text": "Quieter! You'll wake them!"
+    },
+    {
+      "event": "far",
+      "id": "bram_far_1",
+      "phrase": true,
+      "text": "Stay there. There is fine."
+    },
+    {
+      "event": "far",
+      "id": "bram_far_2",
+      "phrase": true,
+      "text": "Leave now and I won't tell anyone you came."
+    },
+    {
+      "event": "half",
+      "id": "bram_half_1",
+      "phrase": true,
+      "text": "One more song and they'll be asleep. Go before it ends."
     }
   ],
   "child": [
@@ -1355,6 +1439,158 @@
       "id": "frank_camp_9",
       "phrase": false,
       "text": ""
+    },
+    {
+      "chars": 43,
+      "chirp": "whisper",
+      "event": "path_climb_2",
+      "id": "frank_path_climb_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 29,
+      "chirp": "sad",
+      "event": "path_climb_4",
+      "id": "frank_path_climb_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 39,
+      "chirp": "chatter",
+      "event": "path_falls_2",
+      "id": "frank_path_falls_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 48,
+      "chirp": "happy",
+      "event": "path_falls_4",
+      "id": "frank_path_falls_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 16,
+      "chirp": "chatter",
+      "event": "path_snow_2",
+      "id": "frank_path_snow_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 8,
+      "chirp": "squeak",
+      "event": "path_snow_4",
+      "id": "frank_path_snow_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 39,
+      "chirp": "chatter",
+      "event": "path_bridge_2",
+      "id": "frank_path_bridge_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 14,
+      "chirp": "whisper",
+      "event": "path_bridge_4",
+      "id": "frank_path_bridge_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 19,
+      "chirp": "twitter",
+      "event": "path_icefall_2",
+      "id": "frank_path_icefall_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 23,
+      "chirp": "sad",
+      "event": "path_icefall_4",
+      "id": "frank_path_icefall_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 44,
+      "chirp": "whisper",
+      "event": "path_high_2",
+      "id": "frank_path_high_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 44,
+      "chirp": "chatter",
+      "event": "path_canal_2",
+      "id": "frank_path_canal_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 51,
+      "chirp": "happy",
+      "event": "path_canal_4",
+      "id": "frank_path_canal_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 23,
+      "chirp": "chatter",
+      "event": "path_wells_2",
+      "id": "frank_path_wells_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 27,
+      "chirp": "whisper",
+      "event": "path_wells_4",
+      "id": "frank_path_wells_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 18,
+      "chirp": "whisper",
+      "event": "path_dam_2",
+      "id": "frank_path_dam_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 40,
+      "chirp": "sad",
+      "event": "path_dam_4",
+      "id": "frank_path_dam_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 19,
+      "chirp": "chatter",
+      "event": "path_carts_2",
+      "id": "frank_path_carts_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 26,
+      "chirp": "sad",
+      "event": "path_carts_4",
+      "id": "frank_path_carts_4",
+      "phrase": false,
+      "text": ""
     }
   ],
   "guard": [
@@ -1393,6 +1629,12 @@
       "id": "guard_spot_2",
       "phrase": true,
       "text": "Not one step more."
+    },
+    {
+      "event": "spot",
+      "id": "guard_spot_3",
+      "phrase": true,
+      "text": "Shields. Slowly, as we practised."
     },
     {
       "event": "attack",
@@ -1705,6 +1947,48 @@
       "id": "ilse_mercy_2",
       "phrase": true,
       "text": "The path down is still open to you."
+    },
+    {
+      "event": "heal_seen",
+      "id": "ilse_heal_seen_1",
+      "phrase": true,
+      "text": "Snow dulls the pain. For a while."
+    },
+    {
+      "event": "heal_seen",
+      "id": "ilse_heal_seen_2",
+      "phrase": true,
+      "text": "Make the most of it. You won't get another."
+    },
+    {
+      "event": "parried",
+      "id": "ilse_parried_1",
+      "phrase": true,
+      "text": "Well parried. They don't teach that down there."
+    },
+    {
+      "event": "parried",
+      "id": "ilse_parried_2",
+      "phrase": true,
+      "text": "You're learning to listen. Too late, but you are."
+    },
+    {
+      "event": "far",
+      "id": "ilse_far_1",
+      "phrase": true,
+      "text": "Far away is where I live, soldier."
+    },
+    {
+      "event": "far",
+      "id": "ilse_far_2",
+      "phrase": true,
+      "text": "The further you step back, the better I see you."
+    },
+    {
+      "event": "half",
+      "id": "ilse_half_1",
+      "phrase": true,
+      "text": "Nineteen, soldier. Down there are nineteen."
     }
   ],
   "kael": [
@@ -2093,6 +2377,126 @@
       "id": "kael_camp_9",
       "phrase": true,
       "text": "You could leave now. I would understand."
+    },
+    {
+      "event": "path_climb_1",
+      "id": "kael_path_climb_1",
+      "phrase": true,
+      "text": "You can see the whole village from here."
+    },
+    {
+      "event": "path_climb_3",
+      "id": "kael_path_climb_3",
+      "phrase": true,
+      "text": "From far away it doesn't smell of smoke."
+    },
+    {
+      "event": "path_falls_1",
+      "id": "kael_path_falls_1",
+      "phrase": true,
+      "text": "Meltwater. It comes down from the High Mountain."
+    },
+    {
+      "event": "path_falls_3",
+      "id": "kael_path_falls_3",
+      "phrase": true,
+      "text": "It shows."
+    },
+    {
+      "event": "path_snow_1",
+      "id": "kael_path_snow_1",
+      "phrase": true,
+      "text": "Snow. Hold on to the scarf."
+    },
+    {
+      "event": "path_snow_3",
+      "id": "kael_path_snow_3",
+      "phrase": true,
+      "text": "No."
+    },
+    {
+      "event": "path_bridge_1",
+      "id": "kael_path_bridge_1",
+      "phrase": true,
+      "text": "New planks. New rope. Somebody looks after this."
+    },
+    {
+      "event": "path_bridge_3",
+      "id": "kael_path_bridge_3",
+      "phrase": true,
+      "text": "…Why mend it, then?"
+    },
+    {
+      "event": "path_icefall_1",
+      "id": "kael_path_icefall_1",
+      "phrase": true,
+      "text": "The water stopped halfway down."
+    },
+    {
+      "event": "path_icefall_3",
+      "id": "kael_path_icefall_3",
+      "phrase": true,
+      "text": "Lira would say it is thinking."
+    },
+    {
+      "event": "path_high_1",
+      "id": "kael_path_high_1",
+      "phrase": true,
+      "text": "If she hunted messengers, there would be something. A bag. A boot."
+    },
+    {
+      "event": "path_high_3",
+      "id": "kael_path_high_3",
+      "phrase": true,
+      "text": "…Quiet, now."
+    },
+    {
+      "event": "path_canal_1",
+      "id": "kael_path_canal_1",
+      "phrase": true,
+      "text": "Buckets, bricks, rope. I haven't seen a single weapon."
+    },
+    {
+      "event": "path_canal_3",
+      "id": "kael_path_canal_3",
+      "phrase": true,
+      "text": "Hush."
+    },
+    {
+      "event": "path_wells_1",
+      "id": "kael_path_wells_1",
+      "phrase": true,
+      "text": "Clean water, on every sign."
+    },
+    {
+      "event": "path_wells_3",
+      "id": "kael_path_wells_3",
+      "phrase": true,
+      "text": "Nothing. That is what's strange."
+    },
+    {
+      "event": "path_dam_1",
+      "id": "kael_path_dam_1",
+      "phrase": true,
+      "text": "He said it was a weapon."
+    },
+    {
+      "event": "path_dam_3",
+      "id": "kael_path_dam_3",
+      "phrase": true,
+      "text": "I see a dam. With people living under it."
+    },
+    {
+      "event": "path_carts_1",
+      "id": "kael_path_carts_1",
+      "phrase": true,
+      "text": "Cart tracks. All of them going in."
+    },
+    {
+      "event": "path_carts_3",
+      "id": "kael_path_carts_3",
+      "phrase": true,
+      "text": "There aren't any."
     }
   ],
   "lira": [
@@ -2669,6 +3073,48 @@
       "id": "orme_mercy_2",
       "phrase": true,
       "text": "I build things! Do not make me do this!"
+    },
+    {
+      "event": "heal_seen",
+      "id": "orme_heal_seen_1",
+      "phrase": true,
+      "text": "That's it, that's it. With boiled water, eh?"
+    },
+    {
+      "event": "heal_seen",
+      "id": "orme_heal_seen_2",
+      "phrase": true,
+      "text": "Good bandage! Bad idea!"
+    },
+    {
+      "event": "parried",
+      "id": "orme_parried_1",
+      "phrase": true,
+      "text": "With arms like that you could have raised half a canal!"
+    },
+    {
+      "event": "parried",
+      "id": "orme_parried_2",
+      "phrase": true,
+      "text": "That was not in my calculations!"
+    },
+    {
+      "event": "far",
+      "id": "orme_far_1",
+      "phrase": true,
+      "text": "Thinking it over? I think everything over twice!"
+    },
+    {
+      "event": "far",
+      "id": "orme_far_2",
+      "phrase": true,
+      "text": "The door is open, lad! The one out!"
+    },
+    {
+      "event": "half",
+      "id": "orme_half_1",
+      "phrase": true,
+      "text": "Break it, and tomorrow these people drink mud!"
     }
   ],
   "regent": [
@@ -2811,6 +3257,24 @@
       "id": "soldier_spot_3",
       "phrase": true,
       "text": "Draw your blade."
+    },
+    {
+      "event": "spot",
+      "id": "soldier_spot_4",
+      "phrase": true,
+      "text": "There he is! With me!"
+    },
+    {
+      "event": "spot",
+      "id": "soldier_spot_5",
+      "phrase": true,
+      "text": "It's him. The Regent's man."
+    },
+    {
+      "event": "spot",
+      "id": "soldier_spot_6",
+      "phrase": true,
+      "text": "Not one step closer to the houses."
     },
     {
       "event": "warn",
@@ -3265,6 +3729,48 @@
       "id": "varga_mercy_2",
       "phrase": true,
       "text": "You are shaking, soldier. Go home."
+    },
+    {
+      "event": "heal_seen",
+      "id": "varga_heal_seen_1",
+      "phrase": true,
+      "text": "Go on, bandage it. I respect a wound."
+    },
+    {
+      "event": "heal_seen",
+      "id": "varga_heal_seen_2",
+      "phrase": true,
+      "text": "Tighter. Trust me, I know bandages."
+    },
+    {
+      "event": "parried",
+      "id": "varga_parried_1",
+      "phrase": true,
+      "text": "They taught you well. A pity about the teacher."
+    },
+    {
+      "event": "parried",
+      "id": "varga_parried_2",
+      "phrase": true,
+      "text": "A good guard. Use it for someone."
+    },
+    {
+      "event": "far",
+      "id": "varga_far_1",
+      "phrase": true,
+      "text": "Doubting? Good. That is how looking begins."
+    },
+    {
+      "event": "far",
+      "id": "varga_far_2",
+      "phrase": true,
+      "text": "The road back is behind you. Nobody is closing it."
+    },
+    {
+      "event": "half",
+      "id": "varga_half_1",
+      "phrase": true,
+      "text": "You haven't even asked how many are behind me."
     }
   ],
   "villager": [
@@ -3771,6 +4277,12 @@
       "id": "worker_spot_2",
       "phrase": true,
       "text": "Go back. We are working."
+    },
+    {
+      "event": "spot",
+      "id": "worker_spot_3",
+      "phrase": true,
+      "text": "Leave the tools! No, take them!"
     },
     {
       "event": "attack",

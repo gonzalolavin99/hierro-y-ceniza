@@ -19,6 +19,8 @@ func _ready() -> void:
 	await _slips()
 	await _lingering()
 	await _camps()
+	await _path()
+	await _boss_words()
 	Voice.always_speak = false
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
 	get_tree().quit(_failures)
@@ -40,6 +42,38 @@ func _data() -> void:
 		for n: int in CampTalk.BY_ACT[act]:
 			ok = ok and VoiceLines.LINES[&"kael_scene"].has(StringName("camp_%d_k" % n)) and VoiceLines.LINES[&"frank"].has(StringName("camp_%d" % n))
 	_check("Kael y Frank tienen algo que decirse en cada acto", ok)
+
+
+## Andando con Frank: al pasar por la cascada hablan los dos, por turnos, una sola vez.
+func _path() -> void:
+	var ok: bool = true
+	for talk: StringName in [&"falls", &"climb", &"snow", &"icefall", &"bridge", &"high", &"canal", &"wells", &"dam", &"carts"]:
+		ok = ok and PathTalk.speaker_of(talk, 1) == &"kael_scene" and PathTalk.speaker_of(talk, 2) == &"frank" and PathTalk.speaker_of(talk, 3) != &""
+	_check("Las diez charlas del camino empiezan por Kael y Frank contesta", ok)
+	var talk: PathTalk
+	for node in get_tree().get_nodes_in_group("path_talks"):
+		if (node as PathTalk).id == &"climb":
+			talk = node
+	for chat in get_tree().get_nodes_in_group("overheard"):
+		chat.queue_free()
+	for enemy: Enemy in get_tree().get_nodes_in_group("enemies"):
+		enemy.queue_free()
+	await _until(func() -> bool: return not Voice.anyone_speaking() and _player.state_machine.current.name == &"Ground", 10.0)
+	Voice.reset()
+	_player.frank.mode = Frank.Mode.PERCHED
+	_put(talk.global_position + Vector3(2.0, 1.0, 0.0))
+	await _until(func() -> bool: return "frank_path_climb_4" in _said, 25.0)
+	_check("Al pasar hablan los dos hasta el final (%d frases)" % talk.line, _said.filter(func(id: String) -> bool: return id.contains("_path_climb_")).size() == 4)
+	_check("…y queda apuntado", Story.heard(StoryMarks.talk(&"path_climb")))
+
+
+## Los cinco jefes tienen qué decir en mitad del duelo, y cada cosa a su momento.
+func _boss_words() -> void:
+	var ok: bool = true
+	for boss: StringName in [&"varga", &"bram", &"ilse", &"orme", &"aren"]:
+		for event in BossTalk.EVENTS:
+			ok = ok and VoiceLines.LINES[boss].has(event)
+	_check("Los cinco jefes hablan si te vendas, si paras bien, si te alejas y a media vida", ok)
 
 
 func _overheard() -> void:

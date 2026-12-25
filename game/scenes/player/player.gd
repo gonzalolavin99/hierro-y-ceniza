@@ -186,6 +186,7 @@ func _ready() -> void:
 	frank.setup(self)
 	add_child(frank)
 	footsteps = Footsteps.new()
+	footsteps.loaded = true
 	add_child(footsteps)
 	add_child(Heartbeat.new())
 
