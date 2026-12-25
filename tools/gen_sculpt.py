@@ -258,7 +258,8 @@ def bake(part, w, h):
         ws = ws * (1 - off)
         wf = np.maximum(wf, off * 1e-3 * (N[..., 2] >= 0)); wb = np.maximum(wb, off * 1e-3 * (N[..., 2] < 0))
     if part.d.get("no_front"):  # De frente enseña otra cosa: el perfil, y donde no lo hay, la espalda.
-        wf, wb = wf * 0, np.maximum(wb, 1e-6)
+        off = 1.0 if part.d["no_front"] is True else 1 - smooth(part.d["no_front"] - 10, part.d["no_front"] + 10, y)  # O solo hasta esa altura.
+        wf, wb = wf * (1 - off), np.maximum(wb, 1e-6 * off)
     # Las tres vistas, a la misma luz.
     def level(img, ref, w1, w2):
         both = (w1 * w2) > 0.002
