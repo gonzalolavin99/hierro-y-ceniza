@@ -263,6 +263,10 @@ func _build_yard() -> void:
 	_fence_x(-YARD_HALF - 0.3, north, south, FENCE + 1.0)
 	_fence_x(YARD_HALF + 0.3, north, south, FENCE + 1.0)
 	_fence_z(south + 0.3, -YARD_HALF - 0.6, YARD_HALF + 0.6, FENCE + 1.0)
+	var yard := ArenYard.new()
+	yard.name = "ArenYard"
+	yard.position = YARD_AT
+	add_child(yard)
 	# Detrás de Aren, la puerta de la frontera: es lo que guarda. Está cerrada.
 	_box(YARD_AT + Vector3(0.0, 2.2, YARD_HALF - 0.1), Vector3(5.0, 4.4, 0.4), TIMBER.darkened(0.3))
 	_box(YARD_AT + Vector3(0.0, 2.2, YARD_HALF - 0.4), Vector3(5.6, 0.4, 0.3), StylePalette.SLATE_DARK, false)

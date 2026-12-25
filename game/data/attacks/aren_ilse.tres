@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.42
+active = 0.02
+after = 0.05
+anim = &"dodge_back"
+from = 0.15
+impact = 0.85
+no_hit = true
+hop = true
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("2")
+windup = 0.4
+active = 0.04
+after = 0.12
+anim = &"slash_d"
+from = 0.15
+impact = 0.47
+throw = 1
+
+[sub_resource type="Resource" id="swing_3"]
+script = ExtResource("2")
+windup = 0.6
+after = 0.8
+anim = &"slash_c"
+from = 0.1
+impact = 0.83
+damage = 24.0
+lunge = true
+
+[resource]
+script = ExtResource("1")
+notes = "Fase 2, «y esta, de Ilse»: salta atrás, lanza un cuchillo y entra detrás de él."
+swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2"), SubResource("swing_3")])

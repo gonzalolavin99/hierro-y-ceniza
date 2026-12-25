@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 1.15
+after = 0.8
+anim = &"slash_c"
+from = 0.1
+impact = 0.83
+damage = 30.0
+posture = 40.0
+lunge = true
+
+[resource]
+script = ExtResource("1")
+notes = "Fase 3: el tajo que espera. Siempre se queda un instante arriba; con la mano aprendida, se desvía igual que los demás."
+swings = Array[ExtResource("2")]([SubResource("swing_1")])
+hold_swing = 0
+hold_seconds = 0.45

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.7
+after = 0.85
+anim = &"slash_c"
+from = 0.1
+impact = 0.83
+damage = 24.0
+lunge = true
+
+[resource]
+script = ExtResource("1")
+notes = "Fase 1: un tajo que mide la distancia, detrás del escudo. A veces lo aguanta en alto casi medio segundo."
+swings = Array[ExtResource("2")]([SubResource("swing_1")])
+hold_swing = 0
+hold_seconds = 0.45

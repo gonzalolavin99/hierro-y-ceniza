@@ -31,6 +31,8 @@ var can_grab: bool = true
 ## Solo para pruebas que no tratan de la IA: no se adapta al jugador (ni retrasa, ni amaga, ni cambia
 ## de ataques o de cuándo contraataca); se comporta como un soldado de ritmo fijo y repetible.
 var predictable: bool = false
+## Astucia de quien ha enseñado a todos (Aren): retrasa y amaga desde el principio, sin esperar a que le desvíen.
+var cunning: float = 0.0
 ## Ataques seguidos que el jugador le ha desviado sin que le acierte un golpe. Cuenta ATAQUES, no tajos:
 ## desviar los cinco tajos de un mismo combo cuenta uno (si no, los combos largos lo disparaban solos).
 var deflect_streak: int = 0
@@ -108,12 +110,14 @@ func delay_chance() -> float:
 	if predictable:
 		return 0.0
 	if deflect_streak < DELAY_FROM_STREAK:
-		return 0.1
+		return maxf(0.1, cunning)
 	return minf(0.5 + 0.07 * (deflect_streak - DELAY_FROM_STREAK), 0.75)
 
 
 ## Probabilidad de que un golpe retrasado sea un amago (no llega a soltarlo).
 func feint_chance() -> float:
+	if cunning > 0.0 and not predictable:
+		return 0.25
 	return 0.25 if deflect_streak >= FEINT_FROM_STREAK and not predictable else 0.0
 
 

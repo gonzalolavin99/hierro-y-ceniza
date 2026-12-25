@@ -50,6 +50,8 @@ const LOOKS: Dictionary[StringName, Dictionary] = {
 		"neck": 0.82, "jaw": 0.82, "brow": 0.55, "gloves": StylePalette.LEATHER},
 	&"boy": {"vest": StylePalette.EARTH, "cowl": StylePalette.WOOD, "tail": true, "skirt": [StylePalette.EARTH, 0.34], "legs": StylePalette.WOOD, "hair": StylePalette.WOOD, "chest": 0.86, "waist": 0.86, "hips": 0.88, "limbs": 0.84, "neck": 0.8, "jaw": 0.86,
 		"brow": 0.6},
+	&"aren": {"vest": StylePalette.SLATE, "open": false, "cowl": StylePalette.BONE, "sash": StylePalette.STRAW, "skirt": [StylePalette.SLATE, 0.6], "legs": StylePalette.SLATE_DARK, "hair": StylePalette.ASH, "beard": StylePalette.ASH, "gloves": StylePalette.LEATHER,
+		"chest": 1.08, "waist": 1.06, "limbs": 1.05, "neck": 1.05},
 	&"deserter": {"vest": StylePalette.SLATE_DARK, "hair": StylePalette.EARTH, "legs": StylePalette.SLATE_DARK, "skirt": [StylePalette.EARTH, 0.3], "limbs": 0.95},
 	# Los del prólogo.
 	# El anciano y el niño: bajo la capucha no se les ve la cara (hasta el epílogo).
@@ -64,7 +66,7 @@ const LOOKS: Dictionary[StringName, Dictionary] = {
 
 ## Los gestos de la cara y las manos (formas de mezcla de la malla): los usa BodyActing. Solo los llevan los que hablan.
 const SHAPES: Array[StringName] = [&"blink", &"brows_up", &"brows_down", &"brows_sad", &"open", &"smile", &"relax"]
-const ACTORS: Array[StringName] = [&"kael", &"varga", &"ilse", &"dov", &"regent", &"lira", &"young_kael", &"bram", &"boy", &"deserter"]
+const ACTORS: Array[StringName] = [&"kael", &"varga", &"ilse", &"dov", &"regent", &"lira", &"young_kael", &"bram", &"boy", &"deserter", &"aren"]
 
 static var _made: Dictionary[String, ArrayMesh] = {}
 
