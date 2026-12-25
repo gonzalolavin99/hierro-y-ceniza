@@ -67,14 +67,12 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 					_piece(&"Spine2", _block(Vector3(0.022, 0.055, 0.004)), StylePalette.BONE, middle + axis * (0.29 + 0.01 * (i % 2)) + off, lean + Vector3(0, i * 0.9, 0))
 			&"aren":
 				_pauldron(0.108, StylePalette.IRON, -0.17, 0.13)
-			&"orme":  # Las gafas de alambre, la tiza en la oreja y la ballesta de mano.
-				_piece(&"LeftForeArm", _block(Vector3(0.05, 0.26, 0.05)), StylePalette.WOOD, Vector3(0, 0.13, 0.075))
-				_piece(&"LeftForeArm", _block(Vector3(0.3, 0.025, 0.03)), StylePalette.SLATE_DARK, Vector3(0, 0.24, 0.09))
+			&"orme":  # Las gafas de alambre y la tiza en la oreja (la ballesta de mano va en la malla).
 				for side: float in [-1.0, 1.0]:
 					_piece(&"Head", _ring(0.0172, 0.0194), StylePalette.SLATE_DARK, Vector3(side * 0.0315, 0.1065, 0.1165), Vector3(PI * 0.5, side * 0.1, 0))
 					var hinge := Vector3(side * 0.064, 0.11, 0.108)
-					var temple := Vector3(side * 0.086, 0.114, 0.056)
-					var ear := Vector3(side * 0.097, 0.119, 0.01)
+					var temple := Vector3(side * 0.093, 0.113, 0.05)
+					var ear := Vector3(side * 0.104, 0.116, -0.02)
 					for rod: Array in [[hinge, temple], [temple, ear]]:
 						var way: Vector3 = rod[1] - rod[0]
 						_piece(&"Head", _block(Vector3(0.0022, 0.0022, way.length())), StylePalette.SLATE_DARK, (rod[0] + rod[1]) * 0.5, Basis.looking_at(way).get_euler())
