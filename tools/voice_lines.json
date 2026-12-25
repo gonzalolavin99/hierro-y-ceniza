@@ -237,6 +237,18 @@
       "id": "bram_victory_1",
       "phrase": true,
       "text": "Sleep. Better you than all of them."
+    },
+    {
+      "event": "mercy",
+      "id": "bram_mercy_1",
+      "phrase": true,
+      "text": "Stay on the floor. Please."
+    },
+    {
+      "event": "mercy",
+      "id": "bram_mercy_2",
+      "phrase": true,
+      "text": "I do not want to carry you as well."
     }
   ],
   "child": [
@@ -1165,6 +1177,142 @@
       "id": "frank_register_seen_1",
       "phrase": false,
       "text": ""
+    },
+    {
+      "chars": 52,
+      "chirp": "chatter",
+      "event": "talk_village",
+      "id": "frank_talk_village",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 47,
+      "chirp": "whisper",
+      "event": "talk_cape",
+      "id": "frank_talk_cape",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 33,
+      "chirp": "sad",
+      "event": "talk_gate",
+      "id": "frank_talk_gate",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 42,
+      "chirp": "twitter",
+      "event": "talk_singing",
+      "id": "frank_talk_singing",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 39,
+      "chirp": "chatter",
+      "event": "talk_eleven",
+      "id": "frank_talk_eleven",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 46,
+      "chirp": "whisper",
+      "event": "talk_breakfast",
+      "id": "frank_talk_breakfast",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 42,
+      "chirp": "sad",
+      "event": "talk_allowed",
+      "id": "frank_talk_allowed",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 33,
+      "chirp": "happy",
+      "event": "talk_soup",
+      "id": "frank_talk_soup",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 25,
+      "chirp": "sad",
+      "event": "camp_1",
+      "id": "frank_camp_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 43,
+      "chirp": "chatter",
+      "event": "camp_2",
+      "id": "frank_camp_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 43,
+      "chirp": "chatter",
+      "event": "camp_3",
+      "id": "frank_camp_3",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 32,
+      "chirp": "whisper",
+      "event": "camp_4",
+      "id": "frank_camp_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 9,
+      "chirp": "happy",
+      "event": "camp_5",
+      "id": "frank_camp_5",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 8,
+      "chirp": "whisper",
+      "event": "camp_6",
+      "id": "frank_camp_6",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 22,
+      "chirp": "sad",
+      "event": "camp_7",
+      "id": "frank_camp_7",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 35,
+      "chirp": "twitter",
+      "event": "camp_8",
+      "id": "frank_camp_8",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 44,
+      "chirp": "chatter",
+      "event": "camp_9",
+      "id": "frank_camp_9",
+      "phrase": false,
+      "text": ""
     }
   ],
   "guard": [
@@ -1251,6 +1399,106 @@
       "id": "guard_victory_1",
       "phrase": true,
       "text": "Back to your posts. And someone bring a blanket."
+    },
+    {
+      "event": "talk_allowed_1",
+      "id": "guard_talk_allowed_1",
+      "name": "Elvira",
+      "phrase": true,
+      "text": "The general says that if he comes, we let him through."
+    },
+    {
+      "event": "talk_allowed_2",
+      "id": "guard_talk_allowed_2",
+      "name": "Tomé",
+      "phrase": true,
+      "text": "The one who beat Varga?"
+    },
+    {
+      "event": "talk_allowed_3",
+      "id": "guard_talk_allowed_3",
+      "name": "Elvira",
+      "phrase": true,
+      "text": "The one who beat Varga."
+    },
+    {
+      "event": "talk_allowed_4",
+      "id": "guard_talk_allowed_4",
+      "name": "Tomé",
+      "phrase": true,
+      "text": "...And you can do that?"
+    },
+    {
+      "event": "talk_allowed_5",
+      "id": "guard_talk_allowed_5",
+      "name": "Elvira",
+      "phrase": true,
+      "text": "I do not know. That is why my sword is put away."
+    },
+    {
+      "event": "talk_soup_1",
+      "id": "guard_talk_soup_1",
+      "name": "Olalla",
+      "phrase": true,
+      "text": "How many today?"
+    },
+    {
+      "event": "talk_soup_2",
+      "id": "guard_talk_soup_2",
+      "name": "Bastián",
+      "phrase": true,
+      "text": "Forty-three. The girl asked for more soup."
+    },
+    {
+      "event": "talk_soup_3",
+      "id": "guard_talk_soup_3",
+      "name": "Olalla",
+      "phrase": true,
+      "text": "More? Then forty-two and a half."
+    },
+    {
+      "event": "talk_soup_4",
+      "id": "guard_talk_soup_4",
+      "name": "Bastián",
+      "phrase": true,
+      "text": "...That is the first joke you have made since the bridge."
+    },
+    {
+      "event": "talk_soup_5",
+      "id": "guard_talk_soup_5",
+      "name": "Olalla",
+      "phrase": true,
+      "text": "It is the first good number since the bridge."
+    },
+    {
+      "event": "suspicious",
+      "id": "guard_suspicious_1",
+      "phrase": true,
+      "text": "You there. Come out slowly."
+    },
+    {
+      "event": "suspicious",
+      "id": "guard_suspicious_2",
+      "phrase": true,
+      "text": "Easy, everyone. Look first."
+    },
+    {
+      "event": "calm",
+      "id": "guard_calm_1",
+      "phrase": true,
+      "text": "False alarm. Breathe."
+    },
+    {
+      "event": "ally_down",
+      "id": "guard_ally_down_1",
+      "phrase": true,
+      "text": "A stretcher! Bring a stretcher!"
+    },
+    {
+      "event": "ally_down",
+      "id": "guard_ally_down_2",
+      "phrase": true,
+      "text": "Do not leave him on the ground!"
     }
   ],
   "ilse": [
@@ -1391,6 +1639,18 @@
       "id": "ilse_victory_2",
       "phrase": true,
       "text": "One less. Tomorrow there will be another."
+    },
+    {
+      "event": "mercy",
+      "id": "ilse_mercy_1",
+      "phrase": true,
+      "text": "Sit in the snow a while. I can wait."
+    },
+    {
+      "event": "mercy",
+      "id": "ilse_mercy_2",
+      "phrase": true,
+      "text": "The path down is still open to you."
     }
   ],
   "kael": [
@@ -1647,6 +1907,78 @@
       "id": "kael_aren_word",
       "phrase": true,
       "text": "I have no proof. I have what I did."
+    },
+    {
+      "event": "camp_1_k",
+      "id": "kael_camp_1",
+      "phrase": true,
+      "text": "You left home too?"
+    },
+    {
+      "event": "camp_2_k",
+      "id": "kael_camp_2",
+      "phrase": true,
+      "text": "Lira would have given you a name in one minute."
+    },
+    {
+      "event": "camp_2_k2",
+      "id": "kael_camp_2_b",
+      "phrase": true,
+      "text": "...Something silly."
+    },
+    {
+      "event": "camp_3_k",
+      "id": "kael_camp_3",
+      "phrase": true,
+      "text": "You did not sleep either."
+    },
+    {
+      "event": "camp_4_k",
+      "id": "kael_camp_4",
+      "phrase": true,
+      "text": "I have not seen one sick person up here."
+    },
+    {
+      "event": "camp_4_k2",
+      "id": "kael_camp_4_b",
+      "phrase": true,
+      "text": "...It should be."
+    },
+    {
+      "event": "camp_5_k",
+      "id": "kael_camp_5",
+      "phrase": true,
+      "text": "She used to say I snore."
+    },
+    {
+      "event": "camp_6_k",
+      "id": "kael_camp_6",
+      "phrase": true,
+      "text": "The Regent said he trusted my judgement."
+    },
+    {
+      "event": "camp_7_k",
+      "id": "kael_camp_7",
+      "phrase": true,
+      "text": "They made room for me in the water queue."
+    },
+    {
+      "event": "camp_7_k2",
+      "id": "kael_camp_7_b",
+      "phrase": true,
+      "text": "No. They do not."
+    },
+    {
+      "event": "camp_8_k",
+      "id": "kael_camp_8",
+      "phrase": true,
+      "text": "When this is over, where will you go?"
+    },
+    {
+      "event": "camp_9_k",
+      "id": "kael_camp_9",
+      "phrase": true,
+      "text": "You could leave now. I would understand."
     }
   ],
   "lira": [
@@ -1987,6 +2319,54 @@
       "id": "narrator_story_trial_end",
       "phrase": true,
       "text": "Sit down, then. It is a long one."
+    },
+    {
+      "event": "story_camp_hunters",
+      "id": "narrator_story_camp_hunters",
+      "phrase": true,
+      "text": "That night Frank combed his hair, looking for fleas. He found none. He went on looking."
+    },
+    {
+      "event": "story_camp_fort",
+      "id": "narrator_story_camp_fort",
+      "phrase": true,
+      "text": "Before going up to Varga he cleaned his sword. Twice. It was already clean."
+    },
+    {
+      "event": "story_camp_peaks",
+      "id": "narrator_story_camp_peaks",
+      "phrase": true,
+      "text": "It was snowing. His sister never saw the snow. He kept a little in his hand, to show her. ...It melted, of course."
+    },
+    {
+      "event": "story_camp_refuge",
+      "id": "narrator_story_camp_refuge",
+      "phrase": true,
+      "text": "Someone had left firewood by that fire. Dry. Nobody said who. He used it, and did not ask."
+    },
+    {
+      "event": "story_camp_aqueduct",
+      "id": "narrator_story_camp_aqueduct",
+      "phrase": true,
+      "text": "The water ran all night above him. Clean. It was the last night he slept straight through."
+    },
+    {
+      "event": "story_camp_plaza",
+      "id": "narrator_story_camp_plaza",
+      "phrase": true,
+      "text": "He washed his hands at the well. A woman made room for him in the queue. She wished him good night."
+    },
+    {
+      "event": "story_camp_carts",
+      "id": "narrator_story_camp_carts",
+      "phrase": true,
+      "text": "The wheels had cut that road as deep as a ditch. So many carts. He counted the tracks until he fell asleep."
+    },
+    {
+      "event": "story_camp_last",
+      "id": "narrator_story_camp_last",
+      "phrase": true,
+      "text": "It was his last campfire as a soldier. Frank did not make a sound all night. Neither did he."
     }
   ],
   "orme": [
@@ -2091,6 +2471,18 @@
       "id": "orme_letter_back",
       "phrase": true,
       "text": "No."
+    },
+    {
+      "event": "mercy",
+      "id": "orme_mercy_1",
+      "phrase": true,
+      "text": "Enough, lad! There are bandages in the workshop!"
+    },
+    {
+      "event": "mercy",
+      "id": "orme_mercy_2",
+      "phrase": true,
+      "text": "I build things! Do not make me do this!"
     }
   ],
   "regent": [
@@ -2281,6 +2673,254 @@
       "id": "soldier_victory_2",
       "phrase": true,
       "text": "That's the end of you."
+    },
+    {
+      "event": "talk_village_1",
+      "id": "soldier_talk_village_1",
+      "name": "Rufo",
+      "phrase": true,
+      "text": "How many blankets today?"
+    },
+    {
+      "event": "talk_village_2",
+      "id": "soldier_talk_village_2",
+      "name": "Teo",
+      "phrase": true,
+      "text": "Nine. Yesterday it was fourteen."
+    },
+    {
+      "event": "talk_village_3",
+      "id": "soldier_talk_village_3",
+      "name": "Rufo",
+      "phrase": true,
+      "text": "So it is going down."
+    },
+    {
+      "event": "talk_village_4",
+      "id": "soldier_talk_village_4",
+      "name": "Teo",
+      "phrase": true,
+      "text": "Or we are running out of blankets."
+    },
+    {
+      "event": "talk_village_5",
+      "id": "soldier_talk_village_5",
+      "name": "Rufo",
+      "phrase": true,
+      "text": "...Let me think it is going down."
+    },
+    {
+      "event": "talk_cape_1",
+      "id": "soldier_talk_cape_1",
+      "name": "Berto",
+      "phrase": true,
+      "text": "Aren't you cold?"
+    },
+    {
+      "event": "talk_cape_2",
+      "id": "soldier_talk_cape_2",
+      "name": "Lino",
+      "phrase": true,
+      "text": "I burned mine. With the rest."
+    },
+    {
+      "event": "talk_cape_3",
+      "id": "soldier_talk_cape_3",
+      "name": "Berto",
+      "phrase": true,
+      "text": "Nobody asked you to."
+    },
+    {
+      "event": "talk_cape_4",
+      "id": "soldier_talk_cape_4",
+      "name": "Lino",
+      "phrase": true,
+      "text": "An old man was watching. If mine does not burn, why should his?"
+    },
+    {
+      "event": "talk_cape_5",
+      "id": "soldier_talk_cape_5",
+      "name": "Berto",
+      "phrase": true,
+      "text": "Come here. Half a cape each."
+    },
+    {
+      "event": "talk_gate_1",
+      "id": "soldier_talk_gate_1",
+      "name": "Nuño",
+      "phrase": true,
+      "text": "If just one man comes, what do we do?"
+    },
+    {
+      "event": "talk_gate_2",
+      "id": "soldier_talk_gate_2",
+      "name": "Iago",
+      "phrase": true,
+      "text": "What she said. Warn him first."
+    },
+    {
+      "event": "talk_gate_3",
+      "id": "soldier_talk_gate_3",
+      "name": "Nuño",
+      "phrase": true,
+      "text": "And if he does not listen?"
+    },
+    {
+      "event": "talk_gate_4",
+      "id": "soldier_talk_gate_4",
+      "name": "Iago",
+      "phrase": true,
+      "text": "Then he does not reach Bram's door."
+    },
+    {
+      "event": "talk_gate_5",
+      "id": "soldier_talk_gate_5",
+      "name": "Nuño",
+      "phrase": true,
+      "text": "I have never hurt anyone, Iago."
+    },
+    {
+      "event": "talk_gate_6",
+      "id": "soldier_talk_gate_6",
+      "name": "Iago",
+      "phrase": true,
+      "text": "Good. Let's keep it that way."
+    },
+    {
+      "event": "talk_singing_1",
+      "id": "soldier_talk_singing_1",
+      "name": "Marcial",
+      "phrase": true,
+      "text": "Did you hear singing last night?"
+    },
+    {
+      "event": "talk_singing_2",
+      "id": "soldier_talk_singing_2",
+      "name": "Goyo",
+      "phrase": true,
+      "text": "The old woman at the back. She sings sitting up now."
+    },
+    {
+      "event": "talk_singing_3",
+      "id": "soldier_talk_singing_3",
+      "name": "Marcial",
+      "phrase": true,
+      "text": "And the big man?"
+    },
+    {
+      "event": "talk_singing_4",
+      "id": "soldier_talk_singing_4",
+      "name": "Goyo",
+      "phrase": true,
+      "text": "Outside the door, humming along. Very badly."
+    },
+    {
+      "event": "talk_singing_5",
+      "id": "soldier_talk_singing_5",
+      "name": "Marcial",
+      "phrase": true,
+      "text": "Best thing I have heard all winter."
+    },
+    {
+      "event": "talk_eleven_1",
+      "id": "soldier_talk_eleven_1",
+      "name": "Alda",
+      "phrase": true,
+      "text": "She counted the villages again."
+    },
+    {
+      "event": "talk_eleven_2",
+      "id": "soldier_talk_eleven_2",
+      "name": "Pere",
+      "phrase": true,
+      "text": "And?"
+    },
+    {
+      "event": "talk_eleven_3",
+      "id": "soldier_talk_eleven_3",
+      "name": "Alda",
+      "phrase": true,
+      "text": "Eleven."
+    },
+    {
+      "event": "talk_eleven_4",
+      "id": "soldier_talk_eleven_4",
+      "name": "Pere",
+      "phrase": true,
+      "text": "It is always eleven."
+    },
+    {
+      "event": "talk_eleven_5",
+      "id": "soldier_talk_eleven_5",
+      "name": "Alda",
+      "phrase": true,
+      "text": "That is the whole job, Pere. That it is always eleven."
+    },
+    {
+      "event": "suspicious",
+      "id": "soldier_suspicious_1",
+      "phrase": true,
+      "text": "Did you hear that?"
+    },
+    {
+      "event": "suspicious",
+      "id": "soldier_suspicious_2",
+      "phrase": true,
+      "text": "Who is there?"
+    },
+    {
+      "event": "suspicious",
+      "id": "soldier_suspicious_3",
+      "phrase": true,
+      "text": "There is someone in the trees."
+    },
+    {
+      "event": "calm",
+      "id": "soldier_calm_1",
+      "phrase": true,
+      "text": "Nothing. The wind."
+    },
+    {
+      "event": "calm",
+      "id": "soldier_calm_2",
+      "phrase": true,
+      "text": "I need to sleep more."
+    },
+    {
+      "event": "calm",
+      "id": "soldier_calm_3",
+      "phrase": true,
+      "text": "I must have dreamt it."
+    },
+    {
+      "event": "lost",
+      "id": "soldier_lost_1",
+      "phrase": true,
+      "text": "He is gone. Stay close to me."
+    },
+    {
+      "event": "lost",
+      "id": "soldier_lost_2",
+      "phrase": true,
+      "text": "Leave him. The door, watch the door."
+    },
+    {
+      "event": "ally_down",
+      "id": "soldier_ally_down_1",
+      "phrase": true,
+      "text": "No! Get up! Get up!"
+    },
+    {
+      "event": "ally_down",
+      "id": "soldier_ally_down_2",
+      "phrase": true,
+      "text": "Hold on, I am coming!"
+    },
+    {
+      "event": "ally_down",
+      "id": "soldier_ally_down_3",
+      "phrase": true,
+      "text": "He had two children..."
     }
   ],
   "varga": [
@@ -2391,6 +3031,18 @@
       "id": "varga_victory_2",
       "phrase": true,
       "text": "Go home. Tell him the Pass is closed."
+    },
+    {
+      "event": "mercy",
+      "id": "varga_mercy_1",
+      "phrase": true,
+      "text": "Stop. I am asking you, and I never ask."
+    },
+    {
+      "event": "mercy",
+      "id": "varga_mercy_2",
+      "phrase": true,
+      "text": "You are shaking, soldier. Go home."
     }
   ],
   "villager": [
@@ -2701,6 +3353,181 @@
       "name": "Notario",
       "phrase": true,
       "text": "Kael... how is that written?"
+    },
+    {
+      "event": "sweeper_more",
+      "id": "villager_sweeper_more",
+      "name": "Aldeana",
+      "phrase": true,
+      "text": "If you are thirsty, there is a bucket outside. Not the one inside. That one is theirs."
+    },
+    {
+      "event": "sweeper_after_more",
+      "id": "villager_sweeper_after_more",
+      "name": "Aldeana",
+      "phrase": true,
+      "text": "I sweep because if I stop, I think."
+    },
+    {
+      "event": "old_man_more",
+      "id": "villager_old_man_more",
+      "name": "Viejo",
+      "phrase": true,
+      "text": "He coughed at night, quietly, so I would not hear. And I pretended I did not."
+    },
+    {
+      "event": "old_man_after_more",
+      "id": "villager_old_man_after_more",
+      "name": "Viejo",
+      "phrase": true,
+      "text": "I kept one shirt. I know I should not. ...Do not tell anyone."
+    },
+    {
+      "event": "child_more",
+      "id": "villager_child_more",
+      "name": "Niño",
+      "phrase": true,
+      "text": "She taught me to tie my boots. Double knot, for running."
+    },
+    {
+      "event": "child_after_more",
+      "id": "villager_child_after_more",
+      "name": "Niño",
+      "phrase": true,
+      "text": "I made her another drawing. This one has no smoke."
+    },
+    {
+      "event": "road_man_more",
+      "id": "villager_road_man_more",
+      "name": "Aldeano",
+      "phrase": true,
+      "text": "I wrote three letters to the capital. They came back closed. All three."
+    },
+    {
+      "event": "road_man_after_more",
+      "id": "villager_road_man_after_more",
+      "name": "Aldeano",
+      "phrase": true,
+      "text": "First they write down the houses. Then the carts come. Then the houses are nobody's."
+    },
+    {
+      "event": "mother_more",
+      "id": "villager_mother_more",
+      "name": "Madre",
+      "phrase": true,
+      "text": "I am not asking you to help. I am asking you not to knock."
+    },
+    {
+      "event": "mother_after_more",
+      "id": "villager_mother_after_more",
+      "name": "Madre",
+      "phrase": true,
+      "text": "Her forehead is cool. Cool. ...Forgive me. It is all I count these days."
+    },
+    {
+      "event": "mountain_mother_more",
+      "id": "villager_mountain_mother_more",
+      "name": "Una madre",
+      "phrase": true,
+      "text": "I knitted the scarf long, so it would last him. This year it almost fits."
+    },
+    {
+      "event": "mountain_mother_spared_more",
+      "id": "villager_mountain_mother_spared_more",
+      "name": "Una madre",
+      "phrase": true,
+      "text": "He ate for three. And he slept with the door open."
+    },
+    {
+      "event": "mountain_mother_killed_more",
+      "id": "villager_mountain_mother_killed_more",
+      "name": "Una madre",
+      "phrase": true,
+      "text": "I keep his plate by the fire. So it does not get cold."
+    },
+    {
+      "event": "river_queue_1_more",
+      "id": "villager_river_queue_1_more",
+      "name": "Aguadora",
+      "phrase": true,
+      "text": "We used to drink from the river. There used to be more of us."
+    },
+    {
+      "event": "river_queue_2_more",
+      "id": "villager_river_queue_2_more",
+      "name": "Viejo",
+      "phrase": true,
+      "text": "He says that if it makes him ill, then we will know not to. He laughs at it all by himself."
+    },
+    {
+      "event": "river_queue_3_more",
+      "id": "villager_river_queue_3_more",
+      "name": "Muchacha",
+      "phrase": true,
+      "text": "I laid the last brick myself. He asked me, and he stayed until I finished."
+    },
+    {
+      "event": "river_queue_1_after_more",
+      "id": "villager_river_queue_1_after_more",
+      "name": "Aguadora",
+      "phrase": true,
+      "text": "My grandmother always kept three full jars, just in case. We used to laugh at her."
+    },
+    {
+      "event": "river_queue_2_after_more",
+      "id": "villager_river_queue_2_after_more",
+      "name": "Viejo",
+      "phrase": true,
+      "text": "They made me sign. I cannot read. I signed."
+    },
+    {
+      "event": "river_queue_3_after_more",
+      "id": "villager_river_queue_3_after_more",
+      "name": "Muchacha",
+      "phrase": true,
+      "text": "Someone left a cup of clean water at his door. Nobody touches it."
+    },
+    {
+      "event": "river_notary_more",
+      "id": "villager_river_notary_more",
+      "name": "Notario",
+      "phrase": true,
+      "text": "Do not look at me like that. I only write what has happened. ...Or what is going to."
+    },
+    {
+      "event": "shelter_healer_more",
+      "id": "villager_shelter_healer_more",
+      "name": "Curandera",
+      "phrase": true,
+      "text": "Clean hands, bandages, boiled water. There is no other secret. I wish there were."
+    },
+    {
+      "event": "shelter_carter_more",
+      "id": "villager_shelter_carter_more",
+      "name": "Carretero",
+      "phrase": true,
+      "text": "The first week I counted the empty beds. Now I count who walks to the door."
+    },
+    {
+      "event": "shelter_girl_more",
+      "id": "villager_shelter_girl_more",
+      "name": "Niña",
+      "phrase": true,
+      "text": "I stir it. It is the most important job. The general said so."
+    },
+    {
+      "event": "shelter_river_more",
+      "id": "villager_shelter_river_more",
+      "name": "Aguadora",
+      "phrase": true,
+      "text": "I left my door unlocked. What for, a lock."
+    },
+    {
+      "event": "shelter_scribe_more",
+      "id": "villager_shelter_scribe_more",
+      "name": "Escribano",
+      "phrase": true,
+      "text": "I copied names from eight to eight. One day I copied my mother's."
     }
   ],
   "worker": [
@@ -2751,6 +3578,77 @@
       "id": "worker_victory_1",
       "phrase": true,
       "text": "Shut the gate again. Come on, the water."
+    },
+    {
+      "event": "talk_breakfast_1",
+      "id": "worker_talk_breakfast_1",
+      "name": "Martín",
+      "phrase": true,
+      "text": "Did you have breakfast?"
+    },
+    {
+      "event": "talk_breakfast_2",
+      "id": "worker_talk_breakfast_2",
+      "name": "Sancho",
+      "phrase": true,
+      "text": "Water. The boss tried it first."
+    },
+    {
+      "event": "talk_breakfast_3",
+      "id": "worker_talk_breakfast_3",
+      "name": "Martín",
+      "phrase": true,
+      "text": "As always."
+    },
+    {
+      "event": "talk_breakfast_4",
+      "id": "worker_talk_breakfast_4",
+      "name": "Sancho",
+      "phrase": true,
+      "text": "One day it will do him harm."
+    },
+    {
+      "event": "talk_breakfast_5",
+      "id": "worker_talk_breakfast_5",
+      "name": "Martín",
+      "phrase": true,
+      "text": "He knows. That is why he drinks before we do."
+    },
+    {
+      "event": "suspicious",
+      "id": "worker_suspicious_1",
+      "phrase": true,
+      "text": "Is somebody there? This is a work yard!"
+    },
+    {
+      "event": "suspicious",
+      "id": "worker_suspicious_2",
+      "phrase": true,
+      "text": "Who left that open?"
+    },
+    {
+      "event": "calm",
+      "id": "worker_calm_1",
+      "phrase": true,
+      "text": "Rats. Back to work."
+    },
+    {
+      "event": "calm",
+      "id": "worker_calm_2",
+      "phrase": true,
+      "text": "Nobody. Better so."
+    },
+    {
+      "event": "ally_down",
+      "id": "worker_ally_down_1",
+      "phrase": true,
+      "text": "Somebody get him out of there!"
+    },
+    {
+      "event": "ally_down",
+      "id": "worker_ally_down_2",
+      "phrase": true,
+      "text": "He only knew about beams!"
     }
   ]
 }

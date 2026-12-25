@@ -31,6 +31,8 @@ func physics_update(delta: float) -> void:
 		machine.transition_to(&"Patrol")
 		return
 	if not enemy.has_target():
+		if enemy.chatting_with:
+			enemy.face_direction(enemy.post_facing(), delta, 0.4)
 		return
 	enemy.face_target(delta)
 	if enemy.distance_to_target() > enemy.attack_range:

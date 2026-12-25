@@ -155,6 +155,11 @@ const EVADE_REACTION: float = 0.1
 ## Aviso (warns_first, estado Warn): a qué distancia avisa (si ve a Kael), cuánto aguanta en guardia tras
 ## avisar, a qué distancia ya pelea y desde qué distancia lo deja estar. Números para ajustar tras probar con F5.
 const WARN_RANGE: float = 10.0
+## Vida de Kael (parte) por debajo de la que un jefe le pide que pare.
+const MERCY_AT: float = 0.35
+## Un compañero que ve caer a otro a esta distancia (m) lo llama, un momento después (s).
+const MOURN_RANGE: float = 14.0
+const MOURN_AFTER: float = 1.5
 const WARN_TIME: float = 3.0
 const WARN_CLOSE: float = 5.0
 const WARN_LEAVE: float = 12.0
@@ -218,6 +223,8 @@ const OFF_PLAYER_TIME: float = 0.35
 var _off_player_left: float = 0.0
 ## Dormido por estar lejos de Kael (Squad.update_sleep).
 var asleep: bool = false
+## Con quién está hablando (Overheard).
+var chatting_with: Enemy
 ## Su escudo de pie, si lo planta (plants_pavise).
 var pavise: Pavise
 var _born: float = 0.0
@@ -757,6 +764,8 @@ func _on_hit_landed(result: int, _hurtbox: Hurtbox) -> void:
 	var attack := state_machine.current as EnemyAttackState
 	if result == HitData.Result.HIT:
 		mind.on_player_hit()
+		if boss and target and not target.is_dead() and target.health.current <= target.health.max_health * MERCY_AT:
+			Voice.say(voice, &"mercy", lock_point())
 	if attack and result != HitData.Result.IGNORED:
 		attack.on_connected(result)
 	if result == HitData.Result.DEFLECTED and attack:
@@ -789,7 +798,7 @@ func alert() -> void:
 	if target:
 		last_known = target.global_position
 	_show_mark("!", Color(1.0, 0.2, 0.15), 1.2)
-	if starts_unaware and body.weapon == Mannequin.Weapon.SWORD:
+	if starts_unaware and body.weapon == Mannequin.Weapon.SWORD and not body.is_sheathed():
 		Sfx.play(&"draw", lock_point(), -3.0)  # Echa mano a la espada: se oye antes de verlo.
 	var calls: bool = false
 	for node in get_tree().get_nodes_in_group("enemies"):
@@ -821,6 +830,20 @@ func hear_alarm(delay: float) -> void:
 		_alarm_in = delay
 
 
+## Cae: el compañero más cercano que sigue en pie lo llama.
+func call_out_fallen() -> void:
+	var nearest: Enemy
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var other := node as Enemy
+		if other and other != self and not other.boss and not other.is_dead() and other.alerted and other.global_position.distance_to(global_position) <= MOURN_RANGE \
+				and (nearest == null or other.global_position.distance_to(global_position) < nearest.global_position.distance_to(global_position)):
+			nearest = other
+	if nearest and not boss:
+		get_tree().create_timer(MOURN_AFTER, false).timeout.connect(func() -> void:
+			if is_instance_valid(nearest) and not nearest.is_dead() and nearest.alerted:
+				Voice.say(nearest.voice, &"ally_down", nearest.lock_point()))
+
+
 ## Te pierde mucho rato: deja el combate, va a mirar dónde te vio y luego vuelve a su ronda.
 func calm_down() -> void:
 	alerted = false
@@ -828,7 +851,7 @@ func calm_down() -> void:
 	_calm_timer = 0.0
 	_lost_time = 0.0
 	Squad.end_turn(self)
-	state_machine.transition_to(&"Suspicious", {"at": last_known})
+	state_machine.transition_to(&"Suspicious", {"at": last_known, "lost": true})
 
 
 ## ¿Se le puede dar un golpe mortal por sorpresa? Desprevenido y con el jugador a su espalda o costado.
@@ -876,8 +899,12 @@ func patrol_route() -> PackedVector3Array:
 	return patrol_points if not patrol_points.is_empty() else PackedVector3Array([_spawn.origin])
 
 
-## Hacia dónde mira en su puesto (para volver a esa orientación).
+## Hacia dónde mira en su puesto (para volver a esa orientación). De charla, a su compañero (Overheard).
 func post_facing() -> Vector3:
+	if chatting_with and is_instance_valid(chatting_with):
+		var to: Vector3 = chatting_with.global_position - global_position
+		to.y = 0.0
+		return to.normalized()
 	return post_direction
 
 

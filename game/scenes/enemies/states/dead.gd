@@ -17,6 +17,7 @@ func enter(_msg: Dictionary) -> void:
 	enemy.body.set_blocking(false)
 	enemy.body.play_action(&"death", 0.0, 1.1, 0.06)
 	Voice.say(enemy.voice, enemy.death_line, enemy.lock_point())
+	enemy.call_out_fallen()
 
 
 func physics_update(delta: float) -> void:

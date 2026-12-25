@@ -406,6 +406,12 @@ func _enemy(scene: PackedScene, at: Vector3, facing_degrees: float, setup: Calla
 	return enemy
 
 
+## Dos soldados que hablan de sus cosas mientras no ven a nadie (Overheard).
+func _chat(talk: StringName, first: Enemy, second: Enemy) -> void:
+	var people: Array[Enemy] = [first, second]
+	add_child(Overheard.new().setup(talk, people))
+
+
 ## Soldado desprevenido (se le puede rematar por la espalda).
 func _sentry(at: Vector3, facing_degrees: float) -> Enemy:
 	var enemy := SOLDIER.instantiate() as Enemy
@@ -417,9 +423,10 @@ func _sentry(at: Vector3, facing_degrees: float) -> Enemy:
 	return enemy
 
 
-func _campfire(at: Vector3, camp_name: String) -> Campfire:
+func _campfire(at: Vector3, camp_name: String, memory: StringName = &"") -> Campfire:
 	var fire := CAMPFIRE.instantiate() as Campfire
 	fire.camp_name = camp_name
+	fire.memory = memory
 	fire.position = at
 	_put(fire)
 	return fire

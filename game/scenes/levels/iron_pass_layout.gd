@@ -348,10 +348,12 @@ func _build_village() -> void:
 	# Grupo 1 (junto a la hoguera), grupo 2 con el lancero (salida norte) y el arquero en la azotea.
 	# Los de a pie son de Varga y guardan la cuarentena: avisan antes de atacar (Paso 4). El arquero, todavía no.
 	var warns := func(e: Enemy) -> void: e.warns_first = true
-	_enemy(SOLDIER, Vector3(9.0, 0.0, 55.0), 180.0, warns)
-	_enemy(SOLDIER, Vector3(12.0, 0.0, 53.0), 180.0, warns)
-	_enemy(SOLDIER, Vector3(-5.0, 0.0, 30.0), 180.0, warns)
-	_enemy(SOLDIER, Vector3(-1.0, 0.0, 32.0), 180.0, warns)
+	var village_a := _enemy(SOLDIER, Vector3(9.0, 0.0, 55.0), 180.0, warns)
+	var village_b := _enemy(SOLDIER, Vector3(12.0, 0.0, 53.0), 180.0, warns)
+	_chat(&"village", village_a, village_b)
+	var cape_a := _enemy(SOLDIER, Vector3(-5.0, 0.0, 30.0), 180.0, warns)
+	var cape_b := _enemy(SOLDIER, Vector3(-1.0, 0.0, 32.0), 180.0, warns)
+	_chat(&"cape", cape_a, cape_b)
 	_enemy(SPEARMAN, Vector3(2.0, 0.0, 25.0), 180.0, warns)
 	var archer := _enemy(ARCHER, Vector3(25.0, FORT_Y - 0.5, 44.5), 180.0)
 	archer.aggro_range = 20.0
@@ -385,7 +387,7 @@ func _build_forest() -> void:
 	_sign(Vector3(-29.0, 3.0, -12.0), "Campamento de los cazadores")
 	# Fogata 2 (revisión del estudio): aquí, un poco fuera del sendero, parte en dos el tramo largo y premia
 	# explorar. La del patio de Varga se quitó: desde la aldea, el atajo es la vuelta rápida a Varga.
-	_campfire(Vector3(-26.5, 0.0, -15.0), "Campamento de los cazadores")
+	_campfire(Vector3(-26.5, 0.0, -15.0), "Campamento de los cazadores", &"story_camp_hunters")
 	# El bandido (esquiva y embiste) ya no está en el tutorial: guarda el escondite del fondo (opcional).
 	var bandit := _enemy(BANDIT, Vector3(22.0, 0.0, -44.0), 135.0)
 	bandit.aggro_range = 9.0
@@ -400,8 +402,9 @@ func _build_forest() -> void:
 	archer.starts_unaware = true
 	archer.display_name = "Centinela"
 	# Grupo mixto al pie de la rampa de la fortaleza.
-	_enemy(SOLDIER, Vector3(-3.0, 0.0, -46.0), 180.0)
-	_enemy(SPEARMAN, Vector3(3.0, 0.0, -47.0), 180.0)
+	var gate_a := _enemy(SOLDIER, Vector3(-3.0, 0.0, -46.0), 180.0)
+	var gate_b := _enemy(SPEARMAN, Vector3(3.0, 0.0, -47.0), 180.0)
+	_chat(&"gate", gate_a, gate_b)
 
 
 func _plant_trees() -> void:
@@ -504,8 +507,9 @@ func _build_fortress() -> void:
 	# Patio de armas: un grupo y unos cajones.
 	for at in YARD_BOXES:
 		_box(at + Vector3(0.0, top + 0.6, 0.0), Vector3(1.2, 1.2, 1.2), WOOD)
-	_enemy(SOLDIER, Vector3(-6.0, top, -98.0), 180.0)
-	_enemy(SPEARMAN, Vector3(5.0, top, -104.0), 180.0)
+	var singing_a := _enemy(SOLDIER, Vector3(-6.0, top, -98.0), 180.0)
+	var singing_b := _enemy(SPEARMAN, Vector3(5.0, top, -104.0), 180.0)
+	_chat(&"singing", singing_a, singing_b)
 	# El lazareto (oeste) y su patio, con Bram en la puerta (Hito 9, paso 5: quieto hasta que Kael entra en el patio).
 	_build_lazaret(Vector3(-20.0, top, -132.0))
 	_box(Vector3(-20.0, top + 5.2, -132.0), Vector3(19.0, 0.4, 13.0), ROOF)
@@ -588,7 +592,7 @@ func _build_guard_yard() -> void:
 		_wall(c + Vector3(0.0, 0.0, side * (half.y + 0.5)), Vector3(half.x * 2.0 + 1.0, 5.0, 1.0))
 		# El muro del este, con el hueco del pasillo de Varga.
 		_wall(c + Vector3(half.x, 0.0, side * (3.0 + (half.y - 3.0) * 0.5)), Vector3(1.0, 5.0, half.y - 3.0))
-	var fire := _campfire(FORT_FIRE_AT, "Campamento de la fortaleza")
+	var fire := _campfire(FORT_FIRE_AT, "Campamento de la fortaleza", &"story_camp_fort")
 	fire.rotation.y = PI
 	PassDressing.guard_yard(self)
 

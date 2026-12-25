@@ -29,6 +29,8 @@ const AUDIO_PENDING: Array[String] = ["soldier_warn_1", "villager_sweeper_1", "v
 	"villager_river_queue_3_after", "villager_river_notary_1", "villager_river_ask_pass_1", "villager_river_ask_mountain_1",
 	# Acto IV.
 	"narrator_story_frontier_halt", "narrator_story_frontier_shelter", "narrator_story_legend_1", "narrator_story_legend_2", "narrator_story_legend_fire", "narrator_story_trial_1", "narrator_story_trial_proof", "narrator_story_trial_word", "narrator_story_trial_2", "narrator_story_trial_3", "narrator_story_trial_end", "regent_legend_thanks", "kael_register_1", "kael_register_2", "kael_aren_1", "kael_aren_2", "kael_aren_knows", "kael_aren_silent", "kael_aren_raise", "kael_aren_lower", "kael_aren_proof", "kael_aren_word", "villager_shelter_healer", "villager_shelter_carter", "villager_shelter_girl", "villager_shelter_river", "villager_shelter_scribe", "villager_shelter_scribe_after", "villager_legend_notary"]
+## …y las de docs/21 §C, por lo que llevan en el id (conversaciones, coletillas, fogatas y avisos).
+const PENDING_PARTS: Array[String] = ["_talk_", "_suspicious_", "_calm_", "_lost_", "_ally_down_", "_mercy_", "_story_camp_", "kael_camp_", "_more"]
 ## Personajes de los actos II, III y IV: todavía no tienen ninguna voz generada.
 const SPEAKERS_PENDING: Array[StringName] = [&"ilse", &"dov", &"boy", &"orme", &"worker", &"aren", &"guard", &"child"]
 
@@ -94,7 +96,7 @@ func _run() -> void:
 	for speaker: StringName in VoiceLines.LINES:
 		for event: StringName in VoiceLines.LINES[speaker]:
 			for line: Dictionary in VoiceLines.LINES[speaker][event]["lines"]:
-				if line["id"] in AUDIO_PENDING or speaker in SPEAKERS_PENDING:
+				if line["id"] in AUDIO_PENDING or speaker in SPEAKERS_PENDING or (speaker != &"frank" and PENDING_PARTS.any(func(part: String) -> bool: return line["id"].contains(part))):
 					continue
 				var path: String = "res://assets/audio/voice/%s/%s.wav" % [speaker, line["id"]]
 				if not ResourceLoader.exists(path):

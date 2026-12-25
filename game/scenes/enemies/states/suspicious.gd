@@ -22,6 +22,7 @@ func enter(msg: Dictionary) -> void:
 	_look_side = 1.0 if randf() < 0.5 else -1.0
 	enemy.body.set_blocking(true)  # Con cautela: espada lista.
 	enemy.body.stop_action(0.3)
+	Voice.say(enemy.voice, &"lost" if msg.get("lost", false) else &"suspicious", enemy.lock_point())
 
 
 func physics_update(delta: float) -> void:
@@ -56,6 +57,7 @@ func physics_update(delta: float) -> void:
 
 
 func _give_up() -> void:
+	Voice.say(enemy.voice, &"calm", enemy.lock_point())
 	enemy.awareness = minf(enemy.awareness, enemy.SUSPICIOUS_AT * 0.6)
 	machine.transition_to(&"Patrol")
 

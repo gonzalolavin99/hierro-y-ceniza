@@ -17,6 +17,8 @@ extends Node3D
 
 ## Distancia en el suelo a la que habla.
 const TALK_RANGE: float = 4.0
+## Si Kael se queda con él tantos segundos después de su frase, añade algo ("<evento>_more").
+const LINGER: float = 2.5
 ## Distancia a la que gira la cabeza hacia Kael.
 const LOOK_RANGE: float = 7.0
 ## Giro máximo de la cabeza (unos 60°).
@@ -88,6 +90,7 @@ const SCARE_SPEED: float = 3.0  # fracción de encogido por segundo (≈0,3 s en
 
 var _player: Player
 ## Para que cada uno tenga siempre la misma cara.
+var _lingered: float = 0.0
 var _seed: int = 0
 var _head: Node3D
 var _paper: MeshInstance3D
@@ -164,6 +167,12 @@ func vow_event() -> StringName:
 	if not Story.heard(StoryMarks.villager(event)):
 		return &""
 	var e := StringName("%s_vow_%s" % [event, vow()])
+	return e if VoiceLines.LINES[&"villager"].has(e) else &""
+
+
+## Lo que añade si Kael se queda a escuchar. Vacío = no hay.
+func more_event() -> StringName:
+	var e := StringName("%s_more" % current_event())
 	return e if VoiceLines.LINES[&"villager"].has(e) else &""
 
 
@@ -403,11 +412,18 @@ func _process(delta: float) -> void:
 	elif vow_event() != &"" and not Story.heard(vow_flag()):
 		say_event = vow_event()
 		flag = vow_flag()
+	elif more_event() != &"" and not Story.heard(StoryMarks.villager(more_event())):
+		_lingered += delta  # Solo cuenta el rato callado que Kael pasa a su lado.
+		if _lingered < LINGER or Voice.anyone_speaking() or is_scared():
+			return
+		say_event = more_event()
+		flag = StoryMarks.villager(say_event)
 	else:
 		return
 	# Si no hay voz libre (habla el narrador u otro aldeano), no se marca y se reintenta al fotograma siguiente.
 	if Voice.say(&"villager", say_event, global_position + Vector3.UP * 1.6):
 		Story.mark_heard(flag)
+		_lingered = -Voice.last_seconds
 		SaveGame.save(_player)
 
 

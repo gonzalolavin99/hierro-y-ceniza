@@ -230,7 +230,7 @@ func _build_aqueduct() -> void:
 	RiverDressing.aqueduct(self, -17.2, -28.0, 92.0, 15.0)
 	RiverDressing.spout(self, -12.6, y + 5.9, CANAL_1_Z + CANAL_WIDE * 0.5, 6.4, canal)
 	RiverDressing.aqueduct_yard(self, y)
-	_campfire(Vector3(-7.0, y, 10.0), "El Acueducto")
+	_campfire(Vector3(-7.0, y, 10.0), "El Acueducto", &"story_camp_aqueduct")
 	var back := TravelPoint.new()
 	back.name = "ToHighMountain"
 	back.action_text = "Volver a la Montaña Alta"
@@ -264,8 +264,9 @@ func _build_mills() -> void:
 	RiverDressing.mills(self, y)
 	_zone(&"story_river_work", Vector3(0.0, y, 50.0), Vector3(10.0, 4.0, 3.0))
 	_enemy(SPEARMAN, Vector3(0.0, y - CANAL_DEEP, 66.4), 0.0)
-	_enemy(CROSSBOWMAN, Vector3(-6.0, y, 74.0), 0.0)
-	_enemy(CROSSBOWMAN, Vector3(7.0, y, 84.0), 0.0)
+	var breakfast_a := _enemy(CROSSBOWMAN, Vector3(-6.0, y, 74.0), 0.0)
+	var breakfast_b := _enemy(CROSSBOWMAN, Vector3(7.0, y, 84.0), 0.0)
+	_chat(&"breakfast", breakfast_a, breakfast_b)
 	_cache(&"river_mills", Vector3(-20.0, y, 87.6), 200)
 	_ramp(Vector3(0.0, TOWN_Y, 100.0), Vector3(0.0, y, 90.0), 8.0, RiverDressing.STREET.darkened(0.2))
 	_wall_x(-4.5, 90.0, 100.0, TOWN_Y, WALL + 3.0)
@@ -290,7 +291,7 @@ func _build_plaza() -> void:
 	RiverDressing.plaza(self, y)
 	for well: Array in WELLS:
 		_well(well[0], well[1])
-	_campfire(PLAZA_FIRE, "Plaza de los Pozos")
+	_campfire(PLAZA_FIRE, "Plaza de los Pozos", &"story_camp_plaza")
 	_noon_bell(Vector3(7.4, y, 114.6))
 	var folk := PlazaFolk.new()
 	folk.name = "PlazaFolk"

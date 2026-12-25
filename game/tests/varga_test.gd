@@ -75,6 +75,11 @@ func _run() -> void:
 	_check("Mientras se rehace sigue sobre el suelo (altura máx. %.2f)" % rally_height, rally_height < 0.3)
 	await _wait(1.6)
 	_check("Se levanta y sigue peleando (%s)" % varga.state_name(), varga.state_name() != &"Rally" and not varga.is_dead())
+	# Si justo ataca saltando, está en el aire (igual que arriba): se espera a que caiga.
+	for i in 90:
+		if _height(varga) < 0.3:
+			break
+		await get_tree().physics_frame
 	_check("…en el patio, no bajo el suelo (altura %.2f)" % _height(varga), absf(_height(varga)) < 0.3)
 
 	# 3. Kael muere en el duelo: todo vuelve a empezar.

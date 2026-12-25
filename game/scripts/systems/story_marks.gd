@@ -68,7 +68,8 @@ const PREFIX_VILLAGER: String = "villager_"  # Frase de un aldeano ya dicha (vil
 const PREFIX_GATE: String = "gate_"  # Puertas con pestillo abiertas (latched_gate).
 const PREFIX_CACHE: String = "cache_"  # Escondites ya saqueados (hidden_cache).
 const PREFIX_SLUICE: String = "sluice_"  # Canales del Acto III que no están como al empezar (canal).
-const PREFIXES: Array[String] = [PREFIX_NARRATION, PREFIX_HINT, PREFIX_VILLAGER, PREFIX_GATE, PREFIX_CACHE, PREFIX_SLUICE]
+const PREFIX_TALK: String = "talk_"  # Conversaciones ya oídas: de soldados (overheard) y con Frank (camp_talk).
+const PREFIXES: Array[String] = [PREFIX_NARRATION, PREFIX_HINT, PREFIX_VILLAGER, PREFIX_GATE, PREFIX_CACHE, PREFIX_SLUICE, PREFIX_TALK]
 
 
 static func hint(id: StringName) -> StringName:
@@ -99,6 +100,10 @@ static func cache(id: StringName) -> StringName:
 
 static func sluice(id: StringName) -> StringName:
 	return StringName(PREFIX_SLUICE + String(id))
+
+
+static func talk(id: StringName) -> StringName:
+	return StringName(PREFIX_TALK + String(id))
 
 
 ## ¿Es una marca de la lista: fija, o con uno de los prefijos y un id detrás?
