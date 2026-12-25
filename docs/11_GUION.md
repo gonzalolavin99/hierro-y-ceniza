@@ -218,7 +218,7 @@ le pregunta quién es, él se lo dice, y ella le sujeta la otra punta de la mant
   mintió desde el principio.
 - Aren no ataca: espera a Kael en el patio y le habla. Aquí se separan los finales (§7).
 - Todo lo escrito 🔶 (la conversación con Aren, la gente del Abrigo, las escenas de los dos finales) está en `VoiceLines`,
-  "Acto IV", y el plan en [20](20_PLAN_LA_FRONTERA.md). Las seis cosas del final bueno, en `Endings`.
+  "Acto IV", y el plan en [20](20_PLAN_LA_FRONTERA.md). El guion ampliado, escena a escena, en [22](22_ACTO_IV_GUION_Y_DISENO.md). Las seis cosas del final bueno, en `Endings`.
 
 ### Epílogo — La fogata
 - Volvemos a la fogata. Por primera vez vemos al anciano y al niño. El anciano confiesa:
