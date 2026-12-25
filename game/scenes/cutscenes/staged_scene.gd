@@ -37,8 +37,12 @@ var _overlay_was_visible: bool = false
 var _sub_tween: Tween
 ## Personajes caminando ahora → su velocidad (para su animación de pasos).
 var _walkers: Dictionary = {}
+## Los que se están volviendo: cuerpo → [ángulo de salida, giro, segundos, tiempo].
+var _turns: Dictionary = {}
+## Montando un plano nuevo, con la pantalla en negro: nadie tiene que volverse a la vista.
+var _cutting: bool = false
 ## Paseos en marcha: [desde, hasta, segundos, lo que lleva].
-var _paths: Dictionary[Mannequin, Array] = {}
+var _paths: Dictionary[Mannequin, Dictionary] = {}
 var _follow_target: Node3D
 var _follow_offset: Vector3
 var _follow_look: Vector3
@@ -163,7 +167,37 @@ func _line(speaker: StringName, event: StringName, pause: float = 0.6) -> bool:
 
 func _face(body: Mannequin, at: Vector3) -> void:
 	var to: Vector3 = at - body.global_position
-	body.rotation.y = atan2(-to.x, -to.z)
+	_turn_body(body, atan2(-to.x, -to.z))
+
+
+## Vuelve a alguien hacia `yaw`. Con la escena en negro, ya está; a la vista, tarda lo suyo y da pasitos.
+func _turn_body(body: Mannequin, yaw: float) -> void:
+	var angle: float = absf(wrapf(yaw - body.rotation.y, -PI, PI))
+	if _cutting or angle < 0.06 or _black.color.a > 0.9:
+		_turns.erase(body)
+		body.rotation.y = yaw
+		body.acting.turning = 0.0
+		return
+	_turns[body] = [body.rotation.y, wrapf(yaw - body.rotation.y, -PI, PI), 0.3 + angle * 0.36, 0.0]
+
+
+## Hacia dónde mira `body`, o hacia dónde mirará cuando acabe de volverse.
+func _front(body: Mannequin) -> Vector3:
+	if _turns.has(body):
+		return Vector3.FORWARD.rotated(Vector3.UP, _turns[body][0] + _turns[body][1])
+	return -body.global_basis.z
+
+
+func _advance_turns(delta: float) -> void:
+	for body: Mannequin in _turns.keys():
+		var turn: Array = _turns[body]
+		turn[3] += delta
+		var before: float = body.rotation.y
+		body.rotation.y = turn[0] + turn[1] * smoothstep(0.0, 1.0, turn[3] / turn[2])
+		body.acting.turning = (body.rotation.y - before) / maxf(delta, 0.0001)
+		if turn[3] >= turn[2]:
+			_turns.erase(body)
+			body.acting.turning = 0.0
 
 
 func _start_music() -> void:
@@ -178,39 +212,67 @@ func _stop_music(seconds: float) -> void:
 	tween.tween_callback(_music.stop)
 
 
-## Hace caminar a `body` hasta `to` a `speed` m/s, mirando hacia donde va (con su paso de caminar).
-## Devuelve cuánto tarda.
+## Hace caminar a `body` hasta `to` a `speed` m/s, mirando hacia donde va: se vuelve, arranca, anda y frena, como
+## cualquiera. Devuelve cuánto tarda.
 func _walk(body: Mannequin, to: Vector3, speed: float) -> float:
 	var from: Vector3 = body.global_position
 	var flat := Vector3(to.x - from.x, 0.0, to.z - from.z)
-	var seconds: float = maxf(flat.length() / speed, 0.1)
-	if flat.length() > 0.01:
-		body.rotation.y = atan2(-flat.x, -flat.z)
-	_walkers[body] = flat / seconds
-	_paths[body] = [from, to, seconds, 0.0]
-	return seconds
+	var far: float = flat.length()
+	if far < 0.02:
+		return 0.1
+	var yaw: float = atan2(-flat.x, -flat.z)
+	var angle: float = absf(wrapf(yaw - body.rotation.y, -PI, PI))
+	_turn_body(body, yaw)
+	var going: float = clampf((_walkers.get(body, Vector3.ZERO) as Vector3).length() / speed, 0.0, 1.0)
+	var brake: float = minf(0.55, far / speed)
+	var start: float = brake * (1.0 - going)
+	var pause: float = maxf(angle - 0.6, 0.0) * 0.3 if _turns.has(body) else 0.0  # Si estaba de espaldas, primero se vuelve.
+	var seconds: float = far / speed + (start + brake) * 0.5
+	_walkers[body] = flat / far * speed * going
+	_paths[body] = {"from": from, "to": to, "speed": speed, "far": far, "start": start, "brake": brake, "seconds": seconds, "time": -pause}
+	return seconds + pause
 
 
 ## Mueve a los que caminan antes que nada en el fotograma (con un Tween, lo que cuelga de ellos iría un fotograma tarde).
 func _advance(delta: float) -> void:
+	_advance_turns(delta)
 	for body: Mannequin in _paths.keys():
-		var path: Array = _paths[body]
-		path[3] += delta
-		body.global_position = (path[0] as Vector3).lerp(path[1], minf(path[3] / path[2], 1.0))
-		if path[3] >= path[2]:
+		var path: Dictionary = _paths[body]
+		path["time"] += delta
+		var t: float = maxf(path["time"], 0.0)
+		var start: float = path["start"]
+		var left: float = maxf(float(path["seconds"]) - t, 0.0)
+		var speed: float = path["speed"]
+		var done: float  # Metros andados: arranca de menos a más y frena antes de llegar.
+		if t < start:
+			var first: float = speed * (1.0 - start / float(path["brake"]))
+			done = first * t + (speed - first) * t * t / (2.0 * start)
+			speed = lerpf(first, speed, t / start)
+		elif left < float(path["brake"]):
+			speed *= left / float(path["brake"])
+			done = float(path["far"]) - speed * left * 0.5
+		else:
+			done = float(path["far"]) - speed * (left - float(path["brake"]) * 0.5)
+		var way: Vector3 = (path["to"] - path["from"]) / float(path["far"])
+		body.global_position = path["from"] + way * done
+		_walkers[body] = Vector3(way.x, 0.0, way.z) * (speed if path["time"] > 0.0 else 0.0)
+		if left <= 0.0:
 			_stop_walking(body)
 
 
 func _stop_walking(body: Mannequin) -> void:
 	_walkers.erase(body)
 	_paths.erase(body)
+	_strides.erase(body)
 	body.update_locomotion(Vector3.ZERO, -body.global_basis.z)
 
 
 ## Lo planta en otro sitio, mirando a `look` (corta el paseo que llevara).
 func _stand_at(body: Mannequin, at: Vector3, look: Vector3) -> void:
 	body.global_position = at
-	_face(body, look)
+	_turns.erase(body)
+	body.acting.turning = 0.0
+	body.rotation.y = atan2(at.x - look.x, at.z - look.z)
 	_stop_walking(body)
 
 
@@ -231,7 +293,7 @@ func _follow(target: Node3D, offset: Vector3 = Vector3.ZERO, look: Vector3 = Vec
 ## Primer plano de la cara de `body` (`height`: altura de la cabeza), desde delante y algo de lado.
 func _close_up(body: Mannequin, height: float, distance: float) -> void:
 	var head: Vector3 = body.global_position + Vector3.UP * height
-	var front: Vector3 = -body.global_basis.z
+	var front: Vector3 = _front(body)
 	var side: Vector3 = front.cross(Vector3.UP)
 	_place_camera(head + front * distance + side * distance * 0.35 + Vector3.UP * 0.05, head)
 	_push_camera(head + front * distance * 0.8 + side * distance * 0.3 + Vector3.UP * 0.05, 6.0, head)
@@ -254,7 +316,9 @@ func _cut_to(name: StringName, move: Callable, out: float = 0.8, into: float = 1
 		return false
 	shot = name
 	_follow(null)
+	_cutting = true
 	move.call()
+	_cutting = false
 	await _fade(0.0, into)
 	return not _done
 
@@ -304,7 +368,7 @@ func _person(at: Vector3, look: Vector3, color: Color, size: float, kneel: bool 
 	var to := look - at
 	body.rotation.y = atan2(-to.x, -to.z)  # El maniquí mira hacia su -Z.
 	if kneel:
-		body.play_action(&"kneel", 0.0, 1.0, 0.0)
+		body.acting.settle(&"grieve", 0.0)
 	return body
 
 
@@ -472,12 +536,12 @@ func _sound(path: String, volume: float = -10.0) -> void:
 ## Los pasos de los que andan, más flojos cuanto más lejos de la cámara.
 func _step_sounds(delta: float) -> void:
 	for body: Mannequin in _walkers:
-		_strides[body] = _strides.get(body, 0.5) + (_walkers[body] as Vector3).length() * delta
-		if _strides[body] > 0.78:
-			_strides[body] = 0.0
+		var falls: int = body.acting.footfalls
+		if _strides.get(body, falls) != falls:
 			var far: float = body.global_position.distance_to(_camera.global_position)
 			if far < 24.0:
 				_sound("sfx/step_%s_%d" % [ground, randi_range(1, 5)], -13.0 - far * 0.9)
+		_strides[body] = falls
 
 
 func is_done() -> bool:
@@ -597,11 +661,11 @@ func _build_screen() -> void:
 	_skip_label.text = "Mantén A para saltar la escena"
 	_skip_label.add_theme_font_size_override("font_size", 18)
 	_skip_label.add_theme_color_override("font_color", Color(0.8, 0.75, 0.68))
-	_skip_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_skip_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)  # Arriba: abajo van los subtítulos.
 	_skip_label.offset_left = -420.0
-	_skip_label.offset_top = -50.0
+	_skip_label.offset_top = 30.0
 	_skip_label.offset_right = -30.0
-	_skip_label.offset_bottom = -20.0
+	_skip_label.offset_bottom = 60.0
 	_skip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_skip_label.modulate.a = 0.45
 	add_child(_skip_label)

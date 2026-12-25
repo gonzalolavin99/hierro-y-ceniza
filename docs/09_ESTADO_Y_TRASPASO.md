@@ -188,6 +188,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.65 **El viaje entero, comprobado**: prueba nueva `journey_test`, que recorre los cuatro niveles de verdad (cae el jefe, se abre el portón, se cruza, «Continuar» abre donde quedó, y al volver atrás el jefe no reaparece). Quitado un aviso de error al cerrar una zona. Falta que una persona lo juegue: dificultad, FPS, animaciones y voces.
 - A.66 **Nadie se queda clavado**: en guardia, un enemigo ya no descansa dos veces seguidas (Aren podía quedarse quieto unos 4 s por azar).
 - A.67 **El prólogo, repasado tras ver el video**: los nombres del mapa ya no tapan las respuestas de Kael; las velas tienen llama de verdad (`Campfire.candle_flame`); el cuarto de Lira tiene sus cuatro paredes; por la puerta de la ciudad se ve la calle con sus casas; y los subtítulos de las cinemáticas van dentro de la banda negra.
+- A.68 **Todos caminan de verdad en las cinemáticas** (aviso del jugador: resbalaban sin mover las piernas). Paso calculado en `BodyActing` («Andar»): talón, dedos, rodilla, cadera, brazos; el pie apoyado queda clavado al suelo (`gait_test`: menos de 2 mm). Se vuelven dando pasitos, arrancan y frenan poco a poco, y las pisadas suenan cuando pisan. Kael se arrodilla con una rodilla en tierra, las faldas y mandiles siguen a las piernas, y por la capital pasea gente.
 
 ### Hitos cerrados, en detalle
 

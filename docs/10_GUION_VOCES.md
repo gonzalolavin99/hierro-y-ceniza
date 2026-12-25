@@ -387,8 +387,8 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 |---|---|---|---|
 | `bram_spot_1.wav` | spot | Closed. This door stays closed. Go back. | Subtítulo: Cerrado. Esta puerta no se abre. Vuélvete. |
 | `bram_spot_2.wav` | spot | Not one more step. They are sleeping. | Subtítulo: Ni un paso más. Están durmiendo. |
-| `bram_attack_1.wav` | attack | Hrrgh! | deep heavy grunt, huge man, slow massive swing |
-| `bram_attack_2.wav` | attack | Hnnh! | low strained effort, huge man, lifting a great weight |
+| `bram_attack_1.wav` | attack | Urgh! | deep heavy grunt, huge man, slow massive swing |
+| `bram_attack_2.wav` | attack | Huh! | low strained effort, huge man, lifting a great weight |
 | `bram_danger_1.wav` | danger | Rraaah! | deep roaring shout, huge man, swinging a heavy chain |
 | `bram_hurt_1.wav` | hurt | Unh. | low pained grunt, huge man, barely flinching |
 | `bram_broken_1.wav` | broken | Hah... hahh... | heavy exhausted breathing, huge man falling to one knee |
@@ -417,10 +417,10 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 |---|---|---|---|
 | `ilse_spot_1.wav` | spot | Slowly, soldier. I heard you two bridges ago. | Subtítulo: Despacio, soldado. Te oigo desde hace dos puentes. |
 | `ilse_spot_2.wav` | spot | You again. The mountain is patient. So am I. | Subtítulo: Otra vez tú. La montaña tiene paciencia. Yo también. |
-| `ilse_attack_1.wav` | attack | Hsst! | short sharp breath through the teeth, adult woman, releasing a bowstring |
+| `ilse_attack_1.wav` | attack | Hup! | short sharp breath through the teeth, adult woman, releasing a bowstring |
 | `ilse_attack_2.wav` | attack | Hah! | quick dry exhale, adult woman, knife slash |
 | `ilse_danger_1.wav` | danger | Haah! | tense effort cry, adult woman, low sweeping kick |
-| `ilse_hurt_1.wav` | hurt | Ngh! | short stifled grunt of pain, adult woman |
+| `ilse_hurt_1.wav` | hurt | Unh! | short stifled grunt of pain, adult woman |
 | `ilse_hurt_2.wav` | hurt | Ah! | sharp gasp of pain, adult woman |
 | `ilse_broken_1.wav` | broken | Hah... hah... | out of breath, adult woman on one knee in the snow |
 | `ilse_hide_1.wav` | hide | Go on. Look for me. | Subtítulo: Anda. Búscame. |
@@ -458,7 +458,7 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 |---|---|---|---|
 | `orme_spot_1.wav` | spot | Mind the wheels! ...And you, stay where you are. | Subtítulo: ¡Cuidado con las ruedas! …Y tú, quieto ahí. |
 | `orme_spot_2.wav` | spot | Again? I have a city drinking. Be quick. | Subtítulo: ¿Otra vez? Tengo una ciudad bebiendo. Sé breve. |
-| `orme_attack_1.wav` | attack | Hnn! | strained effort, old man swinging a heavy mallet |
+| `orme_attack_1.wav` | attack | Huh! | strained effort, old man swinging a heavy mallet |
 | `orme_attack_2.wav` | attack | Hah! | short breathless exhale, old man |
 | `orme_danger_1.wav` | danger | Rraah! | hoarse shout of effort, old man bringing a mallet down |
 | `orme_hurt_1.wav` | hurt | Ugh! | pained grunt, old man |
@@ -560,10 +560,10 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `aren_like_ilse.wav` | like_ilse | And this one, Ilse's. | Subtítulo: Y esta, de Ilse. |
 | `aren_death.wav` | death | He gave you the sword. I would have given you the truth. | Subtítulo: Él te dio la espada. Yo te habría dado la verdad. |
 | `aren_attack_1.wav` | attack | Hah! | short controlled exhale, older man swinging a sword |
-| `aren_attack_2.wav` | attack | Hm! | low grunt of effort, older man |
+| `aren_attack_2.wav` | attack | Hup! | low grunt of effort, older man |
 | `aren_danger_1.wav` | danger | Haaah! | firm shout of effort, older man, before a strong attack |
 | `aren_hurt_1.wav` | hurt | Ugh. | restrained grunt of pain, older man |
-| `aren_hurt_2.wav` | hurt | Hng! | pained grunt through closed teeth, older man |
+| `aren_hurt_2.wav` | hurt | Unh! | pained grunt through closed teeth, older man |
 | `aren_broken_1.wav` | broken | Hah... hah... | out of breath, older man on one knee |
 | `aren_victory_1.wav` | victory | Breathe. You can still go home. | Subtítulo: Respira. Todavía puedes irte a casa. |
 | `aren_heal_seen_1.wav` | heal_seen | Take your time. Nobody else is in a hurry here. | Subtítulo: Tómate tu tiempo. Aquí nadie más tiene prisa. |

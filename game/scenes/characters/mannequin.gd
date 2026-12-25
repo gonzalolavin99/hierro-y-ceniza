@@ -431,6 +431,7 @@ func update_locomotion(velocity: Vector3, facing: Vector3) -> void:
 	var right := facing.cross(Vector3.UP)
 	var local := Vector2(flat.dot(right), flat.dot(facing))
 	var speed: float = local.length()
+	acting.pace = speed * (1.0 if local.y > -0.3 * speed else -1.0)
 	if speed < 0.05:
 		set_locomotion(Vector2.ZERO, 1.0)
 		_set_crouch_locomotion(Vector2.ZERO, 1.0)

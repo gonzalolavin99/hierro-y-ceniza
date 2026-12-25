@@ -567,16 +567,17 @@ func _skirt() -> void:
 	var hem: Color = _look["trim"] if _look["trim"] else color.darkened(0.3)
 	var w: float = 0.16 * float(_look["hips"]) * lerpf(_look["waist"], 1.0, 0.5)
 	var h: float = 0.176 * float(_look["hips"])
+	var follow: float = smoothstep(0.24, 0.45, long)  # Una falda larga va más con las rodillas: si no, la atraviesan.
 	var pleats: Callable = func(i: int) -> Color: return color if i % 2 == 0 else color.darkened(0.12)
 	var frayed: Dictionary = {}  # El bajo nunca está del todo recto; el de los pobres, roto.
 	for i in SIDES:
 		frayed[i] = _v(0, (0.006 + float(_look["ragged"])) * sin(i * 2.7 + long * 40.0) - float(_look["tails"]) * smoothstep(0.35, 0.95, -sin(TAU * (i + 0.5) / SIDES)) * (0.72 if i == 10 else 1.0), 0)
 	_loft([
 		_ring(at + _v(0, -0.02, 0), w, 0.118, 0.114, {&"Hips": 1.0}, pleats),
-		_ring(at + _v(0, -0.09, 0), h, 0.13, 0.132, {&"Hips": 1.0}, pleats, 0.004),
-		_ring(at + _v(0, -0.05 - long * 0.55, 0), h + long * 0.09, 0.134 + long * 0.09, 0.136 + long * 0.09, {&"Hips": 0.6, LEGS: 0.4}, pleats, 0.008),
-		_ring(at + _v(0, -0.01 - long, 0), h + long * 0.15, 0.138 + long * 0.15, 0.14 + long * 0.15, {&"Hips": 0.42, LEGS: 0.58}, hem, 0.013, frayed),
-		_ring(at + _v(0, -0.035 - long, 0), h + long * 0.155, 0.139 + long * 0.155, 0.141 + long * 0.155, {&"Hips": 0.4, LEGS: 0.6}, hem, 0.014, frayed),
+		_ring(at + _v(0, -0.09, 0), h + 0.007 * follow, 0.13 + 0.008 * follow, 0.132, {&"Hips": 1.0 - 0.25 * follow, LEGS: 0.25 * follow}, pleats, 0.004),
+		_ring(at + _v(0, -0.05 - long * 0.55, 0), h + long * 0.09, 0.134 + long * 0.09 + 0.012 * follow, 0.136 + long * 0.09, {&"Hips": 0.6 - 0.42 * follow, LEGS: 0.4 + 0.42 * follow}, pleats, 0.008),
+		_ring(at + _v(0, -0.01 - long, 0), h + long * 0.15, 0.138 + long * 0.15, 0.14 + long * 0.15, {&"Hips": 0.42 - 0.22 * follow, LEGS: 0.58 + 0.22 * follow}, hem, 0.013, frayed),
+		_ring(at + _v(0, -0.035 - long, 0), h + long * 0.155, 0.139 + long * 0.155, 0.141 + long * 0.155, {&"Hips": 0.4 - 0.22 * follow, LEGS: 0.6 + 0.22 * follow}, hem, 0.014, frayed),
 	], 0.92)
 	# El cinturón, con su hebilla; o la faja, con la punta colgando a un lado.
 	var hips: Dictionary = {&"Hips": 1.0}
@@ -624,7 +625,7 @@ func _clothes() -> void:
 		for k in 3:
 			var t: float = (k + 1) / 3.0
 			var y: Vector3 = hips + _v(0, 0.1 - long * t, 0)
-			rows.append([y + _v(-0.15 - 0.02 * t, 0, 0.12 + 0.05 * t + under * minf(t * 2.0, 1.0)), y + _v(0, -0.02 * t, 0.175 + 0.05 * t + under * 0.5), y + _v(0.15 + 0.02 * t, 0, 0.12 + 0.05 * t + under * minf(t * 2.0, 1.0)), {&"Hips": 1.0 - 0.4 * t, &"LeftUpLeg": 0.2 * t, &"RightUpLeg": 0.2 * t}])
+			rows.append([y + _v(-0.15 - 0.02 * t, 0, 0.12 + 0.05 * t + under * minf(t * 2.0, 1.0)), y + _v(0, -0.02 * t, 0.175 + 0.05 * t + under * 0.5), y + _v(0.15 + 0.02 * t, 0, 0.12 + 0.05 * t + under * minf(t * 2.0, 1.0)), {&"Hips": 1.0 - 0.75 * t, LEGS: 0.75 * t}])
 		_apron(rows, color)
 	if _look["mantle"]:
 		var color: Color = _look["mantle"][0]
@@ -658,22 +659,28 @@ func _apron(rows: Array, color: Color) -> void:
 			var a: Array = [at.call(r, k), at.call(r, k + 1), at.call(r + 1, k + 1), at.call(r + 1, k)]
 			var tone: Color = color.darkened(0.1 if k % 2 == 0 else 0.0)
 			for tri: Array in [[0, 1, 2], [0, 2, 3]]:
-				_triangle(tri.map(func(q: int) -> Vector3: return a[q]), [], tri.map(func(q: int) -> Dictionary: return rows[r if q < 2 else r + 1][3]), tone, (a[0] + a[2]) * 0.5 - Vector3.BACK)
+				_triangle(tri.map(func(q: int) -> Vector3: return a[q]), [], tri.map(func(q: int) -> Dictionary: return _spread(rows[r if q < 2 else r + 1][3], _apron_side(k + (1 if q in [1, 2] else 0)), 24)), tone, (a[0] + a[2]) * 0.5 - Vector3.BACK)
 	var last: int = rows.size() - 1
 	for k in STRIPS:  # El bajo, doblado y cosido.
 		var a: Vector3 = at.call(last, k)
 		var b: Vector3 = at.call(last, k + 1)
 		var up: Vector3 = _v(0, 0.026, 0.004)
 		for tri: Array in [[a, b, b + up], [a, b + up, a + up]]:
-			_triangle(tri.map(func(p: Vector3) -> Vector3: return p + _v(0, 0, 0.004)), [], [rows[last][3], rows[last][3], rows[last][3]], color.darkened(0.34), a - Vector3.BACK)
+			_triangle(tri.map(func(p: Vector3) -> Vector3: return p + _v(0, 0, 0.004)), [], [0, 1, 1 if tri[2] == b + up else 0].map(func(q: int) -> Dictionary: return _spread(rows[last][3], _apron_side(k + q), 24)), color.darkened(0.34), a - Vector3.BACK)
 	var chest: Dictionary = {&"Spine2": 1.0}
 	for side: float in [-1.0, 1.0]:  # La cinta, de las esquinas del peto a la nuca.
 		var corner: Vector3 = rows[0][0] if side < 0.0 else rows[0][2]
 		_lock([corner, _at(&"Neck") + _v(side * 0.088, 0.03, 0.055), _at(&"Neck") + _v(side * 0.072, 0.045, -0.045)], 0.009, chest, color.darkened(0.3))
+	var held: Dictionary = _spread(rows[3][3], _apron_side(2), 24)
 	var pocket: Vector3 = (at.call(3, 2) as Vector3).lerp(at.call(4, 2), 0.2) + _v(0, 0, 0.008)
-	_box(pocket, Vector3(0.1, 0.1, 0.014), 0.0, rows[3][3], color.darkened(0.14))
-	_box(pocket + _v(0, 0.044, 0.003), Vector3(0.106, 0.014, 0.016), 0.0, rows[3][3], color.darkened(0.36))
-	_lock([pocket + _v(0.022, 0.03, 0.002), pocket + _v(0.024, 0.075, 0.004), pocket + _v(0.026, 0.1, 0.004)], 0.007, rows[3][3], StylePalette.WOOD)
+	_box(pocket, Vector3(0.1, 0.1, 0.014), 0.0, held, color.darkened(0.14))
+	_box(pocket + _v(0, 0.044, 0.003), Vector3(0.106, 0.014, 0.016), 0.0, held, color.darkened(0.36))
+	_lock([pocket + _v(0.022, 0.03, 0.002), pocket + _v(0.024, 0.075, 0.004), pocket + _v(0.026, 0.1, 0.004)], 0.007, held, StylePalette.WOOD)
+
+
+## El punto del anillo (de 24) que toca a la columna `k` del mandil: cada lado va con su pierna.
+static func _apron_side(k: int) -> int:
+	return [11, 9, 7, 6, 5, 3, 0][k]
 
 
 ## Pañuelo enrollado, con vueltas desiguales; con `fur`, un cuello de piel a mechones.

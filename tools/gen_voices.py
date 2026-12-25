@@ -17,7 +17,7 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-MODELS = r"G:\Herramientas\tts\models"
+MODELS = os.environ.get("KOKORO_MODELS", r"G:\Herramientas\tts\models")
 OUT = os.path.join(ROOT, "game", "assets", "audio", "voice")
 LINES = os.path.join(ROOT, "tools", "voice_lines.json")
 

@@ -952,8 +952,8 @@ const LINES: Dictionary = {
 			{"id": "bram_spot_2", "en": "Not one more step. They are sleeping.", "es": "Ni un paso más. Están durmiendo."},
 		]},
 		&"attack": {"chance": 0.5, "cooldown": 1.5, "lines": [
-			{"id": "bram_attack_1", "say": "Hrrgh!", "effort": "deep heavy grunt, huge man, slow massive swing"},
-			{"id": "bram_attack_2", "say": "Hnnh!", "effort": "low strained effort, huge man, lifting a great weight"},
+			{"id": "bram_attack_1", "say": "Urgh!", "effort": "deep heavy grunt, huge man, slow massive swing"},
+			{"id": "bram_attack_2", "say": "Huh!", "effort": "low strained effort, huge man, lifting a great weight"},
 		]},
 		&"danger": {"chance": 1.0, "cooldown": 1.0, "lines": [
 			{"id": "bram_danger_1", "say": "Rraaah!", "effort": "deep roaring shout, huge man, swinging a heavy chain"},
@@ -1013,14 +1013,14 @@ const LINES: Dictionary = {
 			{"id": "ilse_spot_2", "en": "You again. The mountain is patient. So am I.", "es": "Otra vez tú. La montaña tiene paciencia. Yo también."},
 		]},
 		&"attack": {"chance": 0.35, "cooldown": 1.0, "lines": [
-			{"id": "ilse_attack_1", "say": "Hsst!", "effort": "short sharp breath through the teeth, adult woman, releasing a bowstring"},
+			{"id": "ilse_attack_1", "say": "Hup!", "effort": "short sharp breath through the teeth, adult woman, releasing a bowstring"},
 			{"id": "ilse_attack_2", "say": "Hah!", "effort": "quick dry exhale, adult woman, knife slash"},
 		]},
 		&"danger": {"chance": 1.0, "cooldown": 1.0, "lines": [
 			{"id": "ilse_danger_1", "say": "Haah!", "effort": "tense effort cry, adult woman, low sweeping kick"},
 		]},
 		&"hurt": {"chance": 0.7, "cooldown": 0.6, "lines": [
-			{"id": "ilse_hurt_1", "say": "Ngh!", "effort": "short stifled grunt of pain, adult woman"},
+			{"id": "ilse_hurt_1", "say": "Unh!", "effort": "short stifled grunt of pain, adult woman"},
 			{"id": "ilse_hurt_2", "say": "Ah!", "effort": "sharp gasp of pain, adult woman"},
 		]},
 		&"broken": {"chance": 1.0, "cooldown": 1.0, "lines": [
@@ -1099,7 +1099,7 @@ const LINES: Dictionary = {
 			{"id": "orme_spot_2", "en": "Again? I have a city drinking. Be quick.", "es": "¿Otra vez? Tengo una ciudad bebiendo. Sé breve."},
 		]},
 		&"attack": {"chance": 0.4, "cooldown": 0.7, "lines": [
-			{"id": "orme_attack_1", "say": "Hnn!", "effort": "strained effort, old man swinging a heavy mallet"},
+			{"id": "orme_attack_1", "say": "Huh!", "effort": "strained effort, old man swinging a heavy mallet"},
 			{"id": "orme_attack_2", "say": "Hah!", "effort": "short breathless exhale, old man"},
 		]},
 		&"danger": {"chance": 1.0, "cooldown": 0.0, "lines": [
@@ -1331,14 +1331,14 @@ const LINES: Dictionary = {
 		]},
 		&"attack": {"chance": 0.35, "cooldown": 1.0, "lines": [
 			{"id": "aren_attack_1", "say": "Hah!", "effort": "short controlled exhale, older man swinging a sword"},
-			{"id": "aren_attack_2", "say": "Hm!", "effort": "low grunt of effort, older man"},
+			{"id": "aren_attack_2", "say": "Hup!", "effort": "low grunt of effort, older man"},
 		]},
 		&"danger": {"chance": 1.0, "cooldown": 1.0, "lines": [
 			{"id": "aren_danger_1", "say": "Haaah!", "effort": "firm shout of effort, older man, before a strong attack"},
 		]},
 		&"hurt": {"chance": 0.7, "cooldown": 0.6, "lines": [
 			{"id": "aren_hurt_1", "say": "Ugh.", "effort": "restrained grunt of pain, older man"},
-			{"id": "aren_hurt_2", "say": "Hng!", "effort": "pained grunt through closed teeth, older man"},
+			{"id": "aren_hurt_2", "say": "Unh!", "effort": "pained grunt through closed teeth, older man"},
 		]},
 		&"broken": {"chance": 1.0, "cooldown": 1.0, "lines": [
 			{"id": "aren_broken_1", "say": "Hah... hah...", "effort": "out of breath, older man on one knee"},
