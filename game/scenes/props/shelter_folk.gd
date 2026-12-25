@@ -36,7 +36,7 @@ func _ready() -> void:
 		villager.size = person[5]
 		villager.prop = person[6]
 		villager.gesture = person[7]
-		villager.position = person[0]
+		villager.position = Relief.to_world(person[0])
 		villager.rotation.y = atan2(to.x, to.z)
 		add_child(villager)
 		people.append(villager)
@@ -51,5 +51,5 @@ func _ready() -> void:
 			trunk.rings = 1
 			trunk.material = StylePalette.material(StylePalette.WOOD)
 			stool.mesh = trunk
-			stool.position = (person[0] as Vector3) + Vector3.UP * 0.2
+			stool.position = Relief.to_world(person[0]) + Vector3.UP * 0.2
 			add_child(stool)

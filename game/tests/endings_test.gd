@@ -23,7 +23,7 @@ func _ready() -> void:
 	_check("La leyenda, en orden %s" % str(seen), seen == [&"road", &"medal", &"notary", &"empty", &"houses", &"home", &"fire", &"child", &"elder", &"alone"])
 	_check("…lo dicen todo", _all(["narrator/story_legend_1", "regent/legend_thanks", "villager/legend_notary", "narrator/story_legend_2", "narrator/story_legend_fire", "child/legend", "narrator/story_ending_legend"]))
 	_check("Queda apuntado, y Aren vuelve a esperar", Story.heard(StoryMarks.ENDING_LEGEND) and not Story.heard(StoryMarks.SCENE_AREN))
-	_check("La partida sigue en la última fogata", _player.spawn_position().distance_to(FrontierLayout.LAST_FIRE) < 3.0 and "ending_legend" in SaveGame.read().get("story", {}).get("heard", []))
+	_check("La partida sigue en la última fogata", _player.spawn_position().distance_to(Relief.arrival(&"frontier", FrontierLayout.LAST_FIRE)) < 3.0 and "ending_legend" in SaveGame.read().get("story", {}).get("heard", []))
 	# El juicio, sin papeles y sin desertor.
 	seen = await _watch(&"trial")
 	var plan: Array = [&"road", &"nobles", &"seal", &"judged", &"cell", &"lazaret", &"blanket", &"fire", &"elder", &"child", &"elder", &"stay"]

@@ -468,7 +468,7 @@ func _build_yard() -> void:
 	road.locked_text = "Atrancado. Es el camino de la frontera"
 	road.action_text = "Seguir hasta la frontera"
 	road.to_level = &"frontier"
-	road.arrival = FrontierLayout.START
+	road.arrival = Relief.arrival(&"frontier", FrontierLayout.START)
 	road.arrival_facing = FrontierLayout.START_FACING
 	road.position = Vector3(0.0, y, south - 0.4)
 	road.rotation.y = PI

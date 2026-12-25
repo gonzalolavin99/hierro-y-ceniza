@@ -59,6 +59,8 @@ func _blend(weight: float) -> void:
 	_environment.fog_light_color = _environment.fog_light_color.lerp(mood[0], weight)
 	_environment.fog_density = lerpf(_environment.fog_density, mood[1], weight)
 	_sun.light_color = _sun.light_color.lerp(mood[2], weight)
+	if StylePalette.HOURS.has(zone):
+		_turn_hour(StylePalette.HOURS[zone], weight)
 	if mountains:
 		var wanted: Array = StylePalette.SKIES[zone]
 		if _sky.is_empty():
@@ -66,3 +68,18 @@ func _blend(weight: float) -> void:
 		for i in wanted.size():
 			_sky[i] = lerp(_sky[i], wanted[i], weight)
 		mountains.tint(_environment.fog_light_color, _sky, _sun.light_color)
+
+
+## La hora (docs/22 §2): el sol baja, sale la luna y vuelve a amanecer al ir de un tramo al siguiente.
+func _turn_hour(hour: Array, weight: float) -> void:
+	if _environment.ambient_light_source != Environment.AMBIENT_SOURCE_COLOR:
+		_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		_environment.ambient_light_color = hour[3]
+		_environment.ambient_light_energy = hour[4]
+		_sun.rotation = Vector3(-deg_to_rad(hour[1]), deg_to_rad(hour[2]), 0.0)
+	_environment.ambient_light_color = _environment.ambient_light_color.lerp(hour[3], weight)
+	_environment.ambient_light_energy = lerpf(_environment.ambient_light_energy, hour[4], weight)
+	_sun.light_energy = lerpf(_sun.light_energy, hour[0], weight)
+	_sun.rotation = Vector3(lerp_angle(_sun.rotation.x, -deg_to_rad(hour[1]), weight), lerp_angle(_sun.rotation.y, deg_to_rad(hour[2]), weight), 0.0)
+	if mountains:
+		mountains.sun_way(_sun.basis.z)
