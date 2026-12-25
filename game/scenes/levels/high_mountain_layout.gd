@@ -141,7 +141,7 @@ func _build_port() -> void:
 	back.name = "ToIronPass"
 	back.action_text = "Volver al Paso de Hierro"
 	back.to_level = &"iron_pass"
-	back.arrival = IronPassLayout.MOUNTAIN_DOOR_AT + Vector3(0.0, 0.0, 3.0)
+	back.arrival = Relief.arrival(&"iron_pass", IronPassLayout.MOUNTAIN_DOOR_AT + Vector3(0.0, 0.0, 3.0))
 	back.arrival_facing = 180.0
 	back.position = Vector3(0.0, 0.0, 99.6)
 	back.rotation.y = PI

@@ -1,7 +1,8 @@
 class_name WalkGrid
 extends RefCounted
 ## Para las pruebas de los niveles: por dónde se puede ir a pie. Una rejilla de 1 m sobre la colisión del escenario:
-## escalones de hasta 0,7 m, bajadas de hasta 1,5 m, sin muros en medio y con sitio para el cuerpo de Kael.
+## escalones de hasta 0,7 m, bajadas de hasta 1,5 m, sin muros en medio y con sitio para el cuerpo de Kael. Todo se da sobre
+## el plano del nivel; el Relieve (si hay) lo lleva a su sitio en el mundo.
 
 const CELL: float = 1.0
 const STEP: float = 0.7
@@ -67,14 +68,16 @@ func _floor_at(point: Vector3) -> float:
 	# 1 cm fuera de la rejilla: un rayo justo en la arista de un bloque puede dar de canto y parecer una pared.
 	var at: Vector3 = point + Vector3(0.011, 0.0, 0.013)
 	var query := PhysicsRayQueryParameters3D.create(at + Vector3.UP * (STEP + 0.05), at + Vector3.DOWN * 1.5, 1)
+	query.from = Relief.to_world(query.from)
+	query.to = Relief.to_world(query.to)
 	var hit: Dictionary = _space.intersect_ray(query)
 	if hit.is_empty() or (hit["normal"] as Vector3).y < 0.7:
 		return NAN
-	return (hit["position"] as Vector3).y
+	return Relief.to_plan(hit["position"]).y
 
 
 func blocked(a: Vector3, b: Vector3) -> bool:
-	var query := PhysicsRayQueryParameters3D.create(a, b, 1)
+	var query := PhysicsRayQueryParameters3D.create(Relief.to_world(a), Relief.to_world(b), 1)
 	return not _space.intersect_ray(query).is_empty()
 
 
@@ -83,7 +86,7 @@ func _crowded(at: Vector3) -> bool:
 	for y in [0.9, 1.6]:
 		var query := PhysicsShapeQueryParameters3D.new()
 		query.shape = _probe
-		query.transform = Transform3D(Basis(), at + Vector3.UP * y)
+		query.transform = Transform3D(Basis(), Relief.to_world(at) + Vector3.UP * y)
 		query.collision_mask = 1
 		if not _space.intersect_shape(query, 1).is_empty():
 			return true

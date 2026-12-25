@@ -28,6 +28,8 @@ const CLOTH := StylePalette.GREY_CLOTH
 const WOOD := StylePalette.WOOD
 const FOREST := StylePalette.MOSS
 const FORT := Color("66645e")
+## Largo (m) de los trozos en que se parte lo que cruza terreno ondulado.
+const PIECE: float = 3.0
 ## La nieve pisada y la limpia de la montaña.
 const SNOW_PATH := Color("6a625a")
 const SNOW := Color("878c90")
@@ -37,6 +39,19 @@ var _materials: Dictionary = {}
 var _batch := BlockBatch.new()
 var _occluders := Occluders.new()
 var _lamp_mesh: SphereMesh
+## El relieve del nivel (null: llano).
+var relief: Relief
+
+
+## Añade algo al nivel poniéndolo sobre el terreno: su sitio se da sobre el plano.
+func _put(node: Node) -> void:
+	var body := node as Node3D
+	if relief and body:
+		var turn: float = relief.yaw(body.position.z)
+		body.position = relief.place(body.position)
+		if turn != 0.0:
+			body.rotation.y += turn
+	add_child(node)
 
 
 ## Lo primero de cada nivel: el cuerpo del escenario, y que los enemigos lejanos duerman (rendimiento).
@@ -45,6 +60,9 @@ func _start_world() -> void:
 	world = StaticBody3D.new()
 	world.name = "World"
 	add_child(world)
+	Relief.current = relief
+	_batch.relief = relief
+	_occluders.relief = relief
 
 
 ## Lo último: funde las piezas quietas.
@@ -72,25 +90,61 @@ func _mat(color: Color) -> StandardMaterial3D:
 
 
 func _exit_tree() -> void:
+	if Relief.current == relief:
+		Relief.current = null
 	Footsteps.refine = Callable()
 	Squad.sleep_distance = 0.0
 	Squad.update_sleep()
 
 
-## Caja con colisión (en el cuerpo `world`), o solo de vista.
+## Caja con colisión (en el cuerpo `world`), o solo de vista. Si es larga y el suelo ondula, va a trozos que lo siguen.
 func _box(at: Vector3, size: Vector3, color: Color, collide: bool = true, basis: Basis = Basis()) -> void:
+	var flat: bool = relief == null or relief.is_flat(at, size, basis)
+	if not flat:
+		for axis: int in [0, 2]:
+			if size[axis] > PIECE * 1.25:
+				var parts: int = ceili(size[axis] / PIECE)
+				var part: Vector3 = size
+				part[axis] = size[axis] / parts
+				for i in parts:
+					var step := Vector3.ZERO
+					step[axis] = (i + 0.5) * part[axis] - size[axis] * 0.5
+					_box(at + basis * step, part, color, collide, basis)
+				return
+		if not collide and size.y < 0.06 and at.y < 0.05:
+			at.y += 0.035  # Manchas y rodadas: que el suelo ondulado no se las coma.
 	var box := BoxMesh.new()
 	box.size = size
 	_batch.add(box, Transform3D(basis, at), color)
 	if collide:
 		_occluders.add(at, size, basis)
-		var shape := CollisionShape3D.new()
+		_solid(Transform3D(basis, at), size, _surface_of(color))
+
+
+## Colisión de una caja, sin malla. Con el suelo inclinado se inclina igual que lo que se ve.
+func _solid(where: Transform3D, size: Vector3, surface: StringName) -> void:
+	var shape := CollisionShape3D.new()
+	var skew: Basis = relief.skew(where.origin) if relief else Basis()
+	if skew == Basis():
 		var box_shape := BoxShape3D.new()
 		box_shape.size = size
 		shape.shape = box_shape
-		shape.transform = Transform3D(basis, at)
-		shape.set_meta(Footsteps.SURFACE, _surface_of(color))
-		world.add_child(shape)
+		shape.transform = Transform3D(where.basis, relief.place(where.origin) if relief else where.origin)
+	else:
+		var hull := ConvexPolygonShape3D.new()
+		var corners := PackedVector3Array()
+		for corner in 8:
+			corners.append(skew * where.basis * (size * Vector3(0.5 if corner & 1 else -0.5, 0.5 if corner & 2 else -0.5, 0.5 if corner & 4 else -0.5)))
+		hull.points = corners
+		shape.shape = hull
+		shape.position = relief.place(where.origin)
+	shape.set_meta(Footsteps.SURFACE, surface)
+	world.add_child(shape)
+
+
+## Una roca tallada (solo de vista) que llena la caja `size`, de pie en `foot`.
+func _rock_mesh(foot: Vector3, size: Vector3, color: Color, basis: Basis = Basis(), kind: RockMesh.Kind = RockMesh.Kind.BOULDER) -> void:
+	_batch.add(RockMesh.pick(kind, absi(hash(foot))), Transform3D(basis * Basis.from_scale(size), foot + basis.y * size.y * 0.5), color)
 
 
 ## A qué suena al pisarla: la madera, a tablas; casas, rocas y fortaleza, a piedra; la nieve, a nieve; lo demás, a tierra.
@@ -122,14 +176,14 @@ func _lantern(at: Vector3) -> void:
 	lamp.mesh = _lamp_mesh
 	lamp.position = at + Vector3(0.0, 2.35, 0.0)
 	lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(lamp)
+	_put(lamp)
 	var light := OmniLight3D.new()
 	light.light_color = Color(1.0, 0.68, 0.35)
 	light.light_energy = 1.3
 	light.omni_range = 6.0
 	light.shadow_enabled = false
 	light.position = at + Vector3(0.0, 2.3, 0.0)
-	add_child(light)
+	_put(light)
 
 
 ## Franja plana de suelo (de vista) de `a` a `b`.
@@ -141,14 +195,31 @@ func _strip(a: Vector3, b: Vector3, width: float, color: Color) -> void:
 
 ## Pared de roca a lo largo de Z (en x), de z0 a z1.
 func _cliff_x(x: float, z0: float, z1: float, height: float = 7.0) -> void:
-	_box(Vector3(x, height * 0.5, (z0 + z1) * 0.5), Vector3(1.0, height, absf(z1 - z0)), CLIFF)
-	_dress_cliff(Vector3(x, 0.0, minf(z0, z1)), Vector3(x, 0.0, maxf(z0, z1)), height)
+	_cliff(Vector3(x, 0.0, minf(z0, z1)), Vector3(x, 0.0, maxf(z0, z1)), height)
 
 
 ## Pared de roca a lo largo de X (en z), de x0 a x1.
 func _cliff_z(z: float, x0: float, x1: float, height: float = 7.0) -> void:
-	_box(Vector3((x0 + x1) * 0.5, height * 0.5, z), Vector3(absf(x1 - x0), height, 1.0), CLIFF)
-	_dress_cliff(Vector3(minf(x0, x1), 0.0, z), Vector3(maxf(x0, x1), 0.0, z), height)
+	_cliff(Vector3(minf(x0, x1), 0.0, z), Vector3(maxf(x0, x1), 0.0, z), height)
+
+
+## Lo que choca es recto; lo que se ve lo pone `_dress_cliff`. Con relieve, el corazón de la pared queda dentro de las rocas.
+func _cliff(from: Vector3, to: Vector3, height: float) -> void:
+	var run: Vector3 = to - from
+	var middle: Vector3 = (from + to) * 0.5
+	var size := Vector3(1.0 if run.x == 0.0 else run.x, height, 1.0 if run.z == 0.0 else run.z)
+	if relief == null:
+		_box(middle + Vector3.UP * height * 0.5, size, CLIFF)
+	else:
+		var core := Vector3(minf(size.x, 0.8) if run.x == 0.0 else size.x, height * 0.62, minf(size.z, 0.8) if run.z == 0.0 else size.z)
+		_box(middle + Vector3.UP * (core.y * 0.5 - 0.3), core, CLIFF, false)
+		var parts: int = maxi(ceili(run.length() / PIECE), 1)
+		for i in parts:
+			var part := Vector3(size.x if run.x == 0.0 else run.x / parts, height + 1.0, size.z if run.z == 0.0 else run.z / parts)
+			var spot: Vector3 = from + run * ((i + 0.5) / parts) + Vector3.UP * (height * 0.5 - 0.5)
+			_occluders.add(spot + Vector3.DOWN * height * 0.2, Vector3(part.x, height * 0.55, part.z))
+			_solid(Transform3D(Basis(), spot), part, &"stone")
+	_dress_cliff(from, to, height)
 
 
 ## Muro de la fortaleza apoyado en `at` (la base).
@@ -180,7 +251,7 @@ func _cylinder(at: Vector3, radius: float, height: float, color: Color) -> void:
 	cylinder_shape.radius = radius
 	cylinder_shape.height = height
 	shape.shape = cylinder_shape
-	shape.position = at
+	shape.position = relief.place(at) if relief else at
 	world.add_child(shape)
 
 
@@ -192,6 +263,8 @@ func _ring(at: Vector3, radius: float, height: float, color: Color, basis: Basis
 	cylinder.height = height
 	cylinder.radial_segments = 12
 	cylinder.rings = 1
+	if relief and height < 0.06 and at.y < 0.05:
+		at.y += 0.035
 	_batch.add(cylinder, Transform3D(basis, at), color)
 
 
@@ -211,7 +284,7 @@ func _sign(at: Vector3, text: String) -> void:
 	label.outline_size = 12
 	label.pixel_size = 0.006
 	label.modulate = Color(1.0, 0.95, 0.85)
-	add_child(label)
+	_put(label)
 
 
 ## Cartel del tutorial: solo se ve de cerca (que no se amontonen a lo lejos) y nombra los botones del mando o
@@ -241,7 +314,7 @@ func _enemy(scene: PackedScene, at: Vector3, facing_degrees: float, setup: Calla
 	enemy.rotation.y = deg_to_rad(facing_degrees)
 	if setup.is_valid():
 		setup.call(enemy)
-	add_child(enemy)
+	_put(enemy)
 	return enemy
 
 
@@ -252,7 +325,7 @@ func _sentry(at: Vector3, facing_degrees: float) -> Enemy:
 	enemy.rotation.y = deg_to_rad(facing_degrees)
 	enemy.display_name = "Centinela"
 	enemy.starts_unaware = true
-	add_child(enemy)
+	_put(enemy)
 	return enemy
 
 
@@ -260,7 +333,7 @@ func _campfire(at: Vector3, camp_name: String) -> Campfire:
 	var fire := CAMPFIRE.instantiate() as Campfire
 	fire.camp_name = camp_name
 	fire.position = at
-	add_child(fire)
+	_put(fire)
 	return fire
 
 
@@ -270,7 +343,7 @@ func _zone(event: StringName, at: Vector3, size: Vector3, act: int = 0) -> Narra
 	zone.size = size
 	zone.act = act
 	zone.position = at
-	add_child(zone)
+	_put(zone)
 	return zone
 
 
@@ -284,7 +357,7 @@ func _letter(id: StringName, after: StringName, at: Vector3) -> void:
 	letter.reading = id
 	letter.after = after
 	letter.position = at
-	add_child(letter)
+	_put(letter)
 
 
 func _cache(id: StringName, at: Vector3, xp: int, item: StringName = &"") -> void:
@@ -293,4 +366,4 @@ func _cache(id: StringName, at: Vector3, xp: int, item: StringName = &"") -> voi
 	cache.reward_xp = xp
 	cache.reward_item = item
 	cache.position = at
-	add_child(cache)
+	_put(cache)

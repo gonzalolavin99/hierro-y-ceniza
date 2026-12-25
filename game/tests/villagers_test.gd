@@ -44,7 +44,7 @@ func _ready() -> void:
 func _villagers() -> void:
 	await _fresh()
 	var old: Villager = _villager(&"old_man")
-	var to_fire: Vector3 = Vector3(5.0, 0.0, 50.0) - old.global_position
+	var to_fire: Vector3 = Relief.to_world(Vector3(5.0, 0.0, 50.0)) - old.global_position
 	to_fire.y = 0.0
 	var face: Vector3 = old.global_basis.z
 	face.y = 0.0
@@ -284,7 +284,7 @@ func _dodge_case() -> void:
 		normal.y = 0.0
 		normal = normal.normalized()
 		var face: Vector3 = xf * Vector3(side * half.x, 0.0, clampf(local.z, -half.z + 0.5, half.z - 0.5))
-		face.y = 0.0
+		face.y = sw_home.y
 		await _place_villager(sw, face + normal * 0.5)
 		_teleport(face + normal * 1.5)
 		await _wait(0.8)
@@ -370,7 +370,7 @@ func _deserter_case() -> void:
 
 	# Se rinde al acercarse Kael (a 4 m; fuera del alcance de los aldeanos).
 	Voice.reset()
-	_teleport(Vector3(-13.0, 0.0, 50.0))
+	_teleport(Relief.to_world(Vector3(-13.0, 0.0, 50.0)))
 	await _wait(0.5)
 	_check("A ≤6 m se rinde", Story.heard(Deserter.STORY_SURRENDERED) and not Story.heard(Deserter.STORY_SPARED))
 	_check("Dice su frase (%s)" % str(_spoken), _said("soldier/surrender") == 1)
@@ -438,7 +438,7 @@ func _deserter_reset_case() -> void:
 
 	# Rendido y Kael cerca (como si muriera a su lado): al reiniciar queda perdonado y va al pozo.
 	Voice.reset()
-	_teleport(Vector3(-13.0, 0.0, 50.0))
+	_teleport(Relief.to_world(Vector3(-13.0, 0.0, 50.0)))
 	await _wait(0.5)
 	_check("Rendido, aún sin perdón", Story.heard(Deserter.STORY_SURRENDERED) and not Story.heard(Deserter.STORY_SPARED))
 	Camps.reset_world()
@@ -459,7 +459,7 @@ func _deserter_reset_case() -> void:
 	await _wait(0.1)
 	d = _deserter()
 	Voice.reset()
-	_teleport(Vector3(-13.0, 0.0, 50.0))
+	_teleport(Relief.to_world(Vector3(-13.0, 0.0, 50.0)))
 	await _wait(0.5)
 	d.receive_hit(HitData.create(_player, 10.0, 10.0))
 	Engine.time_scale = 1.0  # La pausa de impacto.

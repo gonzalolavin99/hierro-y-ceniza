@@ -47,10 +47,10 @@ func _ready() -> void:
 	var forest_fire: Campfire = fires[1]
 	var fort_fire: Campfire = fires[2]
 	_check("La fogata 2 está en el campamento de los cazadores (%s)" % forest_fire.global_position.snappedf(0.1),
-			forest_fire.global_position.distance_to(Vector3(-29, 0, -12)) < 6.0)
+			Relief.to_plan(forest_fire.global_position).distance_to(Vector3(-29, 0, -12)) < 6.0)
 	var varga_door := Vector3(IronPassLayout.ARENA_AT.x - 20.0, IronPassLayout.FORT_Y, IronPassLayout.ARENA_AT.z)
-	_check("Perder contra Varga no obliga a repetir el Paso: hay fogata a %.0f m de su puerta" % fort_fire.global_position.distance_to(varga_door),
-			fort_fire.global_position.distance_to(varga_door) < 26.0)
+	_check("Perder contra Varga no obliga a repetir el Paso: hay fogata a %.0f m de su puerta" % Relief.to_plan(fort_fire.global_position).distance_to(varga_door),
+			Relief.to_plan(fort_fire.global_position).distance_to(varga_door) < 26.0)
 	_check("…y nadie la vigila", enemies.all(func(e: Enemy) -> bool: return e.global_position.distance_to(fort_fire.global_position) > 20.0))
 
 	# Tutorial: el bandido ya no está en el camino; el 2.º enemigo solo hace el barrido rojo.
@@ -84,7 +84,7 @@ func _ready() -> void:
 	for enemy in enemies:
 		if enemy.display_name == "Bram, el Carcelero":
 			bram = enemy
-	_check("Bram está en el patio del lazareto", bram != null and bram.boss and bram.global_position.distance_to(Vector3(-20, IronPassLayout.FORT_Y, -122)) < 1.0)
+	_check("Bram está en el patio del lazareto", bram != null and bram.boss and Relief.to_plan(bram.global_position).distance_to(Vector3(-20, IronPassLayout.FORT_Y, -122)) < 1.0)
 	if bram != null:
 		var alto: float = ((bram.get_node("Collision") as CollisionShape3D).shape as CapsuleShape3D).height
 		_check("…y mide unos 3 m (%.2f)" % alto, alto > 2.8 and alto < 3.2 and bram.body.scale.y > 1.5)
@@ -119,7 +119,7 @@ func _ready() -> void:
 	_check("Farolillos marcan el camino (%d)" % get_tree().get_nodes_in_group("lanterns").size(), get_tree().get_nodes_in_group("lanterns").size() >= 15)
 	var lit: int = 0
 	for node in get_tree().get_nodes_in_group("lanterns"):
-		var spot: Vector3 = (node as Node3D).global_position
+		var spot: Vector3 = Relief.to_plan((node as Node3D).global_position)
 		spot.y -= 2.35
 		if WalkGrid.reached(reach, spot + Vector3(0, 0, 0)) or WalkGrid.reached(reach, spot + Vector3(1.5, 0, 0)) or WalkGrid.reached(reach, spot + Vector3(-1.5, 0, 0)):
 			lit += 1
@@ -154,7 +154,7 @@ func _ready() -> void:
 	_check("Quitada la tranca, se pasa del sendero a la aldea", not _grid.blocked(through_from, through_to))
 
 	# El atajo es la vuelta rápida: de la fogata de la aldea a la puerta de Varga corriendo, ≤ 45 s.
-	var from_camp: Vector3 = village_fire.rest_position()
+	var from_camp: Vector3 = Relief.to_plan(village_fire.rest_position())
 	_grid.walk(Vector3(roundf(from_camp.x), 0.0, roundf(from_camp.z)))
 	var meters: float = _grid.steps_to(varga_door) * WalkGrid.CELL
 	var seconds: float = meters / player.sprint_speed

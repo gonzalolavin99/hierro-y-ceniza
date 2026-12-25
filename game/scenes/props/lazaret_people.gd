@@ -46,7 +46,7 @@ func _come_out(i: int) -> void:
 	var person := Villager.new()
 	person.size = PEOPLE[i][2]
 	person.robe = PEOPLE[i][3]
-	person.position = WAY[0]
+	person.position = Relief.to_world(WAY[0])
 	add_child(person)
 	person.set_solid(false)  # Que no empujen a Kael ni se atasquen con él.
 	people.append(person)
@@ -62,7 +62,7 @@ func _walk(person: Villager, walked: float, aside: float) -> void:
 			var side := Vector3(-direction.z, 0.0, direction.x).normalized() * aside
 			var sway: float = absf(sin(walked * 2.6)) * 0.03  # El paso.
 			var facing: float = atan2(direction.x, direction.z)
-			person.walk_to(WAY[i] + direction * left + side * minf(walked, 1.0) + Vector3.UP * sway,
+			person.walk_to(Relief.to_world(WAY[i] + direction * left) + side * minf(walked, 1.0) + Vector3.UP * sway,
 					lerp_angle(person.rotation.y, facing, 0.06) if walked > 0.2 else facing)
 			return
 		left -= step.length()

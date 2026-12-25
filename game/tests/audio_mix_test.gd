@@ -56,7 +56,7 @@ func _ready() -> void:
 				and ambience.murmurs.all(func(m: AudioStreamPlayer3D) -> bool: return m.playing and m.bus == AudioMix.AMBIENT and m.max_distance <= 20.0))
 		var sentry: Enemy
 		for node in get_tree().get_nodes_in_group("enemies"):
-			if (node as Enemy).global_position.distance_to(Vector3(9, 0, 55)) < 1.0:
+			if (node as Enemy).global_position.distance_to(Relief.to_world(Vector3(9, 0, 55))) < 1.0:
 				sentry = node
 		sentry.alert()
 		_check("Un soldado da la alarma: silba", Sfx._pool.any(func(p: AudioStreamPlayer3D) -> bool: return p.playing and p.stream in Sfx._streams[&"whistle"]))
@@ -91,7 +91,7 @@ func _ready() -> void:
 		await _wait(2.5)
 		_check("Un enemigo te descubre cerca: entra la capa de tensión (%.0f dB)" % ambience.tension.volume_db, ambience.in_danger() and ambience.tension.volume_db > -20.0)
 		_check("…en el mismo punto del compás que la exploración", absf(ambience.tension.get_playback_position() - ambience.explore.get_playback_position()) < 0.15)
-		player.set_spawn(Vector3(0.0, 4.1, -90.0), 0.0)
+		player.set_spawn(Relief.to_world(Vector3(0.0, 4.1, -90.0)), 0.0)
 		player.respawn()
 		await _wait(2.0)
 		_check("Arriba se oye la fortaleza, en bucle y en el canal Ambiente (%.0f dB)" % ambience.fortress.volume_db, ambience.fortress.playing and ambience.fortress.volume_db > -20.0 and ambience.fortress.bus == AudioMix.AMBIENT)

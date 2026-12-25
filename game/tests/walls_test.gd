@@ -31,7 +31,7 @@ func _push(z: float, side: float, how: String) -> void:
 	for action in ["move_left", "move_right", "dodge", "jump", "attack"]:
 		Input.action_release(action)
 	_player.state_machine.transition_to(&"Ground")
-	_player.set_spawn(Vector3(side * 2.5, 0.0, z), 180.0)
+	_player.set_spawn(Relief.to_world(Vector3(side * 2.5, 0.1, z)), 180.0)
 	_player.respawn()
 	await _wait(0.3)
 	var move: String = "move_left" if side < 0.0 else "move_right"
@@ -50,7 +50,7 @@ func _push(z: float, side: float, how: String) -> void:
 					Input.action_release(action)
 		await get_tree().physics_frame
 		t += 1.0 / Engine.physics_ticks_per_second
-		var x: float = _player.global_position.x
+		var x: float = Relief.to_plan(_player.global_position).x
 		worst = maxf(worst, (WEST_FACE + MARGIN) - x if side < 0.0 else x - (EAST_FACE - MARGIN))
 	for action in [move, "dodge", "jump", "attack"]:
 		Input.action_release(action)

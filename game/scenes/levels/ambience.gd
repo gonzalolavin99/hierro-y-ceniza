@@ -117,7 +117,7 @@ func _process(delta: float) -> void:
 		_player = get_tree().get_first_node_in_group("player") as Player
 		if _player == null:
 			return
-	var high: bool = _player.global_position.y > HIGH_Y
+	var high: bool = Relief.to_plan(_player.global_position).y > HIGH_Y
 	if in_danger():
 		_silence_left = 0.0  # Si hay pelea, la música manda.
 	_silence_left = maxf(_silence_left - delta, 0.0)

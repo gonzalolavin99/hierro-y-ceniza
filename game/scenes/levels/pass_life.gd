@@ -11,7 +11,6 @@ const STRAW := StylePalette.STRAW
 static func dress(l: IronPassLayout) -> void:
 	courtyard(l)
 	ramp(l)
-	street(l)
 	undergrowth(l)
 
 
@@ -123,13 +122,7 @@ static func _hay(l: IronPassLayout, at: Vector3, yaw: float) -> void:
 
 ## Colisión sin malla, para lo que tiene forma rara.
 static func _solid(l: LevelLayout, at: Vector3, size: Vector3, basis: Basis) -> void:
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = size
-	shape.shape = box
-	shape.transform = Transform3D(basis, at)
-	shape.set_meta(Footsteps.SURFACE, &"wood")
-	l.world.add_child(shape)
+	l._solid(Transform3D(basis, at), size, &"wood")
 
 
 # --- La rampa de la fortaleza -------------------------------------------------------------
@@ -140,59 +133,20 @@ static func ramp(l: IronPassLayout) -> void:
 	var slope := Basis(Vector3.RIGHT, atan2(Y, 18.0))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31
-	for i in 15:  # Rodadas a trozos, y las piedras que saltan.
+	for i in 15:  # Las piedras que saltan de las paredes.
 		var at: Vector3 = from + run * ((i + 0.5) / 15.0)
-		for x: float in [-0.95, 0.95]:
-			if rng.randf() < 0.7:
-				l._box(at + slope * Vector3(x + rng.randf_range(-0.16, 0.16), 0.03, 0.0), Vector3(rng.randf_range(0.2, 0.36), 0.02, rng.randf_range(0.8, 1.7)), LevelLayout.PATH.darkened(0.16), false, slope * Basis(Vector3.UP, rng.randf_range(-0.09, 0.09)))
 		for k in 3:
 			var x: float = rng.randf_range(1.6, 4.6) * (1.0 if rng.randf() > 0.5 else -1.0)
 			var size: float = rng.randf_range(0.1, 0.26)
-			l._box(at + slope * Vector3(x, size * 0.25, 0.0), Vector3(size * 1.4, size * 0.8, size), LevelLayout.ROCK, false, slope * Basis(Vector3.UP, rng.randf() * TAU))
+			l._rock_mesh(at + slope * Vector3(x, -size * 0.2, rng.randf_range(-0.6, 0.6)), Vector3(size * 1.4, size * 0.9, size), LevelLayout.ROCK, slope * Basis(Vector3.UP, rng.randf() * TAU))
 		for side: float in [-1.0, 1.0]:  # La tierra se come los bordes.
 			l._box(at + slope * Vector3(side * 4.75, 0.03, 0.0), Vector3(rng.randf_range(0.6, 1.7), 0.02, 1.5), LevelLayout.DIRT, false, slope * Basis(Vector3.UP, rng.randf_range(-0.4, 0.4)))
 
 
-# --- La calle de la aldea ---------------------------------------------------------------------
-
-static func street(l: IronPassLayout) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 41
-	var z: float = 76.0
-	while z > 22.0:
-		var bend: float = 0.5 * sin(z * 0.13)
-		for x: float in [-0.95, 0.95]:
-			if rng.randf() < 0.85:
-				l._box(Vector3(bend + x, 0.024, z), Vector3(0.27, 0.014, rng.randf_range(1.5, 2.4)), StylePalette.EARTH, false, Basis(Vector3.UP, 0.065 * cos(z * 0.13)))
-		# Huellas, y algún charco seco.
-		var step := Vector3(rng.randf_range(-3.4, 3.4), 0.023, z + rng.randf_range(-0.9, 0.9))
-		for k in 3:
-			l._box(step + Vector3(0.13 * (1.0 if k % 2 == 0 else -1.0), 0.0, -0.55 * k), Vector3(0.11, 0.012, 0.27), StylePalette.EARTH.lightened(0.06), false)
-		if rng.randf() < 0.3:
-			l._ring(Vector3(rng.randf_range(-3.0, 3.0), 0.021, z), rng.randf_range(0.5, 1.1), 0.01, LevelLayout.PATH.darkened(0.14), Basis(Vector3.UP, rng.randf() * 3.0).scaled_local(Vector3(1.0, 1.0, 0.6)))
-		z -= 2.0
-
-
 # --- La maleza del bosque -----------------------------------------------------------------------
 
-## Nada pasa del tobillo: no esconde a Kael ni a los que vigilan.
+## La hierba es de Greenery; aquí, lo caído.
 static func undergrowth(l: IronPassLayout) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 53
-	for i in 620:
-		var at := Vector3(rng.randf_range(-40.0, 29.0), 0.0, rng.randf_range(-50.0, 18.0))
-		if l._distance_to_path(at) < 1.8:
-			continue
-		var turn := Basis(Vector3.UP, rng.randf() * TAU)
-		if i % 4 == 0:  # Pinaza y claros: rompen el verde liso.
-			var tone: Color = StylePalette.EARTH.lerp(StylePalette.MOSS, 0.45) if i % 8 == 0 else StylePalette.MOSS.darkened(0.16)
-			l._ring(at + Vector3.UP * (0.02 + 0.002 * (i % 9)), rng.randf_range(0.8, 2.3), 0.01, tone, turn.scaled_local(Vector3(1.0, 1.0, rng.randf_range(0.45, 0.8))))
-			continue
-		var blade: Color = StylePalette.MOSS.lightened(rng.randf_range(0.0, 0.12))
-		for k in 5:
-			var lean := turn * Basis(Vector3.UP, k * 1.3) * Basis(Vector3.BACK, rng.randf_range(0.15, 0.5))
-			var tall: float = rng.randf_range(0.22, 0.42)
-			l._box(at + lean * Vector3(0.05, tall * 0.5, 0.0), Vector3(0.05, tall, 0.015), blade, false, lean)
 	# Troncos caídos: bajos, para rodearlos o saltarlos.
 	for log_at: Array in [[Vector3(-15.8, 0.0, 6.0), 0.7], [Vector3(17.0, 0.0, -31.0), -0.5], [Vector3(-32.0, 0.0, -25.0), 1.9]]:
 		if l._distance_to_path(log_at[0]) < 4.0:

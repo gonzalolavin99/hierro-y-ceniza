@@ -165,7 +165,7 @@ func _kneel_at_post() -> void:
 
 
 func _go_to_well() -> void:
-	global_position = WELL_SPOT
+	global_position = Relief.to_world(WELL_SPOT)
 	var to: Vector3 = WELL_CENTER - WELL_SPOT
 	rotation.y = atan2(-to.x, -to.z)
 	reset_physics_interpolation()

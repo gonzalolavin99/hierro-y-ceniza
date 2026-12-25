@@ -11,6 +11,7 @@ const MIN_SHORT: float = 2.2
 const SHRINK: float = 0.12
 
 var boxes: int = 0
+var relief: Relief
 var _points := PackedVector3Array()
 var _indices := PackedInt32Array()
 
@@ -22,6 +23,9 @@ func add(at: Vector3, size: Vector3, basis: Basis = Basis()) -> void:
 		return
 	var half: Vector3 = (size * 0.5 - Vector3.ONE * SHRINK).max(size * 0.2)
 	var first: int = _points.size()
+	if relief:
+		basis = relief.skew(at) * basis
+		at = relief.place(at)
 	for corner in 8:
 		_points.append(at + basis * Vector3(half.x if corner & 1 else -half.x, half.y if corner & 2 else -half.y, half.z if corner & 4 else -half.z))
 	for face: Array in [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]:

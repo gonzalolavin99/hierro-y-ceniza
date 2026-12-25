@@ -29,7 +29,7 @@ func _ready() -> void:
 	for way: Array in WAYS:
 		var blocked: Array[String] = []
 		for i in 80:
-			query.transform.origin = (way[0] as Vector3).lerp(way[1], i / 79.0) + Vector3.UP * 1.15
+			query.transform.origin = Relief.to_world((way[0] as Vector3).lerp(way[1], i / 79.0)) + Vector3.UP * 1.15
 			if not space.intersect_shape(query, 1).is_empty():
 				blocked.append(str(query.transform.origin.round()))
 		_check("Camino libre de %s a %s %s" % [way[0], way[1], blocked.slice(0, 3)], blocked.is_empty())
