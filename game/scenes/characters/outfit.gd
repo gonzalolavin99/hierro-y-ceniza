@@ -6,7 +6,7 @@ extends RefCounted
 ## derecha (en la izquierda va Frank), cinturón, brazales y botas. Piezas simples
 ## provisionales, colgadas de los huesos, con los colores de StylePalette.
 
-const KINDS: Array[StringName] = [&"soldier", &"spearman", &"archer", &"bandit", &"varga", &"bram", &"trapper", &"shield_guard", &"ilse", &"boy", &"crossbowman", &"sapper", &"orme", &"hornblower"]
+const KINDS: Array[StringName] = [&"soldier", &"spearman", &"archer", &"bandit", &"varga", &"bram", &"trapper", &"shield_guard", &"ilse", &"boy", &"crossbowman", &"sapper", &"orme", &"hornblower", &"aren"]
 ## Los de Kael y Dov van aparte: no son enemigos.
 const KAEL: StringName = &"kael"
 const DOV: StringName = &"dov"
@@ -41,7 +41,7 @@ static func dress(body: Mannequin, kind: StringName) -> void:
 			_cape(body, StylePalette.ASH, 6, 0.32, 0.56, 0.125, 0.05)
 		DOV:
 			_cape(body, StylePalette.SLATE, 7, 0.34, 0.58, 0.13, 0.05)
-		&"shield_guard":
+		&"shield_guard", &"aren":
 			_shield(body)
 
 
@@ -126,6 +126,11 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 			_piece(&"Head", _ring(0.088, 0.128), StylePalette.EARTH, Vector3(0, 0.168, -0.004), Vector3(-0.12, 0, 0), Vector3(1, 1.3, 1.06))
 			_piece(&"Head", _ball(0.03), StylePalette.EARTH, Vector3(0, 0.305, -0.03))
 			_limbs(body, StylePalette.EARTH, StylePalette.BONE)
+		&"aren":  # El general: sin yelmo ni insignias. Vendas en los brazos y una vuelta de lino al cuello.
+			_pauldron(0.108, StylePalette.SLATE_DARK, -0.17, 0.13)
+			_piece(&"Hips", _block(Vector3(0.1, 0.15, 0.1)), StylePalette.LEATHER, Vector3(-0.2, -0.05, -0.04), Vector3(0, 0, 0.1))
+			_piece(&"Hips", _tube(0.035, 0.035, 0.1), StylePalette.BONE, Vector3(-0.2, 0.05, -0.04), Vector3(PI * 0.5, 0, 0))
+			_limbs(body, StylePalette.BONE, StylePalette.LEATHER)
 		DOV:  # El veterano: canas, barba, la manta por los hombros y el mismo cuero que Kael.
 			_limbs(body, StylePalette.LEATHER, StylePalette.SLATE_DARK)
 		KAEL:

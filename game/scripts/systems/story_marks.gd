@@ -16,7 +16,9 @@ const BOSS_VARGA: StringName = &"boss_varga"
 const BOSS_BRAM: StringName = &"boss_bram"
 const BOSS_ILSE: StringName = &"boss_ilse"
 const BOSS_ORME: StringName = &"boss_orme"
-const BOSS_AREN: StringName = &"boss_aren"
+# Finales ya vistos (Acto IV). La partida no se cierra: al volver, Aren sigue en su patio.
+const ENDING_LEGEND: StringName = &"ending_legend"
+const ENDING_TRIAL: StringName = &"ending_trial"
 # Qué hizo Kael con la llave de Bram (Acto I).
 const LAZARET_OPENED: StringName = &"lazaret_opened"
 const LAZARET_KEY_LEFT: StringName = &"lazaret_key_left"
@@ -56,7 +58,7 @@ const FIXED: Array[StringName] = [
 	BOY_SURRENDERED, BOY_SPARED, BOY_KILLED,
 	LAZARET_OPENED, LAZARET_KEY_LEFT,
 	SCENE_ORME, BOSS_ORME, ORME_LETTER, ORME_LETTER_LEFT, ORME_LETTER_LOST,
-	SCENE_AREN, BOSS_AREN, CAPITAL_REGISTER,
+	SCENE_AREN, ENDING_LEGEND, ENDING_TRIAL, CAPITAL_REGISTER,
 ]
 
 # Marcas que se arman con un id: prefijo + id.

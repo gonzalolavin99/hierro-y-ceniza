@@ -53,6 +53,8 @@ const HOLD_EARLIEST: float = 0.3
 ## Mientras aguanta, la animación sigue avanzando muy despacio: congelarla del todo queda robótico.
 const HOLD_CREEP: float = 0.005
 
+## El ataque que está haciendo (su nombre de archivo).
+var pattern: StringName = &""
 var _data: AttackPattern
 var _swings: Array[AttackSwing]
 var _index: int
@@ -90,7 +92,8 @@ func enter(msg: Dictionary) -> void:
 	# "delay"/"feint" solo los usan las pruebas para forzar un golpe retrasado o un amago.
 	_forced_delay = msg.get("delay", -1.0)
 	_forced_feint = msg.get("feint", false)
-	_data = AttackPattern.find(msg.get("pattern", &"single"))
+	pattern = msg.get("pattern", &"single")
+	_data = AttackPattern.find(pattern)
 	_swings = _data.swings
 	enemy.mind.begin_attack()
 	# Todo se decide aquí, al empezar el ataque, y ya no cambia (la IA no lee los botones).

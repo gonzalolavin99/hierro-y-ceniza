@@ -11,6 +11,8 @@ var event: StringName = &""
 ## Está solo si se cumple `here_if`, y no si se cumple `gone_if`.
 var here_if: StringName = &""
 var gone_if: StringName = &""
+## Se ha ido un rato (no quiere mirar la pelea).
+var away: bool = false
 var body: Mannequin
 var _wall: StaticBody3D
 var _player: Player
@@ -36,7 +38,7 @@ func _ready() -> void:
 
 
 func is_here() -> bool:
-	return (here_if == &"" or Story.heard(here_if)) and (gone_if == &"" or not Story.heard(gone_if))
+	return not away and (here_if == &"" or Story.heard(here_if)) and (gone_if == &"" or not Story.heard(gone_if))
 
 
 func _sync() -> void:

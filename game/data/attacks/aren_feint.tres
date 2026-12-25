@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.42
+active = 0.02
+after = 0.05
+anim = &"slash_c"
+from = 0.1
+impact = 0.62
+no_hit = true
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("2")
+windup = 0.44
+after = 0.75
+anim = &"slash_d"
+from = 0.05
+impact = 0.47
+damage = 26.0
+lunge = true
+
+[resource]
+script = ExtResource("1")
+notes = "Fase 3: enseña un tajo que no da y suelta el de verdad por el otro lado. Quien espera a ver bajar la hoja lo desvía."
+swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2")])
