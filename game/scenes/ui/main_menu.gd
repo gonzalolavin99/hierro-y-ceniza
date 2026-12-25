@@ -34,6 +34,8 @@ func has_save() -> bool:
 
 
 func press(id: StringName) -> void:
+	if Camps.loading.busy:
+		return
 	match id:
 		&"continue":
 			_start(false)
@@ -66,9 +68,7 @@ func _start(new_game: bool) -> void:
 	chosen = &"new" if new_game else &"continue"
 	if dry_run:
 		return
-	Camps.fade_to(1.0, 0.0)
-	get_tree().change_scene_to_file(GameInfo.GAME_SCENE if new_game else SaveGame.saved_scene())
-	Camps.fade_to(0.0, 0.8)
+	Camps.loading.open(GameInfo.GAME_SCENE if new_game else SaveGame.saved_scene())
 
 
 func _unhandled_input(event: InputEvent) -> void:

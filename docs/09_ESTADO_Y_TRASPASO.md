@@ -190,6 +190,8 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.67 **El prólogo, repasado tras ver el video**: los nombres del mapa ya no tapan las respuestas de Kael; las velas tienen llama de verdad (`Campfire.candle_flame`); el cuarto de Lira tiene sus cuatro paredes; por la puerta de la ciudad se ve la calle con sus casas; y los subtítulos de las cinemáticas van dentro de la banda negra.
 - A.68 **Todos caminan de verdad en las cinemáticas** (aviso del jugador: resbalaban sin mover las piernas). Paso calculado en `BodyActing` («Andar»): talón, dedos, rodilla, cadera, brazos; el pie apoyado queda clavado al suelo (`gait_test`: menos de 2 mm). Se vuelven dando pasitos, arrancan y frenan poco a poco, y las pisadas suenan cuando pisan. Kael se arrodilla con una rodilla en tierra, las faldas y mandiles siguen a las piernas, y por la capital pasea gente.
 - A.69 **Todos los diálogos se oyen**: generadas las 487 voces que faltaban (ya no queda ninguna frase sin audio salvo los chillidos de Frank, que son otra cosa) con las mismas voces de Kokoro del PC, y comprobadas una a una transcribiéndolas. `gen_voices.py` admite `KOKORO_MODELS` para usar otra carpeta de modelos. `voice_test` exige ahora audio en todas.
+- A.70 (PR #80, hecho en el PC del jugador) vistas ya con Mixamo, las capas de Varga, Ilse y Dov no atraviesan el cuerpo en guardia (`RibbonTail`), y `turn_test` corregida (detalle en doc 08): hecho; OK del jugador.
+- A.71 (PR #80) Aviso del jugador (al continuar partida no se entendía si cargaba): pantalla de «Cargando…» con el nombre de la zona (`LoadingScreen`, `Camps.loading.open`) en Continuar, Partida nueva, Empezar de nuevo y los viajes entre actos. Y la carga del Paso baja de unos 38 s a unos 6 (`BlockBatch._shape`; detalle en doc 08). Prueba `loading_test`. OK del jugador.
 
 ### Hitos cerrados, en detalle
 
@@ -541,6 +543,8 @@ Archivos usados: Great Sword Pack + One/Two Hand Sword Combo + Sword Fight One +
 
 ## 5. Lecciones aprendidas (evitan horas de depuración)
 
+- **`surface_get_arrays` espera a la tarjeta gráfica** (unos 4 ms por malla, también `get_mesh_arrays`): con miles de
+  piezas son decenas de segundos. Sin ventana no se nota: medir la carga siempre **con ventana**.
 - **Enemigos colocados girados en el nivel**: el modelo gira *dentro* del cuerpo, así que `Enemy.face_direction`
   pasa la dirección del mundo a la del cuerpo. Sin eso, un enemigo puesto con 180° te da la espalda al pelear
   (pasó con lancero, arquero, bandido y guardias). Lo comprueba `enemy_types_test` (sección 9).

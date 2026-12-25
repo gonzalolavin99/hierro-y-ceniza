@@ -208,7 +208,7 @@ func _restart() -> void:
 		Camps.fade_to(0.0, 0.0)
 		# Desde cualquier acto se vuelve al principio (el patio de pruebas solo se recarga).
 		if GameInfo.is_level(get_tree().current_scene.scene_file_path):
-			get_tree().change_scene_to_file(GameInfo.GAME_SCENE)
+			Camps.loading.open(GameInfo.GAME_SCENE)
 		else:
 			get_tree().reload_current_scene()
 

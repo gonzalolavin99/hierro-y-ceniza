@@ -8,6 +8,11 @@ const SPACING: float = 0.055
 const WIDTH: float = 0.03
 ## La capa no se mete en el cuerpo: se queda detrás de la espalda (m desde el broche).
 const BEHIND: float = 0.02
+## Ni en la cadera cuando el tronco se inclina (guardia): distancia al hueso, y lo que se abre el faldón por metro.
+const HIP_BACK: float = 0.17
+const SKIRT_FLARE: float = 0.2
+## La espalda inclinada va abombada: holgura a media altura entre los hombros y la cadera.
+const BACK_CURVE: float = 0.06
 const GRAVITY: float = 7.0
 ## Parte de la velocidad que conserva por segundo (el aire frena la tela).
 const KEEP: float = 0.03
@@ -25,6 +30,7 @@ var width: Vector2 = Vector2(WIDTH, WIDTH)
 var cape: bool = false
 var _before: PackedVector3Array = PackedVector3Array()
 var _anchor: Node3D
+var _hips: Node3D
 var _mesh := ImmediateMesh.new()
 var _time: float = 0.0
 var _pending: float = 0.0
@@ -42,7 +48,8 @@ func setup(anchor: Node3D, cloth: Material) -> void:
 
 
 ## La misma tela, pero ancha como una capa: a lo ancho de los hombros y siempre por detrás de la espalda.
-func make_cape(rows: int, row_length: float, top: float, bottom: float) -> void:
+func make_cape(rows: int, row_length: float, top: float, bottom: float, hips: Node3D) -> void:
+	_hips = hips
 	count = rows
 	spacing = row_length
 	width = Vector2(top, bottom)
@@ -103,16 +110,26 @@ func _move(from: Vector3, step: float) -> void:
 			else:
 				points[i - 1] += fix * 0.5
 				points[i] -= fix * 0.5
-	if cape:
-		var back: Vector3 = -_anchor.global_basis.z
-		back.y = 0.0
-		back = back.normalized()
-		for i in range(1, count):
-			var inside: float = BEHIND * i - (points[i] - from).dot(back)
-			if inside > 0.0:
-				# También la posición anterior: apartarla de la espalda no debe darle impulso.
-				points[i] += back * inside
-				_before[i] += back * inside
+		if cape:
+			_keep_behind(from)
+
+
+## Aparta la capa del cuerpo: de los hombros a la cadera sigue la espalda, y más abajo, el faldón.
+func _keep_behind(from: Vector3) -> void:
+	var back: Vector3 = -_anchor.global_basis.z
+	back.y = 0.0
+	back = back.normalized()
+	var hips: Vector3 = _hips.global_position - from
+	var hip_back: float = hips.dot(back) + HIP_BACK
+	for i in range(1, count):
+		var down: float = from.y - points[i].y
+		var along: float = clampf(down / maxf(-hips.y, 0.05), 0.0, 1.0)
+		var wall: float = hip_back * along + BACK_CURVE * sin(PI * along) + maxf(down + hips.y, 0.0) * SKIRT_FLARE
+		var inside: float = maxf(BEHIND * i, wall) - (points[i] - from).dot(back)
+		if inside > 0.0:
+			# También la posición anterior: apartarla de la espalda no debe darle impulso.
+			points[i] += back * inside
+			_before[i] += back * inside
 
 
 ## La capa, con pliegues que se abren hacia abajo y los bordes echados hacia los hombros.
