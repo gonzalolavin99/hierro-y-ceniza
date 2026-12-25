@@ -201,6 +201,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.78 **Nadie gira como un robot** (pedido): en las cinemáticas, quien cambia de rumbo anda en curva; la cabeza va primero, luego el pecho y al final los pies; si le hablan mientras anda, mira hacia allí y se vuelve al llegar.
 - A.79 **Ilse, de su lámina**: cara, canas, cicatrices, trenza por encima del hombro, capa, aljaba con flechas y la cuerda de nudos. Las cabezas de todos, sin restos del papel del dibujo.
 - A.80 Arreglo: al dejar la llave en el lazareto mientras alguien hablaba, la respuesta de dentro se perdía; ahora espera su turno.
+- A.81 **Orme, de su lámina**: calva, bigotazo, delantal con sus herramientas, gafas de alambre y tiza en la oreja (de bulto) y su ballesta de mano. Las caras de todos, sin cortes en las sienes: cara, sien y oreja sacan el dibujo del perfil por su hondura. Gola de hierro para Varga y nuca de Ilse.
 
 ### Hitos cerrados, en detalle
 

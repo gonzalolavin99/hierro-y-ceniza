@@ -52,6 +52,7 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 			&"varga":
 				for side: float in [-1.0, 1.0]:
 					_pauldron(0.1, StylePalette.IRON, side * 0.18, 0.13)
+				_piece(&"Neck", _tube(0.082, 0.098, 0.07), StylePalette.IRON, Vector3(0, 0.02, 0))
 			&"ilse":  # La aljaba, a la espalda, por encima de la capa.
 				var lean := Vector3(0, 0, 0.5)
 				var axis: Vector3 = Basis.from_euler(lean).y
@@ -64,6 +65,20 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 					_piece(&"Spine2", _block(Vector3(0.022, 0.055, 0.004)), StylePalette.BONE, middle + axis * (0.29 + 0.01 * (i % 2)) + off, lean + Vector3(0, i * 0.9, 0))
 			&"aren":
 				_pauldron(0.108, StylePalette.IRON, -0.17, 0.13)
+			&"orme":  # Las gafas de alambre, la tiza en la oreja y la ballesta de mano.
+				_piece(&"LeftForeArm", _block(Vector3(0.05, 0.26, 0.05)), StylePalette.WOOD, Vector3(0, 0.13, 0.075))
+				_piece(&"LeftForeArm", _block(Vector3(0.3, 0.025, 0.03)), StylePalette.SLATE_DARK, Vector3(0, 0.24, 0.09))
+				for side: float in [-1.0, 1.0]:
+					_piece(&"Head", _ring(0.0172, 0.0194), StylePalette.SLATE_DARK, Vector3(side * 0.0315, 0.1065, 0.1165), Vector3(PI * 0.5, side * 0.1, 0))
+					var hinge := Vector3(side * 0.064, 0.11, 0.108)
+					var temple := Vector3(side * 0.086, 0.114, 0.056)
+					var ear := Vector3(side * 0.097, 0.119, 0.01)
+					for rod: Array in [[hinge, temple], [temple, ear]]:
+						var way: Vector3 = rod[1] - rod[0]
+						_piece(&"Head", _block(Vector3(0.0022, 0.0022, way.length())), StylePalette.SLATE_DARK, (rod[0] + rod[1]) * 0.5, Basis.looking_at(way).get_euler())
+					_piece(&"Head", _block(Vector3(0.016, 0.0024, 0.0024)), StylePalette.SLATE_DARK, Vector3(side * 0.0575, 0.11, 0.1105), Vector3(0, side * 0.35, 0))
+				_piece(&"Head", _block(Vector3(0.028, 0.0024, 0.0024)), StylePalette.SLATE_DARK, Vector3(0, 0.113, 0.1195))
+				_piece(&"Head", _tube(0.0052, 0.0052, 0.04), StylePalette.BONE, Vector3(-0.112, 0.133, 0.012), Vector3(1.05, 0, 0.1))
 		return
 	match kind:
 		&"soldier":  # Yelmo redondo con ala, hombreras de hierro y faldón; la faja, del color de la capitana.
