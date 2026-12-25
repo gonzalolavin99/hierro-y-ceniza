@@ -61,6 +61,7 @@ static func _puff_material() -> StandardMaterial3D:
 	_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	_material.billboard_keep_scale = true  # Sin esto, las bocanadas no crecen: se quedan en motas.
 	_material.vertex_color_use_as_albedo = true
 	_material.albedo_texture = texture
 	_material.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED

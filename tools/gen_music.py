@@ -530,8 +530,23 @@ def build_aren(phase):
                 put(pluck(semi(D3, [root, root + 7, root + 3, root + 7][k % 4]), 0.8, 0.99), at + AREN_BEAT * 0.5 * k, 0.4)
         elif bar % 2 == 1:
             put(taiko(True), at + AREN_BEAT * 3.0, 0.35)
-    for start in ((4,) if phase == 1 else (0, 4) if phase == 2 else (2,)):
+    if phase == 2:  # Un trozo del tema de cada uno de los que él enseñó: Varga (compases 0-1), Bram (4-5) e Ilse (6-7 y 10-11).
+        for degree, beat, bar in MELODY:
+            if bar < 2:
+                put(pluck(note_freq(degree, 3), 1.6), (bar * 4 + beat) * AREN_BEAT, 0.62)
+        for degree, beat, bar in BRAM_MELODY:
+            if bar < 2:
+                put(pluck(note_freq(degree, 1), 1.9), ((4 + bar) * 4 + beat) * AREN_BEAT, 0.75)
+        for bar in (4, 5):
+            put(links(), bar * bar_s + AREN_BEAT * 3.0, 0.8)
+        for first in (6, 10):
+            for degree, beat, bar, long in ILSE_FLUTE:
+                if bar < 2:
+                    put(flute(note_freq(degree, 2), AREN_BEAT * min(long, 3) + 0.3), ((first + bar) * 4 + beat) * AREN_BEAT, 0.3)
+    for start in ((4,) if phase == 1 else (2, 8) if phase == 2 else (2,)):
         for n, beat, bar in minor_hall(8):
+            if phase == 2 and bar >= 2:  # Entre uno y otro, solo el principio de la suya.
+                continue
             at = ((start + bar) % AREN_BARS * 4 + beat) * AREN_BEAT
             if phase == 3:
                 put(flute(semi(D3 * 2, n), AREN_BEAT * 1.9), at, 0.34)
@@ -597,8 +612,41 @@ def build_ending(kind):
     return mix / np.max(np.abs(mix)) * 0.6
 
 
+def hum(freq, seconds):
+    """Una voz sola, con la boca cerrada: armónicos suaves por dos resonancias, y algo de aire."""
+    t = t_axis(seconds)
+    vib = 1.0 + 0.009 * np.sin(2 * np.pi * 4.7 * t + rng.uniform(0, 6)) * np.clip((t - 0.25) / 0.6, 0.0, 1.0)
+    slide = 1.0 - 0.035 * np.exp(-t / 0.07)  # Cada nota entra desde un poco más abajo, como quien canta sin pensarlo.
+    phase = 2 * np.pi * np.cumsum(freq * vib * slide) / SR
+    x = np.zeros(len(t))
+    for k in range(1, 12):
+        f = freq * k
+        gain = np.exp(-((f - 280.0) / 190.0) ** 2) + 0.16 * np.exp(-((f - 1050.0) / 260.0) ** 2) + 0.05 * np.exp(-((f - 2300.0) / 400.0) ** 2)
+        x += gain * np.sin(k * phase + rng.uniform(0, 6))
+    env = np.minimum(1.0, t / 0.16) * np.minimum(1.0, (seconds - t) / 0.28)
+    return (x + lowpass(rng.standard_normal(len(t)), 1500.0) * 0.012) * np.clip(env, 0.0, 1.0)
+
+
+def build_lullaby():
+    """La melodía del salón, tarareada y muy despacio: era la nana de Lira."""
+    beat = 60.0 / 52.0
+    notes = HALL_MELODY
+    starts = [(bar - 8) * 4 + b for _, b, bar in notes]
+    mix = np.zeros(int(SR * (34 * beat + 4.0)))
+    for i, (n, _, _) in enumerate(notes):
+        gap = (starts[i + 1] - starts[i]) if i + 1 < len(notes) else 4
+        long = min(gap, 3) * beat * (0.97 if gap < 3 else 0.9)
+        at = int(SR * (0.4 + starts[i] * beat + rng.uniform(-0.03, 0.05)))
+        sound = hum(semi(D3 * 2, n) * rng.uniform(0.997, 1.003), long) * rng.uniform(0.85, 1.0)
+        mix[at:at + len(sound)] += sound
+    for d, g in ((0.31, 0.25), (0.63, 0.14), (1.1, 0.07)):
+        k = int(SR * d)
+        mix[k:] += mix[:-k] * g
+    return mix / np.max(np.abs(mix)) * 0.55
+
+
 def write_frontier():
-    tracks = [("aren_duel_%d" % p, build_aren(p)) for p in (1, 2, 3)]
+    tracks = [("aren_duel_%d" % p, build_aren(p)) for p in (2, 3)] + [("lullaby", build_lullaby())]  # La fase 1 no lleva música.
     tracks += [("frontier_explore", build_frontier())] + [(k, build_ending(k)) for k in ("legend", "trial", "credits")]
     for name, data in tracks:
         wavfile.write(os.path.join(OUT, name + ".wav"), SR, (data * 32767).astype(np.int16))

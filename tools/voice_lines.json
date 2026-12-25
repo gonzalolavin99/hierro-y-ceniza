@@ -173,6 +173,30 @@
       "id": "aren_half_1",
       "phrase": true,
       "text": "Do you hear? They've woken. They want to know who it is."
+    },
+    {
+      "event": "soup",
+      "id": "aren_soup",
+      "phrase": true,
+      "text": "They gave you soup. Good. Then you already know what I am guarding."
+    },
+    {
+      "event": "clean",
+      "id": "aren_clean",
+      "phrase": true,
+      "text": "You did not touch a single one of mine. You see? You do know how."
+    },
+    {
+      "event": "fought",
+      "id": "aren_fought",
+      "phrase": true,
+      "text": "The ones you left on the road had names. I will tell you them, if you like. They are few."
+    },
+    {
+      "event": "peel",
+      "id": "aren_peel",
+      "phrase": true,
+      "text": "Here. Thin peel. Do not take half the potato with it."
     }
   ],
   "boy": [
@@ -1649,6 +1673,46 @@
       "id": "frank_after_ilse_1",
       "phrase": false,
       "text": ""
+    },
+    {
+      "chars": 61,
+      "chirp": "indignant",
+      "event": "talk_kitchen",
+      "id": "frank_talk_kitchen",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 35,
+      "chirp": "sad",
+      "event": "path_ribbon_1",
+      "id": "frank_path_ribbon_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 17,
+      "chirp": "sad",
+      "event": "camp_10",
+      "id": "frank_camp_10",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 17,
+      "chirp": "sad",
+      "event": "camp_10_2",
+      "id": "frank_camp_10_b",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 17,
+      "chirp": "chatter",
+      "event": "peel",
+      "id": "frank_peel",
+      "phrase": false,
+      "text": ""
     }
   ],
   "guard": [
@@ -1841,6 +1905,24 @@
       "id": "guard_ally_down_2",
       "phrase": true,
       "text": "Do not leave him on the ground!"
+    },
+    {
+      "event": "thanks",
+      "id": "guard_thanks_1",
+      "phrase": true,
+      "text": "Thank you. Keep to the middle. It is muddy."
+    },
+    {
+      "event": "last_down",
+      "id": "guard_last_down_1",
+      "phrase": true,
+      "text": "There are people inside. At least... do not go in running."
+    },
+    {
+      "event": "horn_quits",
+      "id": "guard_horn_quits_1",
+      "phrase": true,
+      "text": "All right! All right. I will not blow it again."
     }
   ],
   "ilse": [
@@ -2609,6 +2691,54 @@
       "id": "kael_after_orme",
       "phrase": true,
       "text": "One left."
+    },
+    {
+      "event": "road_1",
+      "id": "kael_road_1",
+      "phrase": true,
+      "text": "One left, my lord."
+    },
+    {
+      "event": "road_2",
+      "id": "kael_road_2",
+      "phrase": true,
+      "text": "...I do not know."
+    },
+    {
+      "event": "road_3",
+      "id": "kael_road_3",
+      "phrase": true,
+      "text": "What are they carrying?"
+    },
+    {
+      "event": "road_4",
+      "id": "kael_road_4",
+      "phrase": true,
+      "text": "You offered Orme gold."
+    },
+    {
+      "event": "soup_1",
+      "id": "kael_soup_1",
+      "phrase": true,
+      "text": "No."
+    },
+    {
+      "event": "soup_2",
+      "id": "kael_soup_2",
+      "phrase": true,
+      "text": "My sister."
+    },
+    {
+      "event": "path_ribbon_2",
+      "id": "kael_path_ribbon_2",
+      "phrase": true,
+      "text": "I saw it."
+    },
+    {
+      "event": "camp_10_k2",
+      "id": "kael_camp_10_b",
+      "phrase": true,
+      "text": "We have to go."
     }
   ],
   "lira": [
@@ -3159,6 +3289,12 @@
       "id": "narrator_story_trial_regent",
       "phrase": true,
       "text": "No one shouted at the Regent. They took away his seal, and left him the chair."
+    },
+    {
+      "event": "story_frontier_song",
+      "id": "narrator_story_frontier_song",
+      "phrase": true,
+      "text": "That night the warrior heard someone singing on the other side of the wall. A lullaby. It was the one Lira used to sing. Everyone sings it."
     }
   ],
   "orme": [
@@ -3463,6 +3599,42 @@
       "id": "regent_prologue_two",
       "phrase": true,
       "text": "Two more nights, Kael. Then you go to her, and you take my own physician. You have my word."
+    },
+    {
+      "event": "road_thin",
+      "id": "regent_road_thin",
+      "phrase": true,
+      "text": "Kael. You have grown thin. Eat something, please."
+    },
+    {
+      "event": "road_long",
+      "id": "regent_road_long",
+      "phrase": true,
+      "text": "One left. How long will you need?"
+    },
+    {
+      "event": "road_noon",
+      "id": "regent_road_noon",
+      "phrase": true,
+      "text": "Tomorrow at noon these wagons must be on the other side."
+    },
+    {
+      "event": "road_help",
+      "id": "regent_road_help",
+      "phrase": true,
+      "text": "Help. ...I told you that already, did I not?"
+    },
+    {
+      "event": "road_orme",
+      "id": "regent_road_orme",
+      "phrase": true,
+      "text": "I offered him a way out. He was a clever man. You are a loyal one. That is better."
+    },
+    {
+      "event": "road_aren",
+      "id": "regent_road_aren",
+      "phrase": true,
+      "text": "Do not talk to Aren. He talks very well."
     }
   ],
   "soldier": [
@@ -3821,6 +3993,34 @@
       "id": "soldier_ally_down_3",
       "phrase": true,
       "text": "He had two children..."
+    },
+    {
+      "event": "talk_kitchen_1",
+      "id": "soldier_talk_kitchen_1",
+      "name": "Saqueador",
+      "phrase": true,
+      "text": "When the old man falls, the kitchen first. Then the blankets."
+    },
+    {
+      "event": "talk_kitchen_2",
+      "id": "soldier_talk_kitchen_2",
+      "name": "Otro saqueador",
+      "phrase": true,
+      "text": "And the people?"
+    },
+    {
+      "event": "talk_kitchen_3",
+      "id": "soldier_talk_kitchen_3",
+      "name": "Saqueador",
+      "phrase": true,
+      "text": "What people?"
+    },
+    {
+      "event": "talk_kitchen_4",
+      "id": "soldier_talk_kitchen_4",
+      "name": "Otro saqueador",
+      "phrase": true,
+      "text": "...Right. What people."
     }
   ],
   "varga": [
@@ -4510,6 +4710,48 @@
       "name": "Su mujer",
       "phrase": true,
       "text": "Strange, isn’t it? Bandits who hand out bread."
+    },
+    {
+      "event": "road_carter",
+      "id": "villager_road_carter",
+      "name": "Carretero",
+      "phrase": true,
+      "text": "That is him. The one who opens the roads."
+    },
+    {
+      "event": "soup_sick",
+      "id": "villager_soup_sick",
+      "name": "Niña",
+      "phrase": true,
+      "text": "Are you sick too?"
+    },
+    {
+      "event": "soup_eat",
+      "id": "villager_soup_eat",
+      "name": "Niña",
+      "phrase": true,
+      "text": "Well, you look it. Eat."
+    },
+    {
+      "event": "soup_who",
+      "id": "villager_soup_who",
+      "name": "Niña",
+      "phrase": true,
+      "text": "Who tied that for you?"
+    },
+    {
+      "event": "soup_where",
+      "id": "villager_soup_where",
+      "name": "Niña",
+      "phrase": true,
+      "text": "And where is she?"
+    },
+    {
+      "event": "soup_mother",
+      "id": "villager_soup_mother",
+      "name": "Niña",
+      "phrase": true,
+      "text": "...I am waiting for my mother too."
     }
   ],
   "worker": [

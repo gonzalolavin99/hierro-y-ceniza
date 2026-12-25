@@ -15,12 +15,18 @@ func enter(_msg: Dictionary) -> void:
 	if player:
 		player.gain_xp(enemy.xp_reward)
 	enemy.body.set_blocking(false)
-	enemy.body.play_action(&"death", 0.0, 1.1, 0.06)
 	Voice.say(enemy.voice, enemy.death_line, enemy.lock_point())
+	if enemy.yields:
+		enemy.give_up()
+		return
+	enemy.body.play_action(&"death", 0.0, 1.1, 0.06)
 	enemy.call_out_fallen()
 
 
 func physics_update(delta: float) -> void:
+	if enemy.yields:
+		enemy.walk_off(delta)
+		return
 	if _elapsed < FALL and _elapsed + delta >= FALL:
 		Sfx.play(&"body_fall", enemy.global_position)
 	_elapsed += delta

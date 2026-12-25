@@ -190,26 +190,7 @@ static func shelter(l: LevelLayout) -> void:
 	for i in 6:  # Cuencos.
 		l._ring(table + Vector3(-1.4 + i * 0.56, 0.86, -0.36 + 0.12 * (i % 2)), 0.1, 0.07, StylePalette.WOOD.lightened(0.1))
 	l._ring(table + Vector3(0.9, 0.9, 0.3), 0.15, 0.13, StylePalette.STRAW.darkened(0.1))  # El pan.
-	var pot := Vector3(9.0, 0.0, 206.8)
-	for i in 3:
-		var leg := Basis(Vector3.UP, TAU * i / 3.0)
-		pole(l, pot + leg * Vector3(0.85, 0.0, 0.0), pot + Vector3.UP * 1.9, 0.045, TIMBER.darkened(0.3), 6, 1.0)
-	pole(l, pot + Vector3.UP * 1.85, pot + Vector3.UP * 1.0, 0.014, IRON, 5, 1.0)
-	l._ring(pot + Vector3.UP * 0.74, 0.42, 0.5, IRON)
-	l._ring(pot + Vector3.UP * 0.985, 0.36, 0.03, StylePalette.STRAW.darkened(0.25))
-	for i in 7:
-		l._rock_mesh(pot + Basis(Vector3.UP, TAU * i / 7.0) * Vector3(0.62, -0.05, 0.0), Vector3(0.28, 0.24, 0.24), StylePalette.STONE.darkened(0.2), Basis(Vector3.UP, i))
-	var fire := Node3D.new()
-	fire.position = pot + Vector3.UP * 0.05
-	l._put(fire)
-	Campfire.flames(fire, Vector3.ZERO, 0.7)
-	var glow := OmniLight3D.new()
-	glow.light_color = Color(1.0, 0.64, 0.32)
-	glow.light_energy = 1.9
-	glow.omni_range = 8.5
-	glow.shadow_enabled = false
-	glow.position.y = 1.0
-	fire.add_child(glow)
+	_pot(l, Vector3(9.0, 0.0, 206.8))
 	_steps(l, 210.6, 213.0, 0.9)
 	_steps(l, 220.0, 222.8, 0.9)
 	_steps(l, 233.0, 236.2, 1.2)
@@ -229,6 +210,39 @@ static func shelter(l: LevelLayout) -> void:
 	_woodpile(l, Vector3(19.6, 0.0, 200.0), PI * 0.5)
 	for at: Vector3 in [Vector3(-17.8, 0.0, 200.0), Vector3(17.6, 0.0, 222.0)]:
 		PassDressing.crate(l, at, at.x * 0.1, 0.8)
+
+
+## La olla en sus tres palos, sobre el fuego.
+static func _pot(l: LevelLayout, pot: Vector3) -> void:
+	for i in 3:
+		var leg := Basis(Vector3.UP, TAU * i / 3.0)
+		pole(l, pot + leg * Vector3(0.85, 0.0, 0.0), pot + Vector3.UP * 1.9, 0.045, TIMBER.darkened(0.3), 6, 1.0)
+	pole(l, pot + Vector3.UP * 1.85, pot + Vector3.UP * 1.0, 0.014, IRON, 5, 1.0)
+	l._ring(pot + Vector3.UP * 0.74, 0.42, 0.5, IRON)
+	l._ring(pot + Vector3.UP * 0.985, 0.36, 0.03, StylePalette.STRAW.darkened(0.25))
+	for i in 7:
+		l._rock_mesh(pot + Basis(Vector3.UP, TAU * i / 7.0) * Vector3(0.62, -0.05, 0.0), Vector3(0.28, 0.24, 0.24), StylePalette.STONE.darkened(0.2), Basis(Vector3.UP, i))
+	var fire := Node3D.new()
+	fire.position = pot + Vector3.UP * 0.05
+	l._put(fire)
+	Campfire.flames(fire, Vector3.ZERO, 0.7)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.64, 0.32)
+	glow.light_energy = 1.9
+	glow.omni_range = 8.5
+	glow.shadow_enabled = false
+	glow.position.y = 1.0
+	fire.add_child(glow)
+
+
+## El fuego de los del cordón: olla y humo. Es lo primero que se ve de ellos.
+static func cook_fire(l: LevelLayout, at: Vector3) -> void:
+	_pot(l, at)
+	var smoke := SmokeColumn.new().setup(24.0, 40)
+	smoke.position = at + Vector3.UP * 1.4
+	l._put(smoke)
+	for i in 2:
+		pole(l, at + Vector3(-1.0 + i * 2.9, 0.2, 1.9), at + Vector3(0.4 + i * 2.6, 0.2, 2.5), 0.2, TIMBER, 8, 0.95)
 
 
 ## Escalones de troncos en una cuesta entre terrazas, y piedras a los lados.
@@ -311,12 +325,10 @@ static func yard(l: LevelLayout, at: Vector3, half: float) -> void:
 		torch(l, at + Vector3(side * 5.0, 0.0, half - 1.6))
 	# La puerta de la frontera: es lo que guarda. Está cerrada.
 	var door: Vector3 = at + Vector3(0.0, 0.0, half - 0.2)
-	l._solid(Transform3D(Basis(), door + Vector3(0.0, 2.2, 0.1)), Vector3(5.0, 4.4, 0.4), &"wood")
-	for i in 10:
-		l._box(door + Vector3(-2.3 + i * 0.51, 2.3, -0.12), Vector3(0.48, 4.6 + 0.1 * sin(i * 2.1), 0.2), TIMBER.darkened(0.12 + 0.05 * (i % 3)), false)
-	for y: float in [0.9, 3.4]:
-		l._box(door + Vector3(0.0, y, -0.28), Vector3(5.2, 0.24, 0.1), IRON, false)
-	l._box(door + Vector3(0.0, 2.15, -0.42), Vector3(5.8, 0.34, 0.26), TIMBER.lightened(0.05), false)  # La tranca.
+	var leaves := FrontierDoor.new()
+	leaves.name = "FrontierDoor"
+	leaves.position = door
+	l._put(leaves)
 	for side: float in [-1.0, 1.0]:
 		pole(l, door + Vector3(side * 2.9, -0.3, 0.0), door + Vector3(side * 2.9, 6.6, 0.0), 0.36, TIMBER.darkened(0.3), 8, 0.9)
 	pole(l, door + Vector3(-3.5, 5.9, 0.0), door + Vector3(3.5, 5.9, 0.0), 0.24, TIMBER.darkened(0.2), 8, 0.95)

@@ -41,7 +41,7 @@ const FAR: Dictionary = {
 	&"atalaya": [[&"gust", Vector2(5, 11), -11.0, Vector2(12, 30)], [&"ice", Vector2(18, 40), -8.0, Vector2(28, 46)], [&"snowfall", Vector2(20, 44), -15.0, Vector2(12, 26)]],
 	&"ciudad": [[&"drip", Vector2(6, 15), -17.0, Vector2(6, 16)], [&"creak", Vector2(14, 30), -16.0, Vector2(12, 26)], [&"hammer", Vector2(12, 28), -14.0, Vector2(18, 36)], [&"bucket", Vector2(14, 32), -13.0, Vector2(14, 28)], [&"door", Vector2(20, 44), -14.0, Vector2(14, 28)], [&"axe", Vector2(30, 60), -16.0, Vector2(20, 36)]],
 	&"presa": [[&"drip", Vector2(8, 18), -17.0, Vector2(6, 16)], [&"creak", Vector2(16, 34), -13.0, Vector2(16, 32)], [&"gust", Vector2(14, 30), -17.0, Vector2(16, 34)], [&"hammer", Vector2(24, 48), -17.0, Vector2(26, 44)]],
-	&"frontera": [[&"gust", Vector2(10, 22), -15.0, Vector2(14, 34)], [&"flap", Vector2(22, 46), -17.0, Vector2(14, 28)], [&"branch", Vector2(40, 80), -16.0, Vector2(20, 36)]],
+	&"frontera": [[&"creak", Vector2(12, 26), -16.0, Vector2(14, 30)], [&"gust", Vector2(10, 22), -15.0, Vector2(14, 34)], [&"flap", Vector2(22, 46), -17.0, Vector2(14, 28)], [&"branch", Vector2(40, 80), -16.0, Vector2(20, 36)]],
 	&"alto": [[&"gust", Vector2(10, 22), -15.0, Vector2(14, 34)], [&"flap", Vector2(18, 40), -17.0, Vector2(12, 26)], [&"creak", Vector2(14, 30), -15.0, Vector2(16, 30)]],
 	&"pinar": [[&"branch", Vector2(14, 32), -13.0, Vector2(16, 34)], [&"trunk", Vector2(12, 28), -15.0, Vector2(12, 28)], [&"leaves", Vector2(8, 18), -19.0, Vector2(8, 24)]],
 	&"vela": [[&"gust", Vector2(12, 26), -17.0, Vector2(16, 34)], [&"flap", Vector2(18, 38), -17.0, Vector2(16, 30)]],

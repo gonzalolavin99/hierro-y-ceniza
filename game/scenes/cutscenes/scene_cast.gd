@@ -22,6 +22,8 @@ const MOODS: Dictionary[StringName, StringName] = {
 	&"register_1": &"sad", &"register_2": &"sad", &"aren_1": &"calm", &"aren_2": &"angry", &"aren_knows": &"sad", &"aren_silent": &"angry",
 	&"aren_raise": &"sad", &"aren_lower": &"sad", &"aren_proof": &"sad", &"aren_word": &"sad", &"aren_side": &"warm", &"aren_leave": &"sad",
 	&"aren/intro_2": &"calm", &"aren/intro_3": &"sad", &"aren/intro_4": &"calm", &"aren/intro_5": &"warm", &"aren/intro_6": &"warm", &"lower": &"warm", &"raise": &"sad", &"legend_thanks": &"warm",
+	&"road_thin": &"warm", &"road_long": &"still", &"road_noon": &"calm", &"road_help": &"warm", &"road_orme": &"still", &"road_aren": &"still", &"road_1": &"calm", &"road_2": &"sad", &"road_3": &"calm", &"road_4": &"calm",
+	&"soup_1": &"calm", &"soup_2": &"sad", &"soup_mother": &"sad", &"aren/soup": &"warm", &"aren/clean": &"warm", &"aren/fought": &"sad", &"aren/peel": &"warm",
 	&"trial_grandfather": &"warm", &"trial_you": &"warm", &"trial_again": &"warm", &"legend": &"sad",
 }
 const EYES: float = 1.62

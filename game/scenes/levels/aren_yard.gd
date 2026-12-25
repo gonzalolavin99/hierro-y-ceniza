@@ -10,6 +10,10 @@ signal ended(ending: StringName)
 const AREN: PackedScene = preload("res://scenes/enemies/aren.tscn")
 const SEAT_AT: Vector3 = Vector3(0.0, 0.0, 4.0)
 const DOV_AT: Vector3 = Vector3(-2.7, 0.0, 5.0)
+## El tocón libre, al lado de Aren.
+const GUEST_SEAT: Vector3 = Vector3(1.7, 0.0, 4.35)
+## Fuera, pasada la puerta de la frontera (plano del nivel).
+const OUTSIDE: Vector3 = Vector3(0.0, 0.0, 274.6)
 const HALF: float = 18.0
 const LEAVE: float = 5.0
 ## Dónde empieza la conversación, y dónde se da por hecho que Kael vuelve a pelear.
@@ -18,8 +22,10 @@ const FIGHT_RANGE: float = 4.5
 const NOTICE_RANGE: float = 13.0
 ## Volviendo tras morir: lo que Aren espera antes de empezar él.
 const PATIENCE: float = 5.0
-const AFTER_FALL: float = 6.0
-const MUSIC: Array[String] = ["res://assets/audio/music/aren_duel_1.wav", "res://assets/audio/music/aren_duel_2.wav", "res://assets/audio/music/aren_duel_3.wav"]
+const AFTER_FALL: float = 3.4
+const QUIET: float = 9.0
+## La fase 1 no lleva música: solo el viento y los pasos. La 2, un trozo del tema de cada uno; la 3, una flauta sola, muy baja.
+const MUSIC: Array[String] = ["res://assets/audio/music/aren_duel_2.wav", "res://assets/audio/music/aren_duel_3.wav"]
 const PHASE_2: Dictionary = {
 	"moveset": [&"aren_varga", &"aren_bram", &"aren_ilse", &"aren_varga", &"shield_combo"],
 	"danger_moveset": [&"thrust", &"slash_thrust", &"sweep"],
@@ -64,6 +70,8 @@ var aren: Aren:
 		return boss as Aren if is_instance_valid(boss) else null
 var dov: StandingDov
 var scene: ArenScene
+var bridge: ArenAfter
+var _guest_stump: Node3D
 ## Ya le ha dicho "otra vez tú" en esta vuelta.
 var _noticed: bool = false
 var _wait_left: float = 0.0
@@ -82,6 +90,8 @@ func _ready() -> void:
 	dov.name = "YardDov"
 	dov.here_if = StoryMarks.DOV_TRUTH
 	dov.position = DOV_AT
+	dov.manner = &"sit"
+	dov.stool = _stump(DOV_AT + Basis(Vector3.UP, 0.15) * Vector3(0.0, 0.0, 0.16))
 	add_child(dov)
 	dov.rotation.y = 0.15
 	boss = AREN.instantiate() as Enemy
@@ -105,6 +115,15 @@ func _ready() -> void:
 	_prompt.position = SEAT_AT + Vector3.UP * 2.35
 	_prompt.visible = false
 	add_child(_prompt)
+
+
+## Ya amanece: Aren ha soltado el escudo, o ha caído, o Kael se ha sentado con él.
+func is_dawn() -> bool:
+	return aren == null or aren.is_dead() or phase() == 3 or bridge != null
+
+
+func dov_height() -> float:
+	return Aren.SEAT_HEIGHT if dov.body.acting.manner == &"sit" else 1.6
 
 
 func phase() -> int:
@@ -141,6 +160,7 @@ func _physics_process(delta: float) -> void:
 			_noticed = true
 			_wait_left = PATIENCE
 			aren.stand()
+			Voice.reset()
 			Voice.say(&"aren", &"again", aren.lock_point())
 		return
 	_prompt.visible = offers_interaction(_player)
@@ -169,7 +189,7 @@ func _on_answered(lowered: bool) -> void:
 	scene = null
 	if lowered:
 		aren.stand()
-		ended.emit(&"trial")
+		_bridge(&"trial")
 		return
 	SaveGame.save(_player)
 	_begin_duel()
@@ -192,7 +212,6 @@ func _begin_duel() -> void:
 	aren.alerted = true
 	aren.state_machine.transition_to(&"Idle", {"wait": 1.0})
 	_bar.show_boss(aren)
-	_play_music(0, 1.5)
 	fight_started.emit()
 
 
@@ -213,10 +232,21 @@ func reset_arena() -> void:
 func _on_phase_changed(new_phase: int) -> void:
 	_apply_phase(PHASE_2 if new_phase == 2 else PHASE_3)
 	aren.mind.cunning = CUNNING[new_phase - 1]
-	_play_music(new_phase - 1, 1.2)
+	if new_phase == 2:
+		_play_music(0, 1.2)
+	else:
+		_hush()
 	Voice.say(&"aren", StringName("phase_%d" % new_phase), aren.lock_point())
 	if new_phase == 3:
 		_drop_shield()
+
+
+## Al salir el sol, la música se calla; al rato queda la flauta.
+func _hush() -> void:
+	_stop_music(2.5)
+	await get_tree().create_timer(QUIET, false).timeout
+	if _active and phase() == 3:
+		_play_music(1, 6.0)
 
 
 ## Lo suelta mientras se rehace: cae a su lado y ahí se queda.
@@ -243,7 +273,19 @@ func _on_died() -> void:
 	boss_defeated.emit()
 	await get_tree().create_timer(AFTER_FALL, false).timeout
 	if not _player.is_dead():
-		ended.emit(&"legend")
+		_bridge(&"legend")
+
+
+## Del patio al final: la puerta que Kael abre solo, o la patata que Aren le da.
+func _bridge(ending: StringName) -> void:
+	if bridge:
+		return
+	bridge = ArenAfter.new()
+	bridge.setup(self, _player, ending)
+	bridge.finished.connect(func() -> void:
+		bridge = null
+		ended.emit(ending))
+	add_child(bridge)
 
 
 ## El escudo y la espada en el suelo, junto al tocón, mientras no los empuña.
@@ -256,15 +298,9 @@ func _props(there: bool) -> void:
 # --- Construcción (en bloques) -------------------------------------------------------------------------
 
 func _dress() -> void:
-	var batch := BlockBatch.new()
-	var stump := CylinderMesh.new()
-	stump.top_radius = 0.26
-	stump.bottom_radius = 0.3
-	stump.height = 0.44
-	stump.radial_segments = 11
-	stump.rings = 1
-	batch.add(stump, Transform3D(Basis(), SEAT_AT + Vector3(0.0, 0.22, 0.16)), StylePalette.WOOD)
-	batch.build(self)
+	_stump(SEAT_AT + Vector3(0.0, 0.0, 0.16))
+	_guest_stump = _stump(GUEST_SEAT + Vector3(0.0, 0.0, 0.16))
+	_potatoes(SEAT_AT + Vector3(-0.6, 0.0, 0.25))
 	_sword = Node3D.new()
 	_sword.position = SEAT_AT + Vector3(-0.75, 0.04, -0.5)
 	_sword.rotation = Vector3(0.0, 0.5, 0.0)
@@ -283,6 +319,44 @@ func _dress() -> void:
 		_piece(planks, Vector3(0.0, y, -0.03), Vector3(0.62, 0.07, 0.03), StylePalette.SLATE_DARK)
 	planks.build(_shield)
 	_props(true)
+
+
+func _stump(at: Vector3) -> Node3D:
+	var node := Node3D.new()
+	node.position = at
+	add_child(node)
+	var stump := CylinderMesh.new()
+	stump.top_radius = 0.26
+	stump.bottom_radius = 0.3
+	stump.height = 0.44
+	stump.radial_segments = 11
+	stump.rings = 1
+	var batch := BlockBatch.new()
+	batch.add(stump, Transform3D(Basis(), Vector3(0.0, 0.22, 0.0)), StylePalette.WOOD)
+	batch.build(node)
+	return node
+
+
+## Un cubo con las que ya ha pelado, y las mondas en el suelo.
+func _potatoes(at: Vector3) -> void:
+	var batch := BlockBatch.new()
+	var pail := CylinderMesh.new()
+	pail.top_radius = 0.17
+	pail.bottom_radius = 0.13
+	pail.height = 0.26
+	pail.radial_segments = 12
+	pail.rings = 1
+	batch.add(pail, Transform3D(Basis(), at + Vector3(0.0, 0.13, 0.0)), StylePalette.WOOD.darkened(0.1))
+	for i in 7:
+		var ball := SphereMesh.new()
+		ball.radius = 0.045
+		ball.height = 0.1
+		ball.radial_segments = 8
+		ball.rings = 4
+		batch.add(ball, Transform3D(Basis(Vector3.UP, i * 1.3), at + Vector3(0.085 * cos(i * 0.95), 0.27 + 0.03 * (i % 2), 0.085 * sin(i * 0.95))), StylePalette.STRAW.lerp(StylePalette.BONE, 0.5))
+	for i in 12:
+		_piece(batch, at + Vector3(0.35 + 0.3 * cos(i * 2.4), 0.006, -0.35 + 0.22 * sin(i * 1.7)), Vector3(0.07, 0.006, 0.018), StylePalette.EARTH.lerp(StylePalette.STRAW, 0.4))
+	batch.build(self)
 
 
 static func _piece(batch: BlockBatch, at: Vector3, size: Vector3, color: Color) -> void:

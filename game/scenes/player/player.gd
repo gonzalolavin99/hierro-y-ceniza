@@ -212,7 +212,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("art_next"):
 		arts.cycle()
 	_update_crouch()
-	if sword_lowered and state_machine.current.name not in CALM_STATES:
+	if sword_lowered and state_machine.current.name not in CALM_STATES and not _stumbling():
 		raise_sword()
 
 	_update_lock_on()
@@ -250,6 +250,11 @@ func lower_sword() -> void:
 	crouching = false
 	lock_target = null
 	body.at_ease(&"calm")
+
+
+## En el aire sin haber saltado (un escalón, un desnivel): eso no es sacar la espada.
+func _stumbling() -> bool:
+	return state_machine.current.name == &"Air" and velocity.y <= 0.0 and velocity.y > -4.0
 
 
 func raise_sword() -> void:

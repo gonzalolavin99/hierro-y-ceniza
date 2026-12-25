@@ -34,6 +34,11 @@ const ORME_LETTER_LEFT: StringName = &"orme_letter_left"
 const ORME_LETTER_LOST: StringName = &"orme_letter_lost"
 # El libro del carro volcado (Acto IV): Kael lo leyó y se lo llevó.
 const CAPITAL_REGISTER: StringName = &"capital_register"
+# La llegada a la Frontera y el Regente en el camino; si se sentó a comer; si ha hecho caer a alguno de los de Aren.
+const SCENE_FRONTIER: StringName = &"scene_frontier"
+const SCENE_REGENT: StringName = &"scene_regent"
+const SHELTER_SOUP: StringName = &"shelter_soup"
+const CORDON_FOUGHT: StringName = &"cordon_fought"
 # Promesa del prólogo (paso 4.6).
 const VOW_STOP: StringName = &"vow_stop"
 const VOW_END: StringName = &"vow_end"
@@ -60,6 +65,7 @@ const FIXED: Array[StringName] = [
 	LAZARET_OPENED, LAZARET_KEY_LEFT,
 	SCENE_ORME, BOSS_ORME, ORME_LETTER, ORME_LETTER_LEFT, ORME_LETTER_LOST,
 	SCENE_AREN, ENDING_LEGEND, ENDING_TRIAL, CAPITAL_REGISTER,
+	SCENE_FRONTIER, SCENE_REGENT, SHELTER_SOUP, CORDON_FOUGHT,
 ]
 
 # Marcas que se arman con un id: prefijo + id.

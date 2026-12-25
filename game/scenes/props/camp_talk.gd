@@ -5,6 +5,9 @@ extends Node
 
 ## Las que tocan en cada acto.
 const BY_ACT: Dictionary = {1: [1, 2, 3], 2: [4, 5], 3: [6, 7], 4: [8, 9]}
+## La de la última fogata: solo allí, y antes que ninguna (la empieza Frank).
+const LAST: int = 10
+const LAST_RANGE: float = 9.0
 const START: float = 1.2
 const PAUSE: float = 0.7
 
@@ -23,6 +26,9 @@ static func next_talk() -> int:
 ## Empieza la que toque, si queda alguna y Frank va con Kael. Devuelve si va a haber conversación.
 static func begin(player: Player) -> bool:
 	var n: int = next_talk()
+	if Story.act == 4 and not Story.heard(StoryMarks.talk(StringName("camp_%d" % LAST))) \
+			and player.global_position.distance_to(Relief.arrival(&"frontier", FrontierLayout.LAST_FIRE)) < LAST_RANGE:
+		n = LAST
 	if n == 0 or player.frank == null or player.frank.mode != Frank.Mode.PERCHED:
 		return false
 	var talk := CampTalk.new()
@@ -35,10 +41,10 @@ static func begin(player: Player) -> bool:
 func _ready() -> void:
 	_player.frank.advisor.keep_quiet(20.0)
 	await _calm(START)
-	for step: Array in [[&"kael_scene", "camp_%d_k"], [&"frank", "camp_%d"], [&"kael_scene", "camp_%d_k2"]]:
+	for step: Array in [[&"kael_scene", "camp_%d_k"], [&"frank", "camp_%d"], [&"kael_scene", "camp_%d_k2"], [&"frank", "camp_%d_2"]]:
 		var event := StringName((step[1] as String) % number)
 		if not VoiceLines.LINES[step[0]].has(event):
-			break
+			continue
 		while not _can_go_on() or not Voice.say(step[0], event, _player.frank.global_position):
 			if _player.is_dead() or _in_danger():
 				queue_free()
