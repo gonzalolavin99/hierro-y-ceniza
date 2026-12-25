@@ -1,36 +1,17 @@
 class_name PrologueScene
-extends StagedScene
-## Escena del prólogo, versión 3 (guion, docs/11_GUION.md, "Un buen hombre"; planos en docs/21 §D): la fogata, donde un niño
+extends PrologueStage
+## Escena del prólogo, versión 4 (guion, docs/11_GUION.md, "Un buen hombre"; planos en docs/21 §D): la fogata, donde un niño
 ## pide la historia → la capital al amanecer, con el pan del Regente y una puerta con tela gris → el salón: Kael se
-## arrodilla y el Regente baja hasta él → los recuerdos (la cinta en el mercado; la puerta que Lira no le abre; la cama
-## vacía) → la esperanza → el mapa, nombre a nombre → **la primera elección** ("Los detendré" / "Acabaré con ellos"; queda
-## en Story) → la espada → el Regente, solo ante el mapa → la despedida de Dov → el camino, la cinta y el título.
-## Planos: fire, city, cloth, hall, regent, memory, door, bed, kael, map, choice, sword, alone, gate, road, ribbon, title.
-## Uso: Story.play_prologue() (al empezar una partida nueva). Dura unos cinco minutos y medio; se puede saltar.
+## arrodilla y el Regente baja hasta él → los recuerdos (la cinta en el mercado; la puerta que Lira no le abre; la guardia en la
+## nieve; la cama vacía) → otra vez la fogata, y la pregunta del niño → la esperanza → el mapa, nombre a nombre, con la
+## silueta de cada uno → **la primera elección** ("Los detendré" / "Acabaré con ellos"; queda en Story) → la espada → el Regente,
+## solo ante el mapa → la última noche en casa → la despedida de Dov → los que vuelven del Paso → la cinta y el título.
+## Planos: fire, city, well, cloth, hall, regent, memory, door, guard, bed, embers, kael, map, vision, choice, sword, alone, candle,
+## gate, road, carter, ribbon, title. Los decorados y la gente están en PrologueStage.
+## Uso: Story.play_prologue() (al empezar una partida nueva). Dura unos nueve minutos; se puede saltar.
 
-## Dónde se detiene Kael ante el estrado (z dentro de la sala).
-const KAEL_STOP_Z: float = -2.2
-## El recuerdo: el mercado (Lira de niña) y la habitación de la cama vacía.
-const MEMORY_AT: Vector3 = Vector3(400.0, 0.0, 0.0)
-const BED_AT: Vector3 = Vector3(400.0, 0.0, 40.0)
-## La calle de la capital y la salida a las montañas.
-const ELDER_SEAT: Vector3 = Vector3(0.85, 0.0, 1.0)
-const CHILD_SEAT: Vector3 = Vector3(-0.66, 0.0, 0.98)
-const CITY_AT: Vector3 = Vector3(700.0, 0.0, 0.0)
-const ROAD_AT: Vector3 = Vector3(0.0, 0.0, 1500.0)
-## La puerta del cuarto de Lira, y dónde se queda Kael al otro lado.
-const DOOR_AT: Vector3 = BED_AT + Vector3(2.0, 0.0, 1.0)
-## Dónde se para el Regente al bajar (delante de Kael) y la mesa del mapa (a un lado).
-const REGENT_STOP_Z: float = KAEL_STOP_Z - 1.35
-const TABLE_AT: Vector3 = Vector3(2.1, 0.0, -2.9)
-## Las cinco fichas sobre el mapa (x, z en la mesa) y sus nombres. Están sobre los pozos y pasos de agua (pista).
-const TOKENS: Array = [["Bram", Vector2(-0.48, -0.12), &"prologue_bram"], ["Varga", Vector2(-0.22, 0.2), &"prologue_varga"],
-	["Ilse", Vector2(0.02, -0.3), &"prologue_ilse"], ["Orme", Vector2(0.3, 0.12), &"prologue_orme"],
-	["Aren", Vector2(0.56, -0.22), &"prologue_aren"]]
 const CHOICES: Array = [["Los detendré, mi señor.", &"stop"], ["Acabaré con ellos.", &"end"]]
 
-var _kael: Mannequin
-var _regent: Mannequin
 ## La elección del jugador: &"stop" (los detendré), &"end" (acabaré con ellos) o &"" si no eligió (saltada).
 var vow: StringName = &""
 ## Qué opción está marcada en la elección (0 = detener, 1 = acabar).
@@ -38,29 +19,6 @@ var choice_index: int = 0
 var _choosing: bool = false
 var _choice_box: Control
 var _choice_labels: Array[Label] = []
-var _tint: ColorRect
-var _door_light: MeshInstance3D
-var _door_lamp: OmniLight3D
-var _sun: DirectionalLight3D
-var _kael_grief: Mannequin
-var _young_kael: Mannequin
-var _lira: Mannequin
-var _city_kael: Mannequin
-var _kael_at_door: Mannequin
-var _road_kael: Mannequin
-var _dov: Mannequin
-var _bread_woman: Villager
-var _fire_cast := SceneCast.new()
-var _road_cast := SceneCast.new()
-var _door_cast := SceneCast.new()
-## La espada, en las manos del Regente.
-var _gift: Node3D
-## Quién habla con quién, en el recuerdo (en el salón, _cast).
-var _memory_cast := SceneCast.new()
-var _tokens: Array[MeshInstance3D] = []
-var _token_labels: Array[Label3D] = []
-var _sting: AudioStreamPlayer
-
 
 func _build() -> void:
 	# Recuerdo: la imagen se vuelve cálida y gastada.
@@ -106,6 +64,7 @@ void fragment() {
 	_fill_hall()
 	_build_memory_sets()
 	_build_city()
+	_build_visions()
 	_build_way_out()
 	_sun = DirectionalLight3D.new()
 	_sun.shadow_enabled = true
@@ -135,40 +94,17 @@ func _finish() -> void:
 ## Quién habla con quién, según dónde estemos.
 func _talkers() -> SceneCast:
 	match shot:
-		&"fire":
+		&"fire", &"embers":
 			return _fire_cast
+		&"guard":
+			return _watch_cast
 		&"memory":
 			return _memory_cast
 		&"door":
 			return _door_cast
-		&"gate", &"road", &"ribbon":
+		&"gate", &"road", &"carter", &"ribbon":
 			return _road_cast
 	return _cast
-
-
-## La luz y el aire de cada sitio.
-func _look_like(place: StringName) -> void:
-	# [sol: color, fuerza, giro] · [fondo] · [niebla] · densidad · ambiente: color, fuerza
-	const NONE: Array = [Color.WHITE, 0.0, Vector3.ZERO]
-	var looks: Dictionary = {
-		&"night": [NONE, Color(0.02, 0.025, 0.045), Color(0.05, 0.05, 0.07), 0.03, Color(0.3, 0.28, 0.3), 0.45],
-		&"hall": [NONE, Color(0.015, 0.012, 0.012), Color(0.1, 0.075, 0.05), 0.022, Color(0.5, 0.45, 0.4), 1.0],
-		&"dawn": [[Color(1.0, 0.8, 0.56), 1.5, Vector3(-26.0, 62.0, 0.0)], Color(0.78, 0.7, 0.6), Color(0.76, 0.67, 0.56), 0.0065, Color(0.7, 0.7, 0.76), 0.85],
-		&"noon": [[Color(1.0, 0.88, 0.7), 1.0, Vector3(-48.0, 34.0, 0.0)], Color(0.74, 0.68, 0.56), Color(0.74, 0.66, 0.54), 0.01, Color(0.66, 0.64, 0.62), 0.5],
-		&"home": [NONE, Color(0.012, 0.014, 0.022), Color(0.03, 0.035, 0.05), 0.02, Color(0.34, 0.37, 0.48), 0.34],
-		&"road": [[Color(1.0, 0.76, 0.54), 1.25, Vector3(-25.0, 48.0, 0.0)], Color(0.68, 0.65, 0.65), Color(0.62, 0.6, 0.63), 0.006, Color(0.62, 0.66, 0.78), 0.62],
-	}
-	var look: Array = looks[place]
-	_sun.visible = look[0][1] > 0.0
-	_sun.light_color = look[0][0]
-	_sun.light_energy = look[0][1]
-	_sun.rotation_degrees = look[0][2]
-	_env.background_color = look[1]
-	_env.fog_light_color = look[2]
-	_env.fog_density = look[3]
-	_env.ambient_light_color = look[4]
-	_env.ambient_light_energy = look[5]
-	ground = &"earth" if place == &"road" else (&"wood" if place == &"home" else &"stone")
 
 
 func _run() -> void:
@@ -179,7 +115,8 @@ func _run() -> void:
 
 
 func acts() -> Array[Callable]:
-	return [_by_the_fire, _through_the_city, _before_the_regent, _memory, _the_hope, _the_map, _the_choice, _the_sword, _alone, _the_farewell, _the_way]
+	return [_by_the_fire, _through_the_city, _before_the_regent, _memory, _the_guard, _the_empty_bed, _the_question, _the_hope, _the_map,
+		_the_choice, _the_sword, _alone, _the_last_night, _the_farewell, _the_ones_who_return, _the_way]
 
 
 
@@ -198,7 +135,9 @@ func _by_the_fire() -> bool:
 	# Por detrás de los dos, contra el fuego. Caras, ninguna (hasta el epílogo).
 	_place_camera(FIRE_AT + Vector3(-0.25, 1.5, 3.3), FIRE_AT + Vector3(0.05, 0.75, 0.0))
 	_push_camera(FIRE_AT + Vector3(-0.1, 1.3, 2.8), 14.0, FIRE_AT + Vector3(0.05, 0.7, 0.0))
-	if not await _line(&"narrator", &"story_prologue", 0.9) or not await _line(&"child", &"prologue_true", 1.3):
+	if not await _line(&"narrator", &"story_prologue", 0.9) or not await _line(&"child", &"prologue_brave", 1.4):
+		return false
+	if not await _line(&"narrator", &"story_prologue_obey", 1.2) or not await _line(&"child", &"prologue_true", 1.3):
 		return false
 	# Las llamas, cada vez más cerca.
 	_sound("sfx/fire_1", -12.0)
@@ -237,6 +176,13 @@ func _through_the_city() -> bool:
 	create_tween().tween_property(_bread_woman, "rotation:y", -PI * 0.5, 0.5)
 	if not await _line(&"villager", &"prologue_bread", 0.9):
 		return false
+	# El pozo viejo, a mediodía. Nadie lo mira dos veces; tampoco la cámara se para mucho.
+	shot = &"well"
+	_sound("ambient/far_bucket_1", -14.0)
+	_place_camera(CITY_AT + Vector3(0.6, 2.4, 0.9), CITY_AT + Vector3(-4.4, 0.9, -4.4))
+	_push_camera(CITY_AT + Vector3(-0.5, 2.0, -0.5), 9.0, CITY_AT + Vector3(-4.5, 0.8, -4.5))
+	if not await _line(&"narrator", &"story_prologue_well", 1.0):
+		return false
 	# La tela gris.
 	shot = &"cloth"
 	var door: Vector3 = CITY_AT + Vector3(-4.5, 1.7, 5.6)
@@ -257,7 +203,7 @@ func _before_the_regent() -> bool:
 			_follow(_kael, Vector3(2.3, 1.0, 2.0), Vector3(0.0, 1.6, -3.0), 2.6)
 			_walk(_kael, HALL_AT + Vector3(0.0, 0.0, KAEL_STOP_Z), 1.25), 0.8, 1.0):
 		return false
-	Voice.say(&"narrator", &"story_prologue_summon")
+	Voice.say(&"narrator", &"story_prologue_door")
 	await _wait(3.4)
 	if _done:
 		return false
@@ -344,10 +290,70 @@ func _memory() -> bool:
 	_door_light.visible = false
 	create_tween().tween_property(_door_lamp, "light_energy", 0.0, 0.5)
 	await _wait(1.8)
+	return not _done
+
+
+## 5. La guardia: lo que Kael hacía mientras ella estaba al otro lado de la puerta. El Regente sale, se interesa, promete.
+## (Quien vuelva a jugar oirá la pregunta de otra manera: ¿dónde vive?)
+func _the_guard() -> bool:
+	if not await _cut_to(&"guard", func() -> void:
+			_look_like(&"watch")
+			_night(true)
+			_air("wind_high_loop", -17.0)
+			_place_camera(CITY_AT + Vector3(2.6, 1.2, -5.5), CITY_AT + Vector3(-0.4, 3.4, -18.0))
+			_push_camera(CITY_AT + Vector3(1.2, 1.3, -9.2), 11.0, CITY_AT + Vector3(-0.8, 2.4, -17.0)), 1.0, 1.8):
+		return false
+	if not await _line(&"narrator", &"story_prologue_watch", 1.2):
+		return false
+	# Pasos detrás. El Regente baja con la capa puesta, sin escolta.
+	_sound("sfx/door_2", -16.0)
+	var down: float = _walk(_watch_regent, CITY_AT + Vector3(0.55, 0.0, -16.2), 0.95)
+	_place_camera(CITY_AT + WATCH_AT + Vector3(-1.1, 1.65, 2.1), CITY_AT + WATCH_AT + Vector3(0.7, 1.5, -1.2))
+	_push_camera(CITY_AT + WATCH_AT + Vector3(-0.9, 1.62, 1.8), 6.0, CITY_AT + WATCH_AT + Vector3(0.7, 1.5, -1.2))
+	await _wait(down)
+	await _wait(_walk(_watch_regent, CITY_AT + WATCH_AT + Vector3(1.25, 0.0, 0.35), 0.95) + 0.3)
 	if _done:
 		return false
-	# El sexto día.
+	_face(_watch_regent, _watch_kael.global_position)
+	if not await _line(&"regent", &"prologue_watch", 0.7):
+		return false
+	_face(_watch_kael, _watch_regent.global_position)
+	_close_up(_watch_kael, 1.6, 1.3)
+	if not await _line(&"kael_scene", &"prologue_sister", 1.0):
+		return false
+	_close_up(_watch_regent, 1.6, 1.25)
+	if not await _line(&"regent", &"prologue_where", 0.5):
+		return false
+	_over_shoulder(_watch_regent, _watch_kael)
+	if not await _line(&"kael_scene", &"prologue_street", 0.4):
+		return false
+	_close_up(_watch_regent, 1.6, 1.05)
+	await _wait(2.4)  # El Regente calla. Se le ve pensar.
+	if _done or not await _line(&"regent", &"prologue_two", 0.8):
+		return false
+	_close_up(_watch_kael, 1.6, 1.2)
+	if not await _line(&"kael_scene", &"prologue_thanks", 0.8):
+		return false
+	# Se queda solo. Arriba, una ventana se apaga.
+	_watch_regent.visible = false
+	_watch_cast.dismiss(&"regent")
+	_watch_kael.look_ahead()
+	_face(_watch_kael, CITY_AT + WATCH_AT + Vector3(0.0, 0.0, 10.0))
+	_place_camera(CITY_AT + Vector3(-0.6, 1.7, -9.4), CITY_AT + Vector3(1.4, 3.6, -18.0))
+	_push_camera(CITY_AT + Vector3(-0.2, 2.6, -5.6), 9.0, CITY_AT + Vector3(1.4, 3.8, -18.0))
+	await _wait(2.4)
+	_window.visible = false
+	await _wait(1.2)
+	return not _done and await _line(&"narrator", &"story_prologue_thanked", 2.0)
+
+
+## 6. El sexto día.
+func _the_empty_bed() -> bool:
 	if not await _cut_to(&"bed", func() -> void:
+			_night(false)
+			_look_like(&"home")
+			_air("wind_loop", -24.0)
+			_kael_at_door.visible = false
 			var bed: Vector3 = BED_AT + Vector3(0.0, 0.5, 0.0)
 			_env.ambient_light_energy = 0.55
 			_place_camera(BED_AT + Vector3(-2.6, 1.8, 2.7), bed)
@@ -358,7 +364,27 @@ func _memory() -> bool:
 	return true
 
 
-## 5. De vuelta al salón. "Yo también he enterrado a gente." Y una esperanza.
+## 7. Otra vez la fogata. El niño pregunta lo que preguntaría cualquiera.
+func _the_question() -> bool:
+	if not await _cut_to(&"embers", func() -> void:
+			_tint.visible = false
+			_look_like(&"night")
+			_air("wind_loop", -22.0)
+			_sound("sfx/fire_1", -13.0)
+			_place_camera(FIRE_AT + Vector3(0.75, 1.15, 2.6), FIRE_AT + Vector3(-0.35, 0.72, 0.4))
+			_push_camera(FIRE_AT + Vector3(0.55, 1.05, 2.25), 12.0, FIRE_AT + Vector3(-0.35, 0.72, 0.4)), 1.0, 1.4):
+		return false
+	if not await _line(&"child", &"prologue_why", 1.2) or not await _line(&"narrator", &"story_prologue_told", 0.9):
+		return false
+	if not await _line(&"child", &"prologue_could", 1.0):
+		return false
+	_place_camera(FIRE_AT + Vector3(0.12, 0.62, 1.2), FIRE_AT + Vector3(0.0, 0.3, 0.0))
+	_push_camera(FIRE_AT + Vector3(0.05, 0.5, 1.0), 9.0, FIRE_AT + Vector3(0.0, 0.3, 0.0))
+	await _wait(2.0)  # El anciano tarda en contestar.
+	return not _done and await _line(&"narrator", &"story_prologue_could", 1.8)
+
+
+## 8. De vuelta al salón. "Yo también he enterrado a gente." Y una esperanza.
 func _the_hope() -> bool:
 	if not await _cut_to(&"kael", func() -> void:
 			_tint.visible = false
@@ -386,7 +412,7 @@ func _the_hope() -> bool:
 	return await _line(&"kael_scene", &"prologue_need")
 
 
-## 6. El mapa: los cinco, ficha a ficha, con pena.
+## 9. El mapa: los cinco, ficha a ficha, con pena.
 func _the_map() -> bool:
 	shot = &"map"
 	var table: Vector3 = HALL_AT + TABLE_AT + Vector3(0.0, 0.9, 0.0)
@@ -409,7 +435,7 @@ func _the_map() -> bool:
 		else:
 			_place_camera(spot + Vector3(-0.3, 0.42, 0.62), spot)
 			_push_camera(spot + Vector3(-0.22, 0.34, 0.5), 9.0, spot)
-		if not await _line(&"regent", TOKENS[i][2], 0.8):
+		if not await _named(i):
 			return false
 	_face(_kael, _regent.global_position)
 	_face(_regent, _kael.global_position)
@@ -420,7 +446,34 @@ func _the_map() -> bool:
 	return await _line(&"regent", &"prologue_loved", 0.8)
 
 
-## 7. La elección (la primera del juego). El Regente está de acuerdo con las dos.
+## El Regente nombra a uno: primero la ficha; después, lo que él quiere que Kael vea.
+func _named(i: int) -> bool:
+	Voice.say(&"regent", TOKENS[i][2])
+	_talkers().spoke(&"regent", TOKENS[i][2], Voice.last_seconds)
+	var seconds: float = Voice.last_seconds
+	await _wait(1.5)
+	if _done:
+		return false
+	shot = &"vision"
+	_look_like(&"vision")
+	_env.background_color = VISION_AIR[i]
+	_env.fog_light_color = VISION_AIR[i]
+	var at: Vector3 = VISION_AT + Vector3(i * SceneSet.VISION_GAP, 0.0, 0.0)
+	var from: Array = [[Vector3(1.4, 0.6, 5.0), Vector3(0.0, 1.8, -1.0)], [Vector3(-1.6, 1.1, 4.8), Vector3(0.3, 1.5, -1.0)],
+		[Vector3(-1.4, 0.8, 5.8), Vector3(0.2, 2.3, -1.0)], [Vector3(-3.4, 1.2, 5.4), Vector3(-0.4, 1.3, -0.4)], [Vector3(0.9, 1.5, 5.2), Vector3(0.0, 1.0, 0.0)]][i]
+	_place_camera(at + from[0], at + from[1])
+	_push_camera(at + from[0] * Vector3(0.85, 1.0, 0.82), 9.0, at + from[1])
+	if i == 1:
+		_sound("sfx/fire_1", -14.0)
+	elif i == 2:
+		_sound("ambient/far_gust_2", -12.0)
+	await _wait(maxf(seconds - 1.5, 2.6) + 0.9)
+	shot = &"map"
+	_look_like(&"hall")
+	return not _done
+
+
+## 10. La elección (la primera del juego). El Regente está de acuerdo con las dos.
 func _the_choice() -> bool:
 	shot = &"choice"
 	_over_shoulder(_kael, _regent)
@@ -435,7 +488,7 @@ func _the_choice() -> bool:
 	return await _line(&"regent", StringName("prologue_vow_%s" % vow), 0.8)
 
 
-## 8. La espada: se la da el Regente, con las dos manos.
+## 11. La espada: se la da el Regente, con las dos manos.
 func _the_sword() -> bool:
 	if not await _cut_to(&"sword", func() -> void:
 			_stand_at(_regent, HALL_AT + Vector3(0.0, 0.0, REGENT_STOP_Z - 0.15), HALL_AT)
@@ -461,7 +514,7 @@ func _the_sword() -> bool:
 	return not _done
 
 
-## 9. El Regente se queda solo con su mapa. Con un dedo, tumba la primera ficha. (Quien vuelva a jugar lo entenderá.)
+## 12. El Regente se queda solo con su mapa. Con un dedo, tumba la primera ficha. (Quien vuelva a jugar lo entenderá.)
 func _alone() -> bool:
 	if not await _cut_to(&"alone", func() -> void:
 			_kael.visible = false
@@ -494,7 +547,55 @@ func _alone() -> bool:
 	return not _done
 
 
-## 10. La última puerta. Dov, que no hace muchas preguntas, hace una.
+## 13. La última noche en casa. Una vela, y la espada donde dormía ella.
+func _the_last_night() -> bool:
+	if not await _cut_to(&"candle", func() -> void:
+			_look_like(&"home")
+			_env.ambient_light_energy = 0.42
+			_air("wind_loop", -23.0)
+			_kael_at_door.visible = true
+			_kael_grief.visible = false
+			_door_light.visible = false
+			_bed_day.light_energy = 0.0
+			(_bed_window.material_override as StandardMaterial3D).emission = Color(0.05, 0.07, 0.13)
+			(_bed_window.material_override as StandardMaterial3D).albedo_color = Color(0.05, 0.07, 0.13)
+			_door_lamp.light_energy = 0.0
+			_place_camera(DOOR_AT + Vector3(3.3, 1.5, 2.3), DOOR_AT + Vector3(0.5, 0.95, 0.0))
+			_push_camera(DOOR_AT + Vector3(2.7, 1.3, 1.9), 12.0, DOOR_AT + Vector3(0.4, 0.95, 0.0)), 1.0, 1.6):
+		return false
+	if not await _line(&"narrator", &"story_prologue_floor", 1.2):
+		return false
+	# Entra. Por debajo de la puerta vuelve a haber luz.
+	if not await _cut_to(&"candle", func() -> void:
+			_sound("sfx/door_1", -15.0)
+			_kael_at_door.visible = false
+			_place_camera(DOOR_AT + Vector3(1.25, 0.5, -1.5), DOOR_AT + Vector3(0.0, 0.75, 0.0))
+			_push_camera(DOOR_AT + Vector3(1.05, 0.44, -1.35), 6.0, DOOR_AT + Vector3(0.0, 0.62, 0.05)), 0.4, 0.6):
+		return false
+	await _wait(1.0)
+	_door_light.visible = true
+	create_tween().tween_property(_door_lamp, "light_energy", 0.7, 0.9)
+	await _wait(2.0)
+	if _done:
+		return false
+	if not await _cut_to(&"candle", func() -> void:
+			for part in _candle:
+				part.visible = true
+			_kael_grief.visible = true
+			_build_gift()
+			_gift.visible = true
+			_gift.global_transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5) * Basis(Vector3.UP, PI * 0.5), BED_AT + Vector3(0.1, 0.55, -0.35))
+			_place_camera(BED_AT + Vector3(1.7, 1.7, 1.7), BED_AT + Vector3(-0.2, 0.55, -0.8))
+			_push_camera(BED_AT + Vector3(1.25, 1.35, 1.1), 14.0, BED_AT + Vector3(-0.25, 0.6, -0.9)), 0.6, 1.0):
+		return false
+	if not await _line(&"narrator", &"story_prologue_candle", 1.6):
+		return false
+	_place_camera(BED_AT + Vector3(-0.35, 0.95, -0.55), BED_AT + Vector3(-0.86, 0.7, -1.45))
+	_push_camera(BED_AT + Vector3(-0.5, 0.88, -0.8), 9.0, BED_AT + Vector3(-0.86, 0.71, -1.45))
+	return await _line(&"narrator", &"story_prologue_leave", 1.6)
+
+
+## 14. La última puerta. Dov, que no hace muchas preguntas, hace una.
 func _the_farewell() -> bool:
 	if not await _cut_to(&"gate", func() -> void:
 			_look_like(&"road")
@@ -522,8 +623,8 @@ func _the_farewell() -> bool:
 	return await _line(&"dov", &"prologue_fire", 0.8)
 
 
-## 11. El camino, la cinta y las montañas. El título; y la nota grave que no cuadra.
-func _the_way() -> bool:
+## 15. Camino abajo vuelven los que no pudieron pasar. Lo que cuentan no cuadra; Kael no lo pregunta.
+func _the_ones_who_return() -> bool:
 	shot = &"road"
 	_road_cast.look()
 	_road_kael.look_ahead()
@@ -535,18 +636,54 @@ func _the_way() -> bool:
 	_place_camera(ROAD_AT + Vector3(2.7, 1.9, 6.0), ROAD_AT + Vector3(0.0, 2.6, -14.0))
 	_push_camera(ROAD_AT + Vector3(2.4, 2.1, 5.0), 9.0, ROAD_AT + Vector3(0.0, 3.0, -16.0))
 	_sound("ambient/far_gust_1", -14.0)
-	if not await _line(&"narrator", &"story_prologue_ribbon", 1.0):
+	await _wait(5.0)
+	if _done:
 		return false
+	var stop: Vector3 = ROAD_AT + CARTER_AT + Vector3(-1.7, 0.0, 2.6)
+	if not await _cut_to(&"carter", func() -> void:
+			_stand_at(_road_kael, stop + Vector3(0.0, 0.0, 4.0), stop)
+			_walk(_road_kael, stop, 1.2)
+			_place_camera(stop + Vector3(-1.6, 1.8, 4.6), ROAD_AT + CARTER_AT + Vector3(0.4, 1.3, 0.0))
+			_push_camera(stop + Vector3(-1.1, 1.7, 2.6), 7.0, ROAD_AT + CARTER_AT + Vector3(0.3, 1.3, 0.0)), 0.9, 1.0):
+		return false
+	await _wait(2.6)
+	_face(_road_kael, _carter.global_position)
+	if not await _line(&"villager", &"prologue_road", 0.7):
+		return false
+	_close_up(_road_kael, 1.6, 1.3)
+	if not await _line(&"kael_scene", &"prologue_sent", 0.7):
+		return false
+	var face: Vector3 = _carter.global_position + Vector3.UP * 1.5
+	_place_camera(face + Vector3(-0.95, 0.1, 1.5), face)
+	_push_camera(face + Vector3(-0.75, 0.08, 1.2), 8.0, face)
+	if not await _line(&"villager", &"prologue_bread_back", 0.9):
+		return false
+	face = _carter_wife.global_position + Vector3.UP * 1.45
+	_place_camera(face + Vector3(-1.0, 0.05, 1.3), face)
+	_push_camera(face + Vector3(-0.8, 0.05, 1.05), 7.0, face)
+	if not await _line(&"villager", &"prologue_odd", 1.2):
+		return false
+	_close_up(_road_kael, 1.6, 1.15)
+	return await _line(&"narrator", &"story_prologue_stone", 1.2)
+
+
+## 16. La cinta y las montañas. El título; y la nota grave que no cuadra.
+func _the_way() -> bool:
 	shot = &"ribbon"
+	_road_kael.look_ahead()
+	_stand_at(_road_kael, ROAD_AT + Vector3(-0.4, 0.0, -20.5), ROAD_AT + Vector3(-0.4, 0.0, -40.0))
+	_walk(_road_kael, ROAD_AT + Vector3(-0.4, 0.0, -29.0), 0.85)
 	var wrist: Node3D = _road_kael.find_child("Ribbon", true, false)
 	_follow(wrist, Vector3(-0.75, 0.16, -0.5), Vector3.ZERO, 14.0)
+	if not await _line(&"narrator", &"story_prologue_ribbon", 1.0):
+		return false
 	if not await _line(&"narrator", &"story_prologue_end", 1.0):
 		return false
 	# La montaña entera, y él, muy pequeño.
 	shot = &"title"
 	_follow(null)
-	_stand_at(_road_kael, ROAD_AT + Vector3(0.4, 0.0, -10.0), ROAD_AT + Vector3(0.0, 0.0, -30.0))
-	_walk(_road_kael, ROAD_AT + Vector3(0.0, 0.0, -29.0), 1.3)
+	_stand_at(_road_kael, ROAD_AT + Vector3(-0.2, 0.0, -20.0), ROAD_AT + Vector3(0.0, 0.0, -30.0))
+	_walk(_road_kael, ROAD_AT + Vector3(0.0, 0.0, -30.0), 1.0)
 	_place_camera(ROAD_AT + Vector3(1.0, 3.6, 3.0), ROAD_AT + Vector3(0.0, 9.0, -60.0))
 	_push_camera(ROAD_AT + Vector3(1.0, 6.4, 5.5), 12.0, ROAD_AT + Vector3(0.0, 13.0, -60.0))
 	_sting.play()
@@ -620,187 +757,3 @@ func _light_token(index: int) -> void:
 		var mat := _tokens[i].material_override as StandardMaterial3D
 		mat.emission_enabled = i == index
 		_token_labels[i].visible = i == index or index == TOKENS.size() - 1
-
-
-## El anciano y el niño que escucha (de espaldas, sin cara).
-func _seat_at_fire() -> void:
-	# Vestidos como en los finales (quien vuelva los reconocerá), pero sentados de espaldas a quien mira.
-	_fire_cast.still = true
-	var elder := _person(FIRE_AT + ELDER_SEAT, FIRE_AT, StylePalette.STONE, 1.0, false, Mannequin.Weapon.NONE, false, &"old_kael")
-	elder.name = "Elder"
-	_fire_cast.add(&"narrator", elder, &"sit")
-	var child := _person(FIRE_AT + CHILD_SEAT, FIRE_AT, StylePalette.STONE, EndingScene.CHILD_SIZE, false, Mannequin.Weapon.NONE, false, &"child")
-	child.name = "Child"
-	_fire_cast.add(&"child", child, &"sit")
-	_stump(FIRE_AT + ELDER_SEAT * 1.13, 0.42)
-	_stump(FIRE_AT + CHILD_SEAT * 1.1, 0.26)
-	_lamp(FIRE_AT + Vector3(-7.0, 5.0, 6.0), 0.5, 14.0, Color(0.5, 0.6, 0.85))  # La luna, apenas.
-
-
-## El Regente en el estrado, sus guardias, Kael y el mapa.
-func _fill_hall() -> void:
-	# El Regente en el estrado, dos guardias con lanza y Kael arrodillado ante él.
-	_regent = _person(HALL_AT + Vector3(0.0, 0.5, -6.0), HALL_AT + Vector3(0.0, 0.5, 2.0), Color(0.16, 0.12, 0.2), 1.0, false,
-		Mannequin.Weapon.NONE, false, &"regent")
-	_regent.name = "Regent"
-	for x in [-2.0, 2.0]:
-		var guard := _person(HALL_AT + Vector3(x, 0.5, -6.6), HALL_AT + Vector3(x, 0.5, 2.0), Color(0.3, 0.1, 0.1), 1.0, false, Mannequin.Weapon.SPEAR, false, &"spearman")
-		guard.name = "Guard"
-		guard.at_ease(&"guard")
-	_kael = _person(HALL_AT + Vector3(0.0, 0.0, 7.0), HALL_AT + Vector3(0.0, 0.0, -6.0), KAEL_COLOR, 1.0, false, Mannequin.Weapon.SWORD, true, Outfit.KAEL)
-	_kael.name = "Kael"
-	_cast.add(&"kael_scene", _kael)
-	_cast.add(&"regent", _regent, &"behind")
-	_kael.unarm()  # La espada se la dan aquí.
-	_build_map_table()
-
-
-## La mesa con el mapa del reino y las cinco fichas (se encienden al nombrarlas).
-func _build_map_table() -> void:
-	var at: Vector3 = HALL_AT + TABLE_AT
-	_place_set(SceneSet.desk, at)
-	for spot: Vector2 in [Vector2(-0.72, -0.44), Vector2(0.74, 0.42)]:
-		_glow(at + Vector3(spot.x, 0.96, spot.y), Vector3(0.05, 0.14, 0.05), Color(0.8, 0.7, 0.5), 0.25)
-		_glow(at + Vector3(spot.x, 1.06, spot.y), Vector3(0.022, 0.05, 0.022), Color(1.0, 0.7, 0.32), 3.0)
-	_lamp(at + Vector3(0.0, 1.7, 0.0), 0.3, 3.4)
-	var wood := Color(0.34, 0.22, 0.13)
-	_box(at + Vector3(0.0, 0.85, 0.0), Vector3(1.7, 0.08, 1.1), wood)
-	for x in [-0.75, 0.75]:
-		for z in [-0.45, 0.45]:
-			_box(at + Vector3(x, 0.42, z), Vector3(0.08, 0.84, 0.08), wood)
-	# El pergamino, con el reino dibujado (tools/gen_map.py). Las fichas caen sobre el agua: la pista.
-	var sheet := MeshInstance3D.new()
-	var paper := PlaneMesh.new()
-	paper.size = Vector2(1.5, 0.92)
-	sheet.mesh = paper
-	var drawn := StandardMaterial3D.new()
-	drawn.albedo_texture = load("res://assets/textures/map_vaelmar.png")
-	drawn.roughness = 1.0
-	sheet.material_override = drawn
-	sheet.position = at + Vector3(0.0, 0.897, 0.0)
-	_world.add_child(sheet)
-	for token in TOKENS:
-		var spot: Vector2 = token[1]
-		var piece := MeshInstance3D.new()
-		piece.mesh = _pawn()
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.18, 0.16, 0.15)
-		mat.metallic = 0.6
-		mat.emission = Color(1.0, 0.55, 0.2)
-		mat.emission_energy_multiplier = 0.9
-		piece.material_override = mat
-		piece.position = at + Vector3(spot.x, 0.935, spot.y)
-		_world.add_child(piece)
-		_tokens.append(piece)
-		var label := Label3D.new()
-		label.text = token[0]
-		label.font_size = 36
-		label.pixel_size = 0.0022
-		label.outline_size = 10
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.modulate = Color(1.0, 0.92, 0.75)
-		label.position = piece.position + Vector3(0.0, 0.09, 0.0)
-		label.visible = false
-		_world.add_child(label)
-		_token_labels.append(label)
-
-
-## El recuerdo: un mercado de día (Lira, de niña, y Kael, un chico) y la habitación de la cama vacía.
-func _build_memory_sets() -> void:
-	_place_set(SceneSet.market, MEMORY_AT)
-	for who: Array in [[Vector3(-2.2, 0.0, -3.0), Vector3(-1.9, 0.0, -4.8), StylePalette.EARTH, StylePalette.STRAW], [Vector3(2.0, 0.0, -3.1), Vector3(2.2, 0.0, -5.0), StylePalette.SLATE, StylePalette.BONE],
-			[Vector3(5.4, 0.0, -2.2), Vector3(4.6, 0.0, -5.0), StylePalette.MOSS, Color.TRANSPARENT], [Vector3(-6.4, 0.0, -2.6), Vector3(-5.6, 0.0, -4.8), StylePalette.STONE, StylePalette.LEATHER]]:
-		_villager(MEMORY_AT + who[0], MEMORY_AT + who[1], who[2], who[3])
-	_young_kael = _person(MEMORY_AT + Vector3(-0.4, 0.0, 0.0), MEMORY_AT + Vector3(0.4, 0.0, 0.0),
-		Color(0.45, 0.4, 0.34), 0.8, false, Mannequin.Weapon.NONE, true, &"young_kael")
-	_young_kael.name = "YoungKael"
-	_lira = _person(MEMORY_AT + Vector3(0.35, 0.0, 0.0), MEMORY_AT + Vector3(-0.4, 0.0, 0.0),
-		StylePalette.STEEL, 0.6, false, Mannequin.Weapon.NONE, false, &"lira")
-	_lira.name = "Lira"
-	_memory_cast.add(&"kael_scene", _young_kael)
-	_memory_cast.add(&"lira", _lira)
-	# La casa: el cuarto, la puerta y el pasillo.
-	_place_set(SceneSet.home, BED_AT)
-	_glow(BED_AT + Vector3(-1.3, 1.7, -1.89), Vector3(0.8, 0.96, 0.02), Color(0.62, 0.66, 0.72), 0.7)
-	_door_light = _glow(DOOR_AT + Vector3(0.0, 0.055, 0.0), Vector3(0.05, 0.04, 1.04), Color(1.0, 0.56, 0.22), 1.2)
-	_door_lamp = _lamp(DOOR_AT + Vector3(0.8, 0.12, -0.35), 0.7, 2.8)
-	_lamp(BED_AT + Vector3(4.6, 1.9, 2.6), 0.55, 5.0, Color(0.6, 0.68, 0.9))
-	_kael_at_door = _person(DOOR_AT + Vector3(0.62, 0.0, 0.1), DOOR_AT, KAEL_COLOR, 1.0, false, Mannequin.Weapon.NONE, true, Outfit.KAEL)
-	_kael_at_door.name = "KaelAtDoor"
-	_door_cast.add(&"kael_scene", _kael_at_door)
-	_kael_at_door.look_at_point(DOOR_AT + Vector3(0.0, 1.3, 0.3))
-	var window_light := OmniLight3D.new()
-	window_light.light_color = Color(0.86, 0.88, 0.95)
-	window_light.light_energy = 1.6
-	window_light.omni_range = 6.0
-	window_light.position = BED_AT + Vector3(-1.0, 2.2, -1.2)
-	_world.add_child(window_light)
-	_kael_grief = _person(BED_AT + Vector3(-0.8, 0.0, -0.5), BED_AT + Vector3(0.0, 0.3, -0.9), KAEL_COLOR, 1.0, true,
-		Mannequin.Weapon.NONE, true, Outfit.KAEL)
-	_kael_grief.name = "KaelGrief"
-
-
-# --- La capital y la salida ----------------------------------------------------------------------------
-
-## La cola del pan, un niño que mira al soldado, dos guardias en la puerta de palacio y Kael, que sube la calle.
-func _build_city() -> void:
-	_place_set(SceneSet.capital, CITY_AT)
-	var table: Vector3 = CITY_AT + Vector3(4.3, 0.0, 1.5)
-	_villager(table + Vector3(0.95, 0.0, 0.0), CITY_AT + Vector3(0.0, 0.0, 1.5), StylePalette.BONE.darkened(0.2), StylePalette.STRAW)
-	var robes: Array[Color] = [StylePalette.EARTH, StylePalette.SLATE, StylePalette.MOSS, StylePalette.STONE, StylePalette.LEATHER]
-	for i in 5:
-		var spot: Vector3 = CITY_AT + Vector3(2.85 + 0.18 * (i % 2), 0.0, 1.3 + i * 1.02)
-		var who := _villager(spot, CITY_AT + Vector3(2.9, 0.0, 0.2) if i else table, robes[i], StylePalette.BONE if i % 2 else StylePalette.STRAW)
-		if i == 2:
-			_bread_woman = who
-	var small := Villager.new()
-	small.robe = StylePalette.STEEL
-	small.size = 0.62
-	small.bold = true
-	small.position = _bread_woman.position + Vector3(-0.55, 0.0, 0.35)
-	small.rotation.y = -PI * 0.5
-	_world.add_child(small)
-	for x: float in [-3.7, 3.7]:
-		var guard := _person(CITY_AT + Vector3(x, 0.0, -15.2), CITY_AT + Vector3(x, 0.0, 10.0), Color(0.3, 0.1, 0.1), 1.0, false, Mannequin.Weapon.SPEAR, false, &"spearman")
-		guard.name = "GateGuard"
-		guard.at_ease(&"guard")
-	_city_kael = _person(CITY_AT + Vector3(-0.6, 0.0, 21.0), CITY_AT, KAEL_COLOR, 1.0, false, Mannequin.Weapon.NONE, true, Outfit.KAEL)
-	_city_kael.name = "CityKael"
-	_city_kael.at_ease(&"calm")
-
-
-## La última puerta de la capital: Dov, apoyado en la mañana, y Kael ya con la espada.
-func _build_way_out() -> void:
-	_place_set(SceneSet.road, ROAD_AT)
-	_road_kael = _person(ROAD_AT + Vector3(0.0, 0.0, 9.4), ROAD_AT, KAEL_COLOR, 1.0, false, Mannequin.Weapon.SWORD, true, Outfit.KAEL)
-	_road_kael.name = "RoadKael"
-	_dov = _person(ROAD_AT + Vector3(1.5, 0.0, 3.0), ROAD_AT + Vector3(0.0, 0.0, 9.0), Color(0.4, 0.38, 0.35), 1.0, false, Mannequin.Weapon.NONE, false, &"dov")
-	_dov.name = "Dov"
-	_road_cast.add(&"kael_scene", _road_kael)
-	_road_cast.add(&"dov", _dov)
-
-
-## Una ficha de madera torneada, como un peón.
-func _pawn() -> ArrayMesh:
-	var parts: Array = []
-	for ring: Array in [[0.034, 0.038, 0.014, 0.0], [0.014, 0.027, 0.045, 0.029], [0.022, 0.018, 0.008, 0.055]]:
-		var piece := MountainDressing._cone(ring[0], ring[1], ring[2])
-		parts.append([piece, Transform3D(Basis(), Vector3.UP * (ring[3] - 0.028)), Color.WHITE])
-	var ball := SphereMesh.new()
-	ball.radius = 0.019
-	ball.height = 0.038
-	ball.radial_segments = 14
-	ball.rings = 7
-	parts.append([ball, Transform3D(Basis(), Vector3.UP * 0.046), Color.WHITE])
-	return BlockBatch.merge(parts)
-
-
-## La espada del padre del Regente, sobre las dos manos de quien la entrega.
-func _build_gift() -> void:
-	_gift = Node3D.new()
-	_world.add_child(_gift)
-	for mesh: ArrayMesh in [Mannequin.blade_mesh(), Mannequin.hilt_mesh(), Mannequin.guard_mesh()]:
-		var piece := MeshInstance3D.new()
-		piece.mesh = mesh
-		piece.material_override = Surface.material(true)
-		_gift.add_child(piece)

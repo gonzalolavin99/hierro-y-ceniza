@@ -16,6 +16,8 @@ const HALL_AT: Vector3 = Vector3(200.0, 0.0, 0.0)
 const MUSIC_DB: float = -9.0
 ## Alto de las bandas negras de arriba y de abajo (parte de la pantalla).
 const BAR: float = 0.085
+## Cuánto se mueve sola la cámara (m).
+const BREATH: float = 0.004
 
 var _viewport: SubViewport
 var _world: Node3D
@@ -106,6 +108,9 @@ func _process(delta: float) -> void:
 		var want: Vector3 = _follow_target.global_position + _follow_offset
 		_camera.global_position = _camera.global_position.lerp(want, 1.0 - exp(-_follow_smooth * delta))
 		_camera.look_at(_follow_target.global_position + _follow_look)
+	# La cámara respira, como llevada por alguien.
+	_camera.h_offset = (sin(_time * 0.83) + 0.5 * sin(_time * 1.9)) * BREATH
+	_camera.v_offset = (sin(_time * 1.13 + 1.0) + 0.5 * sin(_time * 2.3)) * BREATH
 	if not _done:
 		_update_skip(delta)
 
@@ -337,8 +342,9 @@ func _lamp(at: Vector3, energy: float, reach: float, color: Color = Color(1.0, 0
 	return lamp
 
 
-func _villager(at: Vector3, look: Vector3, robe: Color, scarf: Color, prop: StringName = &"", gesture: StringName = &"", guise: StringName = &"") -> Villager:
+func _villager(at: Vector3, look: Vector3, robe: Color, scarf: Color, prop: StringName = &"", gesture: StringName = &"", guise: StringName = &"", size: float = 1.0) -> Villager:
 	var villager := Villager.new()
+	villager.size = size
 	villager.guise = guise
 	villager.robe = robe
 	villager.scarf = scarf
@@ -350,6 +356,59 @@ func _villager(at: Vector3, look: Vector3, robe: Color, scarf: Color, prop: Stri
 	villager.rotation.y = atan2(to.x, to.z)
 	_world.add_child(villager)
 	return villager
+
+
+## Nieve que cae dentro de una caja (`half`: medio tamaño). `wind`: hacia dónde la lleva el aire (m/s).
+func _flakes(at: Vector3, half: Vector3, count: int, wind: Vector3 = Vector3(0.25, 0.0, 0.1)) -> CPUParticles3D:
+	return _floating(at, half, count, wind + Vector3(0.0, -0.75, 0.0), 0.05, Color(0.86, 0.9, 0.96, 0.95), half.y * 2.0 / 0.75)
+
+
+## Motas de polvo en un rayo de luz.
+func _motes(at: Vector3, half: Vector3, count: int) -> CPUParticles3D:
+	return _floating(at, half, count, Vector3(0.02, -0.035, 0.015), 0.018, Color(1.0, 0.86, 0.62, 0.6), 9.0)
+
+
+func _floating(at: Vector3, half: Vector3, count: int, drift: Vector3, size: float, color: Color, life: float) -> CPUParticles3D:
+	var air := CPUParticles3D.new()
+	air.amount = count
+	air.lifetime = life
+	air.preprocess = life
+	air.position = at
+	air.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	air.emission_box_extents = half
+	air.gravity = Vector3.ZERO
+	air.direction = drift.normalized()
+	air.spread = 18.0
+	air.initial_velocity_min = drift.length() * 0.7
+	air.initial_velocity_max = drift.length() * 1.3
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.2, 0.8, 1.0])
+	fade.colors = PackedColorArray([Color(color, 0.0), color, color, Color(color, 0.0)])
+	air.color_ramp = fade
+	var speck := QuadMesh.new()
+	speck.size = Vector2.ONE * size
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.vertex_color_use_as_albedo = true
+	var round_ := GradientTexture2D.new()  # Redondos y sin borde; pegados a la cámara, se borran.
+	round_.width = 16
+	round_.height = 16
+	round_.fill = GradientTexture2D.FILL_RADIAL
+	round_.fill_from = Vector2(0.5, 0.5)
+	round_.fill_to = Vector2(1.0, 0.5)
+	round_.gradient = Gradient.new()
+	round_.gradient.colors = PackedColorArray([Color.WHITE, Color(1.0, 1.0, 1.0, 0.0)])
+	mat.albedo_texture = round_
+	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	mat.distance_fade_min_distance = 0.8
+	mat.distance_fade_max_distance = 2.5
+	speck.material = mat
+	air.mesh = speck
+	air.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_world.add_child(air)
+	return air
 
 
 ## Un tocón para sentarse.

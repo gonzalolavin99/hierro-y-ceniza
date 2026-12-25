@@ -423,6 +423,40 @@ const LINES: Dictionary = {
 		&"story_camp_last": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_camp_last", "en": "It was his last campfire as a soldier. Frank did not make a sound all night. Neither did he.", "es": "Fue su última fogata de soldado. Frank no chilló en toda la noche. Él tampoco dijo nada."},
 		]},
+		&"story_prologue_obey": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_prologue_obey", "en": "He was obedient. From far away, the two look much the same.", "es": "Era obediente. De lejos se parecen mucho."},
+		]},
+		&"story_prologue_well": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_prologue_well", "en": "And at midday everyone went down to the old well with their buckets. As always.", "es": "Y a mediodía bajaban todos con los cubos al pozo viejo. Como siempre."},
+		]},
+		# «story_prologue_summon» (la de arriba) ya no se dice en el prólogo: contradice la escena de la guardia.
+		&"story_prologue_door": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_prologue_door", "en": "They summoned the warrior at dawn. He had guarded that door for many nights. He had never walked through it.", "es": "Llamaron al guerrero al amanecer. Había guardado aquella puerta muchas noches. Nunca la había cruzado."},
+		]},
+		&"story_prologue_watch": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_prologue_watch", "en": "Four nights he stood guard on those steps. It snowed on all four.", "es": "Cuatro noches estuvo de guardia en aquellos escalones. Nevó las cuatro."},
+		]},
+		&"story_prologue_thanked": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_prologue_thanked", "en": "He thanked him.", "es": "Le dio las gracias."},
+		]},
+		&"story_prologue_told": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_prologue_told", "en": "She asked him not to.", "es": "Ella le pidió que no entrara."},
+		]},
+		&"story_prologue_could": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_prologue_could", "en": "…Yes. He could have.", "es": "…Sí. Podía."},
+		]},
+		&"story_prologue_floor": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_prologue_floor", "en": "That night he went home. Since she was gone he slept in the hallway, on the floor. He did not dare unmake the bed.", "es": "Aquella noche volvió a casa. Desde que ella faltaba dormía en el pasillo, en el suelo. No se atrevía a deshacer la cama."},
+		]},
+		&"story_prologue_candle": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_prologue_candle", "en": "This time he went in. He lit her candle, and laid the sword where she used to sleep.", "es": "Esta vez entró. Encendió la vela de ella y dejó la espada donde ella dormía."},
+		]},
+		&"story_prologue_leave": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_prologue_leave", "en": "At dawn he picked it up again. The candle he left burning.", "es": "Al amanecer la volvió a coger. La vela la dejó encendida."},
+		]},
+		&"story_prologue_stone": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_prologue_stone", "en": "The warrior found it strange. He put it away, the way you put a pebble in your pocket.", "es": "Al guerrero le pareció raro. Se lo guardó, como se guarda una piedra en el bolsillo."},
+		]},
 	},
 	# El Regente Malcor: solo habla en las escenas (no está en el nivel).
 	# El Regente (prólogo, versión 2): cálido, cercano, nunca dice "curar".
@@ -489,6 +523,15 @@ const LINES: Dictionary = {
 		# Final "La leyenda": la medalla.
 		&"legend_thanks": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "regent_legend_thanks", "en": "The kingdom thanks you, Kael. Rest. Tomorrow there will be work.", "es": "El reino te da las gracias, Kael. Descansa. Mañana habrá trabajo."},
+		]},
+		&"prologue_watch": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "regent_prologue_watch", "en": "Four nights, they tell me. Is there no one waiting for you?", "es": "Cuatro noches, me han dicho. ¿No tienes a nadie esperándote?"},
+		]},
+		&"prologue_where": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "regent_prologue_where", "en": "…A fever. Where does she live?", "es": "…Fiebre. ¿Dónde vive?"},
+		]},
+		&"prologue_two": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "regent_prologue_two", "en": "Two more nights, Kael. Then you go to her, and you take my own physician. You have my word.", "es": "Dos noches más, Kael. Luego vas con ella y te llevas a mi médico. Tienes mi palabra."},
 		]},
 	},
 	# Kael en las escenas (voz no posicional, como el narrador).
@@ -712,6 +755,18 @@ const LINES: Dictionary = {
 		]},
 		&"path_carts_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_path_carts_3", "en": "There aren't any.", "es": "No hay."},
+		]},
+		&"prologue_sister": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_scene_prologue_sister", "en": "My sister, my lord. She has a fever.", "es": "A mi hermana, mi señor. Tiene fiebre."},
+		]},
+		&"prologue_street": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_scene_prologue_street", "en": "On the street of the old well.", "es": "En la calle del pozo viejo."},
+		]},
+		&"prologue_thanks": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_scene_prologue_thanks", "en": "Thank you, my lord.", "es": "Gracias, mi señor."},
+		]},
+		&"prologue_sent": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_scene_prologue_sent", "en": "Did they throw you out?", "es": "¿Os echaron?"},
 		]},
 	},
 	# Lira, la hermana de Kael, de niña (el recuerdo del prólogo).
@@ -1305,6 +1360,15 @@ const LINES: Dictionary = {
 		]},
 		&"trial_again": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "child_trial_again", "en": "Tell it to me again. But the way it was.", "es": "Cuéntemela otra vez. Pero como fue."},
+		]},
+		&"prologue_brave": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "child_prologue_brave", "en": "Was he brave?", "es": "¿Era valiente?"},
+		]},
+		&"prologue_why": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "child_prologue_why", "en": "And why didn’t he open the door?", "es": "¿Y por qué no abrió la puerta?"},
+		]},
+		&"prologue_could": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "child_prologue_could", "en": "But he could have.", "es": "Pero podía."},
 		]},
 	},
 	# El muchacho: un trampero de quince o dieciséis años que se rinde en mitad de la pelea.
@@ -1907,6 +1971,15 @@ const LINES: Dictionary = {
 		]},
 		&"shelter_scribe_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_shelter_scribe_more", "name": "Escribano", "en": "I copied names from eight to eight. One day I copied my mother's.", "es": "Copiaba nombres de ocho a ocho. Un día copié el de mi madre."},
+		]},
+		&"prologue_road": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_prologue_road_1", "name": "Carretero", "en": "Going up to the Pass, soldier? Save yourself the walk. It is closed.", "es": "¿Subes al Paso, soldado? Ahórratelo. Está cerrado."},
+		]},
+		&"prologue_bread_back": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_prologue_bread_back_1", "name": "Carretero", "en": "They gave us bread for the way back. And told us not to drink from any well down here.", "es": "Nos dieron pan para la vuelta. Y nos dijeron que no bebiéramos de ningún pozo de aquí abajo."},
+		]},
+		&"prologue_odd": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_prologue_odd_1", "name": "Su mujer", "en": "Strange, isn’t it? Bandits who hand out bread.", "es": "Raro, ¿verdad? Bandidos que dan pan."},
 		]},
 	},
 }

@@ -8,6 +8,7 @@ const MOODS: Dictionary[StringName, StringName] = {
 	&"prologue_rise": &"warm", &"prologue_lira": &"sad", &"prologue_grief": &"sad", &"prologue_hope": &"warm",
 	&"prologue_duty": &"sad", &"prologue_fear": &"sad", &"prologue_loved": &"sad", &"prologue_sword": &"still", &"prologue_who": &"angry", &"prologue_farewell": &"sad",
 	&"prologue_what": &"warm", &"dov/prologue_sword": &"calm", &"prologue_fire": &"warm", &"memory_orders": &"sad", &"memory_open": &"sad",
+	&"prologue_watch": &"warm", &"prologue_where": &"still", &"prologue_two": &"warm", &"prologue_sister": &"sad", &"prologue_street": &"sad", &"prologue_thanks": &"warm",
 	&"prologue_bram": &"table", &"prologue_varga": &"table", &"prologue_ilse": &"table", &"prologue_orme": &"table", &"prologue_aren": &"table",
 	&"prologue_vow_stop": &"warm", &"prologue_vow_end": &"sad", &"prologue_choice_end": &"angry",
 	&"varga_1b": &"angry", &"varga_1c": &"sad", &"intro_1b": &"calm", &"intro_2": &"angry", &"intro_2b": &"sad", &"intro_3": &"sad",
