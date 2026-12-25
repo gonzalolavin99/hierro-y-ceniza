@@ -291,12 +291,11 @@ func _build_workshops() -> void:
 	_wall_x(24.5, 142.0, 188.0, y)
 	_wall_x(-22.5, 142.0, 160.0, y)
 	_wall_x(-22.5, 176.0, 188.0, y)
-	for at: Array in [[Vector3(-14.0, y, 151.0), Vector3(10.0, 4.5, 9.0)], [Vector3(15.0, y, 153.0), Vector3(12.0, 5.0, 10.0)], [Vector3(15.0, y, 176.0), Vector3(12.0, 4.5, 12.0)]]:
-		var size: Vector3 = at[1]
-		_box((at[0] as Vector3) + Vector3.UP * size.y * 0.5, size, HOUSE)
-		_box((at[0] as Vector3) + Vector3.UP * (size.y + 0.2), size * Vector3(1.0, 0.0, 1.0) + Vector3(0.8, 0.4, 0.8), ROOF, false)
+	for at: Array in [[Vector3(-14.0, y, 151.0), Vector3(10.0, 5.2, 9.0)], [Vector3(15.0, y, 153.0), Vector3(12.0, 5.6, 10.0)], [Vector3(15.0, y, 176.0), Vector3(12.0, 5.2, 12.0)]]:
+		RiverDressing.workshop(self, at[0], at[1], int(at[0].z))
 	for at: Vector3 in [Vector3(-7.0, y, 160.0), Vector3(6.0, y, 166.0), Vector3(-10.0, y, 180.0)]:  # Vigas apiladas.
-		_box(at + Vector3.UP * 0.5, Vector3(4.0, 1.0, 1.4), WOOD)
+		RiverDressing.beams(self, at)
+	RiverDressing.workshops(self, y)
 	_enemy(SAPPER, Vector3(3.0, y, 152.0), 0.0)
 	_enemy(SAPPER, Vector3(-3.0, y, 172.0), 0.0)
 	_enemy(SHIELD, Vector3(2.0, y, 182.0), 0.0)
@@ -328,6 +327,7 @@ func _build_office() -> void:
 	_box(OFFICE_AT + Vector3(0.0, 3.35, 0.0), Vector3(8.8, 0.3, 8.8), ROOF)
 	_box(OFFICE_AT + Vector3(-2.6, 0.45, 0.0), Vector3(1.2, 0.9, 2.4), WOOD)
 	_box(OFFICE_AT + Vector3(-1.0, 1.0, -3.5), Vector3(3.0, 2.0, 0.5), WOOD)
+	RiverDressing.office(self, OFFICE_AT)
 	var letter := OrmeLetter.new()
 	letter.name = "OrmeLetter"
 	letter.position = OFFICE_AT + LETTER_AT
