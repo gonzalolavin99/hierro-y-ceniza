@@ -24,6 +24,8 @@ func _ready() -> void:
 		if body.mesh.get_surface_count() > 1:  # La cabeza hecha con la lámina (docs/23) es otra superficie.
 			triangles += (body.mesh.surface_get_arrays(1)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 		var limit: int = 8000  # Con la cara esculpida (docs/21 §B).
+		if kind in [&"varga", &"ilse", &"aren", &"bram", &"orme"]:
+			limit = 9000  # Los jefes, uno solo en pantalla, pueden llevar más (hasta 15.000).
 		_check("%s: un cuerpo de %d triángulos, y el maniquí no se ve" % [kind, triangles],
 				made.size() == 1 and body.mesh.get_surface_count() == (2 if PortraitHead.has(kind) else 1) and triangles <= limit and others.all(func(n: MeshInstance3D) -> bool: return not n.visible))
 		var weights: PackedFloat32Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_WEIGHTS]

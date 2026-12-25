@@ -11,7 +11,9 @@ import cv2, numpy as np
 from scipy.ndimage import distance_transform_edt
 
 # La capa se mueve sola (RibbonTail): va en su propio dibujo, recortada por su borde roto.
-CAPES = {"varga": (1056, 158, 356, 672)}
+CAPES = {"varga": (1056, 158, 356, 672), "ilse": (1100, 150, 324, 368)}
+# De quien no la lleva roja, el contorno a mano.
+CAPE_LINE = {"ilse": [(1156, 195), (1200, 168), (1312, 166), (1370, 205), (1420, 342), (1372, 368), (1394, 494), (1262, 514), (1122, 498), (1158, 372), (1104, 337)]}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(f"{ROOT}/game/assets/bodies", exist_ok=True)
 for who in sys.argv[1:]:
@@ -41,8 +43,12 @@ for who in sys.argv[1:]:
         shape = cv2.erode((1 - mask[1:-1, 1:-1])[y:y + h_, x:x + w_], np.ones((3, 3)))
         # Lo que asoma y no es capa (hombros, piernas) no es rojo.
         b, g, r = [c.astype(int) for c in cv2.split(cv2.GaussianBlur(img, (0, 0), 1.2)[y:y + h_, x:x + w_])]
-        shape &= cv2.morphologyEx(((r - b > 24) & (r > g * 1.35)).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9)))
-        shape &= 1 - cv2.dilate((img[y:y + h_, x:x + w_].min(2) > 105).astype(np.uint8), np.ones((5, 5)))  # El papel que se ve por los rotos.
+        if who in CAPE_LINE:
+            line = np.zeros_like(mask[1:-1, 1:-1]); cv2.fillPoly(line, [np.array(CAPE_LINE[who], np.int32)], 1)
+            shape &= line[y:y + h_, x:x + w_]
+        else:
+            shape &= cv2.morphologyEx(((r - b > 24) & (r > g * 1.35)).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9)))
+            shape &= 1 - cv2.dilate((img[y:y + h_, x:x + w_].min(2) > 105).astype(np.uint8), np.ones((5, 5)))  # El papel que se ve por los rotos.
         n, lb, st, _ = cv2.connectedComponentsWithStats(shape)
         shape = (lb == 1 + st[1:, 4].argmax()).astype(np.uint8)
         at = distance_transform_edt(1 - cv2.erode(shape, np.ones((3, 3))), return_distances=False, return_indices=True)

@@ -199,6 +199,8 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.76 **La cara de Bram**: calva, melena, barba y trenza de su lámina. `gen_face.py` tiene un modo `mane` para quien lleva el pelo y la barba rodeándole la cara.
 - A.77 **La ropa de las láminas** (pedido: «trata de que se vea como una cara real»; más énfasis en el diseño): Kael, el Regente, Aren, Varga y Bram llevan puesta la ropa de su lámina de cuerpo entero, por delante y por detrás (`PaintedBody`, `tools/gen_body.py`); la capa rota de Varga es la dibujada. Fuera las piezas viejas (brazales negros, collar de Bram). Las cabezas, redondas: más anillos, la sien en curva y luz de cabeza redonda, sin cantos ni escalón en la ceja.
 - A.78 **Nadie gira como un robot** (pedido): en las cinemáticas, quien cambia de rumbo anda en curva; la cabeza va primero, luego el pecho y al final los pies; si le hablan mientras anda, mira hacia allí y se vuelve al llegar.
+- A.79 **Ilse, de su lámina**: cara, canas, cicatrices, trenza por encima del hombro, capa, aljaba con flechas y la cuerda de nudos. Las cabezas de todos, sin restos del papel del dibujo.
+- A.80 Arreglo: al dejar la llave en el lazareto mientras alguien hablaba, la respuesta de dentro se perdía; ahora espera su turno.
 
 ### Hitos cerrados, en detalle
 

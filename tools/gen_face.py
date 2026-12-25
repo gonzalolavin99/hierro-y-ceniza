@@ -70,6 +70,12 @@ tris, oval = topology()
 for (x, y, w, h), (dx, dy) in CFG.get("clone", []):  # Tapar algo del dibujo (una trenza que solo va a un lado) con otro trozo.
     soft_ = cv2.GaussianBlur(np.pad(np.ones((h - 16, w - 16)), 8), (0, 0), 4)[..., None]
     SRC[y:y + h, x:x + w] = SRC[y:y + h, x:x + w] * (1 - soft_) + SRC[dy:dy + h, dx:dx + w] * soft_
+for wide_, line_ in CFG.get("paper", []):  # Un mechón suelto contra el fondo: papel.
+    x, y = CFG["bg"][0]; cv2.polylines(SRC, [np.array(line_, np.int32)], False, [int(v) for v in SRC[y, x]], wide_)
+if "erase" in CFG:  # Mechones sueltos que cruzan la cara: se borran.
+    gone = np.zeros(SRC.shape[:2], np.uint8)
+    for wide_, line_ in CFG["erase"]: cv2.polylines(gone, [np.array(line_, np.int32)], False, 1, wide_)
+    SRC = cv2.inpaint(SRC, gone, 5, cv2.INPAINT_TELEA)
 # Fuera los triángulos de más (tres vecinos que no son una cara).
 count = {}
 for t in tris:
@@ -119,6 +125,9 @@ def clean(m, n=3):
     return cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((n, n)))
 drawn = np.zeros(SRC.shape[:2], np.uint8)
 for poly in CFG["hair_zone"]: cv2.fillPoly(drawn, [np.array(poly, np.int32)], 1)
+for poly in CFG.get("face_hole", []): cv2.fillPoly(drawn, [np.array(poly, np.int32)], 0)
+if "hair_solid" in CFG:  # Pelo del color de la piel: manda el contorno a mano, no el color.
+    is_hair = (backdrop == 0) & (drawn == 1); kind = np.where(is_hair, 2, np.where(kind == 2, 1, kind))
 hair = clean(is_hair & (drawn == 1))
 # `mane`: melena y barba le rodean la cara. Todo lo que hay en `hair_zone` (calva incluida) va en la cáscara, salvo `face_zone`.
 MANE = "mane" in CFG
@@ -465,7 +474,7 @@ alpha[big[..., 1] > y_top - 0.014] = 1
 flat_x = big[..., 0]
 brow_skin = cv2.remap(skin_img, PX(flat_x).astype(np.float32), PY(big[..., 1]).astype(np.float32), cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE).astype(float)
 if not STRANDS:
-    side_skin = cv2.remap(SRC, side_px.astype(np.float32), (PY(big[..., 1]) + SY).astype(np.float32), cv2.INTER_LANCZOS4).astype(float)
+    side_skin = cv2.remap(fill(SRC, cv2.erode(1 - backdrop, np.ones((9, 9)))), side_px.astype(np.float32), (PY(big[..., 1]) + SY).astype(np.float32), cv2.INTER_LANCZOS4).astype(float)
     # El canto de la sien (unos milímetros entre la cara y el perfil): piel lisa, del tono que tiene ahí la cara.
     clear = (hair == 0) & (keep == 0) & (backdrop == 0)
     for s in (-1, 1):
@@ -516,14 +525,14 @@ if "tail" in CFG:
     line = CFG["tail"]["line"]  # [x, y, medio ancho] en el dibujo, de la goma a la punta.
     prev = None
     side_hair = paste  # (la textura del perfil ya está pegada)
-    for n, (px, py, r) in enumerate(line):
+    for n, (px, py, r, *aside_) in enumerate(line):  # El cuarto número: cuánto se va hacia un lado (una trenza sobre el hombro).
         a, b_ = np.array(line[max(n - 1, 0)][:2], float), np.array(line[min(n + 1, len(line) - 1)][:2], float)
         way = (b_ - a) / np.linalg.norm(b_ - a); across = np.array([-way[1], way[0]])
         now = []
         for j in range(9):
             t = 2 * np.pi * j / 8
             q = np.array([px, py]) + across * r * np.cos(t)
-            now.append(add([np.sin(t) * r * k * 0.8, float(Y(q[1] - SY)), float(SZ(q[0]))], suv(*q)))
+            now.append(add([np.sin(t) * r * k * 0.8 + (aside_[0] if aside_ else 0), float(Y(q[1] - SY)), float(SZ(q[0]))], suv(*q)))
         if prev:
             c0 = (np.mean([verts[i] for i in prev], 0) + np.mean([verts[i] for i in now], 0)) / 2
             for j in range(8): quad(prev[j], prev[j + 1], now[j + 1], now[j], c0)

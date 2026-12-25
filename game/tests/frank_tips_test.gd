@@ -121,7 +121,7 @@ func _run() -> void:
 	_quiet()
 	Voice.say(&"kael", &"deathblow", _player.global_position)
 	await _wait(2.0)
-	_check("Tras un golpe mortal, la conciencia de Kael, cabizbajo", _spoken.has("frank/kill") and _frank.pose == Frank.Pose.SAD)
+	_check("Tras un golpe mortal, Frank se agarra (en el Acto I, susto; las dudas llegan después)", _spoken.has("frank/kill") and _frank.pose == Frank.Pose.CLING)
 
 	# 7. Campamento: la primera vez, siempre.
 	_quiet()
