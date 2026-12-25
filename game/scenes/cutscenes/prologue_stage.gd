@@ -166,7 +166,7 @@ func _build_map_table() -> void:
 	_place_set(SceneSet.desk, at)
 	for spot: Vector2 in [Vector2(-0.72, -0.44), Vector2(0.74, 0.42)]:
 		_glow(at + Vector3(spot.x, 0.96, spot.y), Vector3(0.05, 0.14, 0.05), Color(0.8, 0.7, 0.5), 0.25)
-		_glow(at + Vector3(spot.x, 1.06, spot.y), Vector3(0.022, 0.05, 0.022), Color(1.0, 0.7, 0.32), 3.0)
+		Campfire.candle_flame(_world, at + Vector3(spot.x, 1.03, spot.y))
 	_lamp(at + Vector3(0.0, 1.7, 0.0), 0.3, 3.4)
 	var wood := Color(0.34, 0.22, 0.13)
 	_box(at + Vector3(0.0, 0.85, 0.0), Vector3(1.7, 0.08, 1.1), wood)
@@ -246,7 +246,7 @@ func _build_memory_sets() -> void:
 	_kael_grief.name = "KaelGrief"
 	# La vela de ella, en la mesilla (se enciende la última noche).
 	_candle.append(_glow(BED_AT + Vector3(-0.86, 0.64, -1.45), Vector3(0.04, 0.12, 0.04), StylePalette.BONE, 0.2))
-	_candle.append(_glow(BED_AT + Vector3(-0.86, 0.73, -1.45), Vector3(0.018, 0.045, 0.018), Color(1.0, 0.72, 0.34), 4.0))
+	_candle.append(Campfire.candle_flame(_world, BED_AT + Vector3(-0.86, 0.7, -1.45), 0.085))
 	_candle.append(_lamp(BED_AT + Vector3(-0.7, 0.95, -1.25), 1.7, 4.2, Color(1.0, 0.64, 0.34)))
 	for part in _candle:
 		part.visible = false

@@ -84,6 +84,7 @@ static func hall(l: SceneSet) -> void:
 				l._box(foot + Vector3.UP * 1.5, Vector3(0.05, 0.05, 0.5), DARK, false)
 				for k: float in [-0.22, 0.0, 0.22]:
 					l._box(foot + Vector3(0.0, 1.6, k), Vector3(0.05, 0.16, 0.05), StylePalette.BONE, false)
+					Campfire.candle_flame(l, foot + Vector3(0.0, 1.68, k))
 		# Zócalo y colgaduras entre pilares.
 		l._box(Vector3(side * 4.74, 0.55, -2.0), Vector3(0.14, 1.1, 25.8), BEAM.darkened(0.1), false)
 		l._box(Vector3(side * 4.7, 1.14, -2.0), Vector3(0.2, 0.1, 25.8), BEAM.lightened(0.08), false)
@@ -207,6 +208,10 @@ static func home(l: SceneSet) -> void:
 	for i in 24:
 		l._box(Vector3(1.4, -0.04, -5.8 + i * 0.5), Vector3(9.6, 0.08, 0.48), boards.darkened(0.05 * ((i * 3) % 4)), false)
 	l._box(Vector3(0.0, 1.5, -2.0), Vector3(3.9, 3.0, 0.2), PLASTER.darkened(0.3), false)
+	l._box(Vector3(-2.0, 1.5, 0.6), Vector3(0.2, 3.0, 5.4), PLASTER.darkened(0.32), false)
+	for z: float in [-0.9, 1.1]:  # Los pies derechos de la pared.
+		l._box(Vector3(-1.87, 1.5, z), Vector3(0.1, 3.0, 0.16), BEAM, false)
+	l._box(Vector3(-1.87, 2.86, 0.6), Vector3(0.12, 0.2, 5.4), BEAM, false)
 	l._box(Vector3(4.5, 1.5, -3.4), Vector3(5.0, 3.0, 0.2), PLASTER.darkened(0.35), false)
 	for part: Array in [[-2.4, 5.6], [3.8, 4.4]]:  # La pared del cuarto, con el hueco de la puerta.
 		l._box(Vector3(2.0, 1.5, part[0]), Vector3(0.2, 3.0, part[1]), PLASTER.darkened(0.3), false)
@@ -334,7 +339,12 @@ static func road(l: SceneSet) -> void:
 		RiverDressing.tower(l, Vector3(side * 6.8, 0.0, 13.6), 0.0, 10.5)
 		PassDressing.fence(l, Vector3(side * 3.2, 0.0, 6.0), Vector3(side * 4.2, 0.0, -8.0))
 	RiverDressing.gate(l, Vector3(0.0, 0.0, 12.0), 4.6, Basis(), 6.6)
-	RiverDressing.street(l, Vector3(0.0, 0.0, 16.0), Vector3(0.0, 0.0, 9.0), 4.0)
+	RiverDressing.street(l, Vector3(0.0, 0.0, 31.0), Vector3(0.0, 0.0, 9.0), 4.6)
+	for i in 4:  # Por el arco se ve la ciudad: la calle, con sus casas, y más tejados al fondo.
+		var side: float = -1.0 if i % 2 == 0 else 1.0
+		RiverDressing.house(l, Vector3(side * 6.9, 0.0, 19.5 + 8.6 * int(i / 2.0)), Basis(), Vector3(7.6, 5.4 + 0.7 * (i % 3), 8.0), -side, RiverDressing.PAINTS[i])
+	for x in 5:
+		RiverDressing.far_house(l, Vector3(-18.0 + x * 9.0, 0.0, 37.0 + 2.0 * (x % 2)), PI * 0.5 * (x % 2), Vector3(8.4, 7.5 + 1.3 * ((x * 3) % 4), 8.5), PLASTER.darkened(0.05 * (x % 4)))
 	PassDressing.cart(l, PrologueStage.CARTER_AT + Vector3(1.9, 0.0, -1.2), 0.25)
 	RiverDressing.sacks(l, PrologueStage.CARTER_AT + Vector3(0.7, 0.0, -1.5), 2)
 	PassDressing.barrel(l, Vector3(3.4, 0.0, 9.8))

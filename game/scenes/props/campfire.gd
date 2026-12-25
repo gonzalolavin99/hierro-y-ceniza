@@ -251,6 +251,24 @@ func _mat(color: Color, roughness: float) -> StandardMaterial3D:
 	return mat
 
 
+## La llama de una vela, con su punta: `at` es la mecha.
+static func candle_flame(parent: Node3D, at: Vector3, tall: float = 0.1) -> MeshInstance3D:
+	var flame := MeshInstance3D.new()
+	var sheet := QuadMesh.new()
+	sheet.size = Vector2(tall * 0.62, tall)
+	flame.mesh = sheet
+	var mat := ShaderMaterial.new()
+	mat.shader = FLAME
+	mat.set_shader_parameter("seed", fposmod(at.x * 3.7 + at.z * 5.3, 9.0))
+	mat.set_shader_parameter("speed", 0.55)
+	mat.set_shader_parameter("calm", 0.25)
+	flame.material_override = mat
+	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	flame.position = at + Vector3.UP * tall * 0.42
+	parent.add_child(flame)
+	return flame
+
+
 ## Tres lenguas de fuego sobre `at` (también las usan las cinemáticas).
 static func flames(parent: Node3D, at: Vector3, size: float) -> Array[MeshInstance3D]:
 	var made: Array[MeshInstance3D] = []

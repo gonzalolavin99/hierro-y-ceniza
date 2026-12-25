@@ -187,6 +187,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.64 **Acto IV, el Patio y los finales**: Aren y Dov pelan patatas (mandil, cuchillo y cubo). Aren sabe si Kael comió y si tocó a los suyos. El duelo empieza sin música; la fase 2 cita a Varga, Bram e Ilse; en la 3 se calla y queda una flauta. Dos puentes nuevos: la puerta de la frontera que Kael abre solo (la leyenda) y la patata que Aren le da (el juicio). Prueba nueva: `frontier_story_test`.
 - A.65 **El viaje entero, comprobado**: prueba nueva `journey_test`, que recorre los cuatro niveles de verdad (cae el jefe, se abre el portón, se cruza, «Continuar» abre donde quedó, y al volver atrás el jefe no reaparece). Quitado un aviso de error al cerrar una zona. Falta que una persona lo juegue: dificultad, FPS, animaciones y voces.
 - A.66 **Nadie se queda clavado**: en guardia, un enemigo ya no descansa dos veces seguidas (Aren podía quedarse quieto unos 4 s por azar).
+- A.67 **El prólogo, repasado tras ver el video**: los nombres del mapa ya no tapan las respuestas de Kael; las velas tienen llama de verdad (`Campfire.candle_flame`); el cuarto de Lira tiene sus cuatro paredes; por la puerta de la ciudad se ve la calle con sus casas; y los subtítulos de las cinemáticas van dentro de la banda negra.
 
 ### Hitos cerrados, en detalle
 

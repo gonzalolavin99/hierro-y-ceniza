@@ -476,6 +476,8 @@ func _named(i: int) -> bool:
 ## 10. La elección (la primera del juego). El Regente está de acuerdo con las dos.
 func _the_choice() -> bool:
 	shot = &"choice"
+	for label in _token_labels:  # Los nombres del mapa taparían las respuestas.
+		label.visible = false
 	_over_shoulder(_kael, _regent)
 	vow = await _choose()
 	if _done:
