@@ -36,13 +36,13 @@ const COMMON: Dictionary = {"chest": 1.0, "waist": 1.0, "hips": 1.0, "limbs": 1.
 ## derecha hacia atrás. tassets: escarcelas (láminas que cubren las caderas). knees: rodilleras. collar: cuello levantado. pelt:
 ## piel sobre los hombros. chain: cadena de cargo.
 const KIT: Dictionary[StringName, Dictionary] = {
-	&"kael": {"tails": 0.4, "ragged": 0.014, "gear": [&"flask", &"rope", &"pouch", &"knife"], "knees": StylePalette.LEATHER},
+	&"kael": {"skin": Color("a87d64"), "tails": 0.4, "ragged": 0.014, "gear": [&"flask", &"rope", &"pouch", &"knife"], "knees": StylePalette.LEATHER},
 	&"soldier": {"tassets": StylePalette.SLATE_DARK, "gear": [&"pouch", &"knife"], "chest": 1.05},
 	&"hornblower": {"gear": [&"pouch", &"flask"], "knees": StylePalette.EARTH},
 	&"spearman": {"tassets": StylePalette.SLATE, "gear": [&"pouch"], "limbs": 0.94, "chest": 1.02},
 	&"archer": {"tails": 0.16, "gear": [&"knife", &"rope"], "knees": StylePalette.EARTH},
 	&"bandit": {"tails": 0.2, "gear": [&"flask", &"rope", &"knife"], "knees": StylePalette.LEATHER, "chest": 1.06},
-	&"varga": {"tails": 0.26, "tassets": StylePalette.SLATE, "knees": StylePalette.SLATE},
+	&"varga": {"skin": Color("8d695a"), "tails": 0.26, "tassets": StylePalette.SLATE, "knees": StylePalette.SLATE},
 	&"bram": {"waist": 1.36, "gear": [&"keys", &"tools"], "knees": StylePalette.LEATHER},
 	&"trapper": {"pelt": StylePalette.EARTH, "gear": [&"knife", &"pouch"], "tails": 0.12},
 	&"shield_guard": {"tassets": StylePalette.SLATE_DARK, "knees": StylePalette.SLATE, "gear": [&"pouch"]},
@@ -51,10 +51,10 @@ const KIT: Dictionary[StringName, Dictionary] = {
 	&"orme": {"gear": [&"book", &"tools"], "collar": StylePalette.SLATE},
 	&"ilse": {"tails": 0.22, "gear": [&"pouch", &"knife"], "knees": StylePalette.LEATHER},
 	&"boy": {"gear": [&"rope"]},
-	&"aren": {"tassets": StylePalette.SLATE_DARK, "gear": [&"pouch", &"book"]},
+	&"aren": {"skin": Color("a37d69"), "tassets": StylePalette.SLATE_DARK, "gear": [&"pouch", &"book"]},
 	&"deserter": {"gear": [&"flask"], "collar": StylePalette.SLATE_DARK},
 	&"old_kael": {"tails": 0.36, "gear": [&"flask", &"pouch"]},
-	&"regent": {"collar": StylePalette.SLATE_DARK, "chain": true, "gear": [&"keys", &"book"]},
+	&"regent": {"skin": Color("b98b73"), "collar": StylePalette.SLATE_DARK, "chain": true, "gear": [&"keys", &"book"]},
 	&"dov": {"gear": [&"flask", &"knife", &"pouch"], "knees": StylePalette.LEATHER},
 }
 const GREY_EYE := Color("5b6b74")
@@ -115,6 +115,8 @@ var _skeleton: Skeleton3D
 var _look: Dictionary
 var _shirt: Color
 var _acts: bool = false
+## De quién es la cabeza sacada de su lámina (PortraitHead); vacío: se esculpe con HeadMesh.
+var _portrait: StringName = &""
 var _unit: float
 var _points := PackedVector3Array()
 var _normals := PackedVector3Array()
@@ -144,6 +146,7 @@ static func wear(skeleton: Skeleton3D, kind: StringName, shirt: Color) -> MeshIn
 		maker._look = COMMON.merged(LOOKS.get(kind, {}), true).merged(KIT.get(kind, {}), true)
 		maker._shirt = maker._look["shirt"] if maker._look["shirt"] else shirt
 		maker._acts = kind in ACTORS
+		maker._portrait = kind if PortraitHead.has(kind) else &""
 		_made[key] = maker._make()
 	var body := MeshInstance3D.new()
 	body.name = "Body"
@@ -258,6 +261,8 @@ func _sew() -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface, _shapes(mesh) if _acts else [])
 	mesh.surface_set_material(0, Surface.material(true))
+	if _portrait:
+		PortraitHead.sew(mesh, _portrait, _at(&"Head") + _v(0, -HEAD_DROP, 0) * HEAD, _unit * HEAD, _skeleton.find_bone(Bones.name(&"Head")), SHAPES if _acts else ([] as Array[StringName]))
 	return mesh
 
 
@@ -379,6 +384,8 @@ func _seams(vest: Color, open: bool, low: float, high: float) -> void:
 
 
 func _head() -> void:
+	if _portrait:
+		return
 	HeadMesh.build(self, _at(&"Head") + (_v(0, -HEAD_DROP, 0) if _skeleton else Vector3.ZERO))
 
 

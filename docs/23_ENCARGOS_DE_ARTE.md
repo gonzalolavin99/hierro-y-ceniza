@@ -13,7 +13,8 @@ tal cual en el juego**: sirven para esculpir encima las caras, el pelo y la ropa
 5. Pásamelas por el chat, de una en una o todas juntas.
 
 **Si solo haces unas pocas**, este es el orden que más ayuda: Kael, el Regente, Aren, Varga, Frank.
-**Videos no hacen falta**: solo puedo mirar imágenes. Para los movimientos sirve la «lámina de poses» del final.
+**Los videos también sirven**, después de las láminas: un solo golpe por video, de 3 a 5 segundos, cámara quieta, de lado,
+cuerpo entero, fondo liso, en MP4. De ahí se sacan los fotogramas para guiar la animación.
 
 ---
 

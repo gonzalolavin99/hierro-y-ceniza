@@ -1,0 +1,516 @@
+#!/usr/bin/env python3
+"""Hace la cabeza de un personaje a partir de su lámina (docs/23): cara en 3D, pelo, orejas y su textura.
+
+  python tools/gen_face.py kael        (necesita: mediapipe, opencv-python-headless, scipy, pillow, numpy)
+
+Lee docs/estilo/referencias/<quien>_a.jpg (frente, tres cuartos y perfil arriba; espaldas abajo) y
+tools/faces/<quien>.json (dónde está cada cosa en el dibujo). Escribe game/assets/faces/<quien>.png y <quien>.json,
+que BodyMesh cose al esqueleto (portrait_head.gd). MediaPipe (Apache 2.0) solo se usa aquí: el juego no lo lleva.
+"""
+import json, os, sys
+import cv2, numpy as np
+from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator
+from scipy.ndimage import gaussian_filter1d
+from scipy.spatial import cKDTree
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WHO = sys.argv[1]
+CFG = json.load(open(f"{ROOT}/tools/faces/{WHO}.json"))
+SRC = cv2.imread(f"{ROOT}/docs/estilo/referencias/{CFG['image']}")
+if "flip" in CFG:  # Un perfil que mira a la izquierda, dado la vuelta en su sitio: las cuentas son para la derecha.
+    x, y, w, h = CFG["flip"]; SRC[y:y + h, x:x + w] = SRC[y:y + h, x:x + w][:, ::-1].copy()
+EYE_Y, IPD = 0.1135, CFG.get("ipd", 0.063)
+ATLAS = 1024
+FACE_R, SIDE_R, HAIR_R = (0, 0, 480, 600), (480, 0, 544, 600), (0, 600, 1024, 424)
+
+
+def landmarks(box):
+    import mediapipe as mp
+    x, y, w, h = box
+    for size in (3, 1, 2):
+        crop = cv2.resize(SRC[y:y + h, x:x + w], None, fx=size, fy=size, interpolation=cv2.INTER_CUBIC)
+        net = mp.solutions.face_mesh.FaceMesh(static_image_mode=True, refine_landmarks=True, max_num_faces=1, min_detection_confidence=0.05)
+        got = net.process(cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)).multi_face_landmarks
+        if got:
+            return np.array([(l.x * w + x, l.y * h + y, l.z * w) for l in got[0].landmark])
+    sys.exit("No encuentro la cara en %s" % (box,))
+
+
+def topology():
+    from mediapipe.python.solutions import face_mesh_connections as c
+    edges = {tuple(sorted(e)) for e in c.FACEMESH_TESSELATION}
+    near = {}
+    for a, b in edges:
+        near.setdefault(a, set()).add(b); near.setdefault(b, set()).add(a)
+    tris = {tuple(sorted((a, b, k))) for a, b in edges for k in near[a] & near[b]}
+    loop = lambda pairs: _loop([tuple(p) for p in pairs])
+    return tris, loop(c.FACEMESH_FACE_OVAL)
+
+
+def _loop(pairs):
+    nxt = {}
+    for a, b in pairs:
+        nxt.setdefault(a, []).append(b); nxt.setdefault(b, []).append(a)
+    out, prev, now = [pairs[0][0]], None, pairs[0][0]
+    while True:
+        step = [k for k in nxt[now] if k != prev][0]
+        if step == out[0]:
+            return out
+        out.append(step); prev, now = now, step
+
+
+R_EYE_UP, R_EYE_LOW = [33, 246, 161, 160, 159, 158, 157, 173, 133], [33, 7, 163, 144, 145, 153, 154, 155, 133]
+L_EYE_UP, L_EYE_LOW = [263, 466, 388, 387, 386, 385, 384, 398, 362], [263, 249, 390, 373, 374, 380, 381, 382, 362]
+IN_UP = [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308]
+IN_LOW = [78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308]
+
+front = landmarks(CFG["front"])
+side = landmarks(CFG.get("side_look", CFG["side"]))
+tris, oval = topology()
+# Fuera los triángulos de más (tres vecinos que no son una cara).
+count = {}
+for t in tris:
+    for e in ((t[0], t[1]), (t[1], t[2]), (t[0], t[2])):
+        count[e] = count.get(e, 0) + 1
+tris = [t for t in tris if min(count[(t[0], t[1])], count[(t[1], t[2])], count[(t[0], t[2])]) < 3 or not all(count[e] > 2 for e in ((t[0], t[1]), (t[1], t[2]), (t[0], t[2])))]
+
+k = IPD / abs(front[473, 0] - front[468, 0])
+x0 = (front[168, 0] + front[152, 0] + front[1, 0]) / 3
+eye_py = (front[468, 1] + front[473, 1]) / 2
+Y = lambda py: (eye_py - np.asarray(py, float)) * k + EYE_Y
+PY = lambda y: eye_py - (np.asarray(y) - EYE_Y) / k
+X = lambda px: (np.asarray(px, float) - x0) * k
+PX = lambda x: np.asarray(x) / k + x0
+SY = CFG.get("side_dy", 0.0)
+
+# --- La hondura: la del dibujo de frente se corrige con lo que se mide de perfil.
+P = np.stack([X(front[:, 0]), Y(front[:, 1]), -front[:, 2] * k], 1)
+ear_px = CFG["ear_px"]  # Dónde cae el oído en el perfil: ahí está z = 0.004.
+SZ = lambda px: (np.asarray(px, float) - ear_px) * k + 0.004
+PZ = lambda z: (np.asarray(z) - 0.004) / k + ear_px
+seen = [i for i in range(468) if front[i, 0] < x0 + 4]
+F = lambda p: np.stack([np.ones(len(p)), p[:, 2], np.abs(p[:, 0]) * 10, p[:, 0] ** 2 * 100, p[:, 1], p[:, 2] ** 2 * 10], 1)
+A = F(P[seen]); b = SZ(side[seen, 0])
+w = np.ones(len(seen))
+for _ in range(8):
+    c = np.linalg.solve((A * w[:, None]).T @ A + np.eye(A.shape[1]) * 1e-4, (A * w[:, None]).T @ b)
+    w = 1 / (1 + ((A @ c - b) / 0.004) ** 2)
+P[:, 2] = F(P) @ c
+print("hondura: punta de la nariz", P[1, 2].round(4), "barbilla", P[152, 2].round(4), "frente", P[10, 2].round(4), "oído", P[234, 2].round(4), "| alto", P[152, 1].round(4), P[10, 1].round(4))
+
+# --- Recortar: fondo, piel, pelo y tela, por color.
+# El fondo es lo liso que toca los bordes; el pelo, lo que no es piel dentro del contorno a mano alzada de `hair_zone`.
+flood = np.zeros((SRC.shape[0] + 2, SRC.shape[1] + 2), np.uint8)
+soft = cv2.GaussianBlur(SRC, (0, 0), 0.7)
+for seed in CFG["bg"]:
+    cv2.floodFill(soft.copy(), flood, tuple(seed), 0, (2, 2, 2), (2, 2, 2), 4 | cv2.FLOODFILL_MASK_ONLY | (1 << 8))
+backdrop = flood[1:-1, 1:-1]
+lab = cv2.cvtColor(SRC, cv2.COLOR_BGR2LAB).astype(float)
+def far_from(name):
+    pts = np.array([lab[y, x] for x, y in CFG["seeds"][name]])
+    return np.min([np.linalg.norm((lab - p) * [CFG.get("light", 0.6), 1.6, 1.6], axis=2) for p in pts], axis=0)
+is_hair = (far_from("hair") < far_from("skin")) & (backdrop == 0)
+kind = np.where(backdrop == 1, 0, np.where(is_hair, 2, 1))
+def clean(m, n=3):
+    m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2)))
+    return cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((n, n)))
+drawn = np.zeros(SRC.shape[:2], np.uint8)
+for poly in CFG["hair_zone"]: cv2.fillPoly(drawn, [np.array(poly, np.int32)], 1)
+hair = clean(is_hair & (drawn == 1))
+BROWS = ([70, 63, 105, 66, 107, 55, 65, 52, 53, 46], [300, 293, 334, 296, 336, 285, 295, 282, 283, 276])
+keep = np.zeros_like(hair)  # Cejas, ojos y lo de dentro de la cara no son pelo, por oscuros que sean.
+def zone(lm, ids, grow):
+    m = np.zeros_like(hair); cv2.fillPoly(m, [cv2.convexHull(lm[ids, :2].astype(np.int32))], 1)
+    return cv2.dilate(m, np.ones((grow, grow)))
+for lm, sides in ((front, (0, 1)), (side, (0,))):
+    for n in sides:
+        keep |= zone(lm, BROWS[n], CFG.get("brow_grow", 5)) | zone(lm, (R_EYE_UP + R_EYE_LOW, L_EYE_UP + L_EYE_LOW)[n], 9)
+    keep |= zone(lm, [50, 280, 61, 291, 172, 397, 152, 148, 377, 58, 288] if lm is front else [50, 61, 172, 152, 148, 0], 5)
+hair &= 1 - keep
+for name in ("front", "side", "back"):  # Solo la mancha grande: ni cejas, ni ojos, ni barba.
+    x, y, w_, h_ = CFG[name]
+    n, lb, st, _ = cv2.connectedComponentsWithStats(hair[y:y + h_, x:x + w_])
+    big = 1 + np.argmax(st[1:, 4])
+    hair[y:y + h_, x:x + w_] = (lb == big)
+for box in CFG.get("not_hair", []):
+    x, y, w_, h_ = box; hair[y:y + h_, x:x + w_] = 0
+tail_mask = np.zeros_like(hair)
+if "tail" in CFG:
+    cv2.fillPoly(tail_mask, [np.array(CFG["tail"]["cut"], np.int32)], 1)
+back_tail = np.zeros_like(hair)
+if "tail_back" in CFG:
+    cv2.fillPoly(back_tail, [np.array(CFG["tail_back"], np.int32)], 1)
+
+# El perfil de verdad (frente, nariz, labios, barbilla) es el borde del dibujo de lado.
+face_now = LinearNDInterpolator(P[:468, :2], P[:468, 2])
+py_ = np.arange(CFG["side"][1] + 2, CFG["side"][1] + CFG["side"][3] - 2)
+line_y, line_z = [], []
+for q in py_:
+    y = float(Y(q - SY))
+    if not P[152, 1] + 0.004 < y < P[10, 1] - 0.002: continue
+    row = np.nonzero(1 - backdrop[q, CFG["side"][0]:CFG["side"][0] + CFG["side"][2]])[0]
+    if not len(row): continue
+    px = row[-1] + CFG["side"][0]; now_z = float(face_now(0, y))
+    if hair[q, max(px - 3, 0)] or np.isnan(now_z): continue
+    line_y.append(y); line_z.append(np.clip(SZ(px) - now_z, -0.022, 0.022))
+line_y, line_z = np.array(line_y[::-1]), gaussian_filter1d(np.array(line_z[::-1]), 3)
+dz = np.interp(P[:, 1], line_y, line_z)
+nose_row = np.exp(-((P[:, 1] - (P[1, 1] + 0.006)) / 0.02) ** 2)
+P[:, 2] += dz * np.exp(-(P[:, 0] / (0.052 - 0.036 * nose_row)) ** 2)
+print("perfil: corrige entre", line_z.min().round(4), "y", line_z.max().round(4))
+
+verts, uvs, faces, shapes = [], [], [], {n: {} for n in ("blink", "brows_up", "brows_down", "brows_sad", "open", "smile")}
+def add(p, uv):
+    verts.append(np.asarray(p, float)); uvs.append(uv); return len(verts) - 1
+def tri(a, b, c, away):
+    """Da la vuelta al triángulo si hace falta, para que mire lejos de `away`."""
+    pa, pb, pc = verts[a], verts[b], verts[c]
+    n = np.cross(pb - pa, pc - pa)
+    if np.linalg.norm(n) < 1e-10: return
+    faces.append((a, b, c) if n @ ((pa + pb + pc) / 3 - away) > 0 else (a, c, b))
+def quad(a, b, c, d, away): tri(a, b, c, away); tri(a, c, d, away)
+
+atlas = np.zeros((ATLAS, ATLAS, 4), np.uint8)
+def paste(rect, box, img):
+    """Pega el trozo `box` del dibujo en `rect` de la textura; devuelve cómo pasar de punto del dibujo a UV."""
+    x, y, w_, h_ = box; rx, ry, rw, rh = rect
+    M = np.array([[rw / w_, 0, rx - x * rw / w_], [0, rh / h_, ry - y * rh / h_]])
+    part = cv2.warpAffine(img, M, (ATLAS, ATLAS), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE)
+    atlas[ry:ry + rh, rx:rx + rw, :3] = part[ry:ry + rh, rx:rx + rw]; atlas[ry:ry + rh, rx:rx + rw, 3] = 255
+    return lambda px, py: ((px * M[0, 0] + M[0, 2]) / ATLAS, (py * M[1, 1] + M[1, 2]) / ATLAS)
+
+# --- La cara. Los mechones que la tapan se borran de la piel: van aparte, delante.
+skin_img = SRC.copy()
+hide = cv2.dilate(hair, np.ones((5, 5)))
+brow = np.zeros_like(hair)
+for ids in BROWS:
+    cv2.fillPoly(brow, [front[ids, :2].astype(np.int32)], 1)
+oval_px = np.zeros_like(hair); cv2.fillPoly(oval_px, [front[oval, :2].astype(np.int32)], 1)
+for up_ in range(6, 60, 6): oval_px |= np.roll(cv2.erode(oval_px, np.ones((3, 3))), -6, 0)
+STRANDS = CFG.get("strands", False)  # ¿Le caen mechones por delante de la cara? Si no, el pelo de los lados lo dice el perfil.
+hole = hide & (1 - cv2.dilate(brow, np.ones((3, 3)))) & cv2.dilate(oval_px, np.ones((25, 25)))
+skin_img = cv2.inpaint(skin_img, hole, 6, cv2.INPAINT_TELEA)
+side_img = cv2.inpaint(SRC, int(STRANDS) * cv2.dilate(hair, np.ones((5, 5))) & zone(side, [i for i in oval if front[i, 0] < x0 + 4], 15), 6, cv2.INPAINT_TELEA)
+# Hacia las sienes y la mandíbula, el dibujo de frente se estira: ahí manda el de perfil (a la izquierda, en espejo).
+right = [i for i in range(468) if front[i, 0] < x0 + 2]
+gx, gy_ = np.meshgrid(np.arange(SRC.shape[1], dtype=float), np.arange(SRC.shape[0], dtype=float))
+bx, by_, bw, bh = [int(v) for v in (*(front[oval, :2].min(0) - 8), *(np.ptp(front[oval, :2], axis=0) + 16))]
+cut = (slice(by_, by_ + bh), slice(bx, bx + bw))
+fx, fy = gx[cut], gy_[cut]
+away = np.abs(fx - x0)
+to_side = NearestNDInterpolator(front[right, :2], side[right, :2]), LinearNDInterpolator(front[right, :2], side[right, :2])
+q = to_side[1](x0 - away, fy); q = np.where(np.isnan(q), to_side[0](x0 - away, fy), q).astype(np.float32)
+seen_side = cv2.remap(side_img, q[..., 0], q[..., 1], cv2.INTER_LANCZOS4).astype(float)
+half_w = np.abs(front[oval, 0] - x0).max()
+mix = np.clip((away / half_w - 0.66) / 0.24, 0, 1); mix = (mix * mix * (3 - 2 * mix))[..., None]
+near_mean = (skin_img[cut][(mix[..., 0] > 0.3) & (mix[..., 0] < 0.7)].mean(0) / np.maximum(seen_side[(mix[..., 0] > 0.3) & (mix[..., 0] < 0.7)].mean(0), 1))
+skin_img[cut] = np.clip(skin_img[cut] * (1 - mix) + seen_side * mix * (near_mean * (1 - mix) + mix), 0, 255)
+lo, hi = front[oval, :2].min(0) - [6, 60], front[oval, :2].max(0) + 6
+fuv = paste(FACE_R, (lo[0], lo[1], hi[0] - lo[0], hi[1] - lo[1]), skin_img)
+base = [add(P[i], fuv(front[i, 0], front[i, 1])) for i in range(468)]
+mid = np.array([0, 0.09, 0.0])
+for a, b_, c in tris:  # De cara: el giro se mira en el dibujo, no en el bulto (la nariz lo engañaría).
+    turn = np.cross(P[b_, :2] - P[a, :2], P[c, :2] - P[a, :2])
+    faces.append((base[a], base[b_], base[c]) if turn > 0 else (base[a], base[c], base[b_]))
+face_z = LinearNDInterpolator(P[:468, :2], P[:468, 2])
+
+# Los ojos: el dibujado, un poco hundido; al parpadear baja el párpado de arriba.
+for up, low, iris in ((R_EYE_UP, R_EYE_LOW, 468), (L_EYE_UP, L_EYE_LOW, 473)):
+    c0 = P[up + low].mean(0)
+    ring = up + low[1:-1][::-1]
+    deep = [add(P[i] + [0, 0, -0.0002], fuv(front[i, 0], front[i, 1])) for i in ring]
+    ball = [add((P[i] + (c0 - P[i]) * 0.45) * [1, 1, 0] + [0, 0, c0[2] + 0.0012], fuv(*(front[i, :2] + (front[up + low, :2].mean(0) - front[i, :2]) * 0.45))) for i in ring]
+    core = add(np.array([c0[0], c0[1], c0[2] + 0.0022]), fuv(*front[up + low, :2].mean(0)))
+    for n in range(len(ring)):
+        m = (n + 1) % len(ring)
+        quad(deep[n], deep[m], ball[m], ball[n], c0 - [0, 0, 0.05]); tri(ball[n], ball[m], core, c0 - [0, 0, 0.05])
+    for a, b_ in zip(up[1:-1], low[1:-1]):
+        shapes["blink"][base[a]] = (P[b_] - P[a]) * 0.94 + [0, 0, 0.0035]
+    wide = abs(P[up[0], 0] - P[up[-1], 0])
+    for i in range(468):  # La piel de encima acompaña.
+        if i in up or i in low or P[i, 1] < c0[1]: continue
+        d = np.hypot((P[i, 0] - c0[0]) / (wide * 0.6), (P[i, 1] - c0[1]) / 0.012)
+        if d < 1.6: shapes["blink"][base[i]] = np.array([0, -0.0045, 0.002]) * np.exp(-d * d)
+# La boca: detrás, oscuro.
+lips = np.zeros(3) + P[IN_UP + IN_LOW].mean(0)
+dark = fuv(*front[13, :2])
+ring = IN_UP + IN_LOW[1:-1][::-1]
+gap = [add(P[i] + [0, 0, -0.004], dark) for i in ring]
+core = add(lips - [0, 0, 0.012], dark)
+for n in range(len(ring)): tri(gap[n], gap[(n + 1) % len(ring)], core, lips - [0, 0, 0.05])
+chin_y, mouth_y = P[152, 1], P[14, 1]
+half = abs(P[61, 0] - P[291, 0]) / 2
+low_side = set(IN_LOW[1:-1]) | {17, 14, 15, 16, 84, 181, 91, 146, 314, 405, 321, 375, 87, 86, 85, 180, 90, 77, 316, 315, 404, 320, 307, 317, 402, 318, 324, 88, 178, 95, 179, 89, 96, 403, 319, 325, 18, 83, 182, 106, 43, 313, 406, 335, 273}
+def opened(p):
+    f = np.clip((mouth_y + 0.002 - p[1]) / 0.012, 0, 1) * np.exp(-(p[0] / 0.05) ** 2)
+    return np.array([0, -0.0105, -0.002]) * f
+for i in range(468):
+    x_ = abs(P[i, 0]) / half
+    if i in low_side: shapes["open"][base[i]] = np.array([0, -0.0115, -0.002]) * max(1 - x_ ** 2, 0) ** 0.7
+    elif P[i, 1] < mouth_y - 0.002: shapes["open"][base[i]] = opened(P[i])
+    corner = np.exp(-((abs(P[i, 0]) - half) / 0.016) ** 2 - ((P[i, 1] - lips[1]) / 0.016) ** 2)
+    if corner > 0.05: shapes["smile"][base[i]] = np.array([np.sign(P[i, 0]) * 0.0032, 0.0052, -0.001]) * corner
+    by = P[[105, 334], 1].mean()
+    near_b = np.exp(-((P[i, 1] - by) / 0.014) ** 2) * (abs(P[i, 0]) < 0.066)
+    if near_b > 0.05:
+        inner = np.exp(-((abs(P[i, 0]) - 0.012) / 0.018) ** 2); s = np.sign(P[i, 0])
+        shapes["brows_up"][base[i]] = np.array([0, 0.0055, 0]) * near_b
+        shapes["brows_down"][base[i]] = np.array([-s * 0.002, -0.0055 * inner + 0.0008, 0.0008]) * near_b
+        shapes["brows_sad"][base[i]] = np.array([0, 0.0065 * inner - 0.0025 * (1 - inner), 0]) * near_b
+for n, i in enumerate(ring):
+    if i in low_side: shapes["open"][gap[n]] = shapes["open"][base[i]]
+shapes["open"][core] = np.array([0, -0.005, 0])
+
+# --- Lo demás de la cabeza: del óvalo de la cara a las orejas, el cuello y la nuca, con la piel del perfil.
+box = CFG["side_skin"]
+from scipy.ndimage import distance_transform_edt
+def fill(img, good):
+    at = distance_transform_edt(1 - good.astype(np.uint8), return_distances=False, return_indices=True)
+    return img[at[0], at[1]]
+solid_in = np.where(tail_mask == 1, cv2.erode(hair, np.ones((3, 3))), cv2.erode(1 - backdrop, np.ones((5, 5))))
+suv = paste(SIDE_R, box, fill(SRC, solid_in))
+skin_mid = np.median(SRC[(kind == 1) & (oval_px == 1)], axis=0)
+print("piel", "%02x%02x%02x" % tuple(int(v) for v in skin_mid[::-1]), "ancho", wear if "wear" in globals() else "")
+side_uv = lambda p: suv(np.clip(PZ(p[2]), box[0] + 2, box[0] + box[2] - 2), np.clip(PY(p[1]) + SY, box[1] + 2, box[1] + box[3] - 2))
+wear, neck = abs(P[oval, 0]).max() + CFG.get("ear_out", 0.002), CFG.get("neck", 0.055)
+R0 = [add(P[i], side_uv(P[i])) for i in oval]
+prev = R0
+top, bot = P[10, 1], P[152, 1]
+targets = [[], [], []]
+for i in oval:
+    x, y, z = P[i]
+    s = np.sign(x) if abs(x) > 1e-4 else 0.0
+    under = np.clip((P[61, 1] + 0.004 - y) / (P[61, 1] + 0.004 - bot), 0, 1)
+    over = np.clip((y - 0.125) / (top - 0.125), 0, 1)
+    a = np.array([s * wear * (1 - 0.1 * over), y + 0.004, min(0.012, z - 0.01)]) * (1 - under) + np.array([x * 1.02, y + 0.012, z - 0.05]) * under
+    a = a * (1 - over) + np.array([x * 1.04, y + 0.03 * over, 0.03]) * over
+    b_ = np.array([s * wear * 0.92 if y > 0.05 else s * neck, max(y, 0.005) - (0.02 if y < 0.05 else 0), -0.05]) * (1 - under) + np.array([np.clip(x * 1.0, -neck, neck), y + 0.03, 0.0]) * under
+    targets[0].append(P[i] * 0.45 + a * 0.55 + [s * 0.004 * (1 - under) * (1 - over), 0, -0.006 * over]); targets[1].append(a); targets[2].append(b_)
+for ring_ in targets:
+    now = [add(p, side_uv(p)) for i, p in zip(oval, ring_)]
+    for n in range(len(oval)):
+        m = (n + 1) % len(oval)
+        if min(P[oval[n], 1], P[oval[m], 1]) < EYE_Y + 0.034: quad(prev[n], prev[m], now[m], now[n], mid)  # Más arriba ya cubre la cáscara.
+    prev = now
+SKULL = range(R0[0], len(verts))
+for idx in range(len(verts)):  # Al hablar, la barbilla baja también por debajo.
+    if idx >= R0[0] and verts[idx][1] < mouth_y - 0.004 and verts[idx][2] > 0.03:
+        shapes["open"][idx] = opened(verts[idx])
+
+# --- Las orejas: la del perfil, con bulto.
+e = np.array(CFG["ear"], float)
+ec = e.mean(0)
+for s in (1, -1):
+    grid = []
+    for f, lift in ((1.0, -0.006), (0.93, 0.0065), (0.72, 0.0065), (0.4, 0.002), (0.0, 0.001)):
+        row = []
+        for px, py in e:
+            q = ec + (np.array([px, py]) - ec) * f
+            back = (e[:, 0].max() - q[0]) / np.ptp(e[:, 0])  # 0 donde se une a la cara, 1 en el borde de atrás.
+            p = np.array([s * (wear - 0.002 + (lift + 0.002) * min(back * 2.2, 1) + back * np.ptp(e[:, 0]) * k * 0.42), float(Y(q[1] - SY)), float(SZ(q[0]))])
+            row.append(add(p, suv(*q)))
+        grid.append(row)
+    for a, b_ in zip(grid, grid[1:]):
+        for n in range(len(e)):
+            m = (n + 1) % len(e)
+            quad(a[n], a[m], b_[m], b_[n], np.array([0, 0.09, 0.0]))
+
+# --- El pelo: una cáscara con la silueta del dibujo, pintada desde los cuatro lados; donde no hay pelo, es transparente.
+def span(mask, box, y_px):
+    x, y, w_, h_ = box
+    row = np.nonzero(mask[int(np.clip(round(y_px), y, y + h_ - 1)), x:x + w_])[0]
+    return (row[0] + x, row[-1] + x) if len(row) else None
+fb, sb, bb = CFG["front"], CFG["side"], CFG["back"]
+y_top = max(Y(np.nonzero(hair[fb[1]:fb[1] + fb[3], fb[0]:fb[0] + fb[2]].any(1))[0][0] + fb[1]), 0.18)
+y_bot = Y(CFG["hair_bottom"])
+ROWS, COLS = 30, 44
+ys = y_top - (y_top - y_bot) * (np.linspace(0, 1, ROWS) ** 1.35)
+wl, wr, zf, zb = [], [], [], []
+for y in ys:
+    f = span(clean(kind != 0), fb, PY(y)); g = span(clean(kind != 0) * (1 - tail_mask), sb, PY(y) + SY)
+    wl.append(-X(f[0]) if f else np.nan); wr.append(X(f[1]) if f else np.nan)
+    zf.append(SZ(g[1]) if g else np.nan); zb.append(SZ(g[0]) if g else np.nan)
+def smooth(v, s=0.8):
+    v = np.array(v, float); ok = ~np.isnan(v)
+    v = np.interp(np.arange(len(v)), np.nonzero(ok)[0], v[ok])
+    return gaussian_filter1d(v, s, mode="nearest")
+wl, wr, zf, zb = map(smooth, (wl, wr, zf, zb))
+dome = np.sqrt(1 - (1 - np.clip((y_top - ys) / 0.022, 0, 1)) ** 2)  # La coronilla se cierra redonda.
+mz = (zf + zb) / 2; zf, zb = mz + (zf - mz) * dome, mz + (zb - mz) * dome
+low = CFG.get("hair_low", {})
+zc = CFG.get("hair_center", -0.01)
+back_x0 = CFG["back_x0"]; back_dy = CFG.get("back_dy", 0.0)
+
+OY = np.linspace(P[oval, 1].min() + 0.002, P[oval, 1].max() - 0.004, 40)  # Lo ancha que es la cara a cada altura.
+OX = np.array([np.abs(np.interp(q, *zip(*sorted((P[i, 1], abs(P[i, 0])) for i in oval if P[i, 0] > 0)))) for q in OY])
+
+_up = sorted((P[i, 0], P[i, 1]) for i in oval if P[i, 1] > EYE_Y - 0.01)
+roof = lambda x: np.interp(x, [q[0] for q in _up], [q[1] for q in _up])  # Hasta dónde sube la cara en cada x.
+
+def shell(y, a):
+    """Un punto de la cáscara. `a` = 0 delante, ±π la nuca."""
+    g = lambda v: np.interp(-y, -ys, v)
+    x = np.sin(a) * (g(wr) if np.sin(a) > 0 else g(wl))
+    c = np.cos(a)
+    f, b_ = g(zf), g(zb)
+    mid_z = min(max(zc, b_ + 0.01), f - 0.01) if f - b_ > 0.03 else (f + b_) / 2
+    z = mid_z + c * ((f - mid_z) if c > 0 else (mid_z - b_))
+    if c > 0 and y < top + 0.03:  # Delante de la cara, pegado a ella; hacia las sienes y la coronilla, a su aire.
+        edge = np.interp(y, OY, OX) if y < top else OX[-3]
+        fz = float(face_z(np.clip(x, -edge * 0.97, edge * 0.97), np.clip(y, bot + 0.004, top - 0.002)))
+        if not np.isnan(fz):
+            free = max(np.clip((abs(x) / edge - (0.7 if STRANDS else 0.93)) / (0.35 if STRANDS else 0.2), 0, 1), np.clip((y - top + 0.012) / 0.03, 0, 1))
+            free = free * free * (3 - 2 * free)
+            off = 0.0026 + 0.003 * np.clip((roof(x) - y) / 0.02, 0, 1)
+            close = max(min(z, fz + off + (0.006 if STRANDS else 0)), fz + off)
+            loose = max(z, fz + off) if abs(x) < edge else z
+            z = close * (1 - free) + loose * free
+            if not STRANDS:  # En la sien, la cáscara sale de donde acaba la cara, no por delante (saldría la ceja dos veces).
+                z = min(z, fz + off + 0.05 * np.clip((y - top + 0.025) / 0.025, 0, 1))
+    return np.array([x, y, z])
+
+around = np.linspace(-np.pi, np.pi, 90)
+for i in SKULL[len(oval):]:  # La calavera, siempre por dentro del pelo.
+    p = verts[i]
+    if p[1] < EYE_Y - 0.03: continue
+    ring_ = np.array([shell(p[1], a) for a in around])[:, [0, 2]]
+    me = p[[0, 2]]; r_ = np.hypot(*me)
+    if r_ < 1e-3: continue
+    hit = ring_[np.argmax((ring_ @ me) / (np.linalg.norm(ring_, axis=1) * r_))]
+    limit = np.hypot(*hit) - 0.005
+    if r_ > limit: verts[i] = np.array([me[0] * limit / r_, p[1], me[1] * limit / r_])
+
+inner = cv2.erode(hair, np.ones((3, 3)))
+hair_rgb = fill(SRC, inner).astype(float)
+means = {}
+for name in ("front", "side", "back"):  # Los tres dibujos, con la misma luz.
+    x, y, w_, h_ = CFG[name]; means[name] = SRC[y:y + h_, x:x + w_][inner[y:y + h_, x:x + w_] == 1].mean(0)
+for name in means:
+    x, y, w_, h_ = CFG[name]; hair_rgb[y:y + h_, x:x + w_] *= np.mean(list(means.values()), axis=0) / means[name]
+hair_rgb = np.clip(hair_rgb, 0, 255).astype(np.uint8)
+print("pelo", "%02x%02x%02x" % tuple(int(v) for v in np.mean(list(means.values()), axis=0)[::-1]))
+rx, ry, rw, rh = HAIR_R
+gy = np.linspace(0, 1, 60); ga = np.linspace(-np.pi, np.pi, 140)
+grid = np.array([[shell(np.interp(v, np.linspace(0, 1, ROWS), ys), a) for a in ga] for v in gy])
+big = np.stack([cv2.resize(grid[..., n], (rw, rh), interpolation=cv2.INTER_LINEAR) for n in range(3)], -1)
+an = np.linspace(-np.pi, np.pi, rw)[None, :].repeat(rh, 0)
+def pull(px, py, extra=None):
+    m = cv2.GaussianBlur((hair if extra is None else hair * (1 - extra)).astype(np.float32), (0, 0), 0.9)
+    px, py = px.astype(np.float32), py.astype(np.float32)
+    return cv2.remap(hair_rgb, px, py, cv2.INTER_LANCZOS4).astype(float), cv2.remap(m, px, py, cv2.INTER_LINEAR)
+side_px = PZ(big[..., 2])
+wide = np.interp(big[..., 1], OY, OX)
+views = [(pull(PX(big[..., 0]), PY(big[..., 1])), np.clip(np.cos(an), 0, 1)),
+         (pull(side_px, PY(big[..., 1]) + SY, tail_mask), np.abs(np.sin(an)) * CFG.get("side_weight", 1.05)),
+         (pull(back_x0 - big[..., 0] / k, PY(big[..., 1]) + back_dy, back_tail), np.clip(-np.cos(an), 0, 1))]
+inside = np.clip((np.abs(big[..., 0]) / abs(P[oval, 0]).max() - 0.72) / 0.26, 0, 1)
+inside = np.where((np.cos(an) > 0) & (big[..., 1] < top + 0.012), inside * inside * (3 - 2 * inside), 1)  # Delante de la cara, solo el dibujo de frente.
+if STRANDS: views[1] = (views[1][0], views[1][1] * inside ** 0.5)
+else:
+    low_front = (np.cos(an) > 0) & (big[..., 1] < roof(big[..., 0]) - 0.013)
+    low_front |= (np.cos(an) > 0) & (np.abs(big[..., 0]) > wide * 0.93) & (big[..., 1] < top - 0.03)
+    # Por encima, el centro es del dibujo de frente y las sienes, del perfil: pelo y piel, los dos del mismo sitio.
+    temple = np.clip((np.abs(big[..., 0]) / OX.max() - 0.45) / 0.3, 0, 1)
+    band = (np.cos(an) > 0) & ~low_front & (big[..., 1] < top + 0.03)
+    # Lo que mira de frente se pinta con el dibujo de frente, también en la sien; lo que mira de lado, con el perfil.
+    ahead = np.abs(np.gradient(big[..., 0], axis=1)); aside = np.abs(np.gradient(big[..., 2], axis=1))
+    ahead = cv2.GaussianBlur(np.clip((ahead / (ahead + aside + 1e-9) - 0.45) / 0.3, 0, 1), (0, 0), 3)
+    views[0] = ((views[0][0][0], np.where(low_front, 0, views[0][0][1])), np.where(low_front, np.maximum(ahead, 0.001), np.where(band, np.maximum(1 - temple, 0.001), views[0][1])))
+    views[1] = (views[1][0], np.where(low_front, np.maximum(1 - ahead, 0.001), np.where(band, np.maximum(temple, 0.001), views[1][1])))
+W = np.stack([v[1] ** 8 for v in views]); W /= W.sum(0)
+alpha = sum(w_ * v[0][1] for w_, v in zip(W, views))
+wm = np.stack([w_ * (0.02 + v[0][1]) for w_, v in zip(W, views)]); wm /= wm.sum(0)
+rgb = sum(w_[..., None] * v[0][0] for w_, v in zip(wm, views))
+if "tail" in CFG:  # Debajo de la coleta también hay pelo.
+    under = (np.abs(an) > 2.2) & (big[..., 1] > float(Y(CFG["tail"]["under"])))
+    tone = np.median(rgb[alpha > 0.9], axis=0)
+    miss = under & (alpha < 0.6)
+    rgb[miss] = tone; alpha[miss] = 1
+for w_, v in zip(W, views):  # Donde dos dibujos se cruzan, basta con que uno diga que hay pelo.
+    alpha = np.maximum(alpha, v[0][1] * np.clip((w_ - 0.08) / 0.2, 0, 1))
+alpha[big[..., 1] > y_top - 0.014] = 1
+# De la cara al nacimiento del pelo sigue la frente: la cáscara también la lleva pintada.
+flat_x = big[..., 0]
+brow_skin = cv2.remap(skin_img, PX(flat_x).astype(np.float32), PY(big[..., 1]).astype(np.float32), cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE).astype(float)
+if not STRANDS:
+    side_skin = cv2.remap(SRC, side_px.astype(np.float32), (PY(big[..., 1]) + SY).astype(np.float32), cv2.INTER_LANCZOS4).astype(float)
+    # El canto de la sien (unos milímetros entre la cara y el perfil): piel lisa, del tono que tiene ahí la cara.
+    clear = (hair == 0) & (keep == 0) & (backdrop == 0)
+    for s in (-1, 1):
+        tones = []
+        for y in ys:
+            e_ = np.interp(y, OY, OX) * 0.95 * s; z_ = float(face_z(e_, np.clip(y, bot + 0.004, top - 0.002)))
+            if np.isnan(z_): tones.append([np.nan] * 3); continue
+            at_x = int(PZ(z_)) + np.arange(-14, 8); at_y = int(PY(y) + SY)
+            good = [SRC[at_y, q] for q in at_x if clear[at_y, q]]
+            tones.append(np.median(good, axis=0) if len(good) > 5 else [np.nan] * 3)
+        tones = np.array(tones, float); known = ~np.isnan(tones[:, 0])
+        tones = np.stack([gaussian_filter1d(np.interp(np.arange(len(ys)), np.nonzero(known)[0], tones[known, q]), 2.5) for q in range(3)], 1)
+        put = low_front & (big[..., 0] * s > 0)
+        row_y = big[..., 1][put]
+        brow_skin[put] = np.stack([np.interp(-row_y, -ys, tones[:, q]) for q in range(3)], 1) + np.random.default_rng(3).normal(0, 2.5, (put.sum(), 1))
+    temple = np.where(low_front, 1 - ahead, temple)
+    brow_skin = brow_skin * (1 - temple[..., None]) + side_skin * temple[..., None]
+bare = (big[..., 1] > roof(big[..., 0]) - 0.013) & (big[..., 1] > EYE_Y + 0.02) & (np.cos(an) > 0) & (alpha < 1)
+if not STRANDS:  # Las sienes, hasta la oreja: un solo dibujo (el de perfil), sin línea de corte.
+    bare |= (np.cos(an) > 0.02) & (big[..., 1] > EYE_Y - 0.012) & (np.abs(big[..., 0]) > wide * 0.93) & (alpha < 1)
+fringe = ~bare & (np.cos(an) > 0) & (big[..., 1] > roof(big[..., 0]) - 0.03) & (alpha < 0.3)
+rgb[fringe & (np.abs(big[..., 0]) < OX.max())] = brow_skin[fringe & (np.abs(big[..., 0]) < OX.max())]  # El borde, del mismo color: sin ribete claro.
+blend = np.clip(alpha, 0, 1)[..., None]
+rgb = np.where(bare[..., None], rgb * blend + brow_skin * (1 - blend), rgb); alpha[bare] = 1
+atlas[ry:ry + rh, rx:rx + rw, :3] = np.clip(rgb, 0, 255); atlas[ry:ry + rh, rx:rx + rw, 3] = np.clip(alpha * 255, 0, 255)
+rows = []
+# Los agujeros sueltos y las motas del pelo, fuera.
+a8 = (atlas[ry:ry + rh, rx:rx + rw, 3] > 115).astype(np.uint8)
+for want in (1, 0):
+    n, lb, st, _ = cv2.connectedComponentsWithStats((a8 == want).astype(np.uint8), connectivity=4)
+    for q in range(1, n):
+        if st[q, 4] < 900: atlas[ry:ry + rh, rx:rx + rw, 3][lb == q] = 0 if want else 255
+for r in range(ROWS):
+    rows.append([add(shell(ys[r], a), ((rx + 0.5 + (rw - 1) * n / COLS) / ATLAS, (ry + 0.5 + (rh - 1) * r / (ROWS - 1)) / ATLAS)) for n, a in enumerate(np.linspace(-np.pi, np.pi, COLS + 1))])
+cap = add(np.mean([verts[i] for i in rows[0]], 0) + [0, 0.002, 0], ((rx + rw / 2) / ATLAS, (ry + 2) / ATLAS))
+al = atlas[ry:ry + rh, rx:rx + rw, 3]
+for n in range(COLS):
+    tri(cap, rows[0][n], rows[0][n + 1], mid)
+    for r in range(ROWS - 1):
+        cell = al[int(rh * r / (ROWS - 1)):int(rh * (r + 1) / (ROWS - 1)) + 1, int(rw * n / COLS):int(rw * (n + 1) / COLS) + 1]
+        if cell.max() > 110: faces += [(rows[r][n], rows[r + 1][n + 1], rows[r][n + 1]), (rows[r][n], rows[r + 1][n], rows[r + 1][n + 1])]
+
+# --- La coleta: un huso con el dibujo del perfil.
+if "tail" in CFG:
+    line = CFG["tail"]["line"]  # [x, y, medio ancho] en el dibujo, de la goma a la punta.
+    prev = None
+    side_hair = paste  # (la textura del perfil ya está pegada)
+    for n, (px, py, r) in enumerate(line):
+        a, b_ = np.array(line[max(n - 1, 0)][:2], float), np.array(line[min(n + 1, len(line) - 1)][:2], float)
+        way = (b_ - a) / np.linalg.norm(b_ - a); across = np.array([-way[1], way[0]])
+        now = []
+        for j in range(9):
+            t = 2 * np.pi * j / 8
+            q = np.array([px, py]) + across * r * np.cos(t)
+            now.append(add([np.sin(t) * r * k * 0.8, float(Y(q[1] - SY)), float(SZ(q[0]))], suv(*q)))
+        if prev:
+            c0 = (np.mean([verts[i] for i in prev], 0) + np.mean([verts[i] for i in now], 0)) / 2
+            for j in range(8): quad(prev[j], prev[j + 1], now[j + 1], now[j], c0)
+        prev = now
+
+V = np.array(verts)
+N = np.zeros_like(V)
+weld = cKDTree(V).query_ball_point(V, 1e-6)
+for a, b_, c in faces:
+    n = np.cross(V[b_] - V[a], V[c] - V[a])
+    for i in (a, b_, c): N[i] += n
+N = np.array([N[g].sum(0) for g in weld]); N /= np.maximum(np.linalg.norm(N, axis=1), 1e-12)[:, None]
+for n in range(ROWS):  # La costura de la nuca.
+    s = N[rows[n][0]] + N[rows[n][-1]]; N[rows[n][0]] = N[rows[n][-1]] = s / np.linalg.norm(s)
+os.makedirs(f"{ROOT}/game/assets/faces", exist_ok=True)
+bleed = atlas.copy()
+cv2.imwrite(f"{ROOT}/game/assets/faces/{WHO}.png", bleed)
+flat = lambda a, d=5: [round(float(v), d) for v in np.asarray(a).ravel()]
+json.dump({"points": flat(V), "normals": flat(N, 3), "uvs": flat(uvs), "triangles": [int(i) for t in faces for i in t],
+           "shapes": {n: {"at": [int(i) for i in s], "move": flat(list(s.values()))} for n, s in shapes.items()}},
+          open(f"{ROOT}/game/assets/faces/{WHO}.json", "w"), separators=(",", ":"))
+print(len(V), "puntos", len(faces), "triángulos")
+if len(sys.argv) > 2:
+    show = SRC.copy(); show[hair == 1] = show[hair == 1] // 2 + np.array([0, 0, 127], np.uint8); show[hole == 1] = (0, 255, 0)
+    cv2.imwrite(sys.argv[2] + "_mask.png", show); cv2.imwrite(sys.argv[2] + "_atlas.png", atlas)

@@ -20,9 +20,12 @@ func _ready() -> void:
 		var others: Array[Node] = skeleton.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D and not n.is_in_group("bodies"))
 		var body := made[0] as MeshInstance3D
 		var points: PackedVector3Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var triangles: int = points.size() / 3
+		if body.mesh.get_surface_count() > 1:  # La cabeza hecha con la lámina (docs/23) es otra superficie.
+			triangles += (body.mesh.surface_get_arrays(1)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 		var limit: int = 8000  # Con la cara esculpida (docs/21 §B).
-		_check("%s: un cuerpo de %d triángulos, y el maniquí no se ve" % [kind, points.size() / 3],
-				made.size() == 1 and body.mesh.get_surface_count() == 1 and points.size() / 3 <= limit and others.all(func(n: MeshInstance3D) -> bool: return not n.visible))
+		_check("%s: un cuerpo de %d triángulos, y el maniquí no se ve" % [kind, triangles],
+				made.size() == 1 and body.mesh.get_surface_count() == (2 if PortraitHead.has(kind) else 1) and triangles <= limit and others.all(func(n: MeshInstance3D) -> bool: return not n.visible))
 		var weights: PackedFloat32Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_WEIGHTS]
 		var bad: int = 0
 		for i in points.size():
