@@ -17,6 +17,8 @@ const REST_OFFSET: Vector3 = Vector3(1.5, 0.0, 0.0)
 @export var memory: StringName = &""
 @export var camp_name: String = "Campamento"
 
+const FLAME: Shader = preload("res://scenes/props/flame.gdshader")
+
 var _light: OmniLight3D
 var _flames: Array[MeshInstance3D] = []
 var _prompt: Label3D
@@ -147,26 +149,7 @@ func _build_fire() -> void:
 	embers.material_override = ember_mat
 	embers.position.y = 0.03
 	add_child(embers)
-	# Lenguas de fuego: conos sin sombra, de naranja a amarillo.
-	var colors: Array[Color] = [Color(1.0, 0.42, 0.08), Color(1.0, 0.6, 0.15), Color(1.0, 0.82, 0.35)]
-	for i in 3:
-		var flame := MeshInstance3D.new()
-		var cone := CylinderMesh.new()
-		cone.top_radius = 0.0
-		cone.bottom_radius = 0.22 - i * 0.05
-		cone.height = 0.75 - i * 0.15
-		cone.radial_segments = 8
-		flame.mesh = cone
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = colors[i]
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.albedo_color.a = 0.85
-		flame.material_override = mat
-		flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		flame.position = Vector3(0.04 * (i - 1), 0.1 + cone.height * 0.5, 0.03 * (1 - i))
-		add_child(flame)
-		_flames.append(flame)
+	_flames = flames(self, Vector3.ZERO, 1.0)
 	_light = OmniLight3D.new()
 	_light.light_color = Color(1.0, 0.62, 0.3)
 	_light.omni_range = 8.0
@@ -266,3 +249,23 @@ func _mat(color: Color, roughness: float) -> StandardMaterial3D:
 	mat.albedo_color = color
 	mat.roughness = roughness
 	return mat
+
+
+## Tres lenguas de fuego sobre `at` (también las usan las cinemáticas).
+static func flames(parent: Node3D, at: Vector3, size: float) -> Array[MeshInstance3D]:
+	var made: Array[MeshInstance3D] = []
+	for i in 3:
+		var flame := MeshInstance3D.new()
+		var sheet := QuadMesh.new()
+		sheet.size = Vector2(0.78 - i * 0.16, 0.95 - i * 0.2) * size
+		flame.mesh = sheet
+		var mat := ShaderMaterial.new()
+		mat.shader = FLAME
+		mat.set_shader_parameter("seed", i + 1.0)
+		mat.set_shader_parameter("speed", 1.5 + i * 0.35)
+		flame.material_override = mat
+		flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		flame.position = at + Vector3(0.09 * (i - 1), 0.06 + sheet.size.y * 0.5 / size, 0.07 * (1 - i)) * size
+		parent.add_child(flame)
+		made.append(flame)
+	return made

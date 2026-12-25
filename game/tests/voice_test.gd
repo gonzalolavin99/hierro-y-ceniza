@@ -9,7 +9,8 @@ const BANNED: Array[String] = ["soul", "spirit", "demon", "devil", "magic", "spe
 	"maldi", "dios", "fantasma", "infierno", "cielo", "reza"]
 ## Frases que de momento van solo con subtítulo: su audio lo genera Gonzalo en local con Kokoro
 ## (tools/gen_voices.py). Al generarlo, quitarlas de aquí.
-const AUDIO_PENDING: Array[String] = ["soldier_warn_1", "villager_sweeper_1", "villager_old_man_1", "villager_child_1", "villager_road_man_1", "villager_mother_1", "soldier_surrender_1",
+const AUDIO_PENDING: Array[String] = ["narrator_story_prologue_long", "narrator_story_prologue_true", "narrator_story_prologue_city", "narrator_story_prologue_city_2", "narrator_story_prologue_cloth", "narrator_story_prologue_six", "kael_scene_memory_open", "kael_scene_memory_orders", "kael_scene_memory_always", "kael_scene_prologue_who", "kael_scene_prologue_knew", "kael_scene_prologue_farewell", "regent_prologue_duty", "regent_prologue_fear", "regent_prologue_loved", "regent_prologue_sword", "lira_memory_stay", "lira_memory_worn", "lira_memory_then", "villager_prologue_bread_1",
+	"soldier_warn_1", "villager_sweeper_1", "villager_old_man_1", "villager_child_1", "villager_road_man_1", "villager_mother_1", "soldier_surrender_1",
 	"villager_sweeper_after_1", "villager_old_man_after_1", "villager_child_after_1", "villager_road_man_after_1", "villager_mother_after_1",
 	"villager_child_vow_stop_1", "villager_mother_vow_stop_1", "villager_mother_vow_end_1",
 	"bram_spot_1", "bram_spot_2", "bram_attack_1", "bram_attack_2", "bram_danger_1", "bram_hurt_1", "bram_broken_1", "bram_phase_1", "bram_death_1", "bram_victory_1",

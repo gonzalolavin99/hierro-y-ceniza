@@ -14,12 +14,15 @@ const MANNEQUIN: PackedScene = preload("res://scenes/characters/mannequin.tscn")
 const FIRE_AT: Vector3 = Vector3.ZERO
 const HALL_AT: Vector3 = Vector3(200.0, 0.0, 0.0)
 const MUSIC_DB: float = -9.0
+## Alto de las bandas negras de arriba y de abajo (parte de la pantalla).
+const BAR: float = 0.085
 
 var _viewport: SubViewport
 var _world: Node3D
 var _camera: Camera3D
 var _env: Environment
 var _black: ColorRect
+var _bars: Control
 var _title: Label
 var _subtitle: Label
 var _skip_label: Label
@@ -43,6 +46,10 @@ var shot: StringName = &""
 ## Quién habla con quién.
 var _cast := SceneCast.new()
 var _music: AudioStreamPlayer
+var _bed: AudioStreamPlayer
+## Lo que ha andado cada uno desde su último paso (m), y en qué suelo.
+var _strides: Dictionary = {}
+var ground: StringName = &"stone"
 ## Titíes sentados en un hombro → en el de quién.
 var _perched: Dictionary[Frank, Mannequin] = {}
 
@@ -75,6 +82,7 @@ func _run() -> void:
 ## Qué pasa después de la escena (o al saltarla). Por defecto, del negro al juego.
 func _leave() -> void:
 	_viewport.get_parent().visible = false
+	_bars.visible = false
 	_black.color.a = 1.0
 	_title.modulate.a = 0.0
 	var tween := create_tween()
@@ -86,9 +94,10 @@ func _process(delta: float) -> void:
 	_time += delta
 	if _fire_light:
 		_fire_light.light_energy = 2.6 + sin(_time * 13.0) * 0.25 + sin(_time * 7.3) * 0.2
-	_cast.look()
+	_talkers().look()
 	for body: Mannequin in _walkers:
 		body.update_locomotion(_walkers[body], -body.global_basis.z)
+	_step_sounds(delta)
 	for frank in _perched:
 		frank.global_transform = perch_on(_perched[frank])
 		frank.visible = _perched[frank].visible  # Si no está él, tampoco.
@@ -121,6 +130,8 @@ func _finish() -> void:
 	Voice.staged = false
 	if _music.playing:
 		_stop_music(1.0)
+	if _bed:
+		create_tween().tween_property(_bed, "volume_db", -60.0, 1.0)
 	DebugOverlay.visible = _overlay_was_visible
 	get_tree().call_group("hud", "clear_subtitle")
 	_subtitle.modulate.a = 0.0
@@ -226,6 +237,18 @@ func _fade(alpha: float, seconds: float) -> void:
 	await tween.finished
 
 
+## Pasa por negro a otro sitio: `move` coloca la luz, la cámara y a la gente mientras no se ve.
+func _cut_to(name: StringName, move: Callable, out: float = 0.8, into: float = 1.0) -> bool:
+	await _fade(1.0, out)
+	if _done:
+		return false
+	shot = name
+	_follow(null)
+	move.call()
+	await _fade(0.0, into)
+	return not _done
+
+
 func _place_camera(at: Vector3, look: Vector3) -> void:
 	if _cam_tween:
 		_cam_tween.kill()
@@ -280,13 +303,117 @@ func _box(at: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	mesh_instance.mesh = mesh
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 0.95
-	mesh_instance.material_override = mat
+	mesh_instance.material_override = Surface.painted(color, Surface.world(color, size))
 	mesh_instance.position = at
 	_world.add_child(mesh_instance)
 	return mesh_instance
+
+
+## Una caja que da luz (una ventana, una rendija, una vela).
+func _glow(at: Vector3, size: Vector3, color: Color, energy: float) -> MeshInstance3D:
+	var piece := _box(at, size, color)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = energy
+	piece.material_override = mat
+	return piece
+
+
+## Una luz puntual cálida (vela, farol, antorcha).
+func _lamp(at: Vector3, energy: float, reach: float, color: Color = Color(1.0, 0.66, 0.36)) -> OmniLight3D:
+	var lamp := OmniLight3D.new()
+	lamp.light_color = color
+	lamp.light_energy = energy
+	lamp.omni_range = reach
+	lamp.position = at
+	_world.add_child(lamp)
+	return lamp
+
+
+func _villager(at: Vector3, look: Vector3, robe: Color, scarf: Color, prop: StringName = &"", gesture: StringName = &"", guise: StringName = &"") -> Villager:
+	var villager := Villager.new()
+	villager.guise = guise
+	villager.robe = robe
+	villager.scarf = scarf
+	villager.prop = prop
+	villager.gesture = gesture
+	villager.bold = true
+	villager.position = at
+	var to: Vector3 = look - at
+	villager.rotation.y = atan2(to.x, to.z)
+	_world.add_child(villager)
+	return villager
+
+
+## Un tocón para sentarse.
+func _stump(at: Vector3, height: float) -> void:
+	var mesh_instance := MeshInstance3D.new()
+	var trunk := CylinderMesh.new()
+	trunk.top_radius = 0.24
+	trunk.bottom_radius = 0.28
+	trunk.height = height
+	trunk.radial_segments = 11
+	trunk.rings = 1
+	trunk.material = StylePalette.material(StylePalette.WOOD)
+	mesh_instance.mesh = trunk
+	mesh_instance.position = at + Vector3.UP * height * 0.5
+	_world.add_child(mesh_instance)
+
+
+## Un decorado hecho con las piezas de los niveles (SceneSet), en `at`.
+func _place_set(make: Callable, at: Vector3) -> SceneSet:
+	var made: SceneSet = SceneSet.built(make)
+	made.position = at
+	_world.add_child(made)
+	return made
+
+
+# --- Lo que se oye ------------------------------------------------------------------------------------
+
+## El aire del sitio, en bucle (de assets/audio/ambient). Vacío: silencio.
+func _air(track: String, volume: float = -16.0) -> void:
+	if _bed == null:
+		_bed = AudioStreamPlayer.new()
+		_bed.bus = AudioMix.AMBIENT
+		_bed.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(_bed)
+	_bed.stop()
+	if track == "" or _done:
+		return
+	var loop: AudioStreamWAV = load("res://assets/audio/ambient/%s.wav" % track)
+	loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	loop.loop_begin = 0
+	loop.loop_end = int(loop.get_length() * loop.mix_rate)
+	_bed.stream = loop
+	_bed.volume_db = volume
+	_bed.play()
+
+
+## Un sonido suelto (de assets/audio, sin extensión): un cierre, un papel, una puerta.
+func _sound(path: String, volume: float = -10.0) -> void:
+	if _done:
+		return
+	var one := AudioStreamPlayer.new()
+	one.bus = AudioMix.SFX
+	one.process_mode = Node.PROCESS_MODE_ALWAYS
+	one.stream = load("res://assets/audio/%s.wav" % path)
+	one.volume_db = volume
+	add_child(one)
+	one.finished.connect(one.queue_free)
+	one.play()
+
+
+## Los pasos de los que andan, más flojos cuanto más lejos de la cámara.
+func _step_sounds(delta: float) -> void:
+	for body: Mannequin in _walkers:
+		_strides[body] = _strides.get(body, 0.5) + (_walkers[body] as Vector3).length() * delta
+		if _strides[body] > 0.78:
+			_strides[body] = 0.0
+			var far: float = body.global_position.distance_to(_camera.global_position)
+			if far < 24.0:
+				_sound("sfx/step_%s_%d" % [ground, randi_range(1, 5)], -13.0 - far * 0.9)
 
 
 func is_done() -> bool:
@@ -360,6 +487,18 @@ func _build_screen() -> void:
 	world_env.environment = env
 	_world.add_child(world_env)
 	_env = env
+	_bars = Control.new()  # Las dos bandas negras.
+	_bars.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_bars)
+	for top: bool in [true, false]:
+		var bar := ColorRect.new()
+		bar.color = Color.BLACK
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.anchor_right = 1.0
+		bar.anchor_top = 0.0 if top else 1.0 - BAR
+		bar.anchor_bottom = BAR if top else 1.0
+		_bars.add_child(bar)
 	_black = ColorRect.new()
 	_black.color = Color(0.0, 0.0, 0.0, 1.0)
 	_black.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -404,34 +543,11 @@ func _build_screen() -> void:
 
 ## Noche, campo abierto: la fogata, sin nadie todavía.
 func _build_fire_set() -> void:
-	var ground := _box(FIRE_AT + Vector3(0.0, -0.05, 0.0), Vector3(30.0, 0.1, 30.0), Color(0.12, 0.09, 0.07))
-	ground.name = "Ground"
-	for i in 6:
-		var angle: float = TAU * i / 6.0
-		var stone := _box(FIRE_AT + Vector3(cos(angle) * 0.5, 0.06, sin(angle) * 0.5), Vector3(0.18, 0.12, 0.14), Color(0.3, 0.28, 0.26))
-		stone.rotation.y = angle
-	for i in 3:
-		var log_mesh := _box(FIRE_AT + Vector3(0.0, 0.1, 0.0), Vector3(0.09, 0.09, 0.7), Color(0.22, 0.13, 0.07))
-		log_mesh.rotation = Vector3(0.0, TAU * i / 3.0, 0.25)
-	var flame_mat := StandardMaterial3D.new()
-	flame_mat.albedo_color = Color(1.0, 0.55, 0.15)
-	flame_mat.emission_enabled = true
-	flame_mat.emission = Color(1.0, 0.45, 0.1)
-	flame_mat.emission_energy_multiplier = 4.0
-	flame_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	for i in 3:
-		var cone := MeshInstance3D.new()
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = 0.0
-		mesh.bottom_radius = 0.16 - i * 0.03
-		mesh.height = 0.5 - i * 0.08
-		mesh.material = flame_mat
-		cone.mesh = mesh
-		cone.position = FIRE_AT + Vector3((i - 1) * 0.08, 0.3, (i % 2) * 0.06)
-		_world.add_child(cone)
+	_place_set(SceneSet.camp, FIRE_AT)
+	Campfire.flames(_world, FIRE_AT + Vector3.UP * 0.04, 0.82)
 	_fire_light = OmniLight3D.new()
 	_fire_light.light_color = Color(1.0, 0.58, 0.28)
-	_fire_light.omni_range = 9.0
+	_fire_light.omni_range = 11.0
 	_fire_light.light_energy = 2.6
 	_fire_light.shadow_enabled = true
 	_fire_light.position = FIRE_AT + Vector3(0.0, 0.7, 0.0)
@@ -453,12 +569,8 @@ func _build_hall_set() -> void:
 			_box(HALL_AT + Vector3(x, 3.5, z), Vector3(0.7, 7.0, 0.7), Color(0.38, 0.37, 0.35))
 	for x in [-2.2, 2.2]:  # Estandartes lisos, sin símbolos.
 		_box(HALL_AT + Vector3(x, 4.3, -8.75), Vector3(1.1, 3.6, 0.06), Color(0.45, 0.08, 0.08))
-	for z in [-4.0, 0.0, 4.0]:  # Ventanas altas con luz fría.
-		var window := _box(HALL_AT + Vector3(4.78, 4.6, z), Vector3(0.05, 2.4, 0.9), Color(1.0, 0.86, 0.6))
-		var mat := window.material_override as StandardMaterial3D
-		mat.emission_enabled = true
-		mat.emission = Color(1.0, 0.8, 0.5)
-		mat.emission_energy_multiplier = 2.2
+	for z in [-4.0, 0.0, 4.0]:  # Ventanas altas.
+		_glow(HALL_AT + Vector3(4.78, 4.6, z), Vector3(0.05, 2.4, 0.9), Color(1.0, 0.82, 0.54), 1.6)
 		var beam := SpotLight3D.new()
 		beam.light_color = Color(1.0, 0.84, 0.6)
 		beam.light_energy = 3.4
@@ -469,8 +581,11 @@ func _build_hall_set() -> void:
 		_world.add_child(beam)
 		beam.look_at(HALL_AT + Vector3(-1.0, 0.0, z + 0.5))
 	var torch := OmniLight3D.new()
-	torch.light_color = Color(1.0, 0.6, 0.3)
-	torch.light_energy = 2.2
+	torch.light_color = Color(1.0, 0.72, 0.46)
+	torch.light_energy = 1.9
 	torch.omni_range = 9.0
 	torch.position = HALL_AT + Vector3(0.0, 3.0, -7.5)
 	_world.add_child(torch)
+	_lamp(HALL_AT + Vector3(-1.4, 4.4, 1.6), 1.5, 12.0, Color(1.0, 0.9, 0.76))  # Lo que devuelven los muros.
+	_lamp(HALL_AT + Vector3(0.0, 4.4, 8.0), 0.9, 10.0, Color(1.0, 0.86, 0.68))
+	_place_set(SceneSet.hall, HALL_AT)

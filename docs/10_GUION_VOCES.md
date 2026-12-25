@@ -118,6 +118,12 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `narrator_story_camp_first.wav` | story_camp_first | The warrior rested by the fire. He never slept well. Not even then. | Subtítulo: El guerrero descansó junto al fuego. Nunca dormía bien. Ni siquiera entonces. |
 | `narrator_story_frank_meet.wav` | story_frank_meet | The warrior never learned to speak monkey. But that look... that look, he understood. | Subtítulo: El guerrero nunca aprendió a hablar mono. Pero aquella mirada… aquella sí la entendió. |
 | `narrator_story_frank_left.wav` | story_frank_left | The warrior walked right past him. He was not proud of it. The monkey followed him anyway. | Subtítulo: El guerrero pasó de largo. No se sintió orgulloso. El mono lo siguió igual. |
+| `narrator_story_prologue_long.wav` | story_prologue_long | That one? It is long. And the night is cold. Come closer to the fire. | Subtítulo: ¿Esa? Es larga. Y la noche es fría. Acércate al fuego. |
+| `narrator_story_prologue_true.wav` | story_prologue_true | That is how everyone told it. Listen... and then you tell me. | Subtítulo: Así la contaban todos. Escucha… y luego me lo dices tú. |
+| `narrator_story_prologue_city.wav` | story_prologue_city | That winter, in the capital, the bread came from the palace. Every morning. For everyone. | Subtítulo: Aquel invierno, en la capital, el pan salía del palacio. Todas las mañanas. Para todos. |
+| `narrator_story_prologue_city_2.wav` | story_prologue_city_2 | People said the Regent's name the way you say good morning. | Subtítulo: La gente decía el nombre del Regente como quien dice buenos días. |
+| `narrator_story_prologue_cloth.wav` | story_prologue_cloth | The warrior knew that cloth well. He did not look at it twice. | Subtítulo: El guerrero conocía bien aquella tela. No la miró dos veces. |
+| `narrator_story_prologue_six.wav` | story_prologue_six | It took him six. | Subtítulo: Tardó seis. |
 | `narrator_story_prologue_order.wav` | story_prologue_order | It all began in the palace. To the warrior, it did not feel like an order. It felt like a promise. | Subtítulo: Todo empezó en el palacio. Al guerrero no le pareció una orden. Le pareció una promesa. |
 | `narrator_story_prologue_summon.wav` | story_prologue_summon | They summoned the warrior at dawn. He had never stood so close to the Regent. | Subtítulo: Llamaron al guerrero al amanecer. Nunca había estado tan cerca del Regente. |
 | `narrator_story_prologue_memory.wav` | story_prologue_memory | When he came home, the bed was empty. All he had left was the ribbon. | Subtítulo: Cuando volvió a casa, la cama estaba vacía. Solo le quedó la cinta. |
@@ -179,6 +185,10 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `regent_letter_ilse.wav` | letter_ilse | Kael. The mountain is open. Good. The wagons are already climbing. Go on to the river, and do not delay. | Subtítulo: Kael: la montaña está abierta. Bien. Los carros ya suben. Sigue hasta el río y no te demores. |
 | `regent_prologue_rise.wav` | prologue_rise | Rise, Kael. You don't kneel here. Not today. | Subtítulo: Levántate, Kael. Aquí no te arrodillas. Hoy no. |
 | `regent_prologue_lira.wav` | prologue_lira | I heard about Lira. I'm sorry. Truly. The fever doesn't care whose daughter she was. | Subtítulo: Supe lo de Lira. Lo siento. De verdad. A la fiebre no le importa de quién era hija. |
+| `regent_prologue_duty.wav` | prologue_duty | You were on watch that week. Here, for me. I have not forgotten it, Kael. | Subtítulo: Aquella semana estabas de guardia. Aquí, por mí. Eso no se me olvida, Kael. |
+| `regent_prologue_fear.wav` | prologue_fear | Fear did. When no one rules, fear does. | Subtítulo: El miedo. Cuando no manda nadie, manda el miedo. |
+| `regent_prologue_loved.wav` | prologue_loved | I loved them all. That is why I ask you, and not an army. | Subtítulo: Los quise a todos. Por eso te lo pido a ti, y no a un ejército. |
+| `regent_prologue_sword.wav` | prologue_sword | Take it. It was my father's. He used to say it weighs less if you ask it no questions. | Subtítulo: Toma. Era de mi padre. Decía que pesa menos si uno no le hace preguntas. |
 | `regent_prologue_grief.wav` | prologue_grief | I have buried people this winter, too. | Subtítulo: Yo también he enterrado a gente este invierno. |
 | `regent_prologue_hope.wav` | prologue_hope | There is a way no one else loses their Lira. The fever travels with people. Five of them hold the roads, and let no help through. | Subtítulo: Hay una forma de que nadie más pierda a su Lira. La fiebre viaja con la gente. Hay cinco que cierran los caminos y no dejan pasar la ayuda. |
 | `regent_prologue_bram.wav` | prologue_bram | Bram. A huge man. A good one, once. Now he guards a door, and lets no one out. | Subtítulo: Bram. Un hombre enorme. Y bueno, en otro tiempo. Ahora guarda una puerta y no deja salir a nadie. |
@@ -198,6 +208,12 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 
 | Archivo | Cuándo suena | Lee | Cómo debería sonar / subtítulo |
 |---|---|---|---|
+| `kael_scene_memory_open.wav` | memory_open | Lira. It's me. Open the door. | Subtítulo: Lira. Soy yo. Abre. |
+| `kael_scene_memory_orders.wav` | memory_orders | I have to go. Five days. Those are the orders. | Subtítulo: Me tengo que ir. Cinco días. Son órdenes. |
+| `kael_scene_memory_always.wav` | memory_always | Always. | Subtítulo: Siempre. |
+| `kael_scene_prologue_who.wav` | prologue_who | Who told them to close the roads? | Subtítulo: ¿Quién les mandó cerrarlos? |
+| `kael_scene_prologue_knew.wav` | prologue_knew | You knew them all. | Subtítulo: Los conocéis a todos. |
+| `kael_scene_prologue_farewell.wav` | prologue_farewell | For the fever to end. | Subtítulo: Que se acabe la fiebre. |
 | `kael_scene_prologue_need.wav` | prologue_need | What do you need of me, my lord? | Subtítulo: ¿Qué necesitáis de mí, mi señor? |
 | `kael_scene_prologue_promise.wav` | prologue_promise | I promise. | Subtítulo: Lo prometo. |
 | `kael_scene_prologue_choice_stop.wav` | prologue_choice_stop | I will stop them, my lord. | Subtítulo: Los detendré, mi señor. |
@@ -246,6 +262,9 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 
 | Archivo | Cuándo suena | Lee | Cómo debería sonar / subtítulo |
 |---|---|---|---|
+| `lira_memory_stay.wav` | memory_stay | Don't come in. If you come in, you take it with you. | Subtítulo: No entres. Si entras, te la llevas tú. |
+| `lira_memory_worn.wav` | memory_worn | It's always orders. ...Are you wearing it? | Subtítulo: Siempre son órdenes. …¿La llevas puesta? |
+| `lira_memory_then.wav` | memory_then | Then you'll come back. | Subtítulo: Entonces vuelves. |
 | `lira_memory_promise.wav` | memory_promise | So you come back. Promise me. | Subtítulo: Para que vuelvas. Prométemelo. |
 
 ## Varga (`varga`)
@@ -384,6 +403,9 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 
 | Archivo | Cuándo suena | Lee | Cómo debería sonar / subtítulo |
 |---|---|---|---|
+| `dov_prologue_what.wav` | prologue_what | The Regent himself. What did he want? | Subtítulo: El Regente en persona. ¿Qué quería? |
+| `dov_prologue_sword.wav` | prologue_sword | ...And for that he gives you a sword? | Subtítulo: …¿Y para eso te da una espada? |
+| `dov_prologue_fire.wav` | prologue_fire | I go back up to the mountain tomorrow. If you ever come by, there's a fire. | Subtítulo: Yo mañana vuelvo a la montaña. Si algún día subes, hay fuego. |
 | `dov_scene_1.wav` | scene_1 | You took less than I did to get up here. Sit down, man. The fire is free. | Subtítulo: Tardaste menos que yo en subir. Siéntate, hombre. El fuego es gratis. |
 | `dov_scene_2.wav` | scene_2 | The same as always. Ilse, up there, past the second bridge. After that, the river. | Subtítulo: La de siempre. Ilse, arriba, pasado el segundo puente. Después, el río. |
 | `dov_scene_3.wav` | scene_3 | Kael... have you noticed? Nobody coughs in this village. | Subtítulo: Kael… ¿te has fijado? En este pueblo no tose nadie. |
@@ -471,6 +493,8 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 
 | Archivo | Cuándo suena | Lee | Cómo debería sonar / subtítulo |
 |---|---|---|---|
+| `child_prologue_ask.wav` | prologue_ask | Tell me the one about the warrior. | Subtítulo: Cuéntame la del guerrero. |
+| `child_prologue_true.wav` | prologue_true | And is it true? | Subtítulo: ¿Y es verdad? |
 | `child_legend.wav` | legend | And the people in the fort? | Subtítulo: ¿Y la gente del fuerte? |
 | `child_trial_grandfather.wav` | trial_grandfather | My grandfather had a sword. He dropped it one day, in the forest, and a man let him go. | Subtítulo: Mi abuelo tenía una espada. La soltó un día, en el bosque, y un hombre lo dejó marchar. |
 | `child_trial_you.wav` | trial_you | He wanted to know if it was you. | Subtítulo: Quería saber si era usted. |
@@ -621,6 +645,7 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 
 | Archivo | Cuándo suena | Lee | Cómo debería sonar / subtítulo |
 |---|---|---|---|
+| `villager_prologue_bread_1.wav` | prologue_bread | Are you going to the palace? Tell him thank you. Tell him my children have eaten. | Subtítulo: ¿Vas al palacio? Dale las gracias. Dile que mis hijos han comido. |
 | `villager_sweeper_1.wav` | sweeper | No one goes in. The captain said so. Not even for bread. | Subtítulo: No se entra. La capitana lo dijo. Ni por pan. |
 | `villager_sweeper_after_1.wav` | sweeper_after | No one came to the door today. Nor yesterday. | Subtítulo: Hoy nadie vino a la puerta. Ni ayer. |
 | `villager_old_man_1.wav` | old_man | My son's blankets... they burned them yesterday. Better that than the other thing. | Subtítulo: Las mantas de mi hijo… las quemaron ayer. Mejor eso que lo otro. |

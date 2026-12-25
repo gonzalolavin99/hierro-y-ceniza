@@ -168,10 +168,7 @@ func _build_cell() -> void:
 	_box(CELL_AT + Vector3(0.0, 1.5, -1.9), Vector3(4.4, 3.2, 0.3), stone.lightened(0.08))
 	_box(CELL_AT + Vector3(-1.9, 1.5, 0.0), Vector3(0.3, 3.2, 4.4), stone.lightened(0.04))
 	_box(CELL_AT + Vector3(-0.4, 0.21, -1.0), Vector3(1.7, 0.42, 0.7), StylePalette.WOOD)
-	var gap := _box(CELL_AT + Vector3(0.9, 2.3, -1.73), Vector3(0.5, 0.34, 0.04), Color(0.75, 0.78, 0.8))
-	var glow := gap.material_override as StandardMaterial3D
-	glow.emission_enabled = true
-	glow.emission = Color(0.7, 0.76, 0.82)
+	_glow(CELL_AT + Vector3(0.9, 2.3, -1.73), Vector3(0.5, 0.34, 0.04), Color(0.72, 0.77, 0.81), 1.0)
 	for i in 3:
 		_box(CELL_AT + Vector3(0.78 + i * 0.12, 2.3, -1.7), Vector3(0.03, 0.36, 0.03), StylePalette.SLATE_DARK)
 	var beam := SpotLight3D.new()

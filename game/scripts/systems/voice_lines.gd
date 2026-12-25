@@ -237,6 +237,24 @@ const LINES: Dictionary = {
 			{"id": "narrator_story_frank_left", "en": "The warrior walked right past him. He was not proud of it. The monkey followed him anyway.", "es": "El guerrero pasó de largo. No se sintió orgulloso. El mono lo siguió igual."},
 		]},
 		# Escena del prólogo (PrologueScene), después de story_prologue.
+		&"story_prologue_long": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_prologue_long", "en": "That one? It is long. And the night is cold. Come closer to the fire.", "es": "¿Esa? Es larga. Y la noche es fría. Acércate al fuego."},
+		]},
+		&"story_prologue_true": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_prologue_true", "en": "That is how everyone told it. Listen... and then you tell me.", "es": "Así la contaban todos. Escucha… y luego me lo dices tú."},
+		]},
+		&"story_prologue_city": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_prologue_city", "en": "That winter, in the capital, the bread came from the palace. Every morning. For everyone.", "es": "Aquel invierno, en la capital, el pan salía del palacio. Todas las mañanas. Para todos."},
+		]},
+		&"story_prologue_city_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_prologue_city_2", "en": "People said the Regent's name the way you say good morning.", "es": "La gente decía el nombre del Regente como quien dice buenos días."},
+		]},
+		&"story_prologue_cloth": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_prologue_cloth", "en": "The warrior knew that cloth well. He did not look at it twice.", "es": "El guerrero conocía bien aquella tela. No la miró dos veces."},
+		]},
+		&"story_prologue_six": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_prologue_six", "en": "It took him six.", "es": "Tardó seis."},
+		]},
 		&"story_prologue_order": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_prologue_order", "en": "It all began in the palace. To the warrior, it did not feel like an order. It felt like a promise.", "es": "Todo empezó en el palacio. Al guerrero no le pareció una orden. Le pareció una promesa."},
 		]},
@@ -413,6 +431,18 @@ const LINES: Dictionary = {
 		&"prologue_lira": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "regent_prologue_lira", "en": "I heard about Lira. I'm sorry. Truly. The fever doesn't care whose daughter she was.", "es": "Supe lo de Lira. Lo siento. De verdad. A la fiebre no le importa de quién era hija."},
 		]},
+		&"prologue_duty": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "regent_prologue_duty", "en": "You were on watch that week. Here, for me. I have not forgotten it, Kael.", "es": "Aquella semana estabas de guardia. Aquí, por mí. Eso no se me olvida, Kael."},
+		]},
+		&"prologue_fear": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "regent_prologue_fear", "en": "Fear did. When no one rules, fear does.", "es": "El miedo. Cuando no manda nadie, manda el miedo."},
+		]},
+		&"prologue_loved": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "regent_prologue_loved", "en": "I loved them all. That is why I ask you, and not an army.", "es": "Los quise a todos. Por eso te lo pido a ti, y no a un ejército."},
+		]},
+		&"prologue_sword": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "regent_prologue_sword", "en": "Take it. It was my father's. He used to say it weighs less if you ask it no questions.", "es": "Toma. Era de mi padre. Decía que pesa menos si uno no le hace preguntas."},
+		]},
 		&"prologue_grief": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "regent_prologue_grief", "en": "I have buried people this winter, too.", "es": "Yo también he enterrado a gente este invierno."},
 		]},
@@ -454,6 +484,24 @@ const LINES: Dictionary = {
 	},
 	# Kael en las escenas (voz no posicional, como el narrador).
 	&"kael_scene": {
+		&"memory_open": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_scene_memory_open", "en": "Lira. It's me. Open the door.", "es": "Lira. Soy yo. Abre."},
+		]},
+		&"memory_orders": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_scene_memory_orders", "en": "I have to go. Five days. Those are the orders.", "es": "Me tengo que ir. Cinco días. Son órdenes."},
+		]},
+		&"memory_always": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_scene_memory_always", "en": "Always.", "es": "Siempre."},
+		]},
+		&"prologue_who": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_scene_prologue_who", "en": "Who told them to close the roads?", "es": "¿Quién les mandó cerrarlos?"},
+		]},
+		&"prologue_knew": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_scene_prologue_knew", "en": "You knew them all.", "es": "Los conocéis a todos."},
+		]},
+		&"prologue_farewell": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_scene_prologue_farewell", "en": "For the fever to end.", "es": "Que se acabe la fiebre."},
+		]},
 		&"prologue_need": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_scene_prologue_need", "en": "What do you need of me, my lord?", "es": "¿Qué necesitáis de mí, mi señor?"},
 		]},
@@ -587,6 +635,15 @@ const LINES: Dictionary = {
 	},
 	# Lira, la hermana de Kael, de niña (el recuerdo del prólogo).
 	&"lira": {
+		&"memory_stay": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "lira_memory_stay", "en": "Don't come in. If you come in, you take it with you.", "es": "No entres. Si entras, te la llevas tú."},
+		]},
+		&"memory_worn": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "lira_memory_worn", "en": "It's always orders. ...Are you wearing it?", "es": "Siempre son órdenes. …¿La llevas puesta?"},
+		]},
+		&"memory_then": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "lira_memory_then", "en": "Then you'll come back.", "es": "Entonces vuelves."},
+		]},
 		&"memory_promise": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "lira_memory_promise", "en": "So you come back. Promise me.", "es": "Para que vuelvas. Prométemelo."},
 		]},
@@ -851,6 +908,15 @@ const LINES: Dictionary = {
 	},
 	# El sargento Dov, compañero de Kael desde hace años. Le trae las órdenes y empieza a no creerlas.
 	&"dov": {
+		&"prologue_what": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "dov_prologue_what", "en": "The Regent himself. What did he want?", "es": "El Regente en persona. ¿Qué quería?"},
+		]},
+		&"prologue_sword": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "dov_prologue_sword", "en": "...And for that he gives you a sword?", "es": "…¿Y para eso te da una espada?"},
+		]},
+		&"prologue_fire": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "dov_prologue_fire", "en": "I go back up to the mountain tomorrow. If you ever come by, there's a fire.", "es": "Yo mañana vuelvo a la montaña. Si algún día subes, hay fuego."},
+		]},
 		&"scene_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "dov_scene_1", "en": "You took less than I did to get up here. Sit down, man. The fire is free.", "es": "Tardaste menos que yo en subir. Siéntate, hombre. El fuego es gratis."},
 		]},
@@ -1043,6 +1109,12 @@ const LINES: Dictionary = {
 	},
 	# El niño de la fogata: solo se le ve y se le oye en el epílogo.
 	&"child": {
+		&"prologue_ask": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "child_prologue_ask", "en": "Tell me the one about the warrior.", "es": "Cuéntame la del guerrero."},
+		]},
+		&"prologue_true": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "child_prologue_true", "en": "And is it true?", "es": "¿Y es verdad?"},
+		]},
 		&"legend": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "child_legend", "en": "And the people in the fort?", "es": "¿Y la gente del fuerte?"},
 		]},
@@ -1387,6 +1459,9 @@ const LINES: Dictionary = {
 	# marca Story `villager_<x>_vow`). Sin evento `child_vow_end`, la niña se calla.
 	# De momento solo subtítulo (el inglés es provisional, para la voz futura); `name` es el nombre del subtítulo.
 	&"villager": {
+		&"prologue_bread": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_prologue_bread_1", "name": "Aldeana", "en": "Are you going to the palace? Tell him thank you. Tell him my children have eaten.", "es": "¿Vas al palacio? Dale las gracias. Dile que mis hijos han comido."},
+		]},
 		&"sweeper": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_sweeper_1", "name": "Aldeana", "en": "No one goes in. The captain said so. Not even for bread.", "es": "No se entra. La capitana lo dijo. Ni por pan."},
 		]},

@@ -6,6 +6,8 @@ extends RefCounted
 ## El ánimo de cada frase (BodyActing.TALK y FACES); "quién/frase" manda sobre "frase". Las que no están, tranquilas.
 const MOODS: Dictionary[StringName, StringName] = {
 	&"prologue_rise": &"warm", &"prologue_lira": &"sad", &"prologue_grief": &"sad", &"prologue_hope": &"warm",
+	&"prologue_duty": &"sad", &"prologue_fear": &"sad", &"prologue_loved": &"sad", &"prologue_sword": &"still", &"prologue_who": &"angry", &"prologue_farewell": &"sad",
+	&"prologue_what": &"warm", &"dov/prologue_sword": &"calm", &"prologue_fire": &"warm", &"memory_orders": &"sad", &"memory_open": &"sad",
 	&"prologue_bram": &"table", &"prologue_varga": &"table", &"prologue_ilse": &"table", &"prologue_orme": &"table", &"prologue_aren": &"table",
 	&"prologue_vow_stop": &"warm", &"prologue_vow_end": &"sad", &"prologue_choice_end": &"angry",
 	&"varga_1b": &"angry", &"varga_1c": &"sad", &"intro_1b": &"calm", &"intro_2": &"angry", &"intro_2b": &"sad", &"intro_3": &"sad",
@@ -21,6 +23,8 @@ const MOODS: Dictionary[StringName, StringName] = {
 const EYES: float = 1.62
 
 var _bodies: Dictionary[StringName, Mannequin] = {}
+## Que nadie vuelva la cabeza (el que está de espaldas, sigue de espaldas).
+var still: bool = false
 var _speaker: StringName = &""
 
 
@@ -45,6 +49,8 @@ func spoke(speaker: StringName, event: StringName, seconds: float) -> void:
 
 ## Cada fotograma: se miran entre ellos (el que habla, a quien le escucha).
 func look() -> void:
+	if still:
+		return
 	for who in _bodies:
 		for other in _bodies:
 			if other != who and is_instance_valid(_bodies[who]) and is_instance_valid(_bodies[other]):
