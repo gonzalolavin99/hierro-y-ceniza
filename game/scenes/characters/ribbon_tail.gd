@@ -20,6 +20,8 @@ const KEEP: float = 0.03
 const BREEZE: float = 0.9
 ## Si la muñeca salta más que esto en un fotograma (reaparecer, cambiar de plano), la cinta se recoloca de golpe.
 const JUMP: float = 1.0
+## Lo que cada tramo de una capa cae como poco, en partes de su largo.
+const MIN_DROP: float = 0.3
 const MIN_STEP: float = 1.0 / 250.0
 
 var points: PackedVector3Array = PackedVector3Array()
@@ -147,6 +149,10 @@ func _keep_behind(from: Vector3) -> void:
 			# También la posición anterior: apartarla de la espalda no debe darle impulso.
 			points[i] += back * inside
 			_before[i] += back * inside
+		var over: float = points[i].y - points[i - 1].y + spacing * MIN_DROP
+		if over > 0.0 and part.size == Vector2.ZERO:  # Una capa pesada se levanta, pero no se da la vuelta por encima de la cabeza.
+			points[i].y -= over
+			_before[i].y -= over
 
 
 ## La capa, con pliegues que se abren hacia abajo y los bordes echados hacia los hombros.
