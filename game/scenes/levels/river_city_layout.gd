@@ -121,7 +121,8 @@ func _canal(z: float, x0: float, x1: float, y: float) -> void:
 
 
 ## El agua de un canal y sus dos ruedas, una en cada orilla. `at`: el centro del cruce, a la altura de la orilla.
-func _water(id: StringName, at: Vector3, yaw: float, ends: Vector2, full: bool, mark: Color) -> void:
+func _water(id: StringName, at: Vector3, yaw: float, ends: Vector2, full: bool, mark: Color) -> Canal:
+	RiverDressing.canal_edges(self, at, Basis(Vector3.UP, yaw), ends, CANAL_WIDE, CANAL_DEEP, 1.9)
 	var canal := Canal.new()
 	canal.name = "Canal_%s" % id
 	canal.canal_id = id
@@ -139,6 +140,7 @@ func _water(id: StringName, at: Vector3, yaw: float, ends: Vector2, full: bool, 
 		wheel.position = Vector3(5.2, 0.0, side * (CANAL_WIDE * 0.5 + 1.7))
 		wheel.rotation.y = 0.0 if side < 0.0 else PI  # Se gira desde fuera, mirando al agua.
 		canal.add_child(wheel)
+	return canal
 
 
 # --- A. El Acueducto ---------------------------------------------------------------
@@ -147,12 +149,15 @@ func _build_aqueduct() -> void:
 	var y: float = AQUEDUCT_Y
 	_land(-12.0, 12.0, 0.0, CANAL_1_Z, y)
 	_canal(CANAL_1_Z, -12.0, 12.0, y)
-	_water(&"aqueduct", Vector3(0.0, y, CANAL_1_Z + CANAL_WIDE * 0.5), 0.0, Vector2(-12.0, 12.0), true, MARK_1)
+	var canal: Canal = _water(&"aqueduct", Vector3(0.0, y, CANAL_1_Z + CANAL_WIDE * 0.5), 0.0, Vector2(-12.0, 12.0), true, MARK_1)
 	_land(-12.0, 12.0, CANAL_1_Z + CANAL_WIDE, 36.0, y)
 	_wall_x(-12.5, -1.0, 36.0, y - CANAL_DEEP, WALL + CANAL_DEEP)
 	_wall_x(12.5, -1.0, 36.0, y - CANAL_DEEP, WALL + CANAL_DEEP)
 	_wall_z(-0.5, -13.0, 13.0, y)
 	_wall_gap(36.5, 13.0, y)
+	RiverDressing.aqueduct(self, -17.2, -28.0, 92.0, 15.0)
+	RiverDressing.spout(self, -12.6, y + 5.9, CANAL_1_Z + CANAL_WIDE * 0.5, 6.4, canal)
+	RiverDressing.aqueduct_yard(self, y)
 	_campfire(Vector3(-7.0, y, 10.0), "El Acueducto")
 	var back := TravelPoint.new()
 	back.name = "ToHighMountain"
@@ -183,7 +188,8 @@ func _build_mills() -> void:
 	_wall_gap(46.5, 23.0, y)
 	_wall_gap(90.5, 23.0, y)
 	for at: Vector3 in [Vector3(-15.0, y, 53.0), Vector3(15.0, y, 53.0), Vector3(-15.0, y, 79.0), Vector3(15.0, y, 80.0)]:
-		_mill(at)
+		RiverDressing.mill(self, at, 1.0 if at.z < CANAL_2_Z else -1.0, int(at.z) + int(at.x > 0.0))
+	RiverDressing.mills(self, y)
 	_zone(&"story_river_work", Vector3(0.0, y, 50.0), Vector3(10.0, 4.0, 3.0))
 	_enemy(SPEARMAN, Vector3(0.0, y - CANAL_DEEP, 66.4), 0.0)
 	_enemy(CROSSBOWMAN, Vector3(-6.0, y, 74.0), 0.0)
@@ -192,15 +198,6 @@ func _build_mills() -> void:
 	_ramp(Vector3(0.0, TOWN_Y, 100.0), Vector3(0.0, y, 90.0), 8.0, RiverDressing.STREET.darkened(0.2))
 	_wall_x(-4.5, 90.0, 100.0, TOWN_Y, WALL + 3.0)
 	_wall_x(4.5, 90.0, 100.0, TOWN_Y, WALL + 3.0)
-
-
-## Molino: el cuerpo de piedra, el tejado y la rueda del lado del canal.
-func _mill(at: Vector3) -> void:
-	_box(at + Vector3.UP * 2.5, Vector3(8.0, 5.0, 8.0), HOUSE)
-	for side: float in [-1.0, 1.0]:
-		_box(at + Vector3(side * 2.1, 6.0, 0.0), Vector3(5.0, 0.3, 8.8), ROOF, false, Basis(Vector3.FORWARD, side * 0.55))
-	var way: float = 1.0 if at.z < CANAL_2_Z else -1.0
-	_ring(at + Vector3(0.0, 1.2, way * 4.4), 2.4, 0.5, WOOD, Basis(Vector3.RIGHT, PI * 0.5))
 
 
 # --- C. La Plaza de los Pozos -------------------------------------------------------------

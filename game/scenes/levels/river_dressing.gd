@@ -1,7 +1,7 @@
 class_name RiverDressing
 extends RefCounted
-## Viste la Ciudad del Río (Acto III), como PassDressing y MountainDressing visten los otros dos: solo lo que se ve. Nada
-## de aquí choca, así que no cambia el camino ni los combates. Es una ciudad cuidada: piedra bien cortada, tejados de
+## Viste la Ciudad del Río (Acto III), como PassDressing y MountainDressing visten los otros dos: solo lo que se ve. No
+## choca casi nada (casas, pilas, bancos y macetas, siempre contra un muro), así que no cambia el camino ni los combates. Es una ciudad cuidada: piedra bien cortada, tejados de
 ## pizarra, vigas a la vista, contraventanas pintadas, y el agua por todas partes. Todo se funde con el nivel (BlockBatch).
 
 const PLASTER := Color("a39a86")  ## El revoque de las casas.
@@ -210,9 +210,9 @@ static func far_house(l: LevelLayout, at: Vector3, yaw: float, size: Vector3, to
 
 ## La ciudad que hay detrás de las murallas, a los dos lados del camino: bancales con casas. No se llega a ella.
 static func skyline(l: LevelLayout) -> void:
-	# [z0, z1, borde oeste, borde este, altura del suelo]
+	# [z0, z1, borde oeste, borde este, altura del suelo]. Al oeste, primero pasa el acueducto.
 	const BLOCKS: Array = [
-		[0.0, 35.0, -13.5, 13.5, 6.0], [37.0, 46.0, -5.5, 5.5, 4.0], [47.0, 90.0, -23.5, 23.5, 3.0], [91.0, 99.0, -5.5, 5.5, 1.0],
+		[0.0, 35.0, -19.0, 13.5, 6.0], [37.0, 46.0, -19.0, 5.5, 4.0], [47.0, 90.0, -23.5, 23.5, 3.0], [91.0, 99.0, -5.5, 5.5, 1.0],
 		[100.0, 136.0, -27.5, 35.5, 0.0], [143.0, 159.0, -23.5, 35.5, 0.0], [178.0, 187.0, -23.5, 35.5, 0.0],
 	]
 	var rng := RandomNumberGenerator.new()
@@ -230,3 +230,238 @@ static func skyline(l: LevelLayout) -> void:
 						var tone: Color = PLASTER.darkened(rng.randf_range(0.0, 0.22)) if rng.randf() < 0.7 else LevelLayout.HOUSE
 						far_house(l, Vector3(edge + side * (5.6 + row * 11.5 + rng.randf_range(0.0, 1.2)), y - 0.2, z), rng.randf_range(-0.09, 0.09) + (PI * 0.5 if rng.randf() < 0.45 else 0.0), size, tone)
 					z += size.z + rng.randf_range(1.2, 3.4)
+
+
+# --- A. El Acueducto ------------------------------------------------------------------------
+
+## Los arcos que traen el agua de la montaña: corren por fuera de la muralla del oeste y la reparten a los dos canales.
+static func aqueduct(l: LevelLayout, x: float, z0: float, z1: float, top: float) -> void:
+	const BAY: float = 8.0
+	var turn := Basis(Vector3.UP, PI * 0.5)
+	for i in int((z1 - z0) / BAY):
+		var z: float = z0 + (i + 0.5) * BAY
+		l._batch.add(arch(6.2, 6.4, 1.6, 4.7, 2.0), Transform3D(turn, Vector3(x, top - 6.4, z)), LevelLayout.FORT.lightened(0.06))
+		_voussoirs(l, Vector3(x, top - 6.4, z), turn, 6.2, 1.6, 4.7, 2.14)
+		var pier := Vector3(x, 0.0, z + BAY * 0.5)
+		l._box(pier + Vector3.UP * top * 0.5, Vector3(2.0, top, 1.84), LevelLayout.FORT.lightened(0.02), false)
+		l._box(pier + Vector3.UP * (top - 4.8), Vector3(2.4, 0.3, 2.2), TRIM, false)
+	var middle := Vector3(x, top, (z0 + z1) * 0.5)
+	l._box(middle + Vector3.UP * 0.1, Vector3(2.7, 0.28, z1 - z0), TRIM, false)
+	for side: float in [-1.0, 1.0]:
+		l._box(middle + Vector3(side * 1.0, 0.6, 0.0), Vector3(0.36, 0.8, z1 - z0), LevelLayout.FORT, false)
+
+
+## Boca de piedra por la que el acueducto cae en un canal, por encima de la muralla (en x = `x`).
+static func spout(l: LevelLayout, x: float, y: float, z: float, tall: float, canal: Canal) -> void:
+	l._box(Vector3(x - 2.6, y - 0.15, z), Vector3(6.4, 0.3, 2.3), TRIM, false)
+	for side: float in [-1.0, 1.0]:
+		l._box(Vector3(x - 2.6, y + 0.25, z + side * 1.0), Vector3(6.4, 0.6, 0.3), LevelLayout.FORT, false)
+		l._box(Vector3(x - 0.1, y - 0.75, z + side * 0.8), Vector3(0.9, 1.0, 0.36), TRIM.darkened(0.12), false)
+	var water := WaterSheet.new().fall(Vector3(x + 0.64, y + 0.22, z), 1.7, tall, Vector3.RIGHT)
+	water.canal = canal
+	l.add_child(water)
+
+
+## Los bordes de un canal que cruza la calle (a lo largo de X, de x0 a x1): sillares claros arriba, verdín y limo abajo.
+static func canal_edges(l: LevelLayout, at: Vector3, turn: Basis, ends: Vector2, wide: float, deep: float, gap: float) -> void:
+	var rng := MountainDressing._rng(at, Vector3(ends.x, ends.y, wide))
+	for side: float in [-1.0, 1.0]:
+		var z: float = side * wide * 0.5
+		var x: float = ends.x
+		while x < ends.y - 0.1:
+			var long: float = minf(rng.randf_range(1.1, 1.9), ends.y - x)
+			if x + long < -gap or x > gap:
+				l._box(at + turn * Vector3(x + long * 0.5, 0.0, z + side * 0.24), Vector3(long - 0.05, 0.1, 0.62), TRIM.darkened(rng.randf_range(0.0, 0.18)), false, turn)
+				l._box(at + turn * Vector3(x + long * 0.5, -deep + 0.35 + rng.randf_range(0.0, 0.3), z - side * 0.02), Vector3(long, 0.75, 0.1), IVY.darkened(rng.randf_range(0.25, 0.5)), false, turn)
+			x += long
+	for i in int((ends.y - ends.x) * 0.9):  # Limo y cantos en el fondo.
+		var spot := Vector3(rng.randf_range(ends.x + 0.6, ends.y - 0.6), -deep, rng.randf_range(-0.34, 0.34) * wide)
+		if absf(spot.x) > gap + 0.4:
+			clump(l, at + turn * spot, Vector3(rng.randf_range(0.3, 1.3), 0.12, rng.randf_range(0.2, 0.7)), (StylePalette.SLATE if rng.randf() < 0.5 else StylePalette.EARTH).darkened(rng.randf_range(0.05, 0.3)), turn)
+
+
+## Fuente de pared: el caño, su pila y dos cubos. `turn`: el +Z mira a quien bebe. Choca: es de piedra.
+static func fountain(l: LevelLayout, at: Vector3, turn: Basis) -> void:
+	l._box(at + turn * Vector3(0.0, 1.2, 0.12), Vector3(1.9, 2.4, 0.34), TRIM.darkened(0.1), false, turn)
+	l._box(at + turn * Vector3(0.0, 2.5, 0.16), Vector3(2.3, 0.24, 0.6), TRIM, false, turn)
+	l._box(at + turn * Vector3(0.0, 0.32, 0.75), Vector3(2.2, 0.64, 1.1), LevelLayout.FORT, true, turn)
+	l._box(at + turn * Vector3(0.0, 0.66, 0.75), Vector3(2.34, 0.1, 1.24), TRIM, false, turn)
+	l._box(at + turn * Vector3(0.0, 1.45, 0.45), Vector3(0.2, 0.16, 0.5), StylePalette.SLATE_DARK, false, turn)
+	var pool := WaterSheet.new().setup(Vector2(1.9, 0.86), 0.25)
+	pool.transform = Transform3D(turn, at + turn * Vector3(0.0, 0.72, 0.75))
+	l.add_child(pool)
+	l.add_child(WaterSheet.new().fall(at + turn * Vector3(0.0, 1.42, 0.7), 0.13, 0.72, turn.z))
+	bucket(l, at + turn * Vector3(1.45, 0.0, 0.6))
+
+
+static func bucket(l: LevelLayout, at: Vector3) -> void:
+	l._ring(at + Vector3.UP * 0.16, 0.17, 0.32, StylePalette.WOOD)
+	l._ring(at + Vector3.UP * 0.24, 0.18, 0.03, StylePalette.SLATE_DARK)
+	l._ring(at + Vector3.UP * 0.322, 0.14, 0.01, StylePalette.SLATE)
+
+
+## Banco de piedra contra un muro.
+static func bench(l: LevelLayout, at: Vector3, turn: Basis) -> void:
+	l._box(at + turn * Vector3(0.0, 0.46, 0.34), Vector3(2.0, 0.12, 0.56), TRIM, true, turn)
+	for x: float in [-0.75, 0.75]:
+		l._box(at + turn * Vector3(x, 0.2, 0.34), Vector3(0.26, 0.4, 0.46), LevelLayout.FORT, false, turn)
+
+
+## Maceta de piedra con una mata.
+static func planter(l: LevelLayout, at: Vector3, size: float = 1.0) -> void:
+	l._box(at + Vector3.UP * 0.26 * size, Vector3(0.8, 0.52, 0.8) * size, LevelLayout.FORT, true)
+	l._box(at + Vector3.UP * 0.54 * size, Vector3(0.92, 0.1, 0.92) * size, TRIM, false)
+	for i in 5:
+		clump(l, at + Vector3(cos(i * 2.4) * 0.2, 0.78 + 0.13 * (i % 3), sin(i * 2.4) * 0.2) * size, Vector3(0.55, 0.5, 0.55) * size, IVY.lightened(0.05 * (i % 3)))
+
+
+# --- Casas ---------------------------------------------------------------------------------
+
+## Casa de la ciudad: bajo de piedra, alto de revoque con vigas, contraventanas pintadas, tejado de pizarra y chimenea.
+## Mira a `face` (1: a +X; −1: a −X). Con `door`, puerta y ventanas también abajo.
+static func house(l: LevelLayout, at: Vector3, turn: Basis, size: Vector3, face: float, paint: Color, door: bool = true) -> void:
+	const LOW: float = 2.75
+	var w: float = size.x * 0.5
+	var d: float = size.z * 0.5
+	l._box(at + Vector3.UP * size.y * 0.5, size, PLASTER, true, turn)
+	l._box(at + Vector3.UP * LOW * 0.5, Vector3(size.x + 0.16, LOW, size.z + 0.16), LevelLayout.HOUSE, false, turn)
+	l._box(at + Vector3.UP * 0.2, Vector3(size.x + 0.34, 0.4, size.z + 0.34), FOOT, false, turn)
+	for y: float in [LOW + 0.1, size.y - 0.1]:
+		l._box(at + Vector3.UP * y, Vector3(size.x + 0.3, 0.22, size.z + 0.3), BEAM, false, turn)
+	var tall: float = size.y - LOW - 0.3
+	var mid: float = LOW + 0.2 + tall * 0.5
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			l._box(at + turn * Vector3(sx * w, mid, sz * d), Vector3(0.3, tall, 0.3), BEAM, false, turn)
+			# Las tornapuntas de las esquinas, en las cuatro caras.
+			l._box(at + turn * Vector3(sx * (w + 0.03), mid, sz * (d - 0.62)), Vector3(0.1, tall * 1.08, 0.16), BEAM, false, turn * Basis(Vector3.RIGHT, sz * 0.42))
+			l._box(at + turn * Vector3(sx * (w - 0.62), mid, sz * (d + 0.03)), Vector3(0.16, tall * 1.08, 0.1), BEAM, false, turn * Basis(Vector3.BACK, sx * 0.42))
+		for z: float in [-size.z * 0.17, size.z * 0.17]:
+			l._box(at + turn * Vector3(sx * (w + 0.03), mid, z), Vector3(0.1, tall, 0.18), BEAM, false, turn)
+			l._box(at + turn * Vector3(size.x / size.z * z, mid, sx * (d + 0.03)), Vector3(0.18, tall, 0.1), BEAM, false, turn)
+	roof(l, at + Vector3.UP * size.y, turn, size.x, size.z, size.x * 0.4)
+	var front := turn * Basis(Vector3.UP, face * PI * 0.5)
+	for z: float in [-0.31, 0.0, 0.31]:
+		window(l, at + turn * Vector3(face * (w + 0.02), mid, z * size.z), front, 0.7, minf(tall - 0.7, 1.15), paint, z != 0.0)
+	for side: float in [-1.0, 1.0]:
+		window(l, at + turn * Vector3(0.0, mid, side * (d + 0.02)), turn * Basis(Vector3.UP, 0.0 if side > 0.0 else PI), 0.7, minf(tall - 0.7, 1.15), paint, false)
+	if door:
+		var sill: Vector3 = at + turn * Vector3(face * (w + 0.1), 0.0, 0.0)
+		l._box(sill + Vector3.UP * 1.18, Vector3(1.6, 2.36, 0.16), TRIM, false, front)
+		l._box(sill + Vector3.UP * 1.08, Vector3(1.2, 2.16, 0.22), paint.darkened(0.12), false, front)
+		for i in 3:
+			l._box(sill + front * Vector3((i - 1) * 0.4, 1.08, 0.115), Vector3(0.03, 2.1, 0.02), BEAM, false, front)
+		l._box(sill + front * Vector3(0.42, 1.05, 0.15), Vector3(0.07, 0.16, 0.07), StylePalette.SLATE_DARK, false, front)
+		l._box(sill + front * Vector3(0.0, 0.07, 0.4), Vector3(1.7, 0.14, 0.7), TRIM, false, front)
+		for z: float in [-0.31, 0.31]:
+			window(l, at + turn * Vector3(face * (w + 0.1), 1.5, z * size.z), front, 0.75, 1.0, paint, false)
+	var stack: Vector3 = chimney_of(at, turn, size, face) - Vector3.UP * 1.0
+	l._box(stack, Vector3(0.9, 2.4, 0.9), LevelLayout.HOUSE.darkened(0.1), false, turn)
+	l._box(stack + Vector3.UP * 1.15, Vector3(1.1, 0.2, 1.1), TRIM.darkened(0.1), false, turn)
+
+
+## Boca de la chimenea de una casa: de ahí sale el humo.
+static func chimney_of(at: Vector3, turn: Basis, size: Vector3, face: float) -> Vector3:
+	return at + turn * Vector3(-face * size.x * 0.2, size.y + size.x * 0.4 + 0.6, size.z * 0.22)
+
+
+## Ventana con marco, cruceta, alféizar y contraventanas. El +Z de `front` mira a la calle.
+static func window(l: LevelLayout, at: Vector3, front: Basis, wide: float, tall: float, paint: Color, flowers: bool) -> void:
+	l._box(at, Vector3(wide + 0.2, tall + 0.2, 0.14), BEAM, false, front)
+	l._box(at, Vector3(wide, tall, 0.17), StylePalette.SLATE_DARK, false, front)
+	l._box(at, Vector3(0.05, tall, 0.2), BEAM, false, front)
+	l._box(at, Vector3(wide, 0.05, 0.2), BEAM, false, front)
+	l._box(at + front * Vector3(0.0, -tall * 0.5 - 0.12, 0.08), Vector3(wide + 0.36, 0.09, 0.3), TRIM, false, front)
+	for side: float in [-1.0, 1.0]:
+		var leaf := front * Basis(Vector3.UP, side * 0.16)
+		var spot: Vector3 = at + front * Vector3(side * (wide * 0.75 + 0.12), 0.0, 0.14)
+		l._box(spot, Vector3(wide * 0.5, tall + 0.1, 0.06), paint, false, leaf)
+		for y: float in [-0.3, 0.3]:
+			l._box(spot + leaf * Vector3(0.0, y * tall, 0.035), Vector3(wide * 0.46, 0.07, 0.03), paint.darkened(0.25), false, leaf)
+	if flowers:
+		l._box(at + front * Vector3(0.0, -tall * 0.5 - 0.02, 0.22), Vector3(wide + 0.1, 0.18, 0.22), StylePalette.WOOD, false, front)
+		for i in 4:
+			clump(l, at + front * Vector3((i - 1.5) * 0.2, -tall * 0.5 + 0.12, 0.24), Vector3(0.26, 0.24, 0.24), IVY.lightened(0.07 * (i % 2)), front)
+
+
+# --- B. Los Molinos ----------------------------------------------------------------------------
+
+## Molino: casa grande con la rueda en la cara del canal (`way`: 1, a +Z), su canalón de madera y la pila donde cae el agua.
+static func mill(l: LevelLayout, at: Vector3, way: float, id: int) -> void:
+	house(l, at, Basis(), Vector3(8.0, 5.6, 8.0), 1.0 if at.x < 0.0 else -1.0, PAINTS[id % PAINTS.size()])
+	var hub: Vector3 = at + Vector3(0.0, 2.75, way * 4.75)
+	l._box(at + Vector3(0.0, 0.3, way * 4.85), Vector3(5.4, 0.6, 1.3), LevelLayout.FORT)
+	l._box(at + Vector3(0.0, 0.62, way * 4.85), Vector3(5.6, 0.1, 1.44), TRIM, false)
+	var pool := WaterSheet.new().setup(Vector2(5.0, 0.94), 1.2)
+	pool.position = at + Vector3(0.0, 0.69, way * 4.85)
+	l.add_child(pool)
+	var out: float = signf(at.x)
+	var wheel := MillWheel.new()
+	wheel.position = hub
+	wheel.way = out
+	l.add_child(wheel)
+	l._box(hub + Vector3(0.0, 0.0, way * 0.72), Vector3(0.5, 0.5, 0.22), BEAM, false)
+	for side: float in [-1.0, 1.0]:  # El caballete del eje.
+		l._box(hub + Vector3(side * 0.62, -1.25, way * 0.72), Vector3(0.2, 2.9, 0.2), BEAM, false, Basis(Vector3.BACK, side * 0.46))
+	# El canalón: viene de la muralla y suelta el agua sobre la rueda.
+	var from: float = out * 7.0
+	var y: float = 5.12
+	var middle := Vector3((from + out * 0.4) * 0.5, y, way * 4.75)
+	var long: float = absf(from - out * 0.4)
+	l._box(at + middle, Vector3(long, 0.1, 0.86), StylePalette.WOOD, false)
+	for side: float in [-1.0, 1.0]:
+		l._box(at + middle + Vector3(0.0, 0.2, side * 0.42), Vector3(long, 0.42, 0.08), StylePalette.WOOD.darkened(0.15), false)
+	for x: float in [out * 3.6, out * 6.4]:
+		l._box(at + Vector3(x, y * 0.5, way * 4.75), Vector3(0.18, y, 0.18), BEAM, false)
+		l._box(at + Vector3(x, y - 0.12, way * 4.75), Vector3(0.18, 0.16, 1.2), BEAM, false)
+	var stream := WaterSheet.new().setup(Vector2(long, 0.74), 2.4)
+	stream.transform = Transform3D(Basis(Vector3.UP, PI if out > 0.0 else 0.0), at + middle + Vector3.UP * 0.28)
+	l.add_child(stream)
+	l.add_child(WaterSheet.new().fall(at + Vector3(out * 0.4, y + 0.28, way * 4.75), 0.7, 0.75, Vector3(-out, 0.0, 0.0)))
+	for i in 2:  # Lo que resbala por las palas del lado que baja.
+		l.add_child(WaterSheet.new().fall(at + Vector3(-out * (1.35 + i * 0.85), y - 0.65 - i * 1.0, way * 4.75), 0.62, 3.6 - i * 1.0, Vector3(-out, 0.0, 0.0)))
+
+
+static func sacks(l: LevelLayout, at: Vector3, count: int) -> void:
+	for i in count:
+		var spot := at + Vector3((i % 3) * 0.55 - 0.5, 0.26 + 0.4 * int(i / 3), 0.12 * sin(i * 2.0) + 0.2 * int(i / 3))
+		var turn := Basis(Vector3.UP, i * 0.7) * Basis(Vector3.RIGHT, 0.12 * sin(i * 3.0))
+		clump(l, spot, Vector3(0.62, 0.62, 0.5), StylePalette.STRAW.darkened(0.1 + 0.05 * (i % 3)), turn)
+		l._ring(spot + Vector3.UP * 0.32, 0.07, 0.12, StylePalette.BONE.darkened(0.2))
+
+
+## Muela vieja apoyada en un muro. El +Z de `turn` mira hacia fuera.
+static func millstone(l: LevelLayout, at: Vector3, turn: Basis) -> void:
+	var lean := turn * Basis(Vector3.RIGHT, PI * 0.5 - 0.2)
+	l._ring(at + turn * Vector3(0.0, 0.72, 0.3), 0.75, 0.24, TRIM, lean)
+	l._ring(at + turn * Vector3(0.0, 0.74, 0.31), 0.15, 0.26, StylePalette.SLATE_DARK, lean)
+
+
+static func mills(l: LevelLayout, y: float) -> void:
+	var west := Basis(Vector3.UP, PI * 0.5)
+	var east := Basis(Vector3.UP, -PI * 0.5)
+	millstone(l, Vector3(-10.8, y, 50.0), west)
+	millstone(l, Vector3(10.8, y, 78.0), east)
+	sacks(l, Vector3(10.0, y, 51.6), 6)
+	sacks(l, Vector3(-10.0, y, 80.6), 5)
+	sacks(l, Vector3(20.6, y, 87.4), 7)
+	PassDressing.cart(l, Vector3(8.4, y, 88.0), 1.3)
+	PassDressing.barrel(l, Vector3(-20.8, y, 74.6))
+	PassDressing.barrel(l, Vector3(20.9, y, 73.2))
+	fountain(l, Vector3(-7.4, y, 47.0), Basis())
+	bench(l, Vector3(7.0, y, 47.0), Basis())
+	for x: float in [-5.4, 5.4]:
+		planter(l, Vector3(x, y, 89.2))
+		planter(l, Vector3(x, y, 47.8))
+
+
+static func aqueduct_yard(l: LevelLayout, y: float) -> void:
+	fountain(l, Vector3(12.0, y, 9.0), Basis(Vector3.UP, -PI * 0.5))
+	bench(l, Vector3(12.0, y, 14.0), Basis(Vector3.UP, -PI * 0.5))
+	bench(l, Vector3(-12.0, y, 15.2), Basis(Vector3.UP, PI * 0.5))
+	PassDressing.crate(l, Vector3(-10.9, y, 5.6), 0.2, 0.9)
+	PassDressing.crate(l, Vector3(-11.1, y, 4.4), -0.15, 0.7)
+	PassDressing.barrel(l, Vector3(-11.2, y, 6.9))
+	for x: float in [-5.4, 5.4]:
+		planter(l, Vector3(x, y, 35.2))
+		planter(l, Vector3(x, y, 0.8))

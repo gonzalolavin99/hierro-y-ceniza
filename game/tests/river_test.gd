@@ -89,6 +89,8 @@ func _ready() -> void:
 			lit += 1
 	_check("Los farolillos (%d) están junto al camino" % lit, lit == RiverCityLayout.LANTERNS.size())
 
+	_art()
+
 	player.global_position = Vector3(0.0, dam + 0.1, 215.5)
 	player.reset_physics_interpolation()
 	await get_tree().create_timer(0.4).timeout
@@ -100,6 +102,11 @@ func _ready() -> void:
 	SaveGame.erase()
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
 	get_tree().quit(_failures)
+
+
+func _art() -> void:
+	var wheels: Array[Node] = get_tree().get_nodes_in_group("mill_wheels")
+	_check("Cuatro ruedas de molino", wheels.size() == 4)
 
 
 ## La música y los sonidos propios (sintéticos: tools/gen_music.py y gen_sounds.py), y las voces de los nuevos.
