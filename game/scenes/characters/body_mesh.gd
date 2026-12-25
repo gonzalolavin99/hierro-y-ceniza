@@ -117,6 +117,7 @@ const PAINTED: Dictionary[StringName, Dictionary] = {
 	&"aren": {"skirt": [StylePalette.SLATE, 0.62], "tail": false},
 	&"varga": {"skirt": [StylePalette.SLATE_DARK, 0.4], "sash": null},
 	&"bram": {"skirt": [StylePalette.LEATHER, 0.55]},
+	&"orme": {"skirt": [StylePalette.LEATHER, 0.62], "hat": false, "tail": false},
 	&"ilse": {"skirt": [StylePalette.LEATHER, 0.34], "tail": false, "tails": 0.0},
 }
 

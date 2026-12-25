@@ -217,11 +217,16 @@ bx, by_, bw, bh = [int(v) for v in (*(front[oval, :2].min(0) - 8), *(np.ptp(fron
 cut = (slice(by_, by_ + bh), slice(bx, bx + bw))
 fx, fy = gx[cut], gy_[cut]
 away = np.abs(fx - x0)
-to_side = NearestNDInterpolator(front[right, :2], side[right, :2]), LinearNDInterpolator(front[right, :2], side[right, :2])
-q = to_side[1](x0 - away, fy); q = np.where(np.isnan(q), to_side[0](x0 - away, fy), q).astype(np.float32)
+# El sitio del perfil sale de la hondura, igual que en las sienes y la cáscara: así la cara y lo que sigue casan sin corte.
+_at = P[right, :2] * [-1, 1]
+to_z = LinearNDInterpolator(_at, P[right, 2]), NearestNDInterpolator(_at, P[right, 2])
+_z = to_z[0](away * k, Y(fy)); _z = np.where(np.isnan(_z), to_z[1](away * k, Y(fy)), _z)
+q = np.stack([PZ(_z), fy + SY], -1).astype(np.float32)
 seen_side = cv2.remap(side_img, q[..., 0], q[..., 1], cv2.INTER_LANCZOS4).astype(float)
 half_w = np.abs(front[oval, 0] - x0).max()
-mix = np.clip((away / half_w - 0.66) / 0.24, 0, 1); mix = (mix * mix * (3 - 2 * mix))[..., None]
+_edge = sorted((front[i, 1], abs(front[i, 0] - x0)) for i in oval if front[i, 0] < x0)  # Lo ancha que es la cara en cada fila.
+row_w = np.maximum(np.interp(fy, [q_[0] for q_ in _edge], [q_[1] for q_ in _edge]), half_w * 0.75)
+mix = np.clip((away / row_w - 0.66) / 0.24, 0, 1); mix = (mix * mix * (3 - 2 * mix))[..., None]
 near_mean = (skin_img[cut][(mix[..., 0] > 0.3) & (mix[..., 0] < 0.7)].mean(0) / np.maximum(seen_side[(mix[..., 0] > 0.3) & (mix[..., 0] < 0.7)].mean(0), 1))
 skin_img[cut] = np.clip(skin_img[cut] * (1 - mix) + seen_side * mix * (near_mean * (1 - mix) + mix), 0, 255)
 lo, hi = front[oval, :2].min(0) - [6, 60], front[oval, :2].max(0) + 6
@@ -372,7 +377,9 @@ OX = np.array([np.abs(np.interp(q, *zip(*sorted((P[i, 1], abs(P[i, 0])) for i in
 _up = sorted((P[i, 0], P[i, 1]) for i in oval if P[i, 1] > EYE_Y - 0.01)
 roof = lambda x: np.interp(x, [q[0] for q in _up], [q[1] for q in _up])  # Hasta dónde sube la cara en cada x.
 
-def shell(y, a):
+EAR_Z = float(SZ(max(q[0] for q in CFG["ear"])))  # Donde empieza la oreja.
+
+def shell(y, a, sink=False):
     """Un punto de la cáscara. `a` = 0 delante, ±π la nuca."""
     g = lambda v: np.interp(-y, -ys, v)
     x = np.sin(a) * (g(wr) if np.sin(a) > 0 else g(wl))
@@ -391,6 +398,9 @@ def shell(y, a):
             off = 0.0026 + 0.003 * np.clip((roof(x) - y) / 0.02, 0, 1)
             if not STRANDS and not MANE and y > EYE_Y:  # El borde de abajo se mete en la frente: sin escalón.
                 off -= 0.0056 * np.clip((roof(x) - y + 0.002) / 0.013, 0, 1) * np.clip((0.86 - abs(x) / edge) / 0.1, 0, 1)
+            if not STRANDS and not MANE:  # Y en la sien nace de la cara misma, a ras.
+                rim = np.clip((top - 0.01 - y) / 0.02, 0, 1) * np.clip((1.12 - abs(x) / edge) / 0.15, 0, 1)
+                off = min(off, off * (1 - rim) - 0.001 * rim)
             close = max(min(z, fz + off + (0.006 if STRANDS else 0)), fz + off)
             loose = max(z, fz + off) if abs(x) < edge else z
             z = close * (1 - free) + loose * free
@@ -403,6 +413,9 @@ def shell(y, a):
             if MANE and abs(x) > edge * 0.93:  # De la cara a la oreja, en diagonal: se ve igual de frente que de lado.
                 lean = fz + off - (abs(x) - edge * 0.93) * 0.9
                 z = min(z, lean + 0.16 * np.clip((CFG["mane"]["beard_y"] + 0.03 - y) / 0.11, 0, 1) ** 1.5 + 0.2 * np.clip((y - top + 0.01) / 0.03, 0, 1))
+    if sink and not STRANDS and not MANE and c > 0:  # Entre la cara y la oreja, por abajo, se mete en la piel: sin raya.
+        f = np.clip((EYE_Y + 0.02 - y) / 0.026, 0, 1) * np.clip((z - EAR_Z + 0.002) / 0.012, 0, 1)
+        x, z = x * (1 - 0.13 * f), z - 0.006 * f
     return np.array([x, y, z])
 
 around = np.linspace(-np.pi, np.pi, 90)
@@ -422,22 +435,23 @@ means = {}
 for name in ("front", "side", "back"):  # Los tres dibujos, con la misma luz.
     x, y, w_, h_ = CFG[name]; means[name] = SRC[y:y + h_, x:x + w_][inner[y:y + h_, x:x + w_] == 1].mean(0)
 for name in means:
+    if CFG.get("no_level"): break  # Con calva, cada dibujo tiene más o menos piel: la media no dice nada.
     x, y, w_, h_ = CFG[name]; hair_rgb[y:y + h_, x:x + w_] *= np.mean(list(means.values()), axis=0) / means[name]
 hair_rgb = np.clip(hair_rgb, 0, 255).astype(np.uint8)
 print("pelo", "%02x%02x%02x" % tuple(int(v) for v in np.mean(list(means.values()), axis=0)[::-1]))
 rx, ry, rw, rh = HAIR_R
 gy = np.linspace(0, 1, 60); ga = np.linspace(-np.pi, np.pi, 140)
-grid = np.array([[shell(np.interp(v, np.linspace(0, 1, ROWS), ys), a) for a in ga] for v in gy])
+grid = np.array([[shell(np.interp(v, np.linspace(0, 1, ROWS), ys), a, True) for a in ga] for v in gy])
 big = np.stack([cv2.resize(grid[..., n], (rw, rh), interpolation=cv2.INTER_LINEAR) for n in range(3)], -1)
 an = np.linspace(-np.pi, np.pi, rw)[None, :].repeat(rh, 0)
 def pull(px, py, extra=None):
     m = cv2.GaussianBlur((hair if extra is None else hair * (1 - extra)).astype(np.float32), (0, 0), 0.9)
     px, py = px.astype(np.float32), py.astype(np.float32)
     return cv2.remap(hair_rgb, px, py, cv2.INTER_LANCZOS4).astype(float), cv2.remap(m, px, py, cv2.INTER_LINEAR)
-side_px = PZ(big[..., 2])
+side_px, side_py = PZ(big[..., 2]), PY(big[..., 1]) + SY
 wide = np.interp(big[..., 1], OY, OX)
 views = [(pull(PX(big[..., 0]), PY(big[..., 1])), np.clip(np.cos(an), 0, 1)),
-         (pull(side_px, PY(big[..., 1]) + SY, tail_mask), np.abs(np.sin(an)) * CFG.get("side_weight", 1.05)),
+         (pull(side_px, side_py, tail_mask), np.abs(np.sin(an)) * CFG.get("side_weight", 1.05)),
          (pull(back_x0 - big[..., 0] / k, PY(big[..., 1]) + back_dy, back_tail), np.clip(-np.cos(an), 0, 1))]
 inside = np.clip((np.abs(big[..., 0]) / abs(P[oval, 0]).max() - 0.72) / 0.26, 0, 1)
 inside = np.where((np.cos(an) > 0) & (big[..., 1] < top + 0.012), inside * inside * (3 - 2 * inside), 1)  # Delante de la cara, solo el dibujo de frente.
@@ -464,9 +478,13 @@ wm = np.stack([w_ * (0.02 + v[0][1]) for w_, v in zip(W, views)]); wm /= wm.sum(
 rgb = sum(w_[..., None] * v[0][0] for w_, v in zip(wm, views))
 if "tail" in CFG:  # Debajo de la coleta también hay pelo.
     under = (np.abs(an) > 2.2) & (big[..., 1] > float(Y(CFG["tail"]["under"])))
-    tone = np.median(rgb[alpha > 0.9], axis=0)
     miss = under & (alpha < 0.6)
-    rgb[miss] = tone; alpha[miss] = 1
+    if "nape" in CFG:  # [izquierda, derecha, abajo] del pelo de verdad en el dibujo de espaldas: más allá, se repite.
+        l_, r_, d_ = CFG["nape"]
+        rgb_back, _ = pull(np.clip(back_x0 - big[..., 0] / k, l_, r_), np.minimum(PY(big[..., 1]) + back_dy, 2 * d_ - PY(big[..., 1]) - back_dy))
+        miss = (np.abs(an) > 1.9) & (big[..., 1] > float(Y(CFG["tail"]["under"]))) & (alpha < 0.95) | miss
+    else: rgb_back = np.repeat(np.repeat(np.median(rgb[alpha > 0.9], axis=0)[None, None], rh, 0), rw, 1)
+    rgb[miss] = rgb_back[miss]; alpha[miss] = 1
 for w_, v in zip(W, views):  # Donde dos dibujos se cruzan, basta con que uno diga que hay pelo.
     alpha = np.maximum(alpha, v[0][1] * np.clip((w_ - 0.08) / 0.2, 0, 1))
 alpha[big[..., 1] > y_top - 0.014] = 1
@@ -474,24 +492,8 @@ alpha[big[..., 1] > y_top - 0.014] = 1
 flat_x = big[..., 0]
 brow_skin = cv2.remap(skin_img, PX(flat_x).astype(np.float32), PY(big[..., 1]).astype(np.float32), cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE).astype(float)
 if not STRANDS:
-    side_skin = cv2.remap(fill(SRC, cv2.erode(1 - backdrop, np.ones((9, 9)))), side_px.astype(np.float32), (PY(big[..., 1]) + SY).astype(np.float32), cv2.INTER_LANCZOS4).astype(float)
-    # El canto de la sien (unos milímetros entre la cara y el perfil): piel lisa, del tono que tiene ahí la cara.
-    clear = (hair == 0) & (keep == 0) & (backdrop == 0)
-    for s in (-1, 1):
-        tones = []
-        for y in ys:
-            e_ = np.interp(y, OY, OX) * 0.95 * s; z_ = float(face_z(e_, np.clip(y, bot + 0.004, top - 0.002)))
-            if np.isnan(z_): tones.append([np.nan] * 3); continue
-            at_x = int(PZ(z_)) + np.arange(-14, 8); at_y = int(PY(y) + SY)
-            good = [SRC[at_y, q] for q in at_x if clear[at_y, q]]
-            tones.append(np.median(good, axis=0) if len(good) > 5 else [np.nan] * 3)
-        tones = np.array(tones, float); known = ~np.isnan(tones[:, 0])
-        tones = np.stack([gaussian_filter1d(np.interp(np.arange(len(ys)), np.nonzero(known)[0], tones[known, q]), 2.5) for q in range(3)], 1)
-        put = low_front & (big[..., 0] * s > 0)
-        row_y = big[..., 1][put]
-        near_edge = np.clip(1 - (np.abs(big[..., 0][put]) - wide[put] * 0.93) / 0.012, 0, 1) * np.clip((row_y - EYE_Y + 0.004) / 0.02, 0, 1)
-        near_edge = (near_edge * near_edge * (3 - 2 * near_edge))[:, None]  # Se funde con el perfil hacia la oreja y hacia abajo.
-        brow_skin[put] = side_skin[put] * (1 - near_edge) + near_edge * np.stack([np.interp(-row_y, -ys, tones[:, q]) for q in range(3)], 1) + near_edge * np.random.default_rng(3).normal(0, 2.5, (put.sum(), 1))
+    side_skin = cv2.remap(fill(SRC, cv2.erode(1 - backdrop, np.ones((9, 9)))), side_px.astype(np.float32), side_py.astype(np.float32), cv2.INTER_LANCZOS4).astype(float)
+    brow_skin[low_front] = side_skin[low_front]
     temple = np.where(low_front, 0, temple)
     brow_skin = brow_skin * (1 - temple[..., None]) + side_skin * temple[..., None]
 bare = (big[..., 1] > roof(big[..., 0]) - 0.013) & (big[..., 1] > EYE_Y + 0.02) & (np.cos(an) > 0) & (alpha < 1)
@@ -511,7 +513,7 @@ for want in (1, 0):
     for q in range(1, n):
         if st[q, 4] < 900: atlas[ry:ry + rh, rx:rx + rw, 3][lb == q] = 0 if want else 255
 for r in range(ROWS):
-    rows.append([add(shell(ys[r], a), ((rx + 0.5 + (rw - 1) * n / COLS) / ATLAS, (ry + 0.5 + (rh - 1) * r / (ROWS - 1)) / ATLAS)) for n, a in enumerate(np.linspace(-np.pi, np.pi, COLS + 1))])
+    rows.append([add(shell(ys[r], a, True), ((rx + 0.5 + (rw - 1) * n / COLS) / ATLAS, (ry + 0.5 + (rh - 1) * r / (ROWS - 1)) / ATLAS)) for n, a in enumerate(np.linspace(-np.pi, np.pi, COLS + 1))])
 cap = add(np.mean([verts[i] for i in rows[0]], 0) + [0, 0.002, 0], ((rx + rw / 2) / ATLAS, (ry + 2) / ATLAS))
 al = atlas[ry:ry + rh, rx:rx + rw, 3]
 for n in range(COLS):
