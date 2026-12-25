@@ -324,10 +324,10 @@ Cada acto se hace como una slice propia (plan → bloques → prueba con amigos 
 regla de **1 zona, 1 jefe y como mucho 1 mecánica nueva**. Cada región trae su paleta de colores, su ambiente
 sonoro, su prueba de "se llega a pie", su prueba de guardado y la de su jefe.
 - [ ] **Hito 11 · Acto II, la Montaña Alta**: Ilse, Dov, el primer enemigo que se rinde, como mucho 2 tipos de
-      enemigo nuevos. **En curso: jugable entero, con la primera capa de arte** ([18_PLAN_MONTANA_ALTA](18_PLAN_MONTANA_ALTA.md)).
+      enemigo nuevos. **Hecho, con arte y segunda pasada; falta probarlo en el PC** ([18_PLAN_MONTANA_ALTA](18_PLAN_MONTANA_ALTA.md)).
 - [ ] **Hito 12 · Acto III, la Ciudad del Río**: Orme, la carta del Regente, los pozos tapiados. Jugable de principio a fin y con su arte ([19](19_PLAN_CIUDAD_DEL_RIO.md)); falta probarlo en el PC.
       Plan escrito: [19_PLAN_CIUDAD_DEL_RIO](19_PLAN_CIUDAD_DEL_RIO.md).
-- [ ] **Hito 13 · Acto IV y los finales** ([20_PLAN_LA_FRONTERA](20_PLAN_LA_FRONTERA.md)): Aren, el registro, los dos finales y el epílogo. Jugable de principio a fin en
-      bloques; faltan el arte y probarlo en el PC.
+- [ ] **Hito 13 · Acto IV y los finales** ([20_PLAN_LA_FRONTERA](20_PLAN_LA_FRONTERA.md)): Aren, el registro, los dos finales y el epílogo. Jugable de principio a fin
+      y con su arte ([22](22_ACTO_IV_GUION_Y_DISENO.md)); falta probarlo en el PC.
 
 Si falta tiempo, se recorta a 3 actos antes que bajar la calidad.
