@@ -219,7 +219,7 @@ func _build_port() -> void:
 	_rock_z(59.5, -14.0, -4.0, 0.0, 12.0)
 	_rock_z(59.5, 4.0, 14.0, 0.0, 12.0)
 	_trail(Vector3(0.0, 0.0, 99.0), Vector3(0.0, 0.0, 61.0), 3.0)
-	_campfire(Vector3(-8.0, 0.0, 91.0), "Refugio del Puerto")
+	_campfire(Vector3(-8.0, 0.0, 91.0), "Refugio del Puerto", &"story_camp_peaks")
 	_letter(&"letter_varga", StoryMarks.BOSS_VARGA, Vector3(-4.0, 0.0, 91.8))
 	var back := TravelPoint.new()
 	back.name = "ToIronPass"
@@ -292,7 +292,7 @@ func _build_refuge() -> void:
 	# El arquero que vigila el puente 1. Es el único: en el pueblo no pelea nadie.
 	var watcher := _enemy(ARCHER, Vector3(4.5, y, -1.0), 180.0)
 	watcher.aggro_range = 24.0
-	_campfire(REFUGE_FIRE, "Alto Refugio")
+	_campfire(REFUGE_FIRE, "Alto Refugio", &"story_camp_refuge")
 	_letter(&"letter_ilse", StoryMarks.BOSS_ILSE, REFUGE_FIRE + Vector3(3.8, 0.0, -2.6))
 	# El cubo que se quedó en el suelo, junto al pozo.
 	_cylinder(Vector3(5.0, y + 0.15, -15.4), 0.17, 0.3, StylePalette.WOOD)
@@ -347,8 +347,9 @@ func _build_pass() -> void:
 	_boulder(Vector3(-8.5, y, -84.0), Vector3(1.8, 3.2, 6.0), 0.1)
 	_snares([Vector3(-3.0, y, -78.0), Vector3(3.4, y, -84.0), Vector3(17.6, y, -66.4)])
 	_enemy(SHIELD, Vector3(1.0, y, -74.0), 180.0)
-	_enemy(TRAPPER, Vector3(8.0, y, -82.0), 180.0)
-	_enemy(SPEARMAN, Vector3(5.0, y, -89.0), 180.0)
+	var eleven_a := _enemy(TRAPPER, Vector3(8.0, y, -82.0), 180.0)
+	var eleven_b := _enemy(SPEARMAN, Vector3(5.0, y, -89.0), 180.0)
+	_chat(&"eleven", eleven_a, eleven_b)
 	# Apartado, tras su peñasco, y sin nadie cerca: a este se llega a solas.
 	_enemy(preload("res://scenes/enemies/mountain_boy.tscn"), Vector3(-14.0, y, -83.0), 90.0)
 	_cache(&"mountain_pass", Vector3(18.4, y, -64.0), 160)

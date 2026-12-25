@@ -61,6 +61,43 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `soldier_death_1.wav` | death | Aaargh... ahh... | final dying exhale, middle-aged man |
 | `soldier_victory_1.wav` | victory | Stay down. | Subtítulo: No te levantes. |
 | `soldier_victory_2.wav` | victory | That's the end of you. | Subtítulo: Hasta aquí llegaste. |
+| `soldier_talk_village_1.wav` | talk_village_1 | How many blankets today? | Subtítulo: ¿Cuántas mantas hoy? |
+| `soldier_talk_village_2.wav` | talk_village_2 | Nine. Yesterday it was fourteen. | Subtítulo: Nueve. Ayer fueron catorce. |
+| `soldier_talk_village_3.wav` | talk_village_3 | So it is going down. | Subtítulo: Entonces va bajando. |
+| `soldier_talk_village_4.wav` | talk_village_4 | Or we are running out of blankets. | Subtítulo: O se nos acaban las mantas. |
+| `soldier_talk_village_5.wav` | talk_village_5 | ...Let me think it is going down. | Subtítulo: …Déjame pensar que va bajando. |
+| `soldier_talk_cape_1.wav` | talk_cape_1 | Aren't you cold? | Subtítulo: ¿Tú no tienes frío? |
+| `soldier_talk_cape_2.wav` | talk_cape_2 | I burned mine. With the rest. | Subtítulo: La mía la quemé. Con las demás. |
+| `soldier_talk_cape_3.wav` | talk_cape_3 | Nobody asked you to. | Subtítulo: Nadie te lo pidió. |
+| `soldier_talk_cape_4.wav` | talk_cape_4 | An old man was watching. If mine does not burn, why should his? | Subtítulo: Un viejo estaba mirando. Si la mía no arde, ¿por qué va a arder la suya? |
+| `soldier_talk_cape_5.wav` | talk_cape_5 | Come here. Half a cape each. | Subtítulo: Anda, ven. Media capa para cada uno. |
+| `soldier_talk_gate_1.wav` | talk_gate_1 | If just one man comes, what do we do? | Subtítulo: Si viene uno solo, ¿qué hacemos? |
+| `soldier_talk_gate_2.wav` | talk_gate_2 | What she said. Warn him first. | Subtítulo: Lo que dijo ella. Avisar primero. |
+| `soldier_talk_gate_3.wav` | talk_gate_3 | And if he does not listen? | Subtítulo: ¿Y si no escucha? |
+| `soldier_talk_gate_4.wav` | talk_gate_4 | Then he does not reach Bram's door. | Subtítulo: Entonces que no llegue a la puerta de Bram. |
+| `soldier_talk_gate_5.wav` | talk_gate_5 | I have never hurt anyone, Iago. | Subtítulo: Yo nunca le he hecho daño a nadie, Iago. |
+| `soldier_talk_gate_6.wav` | talk_gate_6 | Good. Let's keep it that way. | Subtítulo: Mejor. Que siga así. |
+| `soldier_talk_singing_1.wav` | talk_singing_1 | Did you hear singing last night? | Subtítulo: ¿Oíste cantar anoche? |
+| `soldier_talk_singing_2.wav` | talk_singing_2 | The old woman at the back. She sings sitting up now. | Subtítulo: La vieja del fondo. Ya canta sentada. |
+| `soldier_talk_singing_3.wav` | talk_singing_3 | And the big man? | Subtítulo: ¿Y el grandote? |
+| `soldier_talk_singing_4.wav` | talk_singing_4 | Outside the door, humming along. Very badly. | Subtítulo: Al otro lado de la puerta, siguiéndole la canción. Fatal. |
+| `soldier_talk_singing_5.wav` | talk_singing_5 | Best thing I have heard all winter. | Subtítulo: Lo mejor que he oído en todo el invierno. |
+| `soldier_talk_eleven_1.wav` | talk_eleven_1 | She counted the villages again. | Subtítulo: Ha vuelto a contar las aldeas. |
+| `soldier_talk_eleven_2.wav` | talk_eleven_2 | And? | Subtítulo: ¿Y? |
+| `soldier_talk_eleven_3.wav` | talk_eleven_3 | Eleven. | Subtítulo: Once. |
+| `soldier_talk_eleven_4.wav` | talk_eleven_4 | It is always eleven. | Subtítulo: Siempre son once. |
+| `soldier_talk_eleven_5.wav` | talk_eleven_5 | That is the whole job, Pere. That it is always eleven. | Subtítulo: Ese es todo el trabajo, Pere. Que siempre sean once. |
+| `soldier_suspicious_1.wav` | suspicious | Did you hear that? | Subtítulo: ¿Has oído eso? |
+| `soldier_suspicious_2.wav` | suspicious | Who is there? | Subtítulo: ¿Quién anda ahí? |
+| `soldier_suspicious_3.wav` | suspicious | There is someone in the trees. | Subtítulo: Ahí hay alguien. |
+| `soldier_calm_1.wav` | calm | Nothing. The wind. | Subtítulo: Nada. El viento. |
+| `soldier_calm_2.wav` | calm | I need to sleep more. | Subtítulo: Tengo que dormir más. |
+| `soldier_calm_3.wav` | calm | I must have dreamt it. | Subtítulo: Me lo habré imaginado. |
+| `soldier_lost_1.wav` | lost | He is gone. Stay close to me. | Subtítulo: Se ha ido. No te separes de mí. |
+| `soldier_lost_2.wav` | lost | Leave him. The door, watch the door. | Subtítulo: Déjalo. La puerta, tú mira la puerta. |
+| `soldier_ally_down_1.wav` | ally_down | No! Get up! Get up! | Subtítulo: ¡No! ¡Levántate! ¡Levántate! |
+| `soldier_ally_down_2.wav` | ally_down | Hold on, I am coming! | Subtítulo: ¡Aguanta, que ya voy! |
+| `soldier_ally_down_3.wav` | ally_down | He had two children... | Subtítulo: Tenía dos hijos… |
 
 ## El anciano (`narrator`)
 
@@ -123,6 +160,14 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `narrator_story_trial_2.wav` | story_trial_2 | Then they judged him, too. He said yes to everything. It was nine years. | Subtítulo: Después lo juzgaron a él. Dijo que sí a todo. Fueron nueve años. |
 | `narrator_story_trial_3.wav` | story_trial_3 | When he came out, he asked for work in a lazaret. He washed blankets. He boiled the bandages twice. | Subtítulo: Al salir pidió trabajo en un lazareto. Lavaba mantas. Hervía las vendas dos veces. |
 | `narrator_story_trial_end.wav` | story_trial_end | Sit down, then. It is a long one. | Subtítulo: Siéntate, entonces. Es larga. |
+| `narrator_story_camp_hunters.wav` | story_camp_hunters | That night Frank combed his hair, looking for fleas. He found none. He went on looking. | Subtítulo: Aquella noche Frank le revisó el pelo buscando pulgas. No encontró ninguna. Siguió buscando igual. |
+| `narrator_story_camp_fort.wav` | story_camp_fort | Before going up to Varga he cleaned his sword. Twice. It was already clean. | Subtítulo: Antes de subir a por Varga limpió la espada. Dos veces. Ya estaba limpia. |
+| `narrator_story_camp_peaks.wav` | story_camp_peaks | It was snowing. His sister never saw the snow. He kept a little in his hand, to show her. ...It melted, of course. | Subtítulo: Nevaba. Su hermana nunca vio la nieve. Él se guardó un poco en la mano, para enseñársela. …Se derritió, claro. |
+| `narrator_story_camp_refuge.wav` | story_camp_refuge | Someone had left firewood by that fire. Dry. Nobody said who. He used it, and did not ask. | Subtítulo: Alguien había dejado leña junto a aquella fogata. Seca. Nadie dijo quién. Él la usó, y no preguntó. |
+| `narrator_story_camp_aqueduct.wav` | story_camp_aqueduct | The water ran all night above him. Clean. It was the last night he slept straight through. | Subtítulo: El agua corría toda la noche por encima de él. Limpia. Fue la última noche que durmió seguido. |
+| `narrator_story_camp_plaza.wav` | story_camp_plaza | He washed his hands at the well. A woman made room for him in the queue. She wished him good night. | Subtítulo: Se lavó las manos en el pozo. Una mujer le hizo sitio en la cola. Le dio las buenas noches. |
+| `narrator_story_camp_carts.wav` | story_camp_carts | The wheels had cut that road as deep as a ditch. So many carts. He counted the tracks until he fell asleep. | Subtítulo: Las ruedas habían dejado aquel camino hondo como una zanja. Tantos carros. Contó las huellas hasta dormirse. |
+| `narrator_story_camp_last.wav` | story_camp_last | It was his last campfire as a soldier. Frank did not make a sound all night. Neither did he. | Subtítulo: Fue su última fogata de soldado. Frank no chilló en toda la noche. Él tampoco dijo nada. |
 
 ## El Regente (`regent`)
 
@@ -182,6 +227,18 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `kael_aren_lower.wav` | aren_lower | I am tired, General. | Subtítulo: Estoy cansado, general. |
 | `kael_aren_proof.wav` | aren_proof | Take it. It has names. And his seal. | Subtítulo: Toma. Tiene nombres. Y su sello. |
 | `kael_aren_word.wav` | aren_word | I have no proof. I have what I did. | Subtítulo: No tengo pruebas. Tengo lo que hice. |
+| `kael_camp_1.wav` | camp_1_k | You left home too? | Subtítulo: ¿Tú también te fuiste de casa? |
+| `kael_camp_2.wav` | camp_2_k | Lira would have given you a name in one minute. | Subtítulo: Lira te habría puesto nombre en un minuto. |
+| `kael_camp_2_b.wav` | camp_2_k2 | ...Something silly. | Subtítulo: …Uno tonto. |
+| `kael_camp_3.wav` | camp_3_k | You did not sleep either. | Subtítulo: Tú tampoco has dormido. |
+| `kael_camp_4.wav` | camp_4_k | I have not seen one sick person up here. | Subtítulo: Aquí arriba no he visto ni un enfermo. |
+| `kael_camp_4_b.wav` | camp_4_k2 | ...It should be. | Subtítulo: …Debería serlo. |
+| `kael_camp_5.wav` | camp_5_k | She used to say I snore. | Subtítulo: Ella decía que ronco. |
+| `kael_camp_6.wav` | camp_6_k | The Regent said he trusted my judgement. | Subtítulo: El Regente dijo que confiaba en mi juicio. |
+| `kael_camp_7.wav` | camp_7_k | They made room for me in the water queue. | Subtítulo: Me hicieron sitio en la cola del agua. |
+| `kael_camp_7_b.wav` | camp_7_k2 | No. They do not. | Subtítulo: No. No lo saben. |
+| `kael_camp_8.wav` | camp_8_k | When this is over, where will you go? | Subtítulo: Cuando esto acabe, ¿adónde irás? |
+| `kael_camp_9.wav` | camp_9_k | You could leave now. I would understand. | Subtítulo: Podrías irte ahora. Lo entendería. |
 
 ## Lira (`lira`)
 
@@ -215,6 +272,8 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `varga_death_1.wav` | death | He told you we burned villages? Look at the smoke... look at what we burn. | Subtítulo: ¿Te dijo que quemábamos aldeas? Mira el humo… mira qué quemamos. |
 | `varga_victory_1.wav` | victory | Stay down. You don't know what you're doing. | Subtítulo: No te levantes. No sabes lo que haces. |
 | `varga_victory_2.wav` | victory | Go home. Tell him the Pass is closed. | Subtítulo: Vuelve a casa. Dile que el Paso está cerrado. |
+| `varga_mercy_1.wav` | mercy | Stop. I am asking you, and I never ask. | Subtítulo: Para. Te lo estoy pidiendo, y yo no pido nada. |
+| `varga_mercy_2.wav` | mercy | You are shaking, soldier. Go home. | Subtítulo: Estás temblando, soldado. Vete a casa. |
 
 ## Bram (`bram`)
 
@@ -232,6 +291,8 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `bram_phase_1.wav` | phase | I carried them here. One by one. You will not undo it. | Subtítulo: Yo los traje aquí. En brazos, uno a uno. No vas a deshacerlo. |
 | `bram_death_1.wav` | death | The key... don't let them out. You don't know what you're doing. | Subtítulo: La llave… no los dejes salir. No sabes lo que haces. |
 | `bram_victory_1.wav` | victory | Sleep. Better you than all of them. | Subtítulo: Duerme. Mejor tú que todos ellos. |
+| `bram_mercy_1.wav` | mercy | Stay on the floor. Please. | Subtítulo: Quédate en el suelo. Por favor. |
+| `bram_mercy_2.wav` | mercy | I do not want to carry you as well. | Subtítulo: No quiero tener que cargarte a ti también. |
 
 ## Ilse (`ilse`)
 
@@ -262,6 +323,8 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `ilse_death_heard_1.wav` | death_heard | Good. At least... someone heard it. | Subtítulo: Bien. Al menos… alguien lo oyó. |
 | `ilse_victory_1.wav` | victory | Go down. I do not chase anyone who goes down. | Subtítulo: Baja. Yo no persigo a nadie que baje. |
 | `ilse_victory_2.wav` | victory | One less. Tomorrow there will be another. | Subtítulo: Uno menos. Mañana subirá otro. |
+| `ilse_mercy_1.wav` | mercy | Sit in the snow a while. I can wait. | Subtítulo: Siéntate un rato en la nieve. Yo espero. |
+| `ilse_mercy_2.wav` | mercy | The path down is still open to you. | Subtítulo: El camino de bajada sigue abierto. Para ti. |
 
 ## Orme (`orme`)
 
@@ -286,6 +349,8 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `orme_death_1.wav` | death | The water... someone has to look after the water. | Subtítulo: El agua… alguien tiene que cuidar el agua. |
 | `orme_victory_1.wav` | victory | Clear the canal. And give him some water, if he wakes. | Subtítulo: Despejad el canal. Y dadle agua, si despierta. |
 | `orme_letter_back.wav` | letter_back | No. | Subtítulo: No. |
+| `orme_mercy_1.wav` | mercy | Enough, lad! There are bandages in the workshop! | Subtítulo: ¡Basta, muchacho! ¡En el taller hay vendas! |
+| `orme_mercy_2.wav` | mercy | I build things! Do not make me do this! | Subtítulo: ¡Yo construyo cosas! ¡No me hagas hacer esto! |
 
 ## Obrero (`worker`)
 
@@ -301,6 +366,17 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `worker_broken_1.wav` | broken | Hah... agh... | out of breath, adult man |
 | `worker_death_1.wav` | death | Aah... | last breath, adult man |
 | `worker_victory_1.wav` | victory | Shut the gate again. Come on, the water. | Subtítulo: Cierra otra vez la compuerta. Venga, el agua. |
+| `worker_talk_breakfast_1.wav` | talk_breakfast_1 | Did you have breakfast? | Subtítulo: ¿Has desayunado? |
+| `worker_talk_breakfast_2.wav` | talk_breakfast_2 | Water. The boss tried it first. | Subtítulo: Agua. El jefe la probó primero. |
+| `worker_talk_breakfast_3.wav` | talk_breakfast_3 | As always. | Subtítulo: Como siempre. |
+| `worker_talk_breakfast_4.wav` | talk_breakfast_4 | One day it will do him harm. | Subtítulo: Un día le va a sentar mal. |
+| `worker_talk_breakfast_5.wav` | talk_breakfast_5 | He knows. That is why he drinks before we do. | Subtítulo: Ya lo sabe. Por eso bebe antes que nosotros. |
+| `worker_suspicious_1.wav` | suspicious | Is somebody there? This is a work yard! | Subtítulo: ¿Hay alguien? ¡Esto es una obra! |
+| `worker_suspicious_2.wav` | suspicious | Who left that open? | Subtítulo: ¿Quién se ha dejado eso abierto? |
+| `worker_calm_1.wav` | calm | Rats. Back to work. | Subtítulo: Ratas. A lo nuestro. |
+| `worker_calm_2.wav` | calm | Nobody. Better so. | Subtítulo: Nadie. Mejor. |
+| `worker_ally_down_1.wav` | ally_down | Somebody get him out of there! | Subtítulo: ¡Que alguien lo saque de ahí! |
+| `worker_ally_down_2.wav` | ally_down | He only knew about beams! | Subtítulo: ¡Él solo entendía de vigas! |
 
 ## Dov (`dov`)
 
@@ -373,6 +449,21 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `guard_broken_1.wav` | broken | Hah... agh... | out of breath, soldier losing balance |
 | `guard_death_1.wav` | death | The tents... do not go near the tents. | Subtítulo: Las tiendas… no te acerques a las tiendas. |
 | `guard_victory_1.wav` | victory | Back to your posts. And someone bring a blanket. | Subtítulo: A vuestros puestos. Y que alguien traiga una manta. |
+| `guard_talk_allowed_1.wav` | talk_allowed_1 | The general says that if he comes, we let him through. | Subtítulo: Dice el general que, si viene, lo dejemos pasar. |
+| `guard_talk_allowed_2.wav` | talk_allowed_2 | The one who beat Varga? | Subtítulo: ¿Al que pudo con Varga? |
+| `guard_talk_allowed_3.wav` | talk_allowed_3 | The one who beat Varga. | Subtítulo: Al que pudo con Varga. |
+| `guard_talk_allowed_4.wav` | talk_allowed_4 | ...And you can do that? | Subtítulo: …¿Y tú vas a poder? |
+| `guard_talk_allowed_5.wav` | talk_allowed_5 | I do not know. That is why my sword is put away. | Subtítulo: No lo sé. Por eso tengo la espada guardada. |
+| `guard_talk_soup_1.wav` | talk_soup_1 | How many today? | Subtítulo: ¿Cuántos hoy? |
+| `guard_talk_soup_2.wav` | talk_soup_2 | Forty-three. The girl asked for more soup. | Subtítulo: Cuarenta y tres. La niña ha pedido más sopa. |
+| `guard_talk_soup_3.wav` | talk_soup_3 | More? Then forty-two and a half. | Subtítulo: ¿Más? Entonces cuarenta y dos y medio. |
+| `guard_talk_soup_4.wav` | talk_soup_4 | ...That is the first joke you have made since the bridge. | Subtítulo: …Es la primera broma que haces desde lo del puente. |
+| `guard_talk_soup_5.wav` | talk_soup_5 | It is the first good number since the bridge. | Subtítulo: Es el primer número bueno desde lo del puente. |
+| `guard_suspicious_1.wav` | suspicious | You there. Come out slowly. | Subtítulo: Tú. Sal despacio. |
+| `guard_suspicious_2.wav` | suspicious | Easy, everyone. Look first. | Subtítulo: Tranquilos todos. Primero, mirar. |
+| `guard_calm_1.wav` | calm | False alarm. Breathe. | Subtítulo: Falsa alarma. Respirad. |
+| `guard_ally_down_1.wav` | ally_down | A stretcher! Bring a stretcher! | Subtítulo: ¡Una camilla! ¡Traed una camilla! |
+| `guard_ally_down_2.wav` | ally_down | Do not leave him on the ground! | Subtítulo: ¡No lo dejéis en el suelo! |
 
 ## El niño (`child`)
 
@@ -506,6 +597,23 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `frank_hint_aren_1.wav` | hint_aren | (chillido: chatter) | «Eso lo hacía la capitana. Y eso otro, el grandote.» |
 | `frank_hint_aren_2.wav` | hint_aren | (chillido: chatter) | «Te mira las manos. No hagas siempre lo mismo.» |
 | `frank_register_seen_1.wav` | register_seen | (chillido: sad) | «Un libro. Ahí.» |
+| `frank_talk_village.wav` | talk_village | (chillido: chatter) | «Cuentan mantas. Yo cuento panes. Cada uno lo suyo.» |
+| `frank_talk_cape.wav` | talk_cape | (chillido: whisper) | «Media capa cada uno. …Eso lo hago yo contigo.» |
+| `frank_talk_gate.wav` | talk_gate | (chillido: sad) | «Ese no sabe ni coger la espada.» |
+| `frank_talk_singing.wav` | talk_singing | (chillido: twitter) | «¿Los presos cantan? Qué cárcel más rara.» |
+| `frank_talk_eleven.wav` | talk_eleven | (chillido: chatter) | «Once. Yo solo sé contar hasta banana.» |
+| `frank_talk_breakfast.wav` | talk_breakfast | (chillido: whisper) | «Yo pruebo tu pan por lo mismo. …Más o menos.» |
+| `frank_talk_allowed.wav` | talk_allowed | (chillido: sad) | «Hablan de ti. …No pongas esa cara. O sí.» |
+| `frank_talk_soup.wav` | talk_soup | (chillido: happy) | «Hay sopa. Lo he oído clarísimo.» |
+| `frank_camp_1.wav` | camp_1 | (chillido: sad) | «Me fueron. Es distinto.» |
+| `frank_camp_2.wav` | camp_2 | (chillido: chatter) | «Ya tengo nombre. …¿Cuál me habría puesto?» |
+| `frank_camp_3.wav` | camp_3 | (chillido: chatter) | «Te mueves mucho. Casi me caigo dos veces.» |
+| `frank_camp_4.wav` | camp_4 | (chillido: whisper) | «Yo tampoco. …¿Eso no es bueno?» |
+| `frank_camp_5.wav` | camp_5 | (chillido: happy) | «Roncas.» |
+| `frank_camp_6.wav` | camp_6 | (chillido: whisper) | «¿Y tú?» |
+| `frank_camp_7.wav` | camp_7 | (chillido: sad) | «No saben quién eres.» |
+| `frank_camp_8.wav` | camp_8 | (chillido: twitter) | «A donde vayas tú. …Si hay comida.» |
+| `frank_camp_9.wav` | camp_9 | (chillido: chatter) | «Alguien tiene que cuidarte. Ya te lo dije.» |
 
 ## Aldeano (`villager`)
 
@@ -555,5 +663,30 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `villager_shelter_girl.wav` | shelter_girl | Are you sick too? There is soup. | Subtítulo: ¿Usted también está malo? Hay sopa. |
 | `villager_shelter_river.wav` | shelter_river | I came from the River City. Nobody can drink there now. Here they boil it twice. | Subtítulo: Vengo de la Ciudad del Río. Allí ya no se puede beber. Aquí la hierven dos veces. |
 | `villager_shelter_scribe.wav` | shelter_scribe | I took a book from the capital. I lost it in the pinewood, with the cart. Only names. But all of the names. | Subtítulo: Saqué un libro de la capital. Lo perdí en el pinar, con el carro. Solo eran nombres. Pero eran todos los nombres. |
-| `villager_shelter_scribe_found.wav` | shelter_scribe_found | You read it? ...I am sorry. I looked for someone in it, too. | Subtítulo: ¿Lo ha leído? …Lo siento. Yo también busqué a alguien. |
+| `villager_shelter_scribe_after.wav` | shelter_scribe_after | You read it? ...I am sorry. I looked for someone in it, too. | Subtítulo: ¿Lo ha leído? …Lo siento. Yo también busqué a alguien. |
 | `villager_legend_notary.wav` | legend_notary | Kael... how is that written? | Subtítulo: Kael… ¿cómo se escribe? |
+| `villager_sweeper_more.wav` | sweeper_more | If you are thirsty, there is a bucket outside. Not the one inside. That one is theirs. | Subtítulo: Si tiene sed, hay un cubo aquí fuera. El de dentro, no. El de dentro es de ellos. |
+| `villager_sweeper_after_more.wav` | sweeper_after_more | I sweep because if I stop, I think. | Subtítulo: Barro porque, si paro, pienso. |
+| `villager_old_man_more.wav` | old_man_more | He coughed at night, quietly, so I would not hear. And I pretended I did not. | Subtítulo: Tosía de noche, bajito, para que yo no lo oyera. Y yo hacía como que no. |
+| `villager_old_man_after_more.wav` | old_man_after_more | I kept one shirt. I know I should not. ...Do not tell anyone. | Subtítulo: Me guardé una camisa. Ya sé que no debía. …No lo cuente. |
+| `villager_child_more.wav` | child_more | She taught me to tie my boots. Double knot, for running. | Subtítulo: Me enseñó a atarme las botas. Con lazada doble, para correr. |
+| `villager_child_after_more.wav` | child_after_more | I made her another drawing. This one has no smoke. | Subtítulo: Le he hecho otro dibujo. Este no tiene humo. |
+| `villager_road_man_more.wav` | road_man_more | I wrote three letters to the capital. They came back closed. All three. | Subtítulo: Escribí tres cartas a la capital. Volvieron cerradas. Las tres. |
+| `villager_road_man_after_more.wav` | road_man_after_more | First they write down the houses. Then the carts come. Then the houses are nobody's. | Subtítulo: Primero apuntan las casas. Luego pasan los carros. Luego las casas ya no son de nadie. |
+| `villager_mother_more.wav` | mother_more | I am not asking you to help. I am asking you not to knock. | Subtítulo: No le pido que ayude. Le pido que no llame a la puerta. |
+| `villager_mother_after_more.wav` | mother_after_more | Her forehead is cool. Cool. ...Forgive me. It is all I count these days. | Subtítulo: Tiene la frente fría. Fría. …Perdone. Hace días que no pienso en otra cosa. |
+| `villager_mountain_mother_more.wav` | mountain_mother_more | I knitted the scarf long, so it would last him. This year it almost fits. | Subtítulo: Le hice la bufanda larga, para que le durase. Este año casi le queda bien. |
+| `villager_mountain_mother_spared_more.wav` | mountain_mother_spared_more | He ate for three. And he slept with the door open. | Subtítulo: Ha comido por tres. Y ha dormido con la puerta abierta. |
+| `villager_mountain_mother_killed_more.wav` | mountain_mother_killed_more | I keep his plate by the fire. So it does not get cold. | Subtítulo: Le tengo el plato junto al fuego. Así no se enfría. |
+| `villager_river_queue_1_more.wav` | river_queue_1_more | We used to drink from the river. There used to be more of us. | Subtítulo: Antes bebíamos del río. Antes éramos más. |
+| `villager_river_queue_2_more.wav` | river_queue_2_more | He says that if it makes him ill, then we will know not to. He laughs at it all by himself. | Subtítulo: Dice que, si le sienta mal, ya sabremos que no. Se ríe él solo. |
+| `villager_river_queue_3_more.wav` | river_queue_3_more | I laid the last brick myself. He asked me, and he stayed until I finished. | Subtítulo: El último ladrillo lo puse yo. Me lo pidió él, y se quedó hasta que acabé. |
+| `villager_river_queue_1_after_more.wav` | river_queue_1_after_more | My grandmother always kept three full jars, just in case. We used to laugh at her. | Subtítulo: Mi abuela guardaba siempre tres cántaros llenos, por si acaso. Nos reíamos de ella. |
+| `villager_river_queue_2_after_more.wav` | river_queue_2_after_more | They made me sign. I cannot read. I signed. | Subtítulo: Me hicieron firmar. No sé leer. Firmé. |
+| `villager_river_queue_3_after_more.wav` | river_queue_3_after_more | Someone left a cup of clean water at his door. Nobody touches it. | Subtítulo: Alguien ha dejado un vaso de agua limpia en su puerta. Nadie lo toca. |
+| `villager_river_notary_more.wav` | river_notary_more | Do not look at me like that. I only write what has happened. ...Or what is going to. | Subtítulo: No me mire así. Yo solo escribo lo que ya ha pasado. …O lo que va a pasar. |
+| `villager_shelter_healer_more.wav` | shelter_healer_more | Clean hands, bandages, boiled water. There is no other secret. I wish there were. | Subtítulo: Manos limpias, vendas, agua hervida. No hay más secreto. Ojalá lo hubiera. |
+| `villager_shelter_carter_more.wav` | shelter_carter_more | The first week I counted the empty beds. Now I count who walks to the door. | Subtítulo: La primera semana contaba las camas vacías. Ahora cuento quién llega andando a la puerta. |
+| `villager_shelter_girl_more.wav` | shelter_girl_more | I stir it. It is the most important job. The general said so. | Subtítulo: Yo la remuevo. Es el trabajo más importante. Lo dijo el general. |
+| `villager_shelter_river_more.wav` | shelter_river_more | I left my door unlocked. What for, a lock. | Subtítulo: Dejé la puerta sin llave. Para qué, la llave. |
+| `villager_shelter_scribe_more.wav` | shelter_scribe_more | I copied names from eight to eight. One day I copied my mother's. | Subtítulo: Copiaba nombres de ocho a ocho. Un día copié el de mi madre. |

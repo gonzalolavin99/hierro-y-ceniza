@@ -100,7 +100,7 @@ func _build_road() -> void:
 	for i in 5:
 		PassDressing.cart(self, Vector3(8.2, y, 9.0 + i * 5.6), 0.08 * (i % 3 - 1))
 		PassDressing.crate(self, Vector3(5.9, y, 10.4 + i * 5.6), 0.4 * i, 0.7)
-	_campfire(Vector3(-7.0, y, 10.0), "El Camino de los Carros")
+	_campfire(Vector3(-7.0, y, 10.0), "El Camino de los Carros", &"story_camp_carts")
 	var dov := StandingDov.new()
 	dov.name = "RoadDov"
 	dov.event = &"front_orders"
@@ -141,8 +141,9 @@ func _build_halt() -> void:
 	for at: Vector3 in [Vector3(-9.0, 0.0, 62.0), Vector3(10.0, 0.0, 66.0), Vector3(-12.0, 0.0, 82.0), Vector3(12.0, 0.0, 84.0)]:  # Parapetos.
 		_box(at + Vector3.UP * 0.6, Vector3(4.0, 1.2, 0.8), TIMBER)
 	_enemy(VETERAN, Vector3(0.0, 0.0, 68.0), 0.0, _cordon)
-	_enemy(VETERAN, Vector3(3.0, 0.0, 81.0), 0.0, _cordon)
-	_enemy(SPEARMAN, Vector3(-3.0, 0.0, 82.0), 0.0, _cordon)
+	var allowed_a := _enemy(VETERAN, Vector3(3.0, 0.0, 81.0), 0.0, _cordon)
+	var allowed_b := _enemy(SPEARMAN, Vector3(-3.0, 0.0, 82.0), 0.0, _cordon)
+	_chat(&"allowed", allowed_a, allowed_b)
 	_enemy(ARCHER, Vector3(9.0, 0.0, 88.0), 0.0, _cordon)
 	_zone(&"story_frontier_halt", Vector3(0.0, 0.0, 77.0), Vector3(12.0, 4.0, 2.0))
 
@@ -189,15 +190,16 @@ func _pine(at: Vector3) -> void:
 
 func _build_field() -> void:
 	_land(-26.0, 32.0, 150.0, 196.0, 0.0)
-	_campfire(LAST_FIRE, "La última fogata")
+	_campfire(LAST_FIRE, "La última fogata", &"story_camp_last")
 	_zone(&"story_aren_before", Vector3(0.0, 0.0, 239.0), Vector3(10.0, 4.0, 2.0))
 	_fence_gate(196.0, 27.0, 3.4, FENCE + 1.4)
 	for side: float in [-1.0, 1.0]:  # Las dos torres de la puerta.
 		_box(Vector3(side * 6.4, 4.2, 197.4), Vector3(4.0, 8.4, 3.4), TIMBER.darkened(0.12))
 	for at: Vector3 in [Vector3(-12.0, 0.0, 180.0), Vector3(11.0, 0.0, 178.0), Vector3(-7.0, 0.0, 186.0)]:
 		_box(at + Vector3.UP * 0.6, Vector3(4.0, 1.2, 0.8), TIMBER)
-	_enemy(VETERAN, Vector3(-3.0, 0.0, 187.0), 0.0, _cordon)
-	_enemy(VETERAN, Vector3(3.0, 0.0, 187.0), 0.0, _cordon)
+	var soup_a := _enemy(VETERAN, Vector3(-3.0, 0.0, 187.0), 0.0, _cordon)
+	var soup_b := _enemy(VETERAN, Vector3(3.0, 0.0, 187.0), 0.0, _cordon)
+	_chat(&"soup", soup_a, soup_b)
 	_enemy(CORNETA, Vector3(-8.0, 0.0, 191.0), 0.0, _cordon)
 	_enemy(ARCHER, Vector3(9.0, 0.0, 191.0), 0.0, _cordon)
 	# El callejón del atajo, por fuera de la empalizada: sale junto al campo de la fogata.

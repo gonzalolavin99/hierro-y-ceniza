@@ -13,6 +13,8 @@ const THREAT_RANGE: float = 20.0
 ## Dónde se sienta Kael (respecto a la fogata).
 const REST_OFFSET: Vector3 = Vector3(1.5, 0.0, 0.0)
 
+## Lo que recuerda el anciano la primera vez que se descansa aquí (evento del narrador). Vacío = nada.
+@export var memory: StringName = &""
 @export var camp_name: String = "Campamento"
 
 var _light: OmniLight3D
@@ -78,7 +80,9 @@ func rest(player: Player) -> void:
 	player.set_spawn(rest_position(), rest_facing_degrees())
 	Camps.reset_world()
 	Sfx.play(&"ignite", global_position)
-	Story.narrate(&"story_camp_first")
+	# La primera vez, lo que el anciano recuerda de esa noche; las siguientes, Kael habla con Frank.
+	if not Story.narrate(&"story_camp_first") and (memory == &"" or not Story.narrate(memory)):
+		CampTalk.begin(player)
 	SaveGame.save(player)
 
 

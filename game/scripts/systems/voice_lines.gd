@@ -33,6 +33,7 @@ const EVENT_PRIORITY: Dictionary = {
 	&"hint_trapper": 3, &"hint_shield": 3, &"hint_ilse": 3, &"warn_trap": 3, &"find_ilse": 3,
 	&"hint_crossbow": 3, &"hint_sapper": 3, &"hint_orme": 3, &"seal_seen": 3, &"leg": 2,
 	&"truce": 3, &"hint_veteran": 3, &"hint_horn": 3, &"hint_aren": 3, &"register_seen": 3, &"phase_2": 3, &"phase_3": 3, &"like_varga": 2, &"like_bram": 2, &"like_ilse": 2,
+	&"suspicious": 2, &"calm": 1, &"lost": 1, &"ally_down": 2, &"mercy": 3,
 	&"poacher_note": 3, &"throw_go": 2, &"throw_hit": 3, &"throw_distract": 3, &"throw_boss": 3,
 }
 
@@ -101,6 +102,104 @@ const LINES: Dictionary = {
 		&"victory": {"chance": 1.0, "cooldown": 10.0, "lines": [
 			{"id": "soldier_victory_1", "en": "Stay down.", "es": "No te levantes."},
 			{"id": "soldier_victory_2", "en": "That's the end of you.", "es": "Hasta aquí llegaste."},
+		]},
+		# Lo que hablan entre ellos cuando no saben que Kael los oye (Overheard), y lo que se les escapa (docs/21 §C).
+		&"talk_village_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_village_1", "name": "Rufo", "en": "How many blankets today?", "es": "¿Cuántas mantas hoy?"},
+		]},
+		&"talk_village_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_village_2", "name": "Teo", "en": "Nine. Yesterday it was fourteen.", "es": "Nueve. Ayer fueron catorce."},
+		]},
+		&"talk_village_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_village_3", "name": "Rufo", "en": "So it is going down.", "es": "Entonces va bajando."},
+		]},
+		&"talk_village_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_village_4", "name": "Teo", "en": "Or we are running out of blankets.", "es": "O se nos acaban las mantas."},
+		]},
+		&"talk_village_5": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_village_5", "name": "Rufo", "en": "...Let me think it is going down.", "es": "…Déjame pensar que va bajando."},
+		]},
+		&"talk_cape_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_cape_1", "name": "Berto", "en": "Aren't you cold?", "es": "¿Tú no tienes frío?"},
+		]},
+		&"talk_cape_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_cape_2", "name": "Lino", "en": "I burned mine. With the rest.", "es": "La mía la quemé. Con las demás."},
+		]},
+		&"talk_cape_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_cape_3", "name": "Berto", "en": "Nobody asked you to.", "es": "Nadie te lo pidió."},
+		]},
+		&"talk_cape_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_cape_4", "name": "Lino", "en": "An old man was watching. If mine does not burn, why should his?", "es": "Un viejo estaba mirando. Si la mía no arde, ¿por qué va a arder la suya?"},
+		]},
+		&"talk_cape_5": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_cape_5", "name": "Berto", "en": "Come here. Half a cape each.", "es": "Anda, ven. Media capa para cada uno."},
+		]},
+		&"talk_gate_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_gate_1", "name": "Nuño", "en": "If just one man comes, what do we do?", "es": "Si viene uno solo, ¿qué hacemos?"},
+		]},
+		&"talk_gate_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_gate_2", "name": "Iago", "en": "What she said. Warn him first.", "es": "Lo que dijo ella. Avisar primero."},
+		]},
+		&"talk_gate_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_gate_3", "name": "Nuño", "en": "And if he does not listen?", "es": "¿Y si no escucha?"},
+		]},
+		&"talk_gate_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_gate_4", "name": "Iago", "en": "Then he does not reach Bram's door.", "es": "Entonces que no llegue a la puerta de Bram."},
+		]},
+		&"talk_gate_5": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_gate_5", "name": "Nuño", "en": "I have never hurt anyone, Iago.", "es": "Yo nunca le he hecho daño a nadie, Iago."},
+		]},
+		&"talk_gate_6": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_gate_6", "name": "Iago", "en": "Good. Let's keep it that way.", "es": "Mejor. Que siga así."},
+		]},
+		&"talk_singing_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_singing_1", "name": "Marcial", "en": "Did you hear singing last night?", "es": "¿Oíste cantar anoche?"},
+		]},
+		&"talk_singing_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_singing_2", "name": "Goyo", "en": "The old woman at the back. She sings sitting up now.", "es": "La vieja del fondo. Ya canta sentada."},
+		]},
+		&"talk_singing_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_singing_3", "name": "Marcial", "en": "And the big man?", "es": "¿Y el grandote?"},
+		]},
+		&"talk_singing_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_singing_4", "name": "Goyo", "en": "Outside the door, humming along. Very badly.", "es": "Al otro lado de la puerta, siguiéndole la canción. Fatal."},
+		]},
+		&"talk_singing_5": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_singing_5", "name": "Marcial", "en": "Best thing I have heard all winter.", "es": "Lo mejor que he oído en todo el invierno."},
+		]},
+		&"talk_eleven_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_eleven_1", "name": "Alda", "en": "She counted the villages again.", "es": "Ha vuelto a contar las aldeas."},
+		]},
+		&"talk_eleven_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_eleven_2", "name": "Pere", "en": "And?", "es": "¿Y?"},
+		]},
+		&"talk_eleven_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_eleven_3", "name": "Alda", "en": "Eleven.", "es": "Once."},
+		]},
+		&"talk_eleven_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_eleven_4", "name": "Pere", "en": "It is always eleven.", "es": "Siempre son once."},
+		]},
+		&"talk_eleven_5": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_eleven_5", "name": "Alda", "en": "That is the whole job, Pere. That it is always eleven.", "es": "Ese es todo el trabajo, Pere. Que siempre sean once."},
+		]},
+		&"suspicious": {"chance": 1.0, "cooldown": 14.0, "lines": [
+			{"id": "soldier_suspicious_1", "en": "Did you hear that?", "es": "¿Has oído eso?"},
+			{"id": "soldier_suspicious_2", "en": "Who is there?", "es": "¿Quién anda ahí?"},
+			{"id": "soldier_suspicious_3", "en": "There is someone in the trees.", "es": "Ahí hay alguien."},
+		]},
+		&"calm": {"chance": 0.8, "cooldown": 14.0, "lines": [
+			{"id": "soldier_calm_1", "en": "Nothing. The wind.", "es": "Nada. El viento."},
+			{"id": "soldier_calm_2", "en": "I need to sleep more.", "es": "Tengo que dormir más."},
+			{"id": "soldier_calm_3", "en": "I must have dreamt it.", "es": "Me lo habré imaginado."},
+		]},
+		&"lost": {"chance": 1.0, "cooldown": 20.0, "lines": [
+			{"id": "soldier_lost_1", "en": "He is gone. Stay close to me.", "es": "Se ha ido. No te separes de mí."},
+			{"id": "soldier_lost_2", "en": "Leave him. The door, watch the door.", "es": "Déjalo. La puerta, tú mira la puerta."},
+		]},
+		&"ally_down": {"chance": 1.0, "cooldown": 12.0, "lines": [
+			{"id": "soldier_ally_down_1", "en": "No! Get up! Get up!", "es": "¡No! ¡Levántate! ¡Levántate!"},
+			{"id": "soldier_ally_down_2", "en": "Hold on, I am coming!", "es": "¡Aguanta, que ya voy!"},
+			{"id": "soldier_ally_down_3", "en": "He had two children...", "es": "Tenía dos hijos…"},
 		]},
 	},
 	&"narrator": {
@@ -272,6 +371,31 @@ const LINES: Dictionary = {
 		&"story_trial_end": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_trial_end", "en": "Sit down, then. It is a long one.", "es": "Siéntate, entonces. Es larga."},
 		]},
+		# La primera vez que descansa en cada fogata (Campfire.memory). La de la aldea es story_camp_first.
+		&"story_camp_hunters": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_camp_hunters", "en": "That night Frank combed his hair, looking for fleas. He found none. He went on looking.", "es": "Aquella noche Frank le revisó el pelo buscando pulgas. No encontró ninguna. Siguió buscando igual."},
+		]},
+		&"story_camp_fort": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_camp_fort", "en": "Before going up to Varga he cleaned his sword. Twice. It was already clean.", "es": "Antes de subir a por Varga limpió la espada. Dos veces. Ya estaba limpia."},
+		]},
+		&"story_camp_peaks": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_camp_peaks", "en": "It was snowing. His sister never saw the snow. He kept a little in his hand, to show her. ...It melted, of course.", "es": "Nevaba. Su hermana nunca vio la nieve. Él se guardó un poco en la mano, para enseñársela. …Se derritió, claro."},
+		]},
+		&"story_camp_refuge": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_camp_refuge", "en": "Someone had left firewood by that fire. Dry. Nobody said who. He used it, and did not ask.", "es": "Alguien había dejado leña junto a aquella fogata. Seca. Nadie dijo quién. Él la usó, y no preguntó."},
+		]},
+		&"story_camp_aqueduct": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_camp_aqueduct", "en": "The water ran all night above him. Clean. It was the last night he slept straight through.", "es": "El agua corría toda la noche por encima de él. Limpia. Fue la última noche que durmió seguido."},
+		]},
+		&"story_camp_plaza": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_camp_plaza", "en": "He washed his hands at the well. A woman made room for him in the queue. She wished him good night.", "es": "Se lavó las manos en el pozo. Una mujer le hizo sitio en la cola. Le dio las buenas noches."},
+		]},
+		&"story_camp_carts": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_camp_carts", "en": "The wheels had cut that road as deep as a ditch. So many carts. He counted the tracks until he fell asleep.", "es": "Las ruedas habían dejado aquel camino hondo como una zanja. Tantos carros. Contó las huellas hasta dormirse."},
+		]},
+		&"story_camp_last": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_camp_last", "en": "It was his last campfire as a soldier. Frank did not make a sound all night. Neither did he.", "es": "Fue su última fogata de soldado. Frank no chilló en toda la noche. Él tampoco dijo nada."},
+		]},
 	},
 	# El Regente Malcor: solo habla en las escenas (no está en el nivel).
 	# El Regente (prólogo, versión 2): cálido, cercano, nunca dice "curar".
@@ -423,6 +547,43 @@ const LINES: Dictionary = {
 		&"aren_word": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_aren_word", "en": "I have no proof. I have what I did.", "es": "No tengo pruebas. Tengo lo que hice."},
 		]},
+		# Junto al fuego, con Frank (CampTalk): el único a quien le habla así.
+		&"camp_1_k": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_camp_1", "en": "You left home too?", "es": "¿Tú también te fuiste de casa?"},
+		]},
+		&"camp_2_k": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_camp_2", "en": "Lira would have given you a name in one minute.", "es": "Lira te habría puesto nombre en un minuto."},
+		]},
+		&"camp_2_k2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_camp_2_b", "en": "...Something silly.", "es": "…Uno tonto."},
+		]},
+		&"camp_3_k": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_camp_3", "en": "You did not sleep either.", "es": "Tú tampoco has dormido."},
+		]},
+		&"camp_4_k": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_camp_4", "en": "I have not seen one sick person up here.", "es": "Aquí arriba no he visto ni un enfermo."},
+		]},
+		&"camp_4_k2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_camp_4_b", "en": "...It should be.", "es": "…Debería serlo."},
+		]},
+		&"camp_5_k": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_camp_5", "en": "She used to say I snore.", "es": "Ella decía que ronco."},
+		]},
+		&"camp_6_k": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_camp_6", "en": "The Regent said he trusted my judgement.", "es": "El Regente dijo que confiaba en mi juicio."},
+		]},
+		&"camp_7_k": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_camp_7", "en": "They made room for me in the water queue.", "es": "Me hicieron sitio en la cola del agua."},
+		]},
+		&"camp_7_k2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_camp_7_b", "en": "No. They do not.", "es": "No. No lo saben."},
+		]},
+		&"camp_8_k": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_camp_8", "en": "When this is over, where will you go?", "es": "Cuando esto acabe, ¿adónde irás?"},
+		]},
+		&"camp_9_k": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_camp_9", "en": "You could leave now. I would understand.", "es": "Podrías irte ahora. Lo entendería."},
+		]},
 	},
 	# Lira, la hermana de Kael, de niña (el recuerdo del prólogo).
 	&"lira": {
@@ -477,6 +638,11 @@ const LINES: Dictionary = {
 			{"id": "varga_victory_1", "en": "Stay down. You don't know what you're doing.", "es": "No te levantes. No sabes lo que haces."},
 			{"id": "varga_victory_2", "en": "Go home. Tell him the Pass is closed.", "es": "Vuelve a casa. Dile que el Paso está cerrado."},
 		]},
+		# A Kael le queda poca vida: ninguno de ellos quiere matarlo.
+		&"mercy": {"chance": 1.0, "cooldown": 25.0, "lines": [
+			{"id": "varga_mercy_1", "en": "Stop. I am asking you, and I never ask.", "es": "Para. Te lo estoy pidiendo, y yo no pido nada."},
+			{"id": "varga_mercy_2", "en": "You are shaking, soldier. Go home.", "es": "Estás temblando, soldado. Vete a casa."},
+		]},
 	},
 	# Bram, el Carcelero (mini-jefe). Un hombre enorme y bueno, agotado: no guarda presos, guarda enfermos.
 	&"bram": {
@@ -505,6 +671,11 @@ const LINES: Dictionary = {
 		]},
 		&"victory": {"chance": 1.0, "cooldown": 10.0, "lines": [
 			{"id": "bram_victory_1", "en": "Sleep. Better you than all of them.", "es": "Duerme. Mejor tú que todos ellos."},
+		]},
+		# A Kael le queda poca vida: ninguno de ellos quiere matarlo.
+		&"mercy": {"chance": 1.0, "cooldown": 25.0, "lines": [
+			{"id": "bram_mercy_1", "en": "Stay on the floor. Please.", "es": "Quédate en el suelo. Por favor."},
+			{"id": "bram_mercy_2", "en": "I do not want to carry you as well.", "es": "No quiero tener que cargarte a ti también."},
 		]},
 	},
 	# Ilse, la Cazadora (jefa de la Montaña Alta). Seca, paciente, acostumbrada a estar sola.
@@ -566,6 +737,11 @@ const LINES: Dictionary = {
 			{"id": "ilse_victory_1", "en": "Go down. I do not chase anyone who goes down.", "es": "Baja. Yo no persigo a nadie que baje."},
 			{"id": "ilse_victory_2", "en": "One less. Tomorrow there will be another.", "es": "Uno menos. Mañana subirá otro."},
 		]},
+		# A Kael le queda poca vida: ninguno de ellos quiere matarlo.
+		&"mercy": {"chance": 1.0, "cooldown": 25.0, "lines": [
+			{"id": "ilse_mercy_1", "en": "Sit in the snow a while. I can wait.", "es": "Siéntate un rato en la nieve. Yo espero."},
+			{"id": "ilse_mercy_2", "en": "The path down is still open to you.", "es": "El camino de bajada sigue abierto. Para ti."},
+		]},
 	},
 	# Tobías Orme, el Ingeniero (jefe de la Ciudad del Río). Mayor, cansado, habla de agua como otros hablan de sus hijos.
 	&"orme": {
@@ -614,6 +790,11 @@ const LINES: Dictionary = {
 		&"letter_back": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "orme_letter_back", "en": "No.", "es": "No."},
 		]},
+		# A Kael le queda poca vida: ninguno de ellos quiere matarlo.
+		&"mercy": {"chance": 1.0, "cooldown": 25.0, "lines": [
+			{"id": "orme_mercy_1", "en": "Enough, lad! There are bandages in the workshop!", "es": "¡Basta, muchacho! ¡En el taller hay vendas!"},
+			{"id": "orme_mercy_2", "en": "I build things! Do not make me do this!", "es": "¡Yo construyo cosas! ¡No me hagas hacer esto!"},
+		]},
 	},
 	# Los obreros de Orme: el ballestero y el zapador. No son soldados, y se nota.
 	&"worker": {
@@ -638,6 +819,34 @@ const LINES: Dictionary = {
 		]},
 		&"victory": {"chance": 1.0, "cooldown": 10.0, "lines": [
 			{"id": "worker_victory_1", "en": "Shut the gate again. Come on, the water.", "es": "Cierra otra vez la compuerta. Venga, el agua."},
+		]},
+		# Lo que hablan entre ellos cuando no saben que Kael los oye (Overheard), y lo que se les escapa (docs/21 §C).
+		&"talk_breakfast_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "worker_talk_breakfast_1", "name": "Martín", "en": "Did you have breakfast?", "es": "¿Has desayunado?"},
+		]},
+		&"talk_breakfast_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "worker_talk_breakfast_2", "name": "Sancho", "en": "Water. The boss tried it first.", "es": "Agua. El jefe la probó primero."},
+		]},
+		&"talk_breakfast_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "worker_talk_breakfast_3", "name": "Martín", "en": "As always.", "es": "Como siempre."},
+		]},
+		&"talk_breakfast_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "worker_talk_breakfast_4", "name": "Sancho", "en": "One day it will do him harm.", "es": "Un día le va a sentar mal."},
+		]},
+		&"talk_breakfast_5": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "worker_talk_breakfast_5", "name": "Martín", "en": "He knows. That is why he drinks before we do.", "es": "Ya lo sabe. Por eso bebe antes que nosotros."},
+		]},
+		&"suspicious": {"chance": 1.0, "cooldown": 14.0, "lines": [
+			{"id": "worker_suspicious_1", "en": "Is somebody there? This is a work yard!", "es": "¿Hay alguien? ¡Esto es una obra!"},
+			{"id": "worker_suspicious_2", "en": "Who left that open?", "es": "¿Quién se ha dejado eso abierto?"},
+		]},
+		&"calm": {"chance": 0.8, "cooldown": 14.0, "lines": [
+			{"id": "worker_calm_1", "en": "Rats. Back to work.", "es": "Ratas. A lo nuestro."},
+			{"id": "worker_calm_2", "en": "Nobody. Better so.", "es": "Nadie. Mejor."},
+		]},
+		&"ally_down": {"chance": 1.0, "cooldown": 12.0, "lines": [
+			{"id": "worker_ally_down_1", "en": "Somebody get him out of there!", "es": "¡Que alguien lo saque de ahí!"},
+			{"id": "worker_ally_down_2", "en": "He only knew about beams!", "es": "¡Él solo entendía de vigas!"},
 		]},
 	},
 	# El sargento Dov, compañero de Kael desde hace años. Le trae las órdenes y empieza a no creerlas.
@@ -788,6 +997,48 @@ const LINES: Dictionary = {
 		]},
 		&"victory": {"chance": 1.0, "cooldown": 10.0, "lines": [
 			{"id": "guard_victory_1", "en": "Back to your posts. And someone bring a blanket.", "es": "A vuestros puestos. Y que alguien traiga una manta."},
+		]},
+		# Lo que hablan entre ellos cuando no saben que Kael los oye (Overheard), y lo que se les escapa (docs/21 §C).
+		&"talk_allowed_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "guard_talk_allowed_1", "name": "Elvira", "en": "The general says that if he comes, we let him through.", "es": "Dice el general que, si viene, lo dejemos pasar."},
+		]},
+		&"talk_allowed_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "guard_talk_allowed_2", "name": "Tomé", "en": "The one who beat Varga?", "es": "¿Al que pudo con Varga?"},
+		]},
+		&"talk_allowed_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "guard_talk_allowed_3", "name": "Elvira", "en": "The one who beat Varga.", "es": "Al que pudo con Varga."},
+		]},
+		&"talk_allowed_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "guard_talk_allowed_4", "name": "Tomé", "en": "...And you can do that?", "es": "…¿Y tú vas a poder?"},
+		]},
+		&"talk_allowed_5": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "guard_talk_allowed_5", "name": "Elvira", "en": "I do not know. That is why my sword is put away.", "es": "No lo sé. Por eso tengo la espada guardada."},
+		]},
+		&"talk_soup_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "guard_talk_soup_1", "name": "Olalla", "en": "How many today?", "es": "¿Cuántos hoy?"},
+		]},
+		&"talk_soup_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "guard_talk_soup_2", "name": "Bastián", "en": "Forty-three. The girl asked for more soup.", "es": "Cuarenta y tres. La niña ha pedido más sopa."},
+		]},
+		&"talk_soup_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "guard_talk_soup_3", "name": "Olalla", "en": "More? Then forty-two and a half.", "es": "¿Más? Entonces cuarenta y dos y medio."},
+		]},
+		&"talk_soup_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "guard_talk_soup_4", "name": "Bastián", "en": "...That is the first joke you have made since the bridge.", "es": "…Es la primera broma que haces desde lo del puente."},
+		]},
+		&"talk_soup_5": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "guard_talk_soup_5", "name": "Olalla", "en": "It is the first good number since the bridge.", "es": "Es el primer número bueno desde lo del puente."},
+		]},
+		&"suspicious": {"chance": 1.0, "cooldown": 14.0, "lines": [
+			{"id": "guard_suspicious_1", "en": "You there. Come out slowly.", "es": "Tú. Sal despacio."},
+			{"id": "guard_suspicious_2", "en": "Easy, everyone. Look first.", "es": "Tranquilos todos. Primero, mirar."},
+		]},
+		&"calm": {"chance": 0.8, "cooldown": 14.0, "lines": [
+			{"id": "guard_calm_1", "en": "False alarm. Breathe.", "es": "Falsa alarma. Respirad."},
+		]},
+		&"ally_down": {"chance": 1.0, "cooldown": 12.0, "lines": [
+			{"id": "guard_ally_down_1", "en": "A stretcher! Bring a stretcher!", "es": "¡Una camilla! ¡Traed una camilla!"},
+			{"id": "guard_ally_down_2", "en": "Do not leave him on the ground!", "es": "¡No lo dejéis en el suelo!"},
 		]},
 	},
 	# El niño de la fogata: solo se le ve y se le oye en el epílogo.
@@ -1077,6 +1328,58 @@ const LINES: Dictionary = {
 		&"register_seen": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "frank_register_seen_1", "chirp": "sad", "es": "«Un libro. Ahí.»"},
 		]},
+		# Lo que piensa de lo que han oído (Overheard) y lo que contesta junto al fuego (CampTalk).
+		&"talk_village": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_talk_village", "chirp": "chatter", "es": "«Cuentan mantas. Yo cuento panes. Cada uno lo suyo.»"},
+		]},
+		&"talk_cape": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_talk_cape", "chirp": "whisper", "es": "«Media capa cada uno. …Eso lo hago yo contigo.»"},
+		]},
+		&"talk_gate": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_talk_gate", "chirp": "sad", "es": "«Ese no sabe ni coger la espada.»"},
+		]},
+		&"talk_singing": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_talk_singing", "chirp": "twitter", "es": "«¿Los presos cantan? Qué cárcel más rara.»"},
+		]},
+		&"talk_eleven": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_talk_eleven", "chirp": "chatter", "es": "«Once. Yo solo sé contar hasta banana.»"},
+		]},
+		&"talk_breakfast": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_talk_breakfast", "chirp": "whisper", "es": "«Yo pruebo tu pan por lo mismo. …Más o menos.»"},
+		]},
+		&"talk_allowed": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_talk_allowed", "chirp": "sad", "es": "«Hablan de ti. …No pongas esa cara. O sí.»"},
+		]},
+		&"talk_soup": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_talk_soup", "chirp": "happy", "es": "«Hay sopa. Lo he oído clarísimo.»"},
+		]},
+		&"camp_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_camp_1", "chirp": "sad", "es": "«Me fueron. Es distinto.»"},
+		]},
+		&"camp_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_camp_2", "chirp": "chatter", "es": "«Ya tengo nombre. …¿Cuál me habría puesto?»"},
+		]},
+		&"camp_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_camp_3", "chirp": "chatter", "es": "«Te mueves mucho. Casi me caigo dos veces.»"},
+		]},
+		&"camp_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_camp_4", "chirp": "whisper", "es": "«Yo tampoco. …¿Eso no es bueno?»"},
+		]},
+		&"camp_5": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_camp_5", "chirp": "happy", "es": "«Roncas.»"},
+		]},
+		&"camp_6": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_camp_6", "chirp": "whisper", "es": "«¿Y tú?»"},
+		]},
+		&"camp_7": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_camp_7", "chirp": "sad", "es": "«No saben quién eres.»"},
+		]},
+		&"camp_8": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_camp_8", "chirp": "twitter", "es": "«A donde vayas tú. …Si hay comida.»"},
+		]},
+		&"camp_9": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_camp_9", "chirp": "chatter", "es": "«Alguien tiene que cuidarte. Ya te lo dije.»"},
+		]},
 	},
 	# Aldeanos (pasos 4.2 y 4.5): cada uno tiene su frase de antes de Varga (`<x>`) y la de después (`<x>_after`,
 	# solo si Story tiene "boss_varga"). Cada frase se dice una vez por partida (Story "villager_<evento>").
@@ -1217,6 +1520,82 @@ const LINES: Dictionary = {
 		]},
 		&"legend_notary": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_legend_notary", "name": "Notario", "en": "Kael... how is that written?", "es": "Kael… ¿cómo se escribe?"},
+		]},
+		# Lo que añaden si Kael se queda un rato con ellos ("<evento>_more", docs/21 §C).
+		&"sweeper_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_sweeper_more", "name": "Aldeana", "en": "If you are thirsty, there is a bucket outside. Not the one inside. That one is theirs.", "es": "Si tiene sed, hay un cubo aquí fuera. El de dentro, no. El de dentro es de ellos."},
+		]},
+		&"sweeper_after_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_sweeper_after_more", "name": "Aldeana", "en": "I sweep because if I stop, I think.", "es": "Barro porque, si paro, pienso."},
+		]},
+		&"old_man_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_old_man_more", "name": "Viejo", "en": "He coughed at night, quietly, so I would not hear. And I pretended I did not.", "es": "Tosía de noche, bajito, para que yo no lo oyera. Y yo hacía como que no."},
+		]},
+		&"old_man_after_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_old_man_after_more", "name": "Viejo", "en": "I kept one shirt. I know I should not. ...Do not tell anyone.", "es": "Me guardé una camisa. Ya sé que no debía. …No lo cuente."},
+		]},
+		&"child_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_child_more", "name": "Niño", "en": "She taught me to tie my boots. Double knot, for running.", "es": "Me enseñó a atarme las botas. Con lazada doble, para correr."},
+		]},
+		&"child_after_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_child_after_more", "name": "Niño", "en": "I made her another drawing. This one has no smoke.", "es": "Le he hecho otro dibujo. Este no tiene humo."},
+		]},
+		&"road_man_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_road_man_more", "name": "Aldeano", "en": "I wrote three letters to the capital. They came back closed. All three.", "es": "Escribí tres cartas a la capital. Volvieron cerradas. Las tres."},
+		]},
+		&"road_man_after_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_road_man_after_more", "name": "Aldeano", "en": "First they write down the houses. Then the carts come. Then the houses are nobody's.", "es": "Primero apuntan las casas. Luego pasan los carros. Luego las casas ya no son de nadie."},
+		]},
+		&"mother_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_mother_more", "name": "Madre", "en": "I am not asking you to help. I am asking you not to knock.", "es": "No le pido que ayude. Le pido que no llame a la puerta."},
+		]},
+		&"mother_after_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_mother_after_more", "name": "Madre", "en": "Her forehead is cool. Cool. ...Forgive me. It is all I count these days.", "es": "Tiene la frente fría. Fría. …Perdone. Hace días que no pienso en otra cosa."},
+		]},
+		&"mountain_mother_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_mountain_mother_more", "name": "Una madre", "en": "I knitted the scarf long, so it would last him. This year it almost fits.", "es": "Le hice la bufanda larga, para que le durase. Este año casi le queda bien."},
+		]},
+		&"mountain_mother_spared_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_mountain_mother_spared_more", "name": "Una madre", "en": "He ate for three. And he slept with the door open.", "es": "Ha comido por tres. Y ha dormido con la puerta abierta."},
+		]},
+		&"mountain_mother_killed_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_mountain_mother_killed_more", "name": "Una madre", "en": "I keep his plate by the fire. So it does not get cold.", "es": "Le tengo el plato junto al fuego. Así no se enfría."},
+		]},
+		&"river_queue_1_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_river_queue_1_more", "name": "Aguadora", "en": "We used to drink from the river. There used to be more of us.", "es": "Antes bebíamos del río. Antes éramos más."},
+		]},
+		&"river_queue_2_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_river_queue_2_more", "name": "Viejo", "en": "He says that if it makes him ill, then we will know not to. He laughs at it all by himself.", "es": "Dice que, si le sienta mal, ya sabremos que no. Se ríe él solo."},
+		]},
+		&"river_queue_3_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_river_queue_3_more", "name": "Muchacha", "en": "I laid the last brick myself. He asked me, and he stayed until I finished.", "es": "El último ladrillo lo puse yo. Me lo pidió él, y se quedó hasta que acabé."},
+		]},
+		&"river_queue_1_after_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_river_queue_1_after_more", "name": "Aguadora", "en": "My grandmother always kept three full jars, just in case. We used to laugh at her.", "es": "Mi abuela guardaba siempre tres cántaros llenos, por si acaso. Nos reíamos de ella."},
+		]},
+		&"river_queue_2_after_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_river_queue_2_after_more", "name": "Viejo", "en": "They made me sign. I cannot read. I signed.", "es": "Me hicieron firmar. No sé leer. Firmé."},
+		]},
+		&"river_queue_3_after_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_river_queue_3_after_more", "name": "Muchacha", "en": "Someone left a cup of clean water at his door. Nobody touches it.", "es": "Alguien ha dejado un vaso de agua limpia en su puerta. Nadie lo toca."},
+		]},
+		&"river_notary_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_river_notary_more", "name": "Notario", "en": "Do not look at me like that. I only write what has happened. ...Or what is going to.", "es": "No me mire así. Yo solo escribo lo que ya ha pasado. …O lo que va a pasar."},
+		]},
+		&"shelter_healer_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_shelter_healer_more", "name": "Curandera", "en": "Clean hands, bandages, boiled water. There is no other secret. I wish there were.", "es": "Manos limpias, vendas, agua hervida. No hay más secreto. Ojalá lo hubiera."},
+		]},
+		&"shelter_carter_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_shelter_carter_more", "name": "Carretero", "en": "The first week I counted the empty beds. Now I count who walks to the door.", "es": "La primera semana contaba las camas vacías. Ahora cuento quién llega andando a la puerta."},
+		]},
+		&"shelter_girl_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_shelter_girl_more", "name": "Niña", "en": "I stir it. It is the most important job. The general said so.", "es": "Yo la remuevo. Es el trabajo más importante. Lo dijo el general."},
+		]},
+		&"shelter_river_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_shelter_river_more", "name": "Aguadora", "en": "I left my door unlocked. What for, a lock.", "es": "Dejé la puerta sin llave. Para qué, la llave."},
+		]},
+		&"shelter_scribe_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_shelter_scribe_more", "name": "Escribano", "en": "I copied names from eight to eight. One day I copied my mother's.", "es": "Copiaba nombres de ocho a ocho. Un día copié el de mi madre."},
 		]},
 	},
 }

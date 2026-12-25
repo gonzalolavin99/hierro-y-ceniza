@@ -45,6 +45,15 @@ terminado se prueba y pasa a `main`.
 | C1 | **Cada zona suena a lo suyo** (`Ambience.FAR`): ráfagas, hojas, ramas, piedras que ruedan, hielo, un hacha, el cubo del pozo, martillos, puertas, lonas, cucharas. Cuenta cosas: en la aldea y en el abrigo se tose; en el Alto Refugio, nadie; en la Ciudad del Río se trabaja hasta que cae Orme | ✅ |
 | C2 | **Eco de cada sitio** (`Ambience.ECHO`) y techo: dentro de una casa suena cerrado y el viento se queda fuera. La montaña tiene su propio viento, que silba | ✅ |
 | C3 | **Cuerpo y armas**: hierro que tintinea al andar (quien va cubierto), envainar y desenvainar, el cuerpo que cae, escudos de madera, puertas, papel, la fogata que se aviva, charcos en los canales y el corazón de Kael con poca vida (`Heartbeat`) | ✅ |
+| C4 | **Conversaciones oídas** (`Overheard`): ocho parejas de soldados hablan de sus cosas, con nombre propio y la espada guardada, hasta que ven algo. Luego Frank dice lo que piensa | ✅ |
+| C5 | Lo que se les escapa: sospechan, se calman, pierden a Kael, llaman al compañero que cae. Los cuatro jefes que se vencen le piden que pare cuando le queda poca vida | ✅ |
+| C6 | **Quien se queda, escucha más**: todos los aldeanos añaden algo si Kael sigue a su lado (`<evento>_more`) | ✅ |
+| C7 | **Las noches**: cada fogata tiene su recuerdo del anciano (`Campfire.memory`) y, al volver a descansar, Kael habla con Frank (`CampTalk`, dos o tres por acto) | ✅ |
+
+- Nada de esto es obligatorio ni corta el juego: el que corre se lo pierde, el que escucha entiende antes lo que pasa.
+- 🔶 Datos nuevos de la historia: Lira decía que Kael ronca y nunca vio la nieve; el escribano copió el nombre de su madre; el albañil
+  puso el último ladrillo del pozo con Orme al lado; los soldados tienen nombre (Rufo, Teo, Berto, Lino, Nuño, Iago, Marcial, Goyo…).
+- Las voces nuevas van con subtítulo hasta que Gonzalo las genere con Kokoro; los chillidos de Frank ya suenan.
 
 ## D. Cinemáticas · E. Acto IV
 
