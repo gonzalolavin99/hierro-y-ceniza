@@ -132,7 +132,7 @@ Los dos terminan en la fogata, donde se ve **por primera vez** al anciano y al n
 14. ✅ Música y sonidos del acto, y Frank en la Frontera.
 15. ✅ Prueba completa y documentos al día.
 
-El arte va después, como en los otros actos.
+El arte va después, como en los otros actos. El guion escena a escena y el diseño, en [22](22_ACTO_IV_GUION_Y_DISENO.md).
 
 ## 10. Riesgos
 

@@ -71,4 +71,4 @@ terminado se prueba y pasa a `main`.
 
 ## E. Acto IV
 
-Se detalla al empezar.
+El guion escena a escena, el mapa con sus alturas, la luz, la gente y los pasos están en [22](22_ACTO_IV_GUION_Y_DISENO.md).
