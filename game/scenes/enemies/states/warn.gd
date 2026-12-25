@@ -6,10 +6,13 @@ extends EnemyState
 ## WARN_LEAVE (o muere), vuelve tranquilo a su puesto (Patrol).
 
 var _elapsed: float
+## Kael bajó la espada: baja él también la guardia, pero no le quita ojo.
+var _calm: bool
 
 
 func enter(_msg: Dictionary) -> void:
 	_elapsed = 0.0
+	_calm = false
 	enemy.body.set_blocking(true)
 	enemy.body.stop_action(0.2)
 	if not enemy.has_warned:
@@ -26,8 +29,19 @@ func physics_update(delta: float) -> void:
 		machine.transition_to(&"Patrol")
 		return
 	enemy.face_target(delta)
+	if enemy.cordon and enemy.target.sword_lowered:
+		if not _calm:
+			_calm = true
+			_elapsed = 0.0
+			enemy.has_warned = true
+			enemy.body.set_blocking(false)
+			Voice.say(enemy.voice, &"truce", enemy.lock_point())
+		return
+	if _calm:
+		_calm = false
+		enemy.body.set_blocking(true)
 	var distance: float = enemy.distance_to_target()
-	if distance <= Enemy.WARN_CLOSE:
+	if distance <= (Enemy.CORDON_CLOSE if enemy.cordon else Enemy.WARN_CLOSE):
 		enemy.alert()
 		return
 	# La frase puede no salir todavía (habla el narrador o un compañero ya está avisando). Se reintenta, y la
@@ -37,7 +51,7 @@ func physics_update(delta: float) -> void:
 		return
 	if distance <= Enemy.WARN_RANGE:
 		_elapsed += delta
-		if _elapsed >= Enemy.WARN_TIME:
+		if _elapsed >= (Enemy.CORDON_TIME if enemy.cordon else Enemy.WARN_TIME):
 			enemy.alert()
 
 
