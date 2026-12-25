@@ -14,7 +14,6 @@ func _ready() -> void:
 	SaveGame.force_active = true
 	SaveGame.erase()
 	Story.reset()
-	Story.mark_heard(StoryMarks.SCENE_ILSE)
 	Voice.spoken.connect(func(speaker: StringName, event: StringName, _id: Variant) -> void: _spoken.append("%s/%s" % [speaker, event]))
 	add_child(load("res://scenes/levels/high_mountain.tscn").instantiate())
 	_player = get_tree().get_first_node_in_group("player") as Player
@@ -23,6 +22,7 @@ func _ready() -> void:
 		if node != _arena.ilse:
 			(node as Enemy).process_mode = Node.PROCESS_MODE_DISABLED
 	await _wait(0.4)
+	Story.mark_heard(StoryMarks.SCENE_ILSE)  # Después de cargar: el nivel empieza la historia de cero.
 	await _run()
 	SaveGame.erase()
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
