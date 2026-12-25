@@ -518,7 +518,7 @@ func receive_hit(hit: HitData) -> int:
 		counter_timer = 0.0
 		_on_thrust_countered(to_attacker)
 		return HitData.Result.COUNTERED
-	if invulnerable:
+	if invulnerable or state_machine.current.name == &"Scripted":  # En una escena nadie le pega.
 		return HitData.Result.IGNORED
 	# El barrido y el agarre se evitan saltando.
 	if (hit.kind == HitData.Kind.SWEEP or hit.kind == HitData.Kind.GRAB) and not is_on_floor():

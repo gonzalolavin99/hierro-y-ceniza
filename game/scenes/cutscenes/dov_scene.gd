@@ -35,6 +35,11 @@ func _run() -> void:
 	_push(mid - side * 3.9 + Vector3.UP * 1.6, 8.0)
 	if not await _dov_says(&"scene_1"):
 		return
+	# Dos amigos: antes de hablar de nada, los guantes.
+	if not await _dov_says(&"scene_1b", true) or not await _kael_says(&"dov_1b"):
+		return
+	if not await _dov_says(&"scene_1c", true):
+		return
 	if not await _kael_says(&"dov_1"):
 		return
 	if not await _dov_says(&"scene_2", true):

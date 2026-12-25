@@ -159,12 +159,14 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `narrator_story_frontier_shelter.wav` | story_frontier_shelter | Behind that wall there was... people. Only people. Eating soup. | Subtítulo: Detrás de aquella muralla había… gente. Solo gente. Comiendo sopa. |
 | `narrator_story_legend_1.wav` | story_legend_1 | The Regent came in through the gate the warrior had opened. Behind him, the wagons. And behind the wagons, the fever. | Subtítulo: El Regente entró por la puerta que el guerrero había abierto. Detrás de él, los carros. Y detrás de los carros, la fiebre. |
 | `narrator_story_legend_2.wav` | story_legend_2 | They gave him a medal. In a very large hall. There was no one in it. | Subtítulo: Le dieron una medalla. En una sala muy grande. No había nadie. |
+| `narrator_story_legend_home.wav` | story_legend_home | He left the medal on the bed. It weighed so little that it made no mark. | Subtítulo: Dejó la medalla encima de la cama. Pesaba tan poco que no dejó marca. |
 | `narrator_story_legend_fire.wav` | story_legend_fire | And so the kingdom was saved. And the warrior went home, and... no. There was no one at home. | Subtítulo: Y así se salvó el reino. Y el guerrero volvió a su casa, y… no. En su casa no había nadie. |
 | `narrator_story_trial_1.wav` | story_trial_1 | There was no battle. That is why there is no song. | Subtítulo: No hubo batalla. Por eso no hay ninguna canción. |
 | `narrator_story_trial_proof.wav` | story_trial_proof | Aren took the proof to the capital, on foot. The nobles read it. One by one, they stopped looking at the Regent. | Subtítulo: Aren llevó las pruebas a la capital, a pie. Los nobles las leyeron. Uno a uno, dejaron de mirar al Regente. |
 | `narrator_story_trial_word.wav` | story_trial_word | There were no papers. So Aren took the warrior. And the warrior talked for a whole day, and hid nothing. | Subtítulo: No había papeles. Así que Aren llevó al guerrero. Y el guerrero habló un día entero, y no se calló nada. |
 | `narrator_story_trial_2.wav` | story_trial_2 | Then they judged him, too. He said yes to everything. It was nine years. | Subtítulo: Después lo juzgaron a él. Dijo que sí a todo. Fueron nueve años. |
 | `narrator_story_trial_3.wav` | story_trial_3 | When he came out, he asked for work in a lazaret. He washed blankets. He boiled the bandages twice. | Subtítulo: Al salir pidió trabajo en un lazareto. Lavaba mantas. Hervía las vendas dos veces. |
+| `narrator_story_trial_name.wav` | story_trial_name | A woman asked him who he was. He told her. She looked at him for a while. Then she took the other end of the blanket. | Subtítulo: Una mujer le preguntó quién era. Se lo dijo. Ella se quedó mirándolo. Luego le sujetó la otra punta de la manta. |
 | `narrator_story_trial_end.wav` | story_trial_end | Sit down, then. It is a long one. | Subtítulo: Siéntate, entonces. Es larga. |
 | `narrator_story_camp_hunters.wav` | story_camp_hunters | That night Frank combed his hair, looking for fleas. He found none. He went on looking. | Subtítulo: Aquella noche Frank le revisó el pelo buscando pulgas. No encontró ninguna. Siguió buscando igual. |
 | `narrator_story_camp_fort.wav` | story_camp_fort | Before going up to Varga he cleaned his sword. Twice. It was already clean. | Subtítulo: Antes de subir a por Varga limpió la espada. Dos veces. Ya estaba limpia. |
@@ -221,18 +223,22 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `kael_scene_varga_1.wav` | varga_1 | The Regent says you burn villages. | Subtítulo: El Regente dice que quemáis aldeas. |
 | `kael_scene_varga_1b.wav` | varga_1b | It's closed because you close it. His wagons bring grain and physicians, and you turn them back while those people die behind your grey cloths. | Subtítulo: Está cerrado porque tú lo cierras. Sus carros traen grano y médicos, y tú los mandas de vuelta mientras esa gente se muere detrás de tus telas grises. |
 | `kael_scene_varga_1c.wav` | varga_1c | I don't need him to. My sister died of this same fever. Nobody came for her. I won't let you make anyone else wait. | Subtítulo: No necesito que me lo diga. Mi hermana murió de esta misma fiebre. Nadie vino a ayudarla. No dejaré que hagas esperar a nadie más. |
+| `kael_scene_varga_name.wav` | varga_name | ...Lira. | Subtítulo: …Lira. |
 | `kael_scene_varga_2.wav` | varga_2 | I have my orders. | Subtítulo: Tengo mis órdenes. |
 | `kael_dov_1.wav` | dov_1 | Did you bring the order? | Subtítulo: ¿Traes la orden? |
+| `kael_dov_1b.wav` | dov_1b | And you lost them. | Subtítulo: Y los perdiste. |
 | `kael_dov_2.wav` | dov_2 | They must be hiding the sick. | Subtítulo: Estarán escondiendo a los enfermos. |
 | `kael_dov_truth.wav` | dov_truth | No. I have not seen it. | Subtítulo: No. No lo he visto. |
 | `kael_dov_orders.wav` | dov_orders | We follow orders. | Subtítulo: Cumplimos órdenes. |
 | `kael_ilse_1.wav` | ilse_1 | Where are they? | Subtítulo: ¿Dónde están? |
 | `kael_ilse_2.wav` | ilse_2 | The Regent says you hunt them. | Subtítulo: El Regente dice que los cazas. |
 | `kael_ilse_3.wav` | ilse_3 | Step away from the road. | Subtítulo: Apártate del camino. |
+| `kael_ilse_3b.wav` | ilse_3b | In the capital there are many missing. | Subtítulo: En la capital faltan muchos. |
 | `kael_scene_frank_1.wav` | frank_1 | Go on. Back to your own kind. | Subtítulo: Anda, vete. Vuelve con los tuyos. |
 | `kael_scene_frank_2.wav` | frank_2 | ...Do as you like. | Subtítulo: …Haz lo que quieras. |
 | `kael_orme_1.wav` | orme_1 | That machine is aimed at the capital. | Subtítulo: Esa máquina apunta a la capital. |
 | `kael_orme_2.wav` | orme_2 | Open the dam. | Subtítulo: Abre la presa. |
+| `kael_orme_2b.wav` | orme_2b | And you keep it behind a war machine. | Subtítulo: Y la guardas detrás de una máquina de guerra. |
 | `kael_register_1.wav` | register_1 | Lira. Daughter of Doran. ...Inside the walls. | Subtítulo: Lira. Hija de Doran. …Dentro de las murallas. |
 | `kael_register_2.wav` | register_2 | A month. A month before they closed anything. | Subtítulo: Un mes. Un mes antes de que cerraran nada. |
 | `kael_aren_1.wav` | aren_1 | The Regent wants your banner. | Subtítulo: El Regente quiere tu estandarte. |
@@ -285,6 +291,8 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `varga_intro_1.wav` | intro_1 | Stop there. That smoke is not a village burning. It's their clothes. The sick ones. | Subtítulo: Alto ahí. Ese humo no es una aldea ardiendo. Es su ropa. La de los enfermos. |
 | `varga_intro_1b.wav` | intro_1b | The Regent says many things. Did he also tell you why this pass is closed? | Subtítulo: El Regente dice muchas cosas. ¿Te dijo también por qué está cerrado este paso? |
 | `varga_intro_2b.wav` | intro_2b | ...Then you know what it does. And still you can't see what I'm doing here. | Subtítulo: …Entonces sabes lo que hace. Y aun así no ves lo que hago aquí. |
+| `varga_intro_name.wav` | intro_name | What was her name? | Subtítulo: ¿Cómo se llamaba? |
+| `varga_intro_name_2.wav` | intro_name_2 | Lira. ...I ask them too, when I bring the water. Every one. So that somebody knows. | Subtítulo: Lira. …Yo también se lo pregunto, cuando les llevo el agua. A todos. Para que alguien lo sepa. |
 | `varga_intro_2.wav` | intro_2 | And did he tell you why his wagons are in such a hurry to cross a closed pass? | Subtítulo: ¿Y te dijo por qué sus carros tienen tanta prisa por cruzar un paso cerrado? |
 | `varga_intro_3.wav` | intro_3 | Then come. I hope you live long enough to regret them. | Subtítulo: Entonces ven. Ojalá vivas lo bastante para arrepentirte de ellas. |
 | `varga_phase_1.wav` | phase | Not yet. Look at the smoke, soldier. Ask yourself what we are burning. | Subtítulo: Todavía no. Mira el humo, soldado. Pregúntate qué estamos quemando. |
@@ -333,6 +341,8 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `ilse_intro_1.wav` | intro_1 | Four messengers came before you. None of them brought a sword. At least you do not pretend. | Subtítulo: Antes de ti vinieron cuatro mensajeros. Ninguno traía espada. Tú, al menos, no disimulas. |
 | `ilse_intro_2.wav` | intro_2 | Down there. I sent them back with an empty bag. Did he not tell you? | Subtítulo: Abajo. Los devolví con la bolsa vacía. ¿No te lo contó? |
 | `ilse_intro_3.wav` | intro_3 | I hunt whoever climbs up to steal. Nothing else has climbed up this winter. | Subtítulo: Cazo a los que suben a robar. Este invierno no ha subido otra cosa. |
+| `ilse_intro_3b.wav` | intro_3b | Nineteen children sleep down there. I count them every night. This winter I haven't lost one. | Subtítulo: Ahí abajo duermen diecinueve niños. Los cuento todas las noches. Este invierno no me ha faltado ninguno. |
+| `ilse_intro_3c.wav` | intro_3c | I know. That is why the path is closed. | Subtítulo: Lo sé. Por eso está cerrado el camino. |
 | `ilse_intro_4.wav` | intro_4 | Did you see one grey cloth in that village? Just one? ...Then the road stays shut. | Subtítulo: ¿Viste una tela gris en ese pueblo? ¿Una sola? …Pues el camino sigue cerrado. |
 | `ilse_phase_1.wav` | phase | Behind you there are others who also know the way now. You showed it to them. | Subtítulo: Detrás de ti hay otros que ahora también saben subir. Se lo enseñaste tú. |
 | `ilse_listen_1.wav` | listen_1 | ...You are not finishing it. How strange. | Subtítulo: …No rematas. Qué raro. |
@@ -362,6 +372,7 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `orme_intro_1.wav` | intro_1 | I saw you coming along the dam. You were looking at the machine. Everyone looks at the machine. | Subtítulo: Te vi venir por la presa. Mirabas la máquina. Todos miran la máquina. |
 | `orme_intro_2.wav` | intro_2 | It is aimed at the road. You came by the road. | Subtítulo: Apunta al camino. Tú has venido por el camino. |
 | `orme_intro_3.wav` | intro_3 | Do you know what is under us? Eleven clean wells. It took me two winters to find them. | Subtítulo: ¿Sabes qué hay debajo de nosotros? Once pozos limpios. Tardé dos inviernos en encontrarlos. |
+| `orme_intro_3b.wav` | intro_3b | First came the water. The machine came later, when I learned who wanted it. | Subtítulo: Primero fue el agua. La máquina vino después, cuando supe quién la quería. |
 | `orme_intro_4.wav` | intro_4 | No. I already answered that once. | Subtítulo: No. Eso ya lo contesté una vez. |
 | `orme_leg_1.wav` | leg | The leg! Prop it up, prop it up! | Subtítulo: ¡La pata! ¡Calzadla, calzadla! |
 | `orme_phase_1.wav` | phase | Leave it! All of you, home! That is an order. The first one I ever gave you. | Subtítulo: ¡Dejadlo! ¡Todos a casa! Es una orden. La primera que os doy. |
@@ -407,6 +418,8 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `dov_prologue_sword.wav` | prologue_sword | ...And for that he gives you a sword? | Subtítulo: …¿Y para eso te da una espada? |
 | `dov_prologue_fire.wav` | prologue_fire | I go back up to the mountain tomorrow. If you ever come by, there's a fire. | Subtítulo: Yo mañana vuelvo a la montaña. Si algún día subes, hay fuego. |
 | `dov_scene_1.wav` | scene_1 | You took less than I did to get up here. Sit down, man. The fire is free. | Subtítulo: Tardaste menos que yo en subir. Siéntate, hombre. El fuego es gratis. |
+| `dov_scene_1b.wav` | scene_1b | Remember our first watch? It was snowing. You gave me your gloves. | Subtítulo: ¿Te acuerdas de la primera guardia? Nevaba. Me diste tus guantes. |
+| `dov_scene_1c.wav` | scene_1c | ...I'm wearing them. | Subtítulo: …Los llevo puestos. |
 | `dov_scene_2.wav` | scene_2 | The same as always. Ilse, up there, past the second bridge. After that, the river. | Subtítulo: La de siempre. Ilse, arriba, pasado el segundo puente. Después, el río. |
 | `dov_scene_3.wav` | scene_3 | Kael... have you noticed? Nobody coughs in this village. | Subtítulo: Kael… ¿te has fijado? En este pueblo no tose nadie. |
 | `dov_scene_4.wav` | scene_4 | Yes. They must be. | Subtítulo: Sí. Será eso. |

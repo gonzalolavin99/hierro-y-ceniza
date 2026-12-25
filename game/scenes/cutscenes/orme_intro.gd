@@ -2,7 +2,7 @@ class_name OrmeIntro
 extends LevelCutscene
 ## Escena antes del duelo con Orme (solo la primera vez), en su patio: él habla desde lo alto de la máquina, sin bajar, y no
 ## se enfada nunca. Termina cuando pone la mano en la palanca. Mantener A 1 s la salta.
-## Planos: wide, orme, kael, wells.
+## Planos: machine, wide, orme, kael, wells.
 
 var _orme: Orme
 
@@ -29,6 +29,12 @@ func _run() -> void:
 	var across: Vector3 = (orme - kael) * Vector3(1.0, 0.0, 1.0)
 	across = across.normalized()
 	var side: Vector3 = across.cross(Vector3.UP)
+	# 0. Desde arriba, por encima de su hombro: la máquina y, pequeño, el que entra.
+	shot = &"machine"
+	_place(orme + across * 2.4 + Vector3.UP * 2.4 - side * 1.2, kael + Vector3.UP * 0.8)
+	_push(orme + across * 1.7 + Vector3.UP * 2.1 - side * 1.0, 5.0)
+	if not await _wait(3.2):
+		return
 	# 1. Desde detrás de Kael, bajo: la máquina, entera, y él arriba.
 	shot = &"wide"
 	_place(kael - across * 2.6 + Vector3.UP * 1.0 + side * 1.1, orme + Vector3.UP * 0.4)
@@ -44,6 +50,8 @@ func _run() -> void:
 	_place(mid + side * 13.0 + Vector3.UP * 8.0, mid + Vector3.UP)
 	_push(mid + side * 12.0 + Vector3.UP * 7.0, 8.0)
 	if not await _line(&"orme", &"intro_3", 0.6, _orme.lock_point()):
+		return
+	if not await _he(&"orme_2b") or not await _engineer(&"intro_3b"):
 		return
 	if not await _he(&"orme_2") or not await _engineer(&"intro_4"):
 		return

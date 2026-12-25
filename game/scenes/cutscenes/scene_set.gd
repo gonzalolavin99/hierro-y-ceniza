@@ -294,3 +294,113 @@ static func road(l: SceneSet) -> void:
 	RiverDressing.street(l, Vector3(0.0, 0.0, 16.0), Vector3(0.0, 0.0, 9.0), 4.0)
 	PassDressing.barrel(l, Vector3(3.4, 0.0, 9.8))
 	PassDressing.crate(l, Vector3(4.3, 0.0, 9.6), 0.3)
+
+
+# --- Los finales -------------------------------------------------------------------------------------------
+
+## Un llano entre laderas, con un camino a lo largo (z), hierba, pinos y las montañas detrás.
+static func _valley(l: SceneSet, id: int, path: float, clear: Rect2) -> void:
+	var t := Terrain.new(id)
+	t.relief = Relief.new(id)
+	t.rooms = [Rect2(-19.0, -58.0, 38.0, 116.0)]
+	t.area = Rect2(-60.0, -100.0, 120.0, 200.0)
+	t.reach = 230.0
+	t.climb = 0.8
+	t.wall = 3.0
+	t.paint = func(x: float, z: float) -> Color:
+		var way: float = absf(x - 0.5 * sin(z * 0.15)) - path
+		var trail: float = 1.0 - smoothstep(0.0, 1.6, way)
+		return Color(trail, 0.7 * smoothstep(0.2, 3.0, way), 0.8 * maxf(smoothstep(75.0, 140.0, absf(z)), smoothstep(65.0, 115.0, absf(x))), 0.0)
+	t.colors = {"ground": DIRT, "path": PATH, "grass": FOREST, "rock": Color("4a4d4f"), "snow": Color("6f757b")}
+	t.build(l, l.world)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = id
+	var tufts: Array = []
+	var trees: Array = []
+	for i in 420:
+		var at := Vector2(rng.randf_range(-18.0, 18.0), rng.randf_range(-30.0, 30.0))
+		if absf(at.x) > path + 0.8 and not clear.has_point(at):
+			tufts.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.3)), Vector3(at.x, t.height(at.x, at.y), at.y)), FOREST.lightened(rng.randf_range(0.0, 0.2))])
+	for i in 420:
+		var x: float = rng.randf_range(-48.0, 48.0)
+		var z: float = rng.randf_range(-88.0, 88.0)
+		if t.outside(x, z) > 2.5 and t.outside(x, z) < 16.0:
+			trees.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.8, 1.5)), Vector3(x, t.height(x, z) - 0.2, z)), FOREST.darkened(rng.randf_range(0.05, 0.3))])
+	Greenery.grass(l, tufts)
+	Greenery.pines(l, trees, false)
+
+
+## La puerta de la frontera, abierta: a este lado (z > 0) el camino; al otro, las tiendas del Abrigo.
+static func frontier(l: SceneSet) -> void:
+	_valley(l, 21, 1.6, Rect2())
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var timber := BEAM.lightened(0.06)
+	for side: float in [-1.0, 1.0]:
+		for i in 44:  # La empalizada, tronco a tronco.
+			var tall: float = rng.randf_range(4.1, 4.7)
+			var x: float = side * (3.0 + i * 0.47)
+			l._cylinder(Vector3(x, tall * 0.5, rng.randf_range(-0.05, 0.05)), 0.24, tall, timber.darkened(rng.randf_range(0.0, 0.2)))
+		for y: float in [1.1, 3.2]:
+			l._box(Vector3(side * 13.2, y, -0.3), Vector3(20.4, 0.2, 0.14), timber.darkened(0.25), false)
+		l._cylinder(Vector3(side * 2.5, 2.9, 0.0), 0.34, 5.8, timber.darkened(0.2))
+		var turn := Basis(Vector3.UP, side * 0.2)
+		for i in 5:  # La hoja, abierta hacia dentro.
+			l._box(Vector3(side * 2.55, 2.0, 0.0) + turn * Vector3(0.0, 0.0, -0.4 - i * 0.46), Vector3(0.14, 3.9, 0.43), timber.darkened(0.06 * (i % 3)), false, turn)
+		for y: float in [0.8, 3.1]:
+			l._box(Vector3(side * 2.55, y, 0.0) + turn * Vector3(side * -0.1, 0.0, -1.35), Vector3(0.08, 0.18, 2.3), DARK, false, turn)
+		for i in 3:
+			_tent(l, Vector3(side * (8.0 + (i % 2)), 0.0, -9.0 - i * 8.5), side * PI * 0.5 + 0.15 * (i - 1))
+		PassDressing.fence(l, Vector3(side * 3.4, 0.0, 3.0), Vector3(side * 4.4, 0.0, 17.0))
+	l._box(Vector3(0.0, 5.2, 0.0), Vector3(6.4, 0.42, 0.5), timber.darkened(0.2), false)
+	PassDressing.cart(l, Vector3(-5.2, 0.0, -5.0), 0.7)
+	PassDressing.barrel(l, Vector3(4.9, 0.0, -2.0))
+	PassDressing.crate(l, Vector3(5.7, 0.0, -2.3), 0.4)
+
+
+## Tienda larga, abierta por delante (hacia −Z girada `yaw`).
+static func _tent(l: SceneSet, at: Vector3, yaw: float) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var canvas := StylePalette.BONE.darkened(0.22)
+	for side: float in [-1.0, 1.0]:
+		l._box(at + turn * Vector3(side * 1.25, 1.5, 0.0), Vector3(0.08, 3.9, 5.6), canvas.darkened(0.05 if side > 0.0 else 0.0), false, turn * Basis(Vector3.BACK, side * 0.7))
+		for z: float in [-2.4, 2.4]:
+			l._box(at + turn * Vector3(side * 2.95, 0.3, z), Vector3(1.1, 0.03, 0.03), StylePalette.LEATHER, false, turn * Basis(Vector3.BACK, -side * 0.6))
+	var back := PrismMesh.new()
+	back.size = Vector3(5.0, 3.0, 0.06)
+	l._batch.add(back, Transform3D(turn, at + turn * Vector3(0.0, 1.5, 2.6)), canvas.darkened(0.12))
+	l._box(at + turn * Vector3(0.0, 3.0, 0.0), Vector3(0.12, 0.12, 6.0), BEAM, false, turn)
+
+
+## Una casa de la montaña, como las del Paso: la puerta mira a +X girada `yaw`.
+static func _cabin(l: SceneSet, at: Vector3, yaw: float) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	l._box(at + Vector3(0.0, 1.75, 0.0), Vector3(6.0, 3.5, 6.0), PLASTER.darkened(0.25), false, turn)
+	for side: float in [-1.0, 1.0]:
+		l._box(at + turn * Vector3(side * 1.55, 4.4, 0.0), Vector3(3.8, 0.25, 6.6), BEAM.darkened(0.1), false, turn * Basis(Vector3.FORWARD, side * 0.6))
+	l._box(at + turn * Vector3(3.03, 1.1, 0.0), Vector3(0.05, 2.2, 1.2), Color(0.2, 0.15, 0.1), false, turn)
+	PassDressing.house(l, at, turn, 1.0, false)
+
+
+## El patio del lazareto: las casas, el tendedero, el caldero en el fuego, leña y un banco.
+static func lazaret(l: SceneSet) -> void:
+	_valley(l, 33, 1.0, Rect2(-9.0, -9.0, 14.0, 13.0))
+	for i in 3:
+		_cabin(l, Vector3(-9.0 + i * 7.5, 0.0, -10.0 - (i % 2)), -PI * 0.5 + 0.06 * (i - 1))
+	for i in 4:  # El tendedero.
+		l._cylinder(Vector3(-4.5 + i * 2.6, 1.0, -2.2), 0.06, 2.0, BEAM)
+	l._box(Vector3(-0.6, 1.95, -2.2), Vector3(7.8, 0.025, 0.025), StylePalette.STRAW, false)
+	for i in 6:
+		l._batch.cloth(Vector3(-3.85 + i * 1.28, 1.95, -2.2), Vector2(1.08, 1.0 + 0.2 * ((i * 2) % 3)), [StylePalette.BONE, StylePalette.STEEL, StylePalette.STRAW][i % 3].darkened(0.12), Basis())
+	# El caldero de hervir las vendas, y la leña.
+	l._ring(Vector3(-1.9, 0.72, 0.9), 0.36, 0.42, DARK)
+	l._cylinder(Vector3(-1.9, 0.54, 0.9), 0.33, 0.1, DARK)
+	for i in 3:
+		var leg := Basis(Vector3.UP, TAU * i / 3.0)
+		l._box(Vector3(-1.9, 0.32, 0.9) + leg * Vector3(0.3, 0.0, 0.0), Vector3(0.05, 0.64, 0.05), DARK, false)
+	for i in 7:
+		l._cylinder(Vector3(-4.9, 0.12 + 0.2 * (i / 3), 0.4 + 0.24 * (i % 3) + 0.1 * (i / 3)), 0.1, 0.2, BEAM.lightened(0.05 * (i % 2)))
+	RiverDressing.bench(l, Vector3(-3.0, 0.0, -0.6), Basis(Vector3.UP, -PI * 0.5))
+	RiverDressing.bucket(l, Vector3(0.95, 0.0, 0.2))
+	PassDressing.barrel(l, Vector3(2.5, 0.0, -1.6))
+	PassDressing.fence(l, Vector3(-8.0, 0.0, 5.0), Vector3(-8.0, 0.0, -6.0))

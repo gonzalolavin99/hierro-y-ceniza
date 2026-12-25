@@ -3,7 +3,7 @@ extends EndingScene
 ## Final "El juicio" (docs/20 §8): Kael bajó la espada. Aren lleva lo que hay —los papeles, o al propio Kael— a la capital; los
 ## nobles dejan de mirar al Regente; a Kael lo juzgan también, y dice que sí a todo. Después, un lazareto. En la fogata el
 ## niño se queda, con un tití viejo en el hombro. Si Kael perdonó al desertor, el niño es su nieto.
-## Planos: road, nobles, judged, cell, lazaret, fire, elder, child, stay.
+## Planos: road, nobles, judged, cell, lazaret, blanket, fire, elder, child, stay.
 
 const CELL_AT: Vector3 = Vector3(600.0, 0.0, 0.0)
 const LAZARET_AT: Vector3 = Vector3(800.0, 0.0, 0.0)
@@ -14,6 +14,7 @@ var _aren: Mannequin
 var _kael: Mannequin
 var _prisoner: Mannequin
 var _washer: Mannequin
+var _woman: Villager
 var _nobles: Array[Villager] = []
 
 
@@ -77,6 +78,8 @@ func _run() -> void:
 		return
 	# 4. Las mantas.
 	if not await _cut_to(&"lazaret", _in_the_lazaret, 1.2, 1.4) or not await _line(&"narrator", &"story_trial_3", 1.6):
+		return
+	if not await _cut_to(&"blanket", _the_other_end, 0.7, 0.9) or not await _line(&"narrator", &"story_trial_name", 2.4):
 		return
 	# 5. La fogata. El tití viejo va en el hombro del niño.
 	_perch_frank(_child, true).name = "OldFrank"
@@ -160,6 +163,14 @@ func _in_the_lazaret() -> void:
 	_push_camera(LAZARET_AT + Vector3(2.2, 1.5, 2.6), 11.0, LAZARET_AT + Vector3(-0.1, 1.15, 0.0))
 
 
+## Ella, al otro lado de la tina: los dos, a la misma altura.
+func _the_other_end() -> void:
+	var tub: Vector3 = LAZARET_AT + Vector3(0.1, 0.0, 0.6)
+	_woman.visible = true
+	_place_camera(tub + Vector3(2.6, 1.45, 0.35), tub + Vector3(0.0, 1.15, 0.1))
+	_push_camera(tub + Vector3(2.0, 1.4, 0.3), 12.0, tub + Vector3(0.0, 1.2, 0.1))
+
+
 # --- Decorados ----------------------------------------------------------------------------------------
 
 func _build_cell() -> void:
@@ -185,14 +196,9 @@ func _build_cell() -> void:
 
 
 func _build_lazaret() -> void:
-	_box(LAZARET_AT + Vector3(0.0, -0.05, 0.0), Vector3(50.0, 0.1, 50.0), StylePalette.EARTH)
-	_box(LAZARET_AT + Vector3(-1.0, 1.5, -6.0), Vector3(12.0, 3.0, 0.4), StylePalette.WOOD)
-	for i in 4:
-		_box(LAZARET_AT + Vector3(-4.5 + i * 2.6, 1.0, -2.2), Vector3(0.09, 2.0, 0.09), StylePalette.WOOD)
-	_box(LAZARET_AT + Vector3(-0.6, 1.95, -2.2), Vector3(7.8, 0.03, 0.03), StylePalette.STRAW)
-	for i in 3:
-		_box(LAZARET_AT + Vector3(-3.2 + i * 2.6, 1.25, -2.2), Vector3(1.7, 1.35, 0.03), [StylePalette.BONE, StylePalette.STEEL, StylePalette.STRAW][i])
-	# La tina y el caldero de hervir.
+	_place_set(SceneSet.lazaret, LAZARET_AT)
+	Campfire.flames(_world, LAZARET_AT + Vector3(-1.9, 0.02, 0.9), 0.55)
+	# La tina.
 	var tub := MeshInstance3D.new()
 	var barrel := CylinderMesh.new()
 	barrel.top_radius = 0.5
@@ -209,5 +215,6 @@ func _build_lazaret() -> void:
 	_washer.at_ease(&"tie")
 	_perch_frank(_washer)
 	_villager(LAZARET_AT + Vector3(-3.0, 0.0, -0.6), LAZARET_AT, StylePalette.MOSS, StylePalette.BONE, &"", &"sit")
+	_woman = _villager(LAZARET_AT + Vector3(0.25, 0.0, 1.4), LAZARET_AT, StylePalette.EARTH, StylePalette.STEEL)
+	_woman.visible = false
 	_villager(LAZARET_AT + Vector3(-2.0, 0.0, -4.0), LAZARET_AT + Vector3(1.0, 0.0, -4.0), StylePalette.SLATE, StylePalette.STRAW)
-	_stump(LAZARET_AT + Vector3(-3.0, 0.0, -0.6), 0.4)

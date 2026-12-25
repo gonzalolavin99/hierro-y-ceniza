@@ -171,6 +171,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.50 personajes esculpidos: caras con ojos redondos, párpados, labios, barba y pelo a mechones (HeadMesh), rasgos propios para los 25, ropa cosida y remendada, y aldeanos todos distintos (VillagerMesh). docs/21 §B.
 - A.51 sonido (docs/21 §C): sonidos lejanos y eco por zona, viento de montaña, armaduras, envainar/desenvainar, caídas, puertas, papel, charcos y el corazón con poca vida. Sin oír todavía por el jugador.
 - A.52 diálogos (docs/21 §C): soldados que hablan sin saber que Kael los oye, avisos de los enemigos, jefes que piden que pare, aldeanos que añaden algo si Kael se queda, un recuerdo por fogata y charlas de Kael con Frank. Prueba: dialogue_test.
+- A.53 cinemáticas (docs/21 §D): prólogo versión 3 (unos 5,5 min), escenas de Varga, Ilse, Orme y Dov ampliadas, escenas nuevas en los dos finales, decorados SceneSet y fuego con shader. En una escena nadie pega a Kael y los cortes de cámara son limpios. Pruebas: prologue_test, endings_test, varga_test.
 
 ### Hitos cerrados, en detalle
 

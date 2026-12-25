@@ -11,6 +11,8 @@ const MOODS: Dictionary[StringName, StringName] = {
 	&"prologue_bram": &"table", &"prologue_varga": &"table", &"prologue_ilse": &"table", &"prologue_orme": &"table", &"prologue_aren": &"table",
 	&"prologue_vow_stop": &"warm", &"prologue_vow_end": &"sad", &"prologue_choice_end": &"angry",
 	&"varga_1b": &"angry", &"varga_1c": &"sad", &"intro_1b": &"calm", &"intro_2": &"angry", &"intro_2b": &"sad", &"intro_3": &"sad",
+	&"intro_name": &"sad", &"intro_name_2": &"sad", &"varga_name": &"sad", &"ilse/intro_3b": &"warm", &"ilse/intro_3c": &"sad", &"ilse_3b": &"sad",
+	&"orme_2b": &"angry", &"scene_1b": &"warm", &"scene_1c": &"warm", &"dov_1b": &"warm",
 	&"ilse_2": &"angry", &"ilse_3": &"angry", &"intro_4": &"angry",
 	&"scene_1": &"warm", &"scene_3": &"sad", &"scene_4": &"sad", &"scene_5": &"sad", &"truth": &"sad", &"orders": &"sad", &"dov_2": &"calm",
 	&"orme_1": &"angry", &"orme_2": &"angry",

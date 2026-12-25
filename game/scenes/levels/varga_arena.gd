@@ -332,21 +332,9 @@ func _piece(batch: BlockBatch, at: Vector3, size: Vector3, color: Color, turn: B
 func _build_pyre() -> void:
 	for i in 7:
 		var cloth := _box(PYRE_AT + Vector3(randf_range(-0.5, 0.5), 0.1 + i * 0.06, randf_range(-0.5, 0.5)),
-			Vector3(randf_range(0.5, 0.8), 0.08, randf_range(0.3, 0.6)), Color(0.45, 0.45, 0.47).darkened(randf() * 0.3))
+			Vector3(randf_range(0.6, 0.95), 0.05, randf_range(0.4, 0.7)), Color(0.27, 0.27, 0.29).darkened(randf() * 0.4))
 		cloth.rotation.y = randf() * TAU
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(1.0, 0.5, 0.12)
-	for i in 4:
-		var flame := MeshInstance3D.new()
-		var cone := CylinderMesh.new()
-		cone.top_radius = 0.0
-		cone.bottom_radius = 0.22 - i * 0.03
-		cone.height = 0.8 - i * 0.1
-		cone.material = mat
-		flame.mesh = cone
-		flame.position = PYRE_AT + Vector3((i % 2) * 0.3 - 0.15, 0.7, (i / 2) * 0.3 - 0.15)
-		add_child(flame)
+	Campfire.flames(self, PYRE_AT + Vector3(0.0, 0.42, 0.0), 1.5)
 	var light := OmniLight3D.new()
 	light.light_color = Color(1.0, 0.55, 0.25)
 	light.light_energy = 2.2

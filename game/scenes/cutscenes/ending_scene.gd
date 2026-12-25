@@ -39,12 +39,13 @@ func _build() -> void:
 
 
 ## De día (el camino, el lazareto) o a oscuras (la fogata, el salón).
-func _daylight(on: bool, fog: float = 0.012) -> void:
+func _daylight(on: bool, fog: float = 0.007) -> void:
 	_sun.visible = on
 	_env.background_color = DAY if on else NIGHT
 	_env.fog_light_color = DAY if on else Color(0.06, 0.05, 0.05)
 	_env.fog_density = fog if on else 0.03
-	_env.ambient_light_energy = 1.3 if on else 0.5
+	_env.ambient_light_color = Color(0.66, 0.69, 0.76) if on else Color(0.5, 0.45, 0.4)
+	_env.ambient_light_energy = 0.7 if on else 0.5
 
 
 ## A los créditos, sin volver al nivel.
@@ -93,24 +94,17 @@ func _sitter(at: Vector3, size: float, look: StringName, ribbon: bool) -> Manneq
 	return body
 
 
+# --- El cuarto de Lira ---------------------------------------------------------------------------------
+
+## El mismo cuarto del prólogo, con la cama hecha: solo la luz de la ventana.
+func _build_home(at: Vector3) -> void:
+	_place_set(SceneSet.home, at)
+	_glow(at + Vector3(-1.3, 1.7, -1.89), Vector3(0.8, 0.96, 0.02), Color(0.62, 0.66, 0.72), 0.7)
+	_lamp(at + Vector3(-1.0, 2.2, -0.9), 1.3, 6.0, Color(0.68, 0.76, 0.92))
+
+
 # --- El camino de la frontera ------------------------------------------------------------------------
 
 ## La puerta que guardaba Aren, abierta: a este lado (z > 0) el camino; al otro, el Abrigo.
 func _build_road() -> void:
-	_box(ROAD_AT + Vector3(0.0, -0.06, 0.0), Vector3(90.0, 0.1, 90.0), StylePalette.EARTH)
-	_box(ROAD_AT + Vector3(0.0, -0.004, 0.0), Vector3(4.4, 0.02, 90.0), StylePalette.EARTH.lightened(0.18))
-	for side: float in [-1.0, 1.0]:
-		_box(ROAD_AT + Vector3(side * 17.0, 2.3, 0.0), Vector3(29.0, 4.6, 0.5), StylePalette.WOOD)
-		_box(ROAD_AT + Vector3(side * 2.4, 2.6, 0.0), Vector3(0.5, 5.2, 0.6), StylePalette.WOOD.darkened(0.2))
-		var leaf := _box(ROAD_AT + Vector3(side * 2.6, 2.1, -1.2), Vector3(0.16, 4.2, 2.3), StylePalette.WOOD.darkened(0.1))
-		leaf.rotation.y = side * 0.2
-		for i in 3:  # Las tiendas del Abrigo.
-			var tent := MeshInstance3D.new()
-			var cloth := PrismMesh.new()
-			cloth.size = Vector3(4.6, 2.8, 5.4)
-			cloth.material = StylePalette.material(StylePalette.BONE)
-			tent.mesh = cloth
-			tent.position = ROAD_AT + Vector3(side * 7.5, 1.4, -9.0 - i * 8.0)
-			_world.add_child(tent)
-	_box(ROAD_AT + Vector3(0.0, 5.0, 0.0), Vector3(5.4, 0.4, 0.6), StylePalette.WOOD.darkened(0.2))
-
+	_place_set(SceneSet.frontier, ROAD_AT)

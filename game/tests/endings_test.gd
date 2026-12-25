@@ -20,13 +20,13 @@ func _ready() -> void:
 	Voice.spoken.connect(func(speaker: StringName, event: StringName, _id: String) -> void: _said.append("%s/%s" % [speaker, event]))
 	Story.mark_heard(StoryMarks.SCENE_AREN)
 	var seen: Array = await _watch(&"legend")
-	_check("La leyenda, en orden %s" % str(seen), seen == [&"road", &"medal", &"notary", &"empty", &"fire", &"child", &"elder", &"alone"])
+	_check("La leyenda, en orden %s" % str(seen), seen == [&"road", &"medal", &"notary", &"empty", &"home", &"fire", &"child", &"elder", &"alone"])
 	_check("…lo dicen todo", _all(["narrator/story_legend_1", "regent/legend_thanks", "villager/legend_notary", "narrator/story_legend_2", "narrator/story_legend_fire", "child/legend", "narrator/story_ending_legend"]))
 	_check("Queda apuntado, y Aren vuelve a esperar", Story.heard(StoryMarks.ENDING_LEGEND) and not Story.heard(StoryMarks.SCENE_AREN))
 	_check("La partida sigue en la última fogata", _player.spawn_position().distance_to(FrontierLayout.LAST_FIRE) < 3.0 and "ending_legend" in SaveGame.read().get("story", {}).get("heard", []))
 	# El juicio, sin papeles y sin desertor.
 	seen = await _watch(&"trial")
-	var plan: Array = [&"road", &"nobles", &"judged", &"cell", &"lazaret", &"fire", &"elder", &"child", &"elder", &"stay"]
+	var plan: Array = [&"road", &"nobles", &"judged", &"cell", &"lazaret", &"blanket", &"fire", &"elder", &"child", &"elder", &"stay"]
 	_check("El juicio, en orden %s" % str(seen), seen == plan)
 	_check("Sin papeles va su palabra; el niño no es nieto de nadie", _all(["narrator/story_trial_word", "child/trial_again", "narrator/story_ending_trial", "narrator/story_trial_end"]) and not _said.has("child/trial_you"))
 	# Con papeles y con el desertor perdonado; de este solo hacen falta las frases: se salta a mitad.

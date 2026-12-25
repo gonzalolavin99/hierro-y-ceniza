@@ -313,19 +313,12 @@ func _build_village() -> void:
 	var smoke := SmokeColumn.new().setup(18.0, 34)
 	smoke.position = CLOTH_FIRE_AT + Vector3(0.0, 1.3, 0.0)
 	_put(smoke)
-	for i in 5:  # Las llamas, bajas: es tela, arde mal.
-		var flame := MeshInstance3D.new()
-		var cone := CylinderMesh.new()
-		cone.top_radius = 0.0
-		cone.bottom_radius = 0.3 - 0.03 * i
-		cone.height = 0.9 - 0.1 * i
-		cone.radial_segments = 7
-		cone.rings = 1
-		cone.material = Brazier._glow(Color("d96a1e"), 1.1)
-		flame.mesh = cone
-		flame.position = CLOTH_FIRE_AT + Vector3(cos(i * 2.4) * 0.6, 1.05 - 0.04 * i, sin(i * 2.4) * 0.6)
-		flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_put(flame)
+	for i in 3:  # Las llamas, bajas: es tela, arde mal.
+		var at := CLOTH_FIRE_AT + Vector3(cos(i * 2.1) * 0.6, 0.72, sin(i * 2.1) * 0.6)
+		var holder := Node3D.new()
+		holder.position = at
+		_put(holder)
+		Campfire.flames(holder, Vector3.ZERO, 1.2 - 0.15 * i)
 	_fire_sound(CLOTH_FIRE_AT + Vector3(0.0, 0.6, 0.0))  # Crepita (#33); baja cuando alguien habla.
 	# Aldeanos (paso 4.2): no pelean; cada uno dice su frase una vez al pasar Kael. Fuera del camino (|x| >= 5;
 	# la calle va de x -4 a 4) y lejos de los dos grupos de soldados.

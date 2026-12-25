@@ -55,6 +55,20 @@ terminado se prueba y pasa a `main`.
   puso el último ladrillo del pozo con Orme al lado; los soldados tienen nombre (Rufo, Teo, Berto, Lino, Nuño, Iago, Marcial, Goyo…).
 - Las voces nuevas van con subtítulo hasta que Gonzalo las genere con Kokoro; los chillidos de Frank ya suenan.
 
-## D. Cinemáticas · E. Acto IV
+## D. Cinemáticas
 
-Se detallan al empezar cada uno.
+| Paso | Qué | Estado |
+|---|---|---|
+| D1 | **Decorados de verdad** (`SceneSet`): los de las cinemáticas se hacen con las piezas de los niveles. Salón, capital, mercado, casa de Lira, salida a las montañas, frontera y lazareto | ✅ |
+| D2 | **Prólogo, versión 3**: once momentos, unos cinco minutos y medio ([11](11_GUION.md)) | ✅ |
+| D3 | **Varga, Ilse, Orme y Dov**: un plano de apertura y una conversación más honda cada uno | ✅ |
+| D4 | **Los dos finales**: escenas nuevas (la medalla en la cama; la otra punta de la manta) y decorados nuevos | ✅ |
+| D5 | **Fuego de verdad** (`flame.gdshader`): fogatas, braseros y las hogueras de ropa ya no son conos | ✅ |
+
+- Fallos corregidos de paso: en los cortes de las escenas de los jefes la cámara se deslizaba un instante en vez de cortar,
+  y un enemigo que persiguiera a Kael podía pegarle mientras hablaba. Ahora esperan quietos.
+- Las frases nuevas salen con subtítulo hasta que se generen las voces en el PC (`tools/gen_voices.py`).
+
+## E. Acto IV
+
+Se detalla al empezar.
