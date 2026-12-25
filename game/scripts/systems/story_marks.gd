@@ -10,11 +10,13 @@ const SCENE_VARGA: StringName = &"scene_varga"
 const SCENE_DOV: StringName = &"scene_dov"
 const SCENE_ILSE: StringName = &"scene_ilse"
 const SCENE_ORME: StringName = &"scene_orme"
+const SCENE_AREN: StringName = &"scene_aren"
 # Jefes vencidos.
 const BOSS_VARGA: StringName = &"boss_varga"
 const BOSS_BRAM: StringName = &"boss_bram"
 const BOSS_ILSE: StringName = &"boss_ilse"
 const BOSS_ORME: StringName = &"boss_orme"
+const BOSS_AREN: StringName = &"boss_aren"
 # Qué hizo Kael con la llave de Bram (Acto I).
 const LAZARET_OPENED: StringName = &"lazaret_opened"
 const LAZARET_KEY_LEFT: StringName = &"lazaret_key_left"
@@ -27,6 +29,8 @@ const DOV_ORDERS: StringName = &"dov_orders"
 const ORME_LETTER: StringName = &"orme_letter"
 const ORME_LETTER_LEFT: StringName = &"orme_letter_left"
 const ORME_LETTER_LOST: StringName = &"orme_letter_lost"
+# El libro del carro volcado (Acto IV): Kael lo leyó y se lo llevó.
+const CAPITAL_REGISTER: StringName = &"capital_register"
 # Promesa del prólogo (paso 4.6).
 const VOW_STOP: StringName = &"vow_stop"
 const VOW_END: StringName = &"vow_end"
@@ -52,6 +56,7 @@ const FIXED: Array[StringName] = [
 	BOY_SURRENDERED, BOY_SPARED, BOY_KILLED,
 	LAZARET_OPENED, LAZARET_KEY_LEFT,
 	SCENE_ORME, BOSS_ORME, ORME_LETTER, ORME_LETTER_LEFT, ORME_LETTER_LOST,
+	SCENE_AREN, BOSS_AREN, CAPITAL_REGISTER,
 ]
 
 # Marcas que se arman con un id: prefijo + id.

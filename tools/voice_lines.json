@@ -1,4 +1,138 @@
 {
+  "aren": [
+    {
+      "event": "intro_1",
+      "id": "aren_intro_1",
+      "phrase": true,
+      "text": "Sit, if you like. I have been waiting for you all day. All winter, really."
+    },
+    {
+      "event": "intro_2",
+      "id": "aren_intro_2",
+      "phrase": true,
+      "text": "I have none. Here we use the cloth for bandages."
+    },
+    {
+      "event": "intro_3",
+      "id": "aren_intro_3",
+      "phrase": true,
+      "text": "Bram kept a door. Varga burned blankets. Ilse counted children. Orme tasted the water. I asked them to. All four."
+    },
+    {
+      "event": "intro_4",
+      "id": "aren_intro_4",
+      "phrase": true,
+      "text": "Is that what he told you? And when did I close them, Kael? What day?"
+    },
+    {
+      "event": "intro_5",
+      "id": "aren_intro_5",
+      "phrase": true,
+      "text": "There are forty-three people behind that wall. A month ago, none of them could stand. Listen to them a moment."
+    },
+    {
+      "event": "intro_6",
+      "id": "aren_intro_6",
+      "phrase": true,
+      "text": "Go home. I will tell no one you came. It can be an order, if you still need one."
+    },
+    {
+      "event": "raise",
+      "id": "aren_raise",
+      "phrase": true,
+      "text": "Then quietly, please. There are people asleep."
+    },
+    {
+      "event": "lower",
+      "id": "aren_lower",
+      "phrase": true,
+      "text": "I know. So am I. Come, get up. There is a great deal to do."
+    },
+    {
+      "event": "again",
+      "id": "aren_again",
+      "phrase": true,
+      "text": "You again. You can still go home, Kael."
+    },
+    {
+      "event": "phase_2",
+      "id": "aren_phase_2",
+      "phrase": true,
+      "text": "Good. Now, the way I taught them."
+    },
+    {
+      "event": "phase_3",
+      "id": "aren_phase_3",
+      "phrase": true,
+      "text": "The shield was for them. This is for you."
+    },
+    {
+      "event": "like_varga",
+      "id": "aren_like_varga",
+      "phrase": true,
+      "text": "This one was Varga's."
+    },
+    {
+      "event": "like_bram",
+      "id": "aren_like_bram",
+      "phrase": true,
+      "text": "This one, Bram's."
+    },
+    {
+      "event": "like_ilse",
+      "id": "aren_like_ilse",
+      "phrase": true,
+      "text": "And this one, Ilse's."
+    },
+    {
+      "event": "death",
+      "id": "aren_death",
+      "phrase": true,
+      "text": "He gave you the sword. I would have given you the truth."
+    },
+    {
+      "event": "attack",
+      "id": "aren_attack_1",
+      "phrase": false,
+      "text": "Hah!"
+    },
+    {
+      "event": "attack",
+      "id": "aren_attack_2",
+      "phrase": false,
+      "text": "Hm!"
+    },
+    {
+      "event": "danger",
+      "id": "aren_danger_1",
+      "phrase": false,
+      "text": "Haaah!"
+    },
+    {
+      "event": "hurt",
+      "id": "aren_hurt_1",
+      "phrase": false,
+      "text": "Ugh."
+    },
+    {
+      "event": "hurt",
+      "id": "aren_hurt_2",
+      "phrase": false,
+      "text": "Hng!"
+    },
+    {
+      "event": "broken",
+      "id": "aren_broken_1",
+      "phrase": false,
+      "text": "Hah... hah..."
+    },
+    {
+      "event": "victory",
+      "id": "aren_victory_1",
+      "phrase": true,
+      "text": "Breathe. You can still go home."
+    }
+  ],
   "boy": [
     {
       "event": "spot",
@@ -105,6 +239,32 @@
       "text": "Sleep. Better you than all of them."
     }
   ],
+  "child": [
+    {
+      "event": "legend",
+      "id": "child_legend",
+      "phrase": true,
+      "text": "And the people in the fort?"
+    },
+    {
+      "event": "trial_grandfather",
+      "id": "child_trial_grandfather",
+      "phrase": true,
+      "text": "My grandfather had a sword. He dropped it one day, in the forest, and a man let him go."
+    },
+    {
+      "event": "trial_you",
+      "id": "child_trial_you",
+      "phrase": true,
+      "text": "He wanted to know if it was you."
+    },
+    {
+      "event": "trial_again",
+      "id": "child_trial_again",
+      "phrase": true,
+      "text": "Tell it to me again. But the way it was."
+    }
+  ],
   "dov": [
     {
       "event": "scene_1",
@@ -177,6 +337,24 @@
       "id": "dov_river_1",
       "phrase": true,
       "text": "I looked inside the wagons. Paper, Kael. Paper and ink. Not one bandage."
+    },
+    {
+      "event": "front_orders",
+      "id": "dov_front_orders",
+      "phrase": true,
+      "text": "The Regent is coming behind, with every wagon he has. I only walk beside them. Those are the orders, aren't they?"
+    },
+    {
+      "event": "aren_side",
+      "id": "dov_aren_side",
+      "phrase": true,
+      "text": "I have seen them, Kael. They get well. Nobody ever told us they got well."
+    },
+    {
+      "event": "aren_leave",
+      "id": "dov_aren_leave",
+      "phrase": true,
+      "text": "I am not going to watch this."
     }
   ],
   "frank": [
@@ -923,6 +1101,156 @@
       "id": "frank_seal_seen_1",
       "phrase": false,
       "text": ""
+    },
+    {
+      "chars": 38,
+      "chirp": "chatter",
+      "event": "zone_frontier",
+      "id": "frank_zone_frontier_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 39,
+      "chirp": "whisper",
+      "event": "truce",
+      "id": "frank_truce_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 45,
+      "chirp": "chatter",
+      "event": "hint_veteran",
+      "id": "frank_hint_veteran_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 31,
+      "chirp": "chatter",
+      "event": "hint_veteran",
+      "id": "frank_hint_veteran_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 28,
+      "chirp": "chatter",
+      "event": "hint_horn",
+      "id": "frank_hint_horn_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 52,
+      "chirp": "chatter",
+      "event": "hint_aren",
+      "id": "frank_hint_aren_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 47,
+      "chirp": "chatter",
+      "event": "hint_aren",
+      "id": "frank_hint_aren_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 16,
+      "chirp": "sad",
+      "event": "register_seen",
+      "id": "frank_register_seen_1",
+      "phrase": false,
+      "text": ""
+    }
+  ],
+  "guard": [
+    {
+      "event": "warn",
+      "id": "guard_warn_1",
+      "phrase": true,
+      "text": "Halt. Lower your sword and you may pass."
+    },
+    {
+      "event": "warn",
+      "id": "guard_warn_2",
+      "phrase": true,
+      "text": "That is far enough. The General will talk, if you put that away."
+    },
+    {
+      "event": "truce",
+      "id": "guard_truce_1",
+      "phrase": true,
+      "text": "Slowly. The General is waiting for you."
+    },
+    {
+      "event": "truce",
+      "id": "guard_truce_2",
+      "phrase": true,
+      "text": "Let him through. Aren's orders."
+    },
+    {
+      "event": "spot",
+      "id": "guard_spot_1",
+      "phrase": true,
+      "text": "He has drawn! Hold the line!"
+    },
+    {
+      "event": "spot",
+      "id": "guard_spot_2",
+      "phrase": true,
+      "text": "Not one step more."
+    },
+    {
+      "event": "attack",
+      "id": "guard_attack_1",
+      "phrase": false,
+      "text": "Hah!"
+    },
+    {
+      "event": "attack",
+      "id": "guard_attack_2",
+      "phrase": false,
+      "text": "Hup!"
+    },
+    {
+      "event": "danger",
+      "id": "guard_danger_1",
+      "phrase": false,
+      "text": "Hoooh!"
+    },
+    {
+      "event": "hurt",
+      "id": "guard_hurt_1",
+      "phrase": false,
+      "text": "Ugh!"
+    },
+    {
+      "event": "hurt",
+      "id": "guard_hurt_2",
+      "phrase": false,
+      "text": "Agh!"
+    },
+    {
+      "event": "broken",
+      "id": "guard_broken_1",
+      "phrase": false,
+      "text": "Hah... agh..."
+    },
+    {
+      "event": "death",
+      "id": "guard_death_1",
+      "phrase": true,
+      "text": "The tents... do not go near the tents."
+    },
+    {
+      "event": "victory",
+      "id": "guard_victory_1",
+      "phrase": true,
+      "text": "Back to your posts. And someone bring a blanket."
     }
   ],
   "ilse": [
@@ -1259,6 +1587,66 @@
       "id": "kael_orme_2",
       "phrase": true,
       "text": "Open the dam."
+    },
+    {
+      "event": "register_1",
+      "id": "kael_register_1",
+      "phrase": true,
+      "text": "Lira. Daughter of Doran. ...Inside the walls."
+    },
+    {
+      "event": "register_2",
+      "id": "kael_register_2",
+      "phrase": true,
+      "text": "A month. A month before they closed anything."
+    },
+    {
+      "event": "aren_1",
+      "id": "kael_aren_1",
+      "phrase": true,
+      "text": "The Regent wants your banner."
+    },
+    {
+      "event": "aren_2",
+      "id": "kael_aren_2",
+      "phrase": true,
+      "text": "You closed the roads. My sister died waiting for help."
+    },
+    {
+      "event": "aren_knows",
+      "id": "kael_aren_knows",
+      "phrase": true,
+      "text": "...A month later. You closed them a month later."
+    },
+    {
+      "event": "aren_silent",
+      "id": "kael_aren_silent",
+      "phrase": true,
+      "text": "That does not matter now."
+    },
+    {
+      "event": "aren_raise",
+      "id": "kael_aren_raise",
+      "phrase": true,
+      "text": "It is too late for me to go home."
+    },
+    {
+      "event": "aren_lower",
+      "id": "kael_aren_lower",
+      "phrase": true,
+      "text": "I am tired, General."
+    },
+    {
+      "event": "aren_proof",
+      "id": "kael_aren_proof",
+      "phrase": true,
+      "text": "Take it. It has names. And his seal."
+    },
+    {
+      "event": "aren_word",
+      "id": "kael_aren_word",
+      "phrase": true,
+      "text": "I have no proof. I have what I did."
     }
   ],
   "lira": [
@@ -1533,6 +1921,72 @@
       "id": "narrator_story_river_water",
       "phrase": true,
       "text": "The water came down brown that afternoon. From the rain, they said. It had not rained."
+    },
+    {
+      "event": "story_frontier_halt",
+      "id": "narrator_story_frontier_halt",
+      "phrase": true,
+      "text": "They asked him to lower his sword. He had been given many orders. Nobody had ever asked him."
+    },
+    {
+      "event": "story_frontier_shelter",
+      "id": "narrator_story_frontier_shelter",
+      "phrase": true,
+      "text": "Behind that wall there was... people. Only people. Eating soup."
+    },
+    {
+      "event": "story_legend_1",
+      "id": "narrator_story_legend_1",
+      "phrase": true,
+      "text": "The Regent came in through the gate the warrior had opened. Behind him, the wagons. And behind the wagons, the fever."
+    },
+    {
+      "event": "story_legend_2",
+      "id": "narrator_story_legend_2",
+      "phrase": true,
+      "text": "They gave him a medal. In a very large hall. There was no one in it."
+    },
+    {
+      "event": "story_legend_fire",
+      "id": "narrator_story_legend_fire",
+      "phrase": true,
+      "text": "And so the kingdom was saved. And the warrior went home, and... no. There was no one at home."
+    },
+    {
+      "event": "story_trial_1",
+      "id": "narrator_story_trial_1",
+      "phrase": true,
+      "text": "There was no battle. That is why there is no song."
+    },
+    {
+      "event": "story_trial_proof",
+      "id": "narrator_story_trial_proof",
+      "phrase": true,
+      "text": "Aren took the proof to the capital, on foot. The nobles read it. One by one, they stopped looking at the Regent."
+    },
+    {
+      "event": "story_trial_word",
+      "id": "narrator_story_trial_word",
+      "phrase": true,
+      "text": "There were no papers. So Aren took the warrior. And the warrior talked for a whole day, and hid nothing."
+    },
+    {
+      "event": "story_trial_2",
+      "id": "narrator_story_trial_2",
+      "phrase": true,
+      "text": "Then they judged him, too. He said yes to everything. It was nine years."
+    },
+    {
+      "event": "story_trial_3",
+      "id": "narrator_story_trial_3",
+      "phrase": true,
+      "text": "When he came out, he asked for work in a lazaret. He washed blankets. He boiled the bandages twice."
+    },
+    {
+      "event": "story_trial_end",
+      "id": "narrator_story_trial_end",
+      "phrase": true,
+      "text": "Sit down, then. It is a long one."
     }
   ],
   "orme": [
@@ -1729,6 +2183,12 @@
       "id": "regent_orme_offer",
       "phrase": true,
       "text": "Orme. Open the dam and go. There is gold for you and for your people. The city will have to manage."
+    },
+    {
+      "event": "legend_thanks",
+      "id": "regent_legend_thanks",
+      "phrase": true,
+      "text": "The kingdom thanks you, Kael. Rest. Tomorrow there will be work."
     }
   ],
   "soldier": [
@@ -2192,6 +2652,55 @@
       "name": "Aldeana",
       "phrase": true,
       "text": "You came from below. Is the water still good there?"
+    },
+    {
+      "event": "shelter_healer",
+      "id": "villager_shelter_healer",
+      "name": "Curandera",
+      "phrase": true,
+      "text": "Wipe your boots. Everyone comes in here, but with clean boots."
+    },
+    {
+      "event": "shelter_carter",
+      "id": "villager_shelter_carter",
+      "name": "Carretero",
+      "phrase": true,
+      "text": "They carried me in. Look: yesterday I walked once around the yard."
+    },
+    {
+      "event": "shelter_girl",
+      "id": "villager_shelter_girl",
+      "name": "Niña",
+      "phrase": true,
+      "text": "Are you sick too? There is soup."
+    },
+    {
+      "event": "shelter_river",
+      "id": "villager_shelter_river",
+      "name": "Aguadora",
+      "phrase": true,
+      "text": "I came from the River City. Nobody can drink there now. Here they boil it twice."
+    },
+    {
+      "event": "shelter_scribe",
+      "id": "villager_shelter_scribe",
+      "name": "Escribano",
+      "phrase": true,
+      "text": "I took a book from the capital. I lost it in the pinewood, with the cart. Only names. But all of the names."
+    },
+    {
+      "event": "shelter_scribe_found",
+      "id": "villager_shelter_scribe_found",
+      "name": "Escribano",
+      "phrase": true,
+      "text": "You read it? ...I am sorry. I looked for someone in it, too."
+    },
+    {
+      "event": "legend_notary",
+      "id": "villager_legend_notary",
+      "name": "Notario",
+      "phrase": true,
+      "text": "Kael... how is that written?"
     }
   ],
   "worker": [

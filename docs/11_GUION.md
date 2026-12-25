@@ -192,6 +192,8 @@ pasos de agua** del reino; y en el recuerdo, la puerta de la casa de Lira tiene 
   Lira murió dentro de la capital, semanas antes de que existiera ningún cordón. El Regente le
   mintió desde el principio.
 - Aren no ataca: espera a Kael en el patio y le habla. Aquí se separan los finales (§7).
+- Todo lo escrito 🔶 (la conversación con Aren, la gente del Abrigo, las escenas de los dos finales) está en `VoiceLines`,
+  "Acto IV", y el plan en [20](20_PLAN_LA_FRONTERA.md). Las seis cosas del final bueno, en `Endings`.
 
 ### Epílogo — La fogata
 - Volvemos a la fogata. Por primera vez vemos al anciano y al niño. El anciano confiesa:
@@ -217,7 +219,7 @@ al final bueno hacen falta **4 de estas 6 cosas** 🔶 (el juego no lo dice nunc
 6. **Encontrar el registro de la capital** (Acto IV, escondido): la verdad sobre Lira.
 
 **Estado:** hechas las 4 de los actos I y II (1 `deserter_spared`, 2 `lazaret_key_left`, 3 `ilse_listened`,
-5 `dov_truth`). Faltan la 4 (Acto III) y la 6 (Acto IV).
+5 `dov_truth`) y la del Acto III (4 `orme_letter`). La 6 es `capital_register` (Acto IV, [20](20_PLAN_LA_FRONTERA.md) §6).
 
 Mecánica: cada una enciende una variable de la partida. No hay barra ni aviso; solo se nota en lo
 que cambia en el mundo (el desertor con agua, Dov a tu lado).

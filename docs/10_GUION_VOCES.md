@@ -112,6 +112,17 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `narrator_story_river_work.wav` | story_river_work | Everything worked in that city. The mills, the canals, the bells for the water. He found it... suspicious. | Subtítulo: En aquella ciudad todo funcionaba. Los molinos, los canales, la campana del agua. A él le pareció… sospechoso. |
 | `narrator_story_river_wells.wav` | story_river_wells | Clean water, the signs said. Do not touch. He thought it was a threat. It was... no. Let me go on. | Subtítulo: Agua limpia, decían los carteles. No tocar. Él creyó que era una amenaza. Era… no. Déjame seguir. |
 | `narrator_story_river_water.wav` | story_river_water | The water came down brown that afternoon. From the rain, they said. It had not rained. | Subtítulo: Aquella tarde el agua bajó marrón. Por la lluvia, dijeron. No había llovido. |
+| `narrator_story_frontier_halt.wav` | story_frontier_halt | They asked him to lower his sword. He had been given many orders. Nobody had ever asked him. | Subtítulo: Le pidieron que bajara la espada. Le habían ordenado muchas cosas. Pedir… nadie le había pedido nunca nada. |
+| `narrator_story_frontier_shelter.wav` | story_frontier_shelter | Behind that wall there was... people. Only people. Eating soup. | Subtítulo: Detrás de aquella muralla había… gente. Solo gente. Comiendo sopa. |
+| `narrator_story_legend_1.wav` | story_legend_1 | The Regent came in through the gate the warrior had opened. Behind him, the wagons. And behind the wagons, the fever. | Subtítulo: El Regente entró por la puerta que el guerrero había abierto. Detrás de él, los carros. Y detrás de los carros, la fiebre. |
+| `narrator_story_legend_2.wav` | story_legend_2 | They gave him a medal. In a very large hall. There was no one in it. | Subtítulo: Le dieron una medalla. En una sala muy grande. No había nadie. |
+| `narrator_story_legend_fire.wav` | story_legend_fire | And so the kingdom was saved. And the warrior went home, and... no. There was no one at home. | Subtítulo: Y así se salvó el reino. Y el guerrero volvió a su casa, y… no. En su casa no había nadie. |
+| `narrator_story_trial_1.wav` | story_trial_1 | There was no battle. That is why there is no song. | Subtítulo: No hubo batalla. Por eso no hay ninguna canción. |
+| `narrator_story_trial_proof.wav` | story_trial_proof | Aren took the proof to the capital, on foot. The nobles read it. One by one, they stopped looking at the Regent. | Subtítulo: Aren llevó las pruebas a la capital, a pie. Los nobles las leyeron. Uno a uno, dejaron de mirar al Regente. |
+| `narrator_story_trial_word.wav` | story_trial_word | There were no papers. So Aren took the warrior. And the warrior talked for a whole day, and hid nothing. | Subtítulo: No había papeles. Así que Aren llevó al guerrero. Y el guerrero habló un día entero, y no se calló nada. |
+| `narrator_story_trial_2.wav` | story_trial_2 | Then they judged him, too. He said yes to everything. It was nine years. | Subtítulo: Después lo juzgaron a él. Dijo que sí a todo. Fueron nueve años. |
+| `narrator_story_trial_3.wav` | story_trial_3 | When he came out, he asked for work in a lazaret. He washed blankets. He boiled the bandages twice. | Subtítulo: Al salir pidió trabajo en un lazareto. Lavaba mantas. Hervía las vendas dos veces. |
+| `narrator_story_trial_end.wav` | story_trial_end | Sit down, then. It is a long one. | Subtítulo: Siéntate, entonces. Es larga. |
 
 ## El Regente (`regent`)
 
@@ -134,6 +145,7 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `regent_prologue_vow_end.wav` | prologue_vow_end | Let them suffer no more than they must. I trust you, Kael. | Subtítulo: Que no sufran más de lo necesario. Confío en ti, Kael. |
 | `regent_letter_orme.wav` | letter_orme | Kael. Is his banner down? | Subtítulo: Kael: ¿ha caído ya su estandarte? |
 | `regent_orme_offer.wav` | orme_offer | Orme. Open the dam and go. There is gold for you and for your people. The city will have to manage. | Subtítulo: Orme: abre la presa y márchate. Hay oro para ti y para los tuyos. La ciudad tendrá que arreglárselas. |
+| `regent_legend_thanks.wav` | legend_thanks | The kingdom thanks you, Kael. Rest. Tomorrow there will be work. | Subtítulo: El reino te da las gracias, Kael. Descansa. Mañana habrá trabajo. |
 
 ## Kael (`kael_scene`)
 
@@ -160,6 +172,16 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `kael_scene_frank_2.wav` | frank_2 | ...Do as you like. | Subtítulo: …Haz lo que quieras. |
 | `kael_orme_1.wav` | orme_1 | That machine is aimed at the capital. | Subtítulo: Esa máquina apunta a la capital. |
 | `kael_orme_2.wav` | orme_2 | Open the dam. | Subtítulo: Abre la presa. |
+| `kael_register_1.wav` | register_1 | Lira. Daughter of Doran. ...Inside the walls. | Subtítulo: Lira. Hija de Doran. …Dentro de las murallas. |
+| `kael_register_2.wav` | register_2 | A month. A month before they closed anything. | Subtítulo: Un mes. Un mes antes de que cerraran nada. |
+| `kael_aren_1.wav` | aren_1 | The Regent wants your banner. | Subtítulo: El Regente quiere tu estandarte. |
+| `kael_aren_2.wav` | aren_2 | You closed the roads. My sister died waiting for help. | Subtítulo: Cerraste los caminos. Mi hermana murió esperando ayuda. |
+| `kael_aren_knows.wav` | aren_knows | ...A month later. You closed them a month later. | Subtítulo: …Un mes después. Los cerraste un mes después. |
+| `kael_aren_silent.wav` | aren_silent | That does not matter now. | Subtítulo: Eso ya no importa. |
+| `kael_aren_raise.wav` | aren_raise | It is too late for me to go home. | Subtítulo: Ya es tarde para que yo vuelva a casa. |
+| `kael_aren_lower.wav` | aren_lower | I am tired, General. | Subtítulo: Estoy cansado, general. |
+| `kael_aren_proof.wav` | aren_proof | Take it. It has names. And his seal. | Subtítulo: Toma. Tiene nombres. Y su sello. |
+| `kael_aren_word.wav` | aren_word | I have no proof. I have what I did. | Subtítulo: No tengo pruebas. Tengo lo que hice. |
 
 ## Lira (`lira`)
 
@@ -298,6 +320,70 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `dov_after_truth_1.wav` | after_truth | You sat right there and told me the truth. So I am going down to see what is in those wagons. | Subtítulo: Tú te sentaste ahí y me dijiste la verdad. Así que yo voy a bajar a ver qué llevan esos carros. |
 | `dov_after_orders_1.wav` | after_orders | We follow orders, you said. Well. There they come, up the road. | Subtítulo: Cumplimos órdenes, dijiste. Pues mira. Ahí suben. |
 | `dov_river_1.wav` | river_1 | I looked inside the wagons. Paper, Kael. Paper and ink. Not one bandage. | Subtítulo: Miré dentro de los carros. Papel, Kael. Papel y tinta. Ni una venda. |
+| `dov_front_orders.wav` | front_orders | The Regent is coming behind, with every wagon he has. I only walk beside them. Those are the orders, aren't they? | Subtítulo: El Regente viene detrás, con todos sus carros. Yo solo camino al lado. Son las órdenes, ¿no? |
+| `dov_aren_side.wav` | aren_side | I have seen them, Kael. They get well. Nobody ever told us they got well. | Subtítulo: Los he visto, Kael. Se curan. Nadie nos dijo nunca que se curaban. |
+| `dov_aren_leave.wav` | aren_leave | I am not going to watch this. | Subtítulo: Yo no voy a mirar esto. |
+
+## Aren (`aren`)
+
+*Voz:* 
+
+| Archivo | Cuándo suena | Lee | Cómo debería sonar / subtítulo |
+|---|---|---|---|
+| `aren_intro_1.wav` | intro_1 | Sit, if you like. I have been waiting for you all day. All winter, really. | Subtítulo: Siéntate, si quieres. Llevo todo el día esperándote. Todo el invierno, en realidad. |
+| `aren_intro_2.wav` | intro_2 | I have none. Here we use the cloth for bandages. | Subtítulo: No tengo. Aquí la tela la usamos para vendas. |
+| `aren_intro_3.wav` | intro_3 | Bram kept a door. Varga burned blankets. Ilse counted children. Orme tasted the water. I asked them to. All four. | Subtítulo: Bram guardaba una puerta. Varga quemaba mantas. Ilse contaba niños. Orme probaba el agua. Se lo pedí yo. A los cuatro. |
+| `aren_intro_4.wav` | intro_4 | Is that what he told you? And when did I close them, Kael? What day? | Subtítulo: ¿Eso te dijo él? ¿Y cuándo los cerré, Kael? ¿Qué día? |
+| `aren_intro_5.wav` | intro_5 | There are forty-three people behind that wall. A month ago, none of them could stand. Listen to them a moment. | Subtítulo: Detrás de ese muro hay cuarenta y tres personas. Hace un mes no se tenía en pie ninguna. Escúchalas un momento. |
+| `aren_intro_6.wav` | intro_6 | Go home. I will tell no one you came. It can be an order, if you still need one. | Subtítulo: Vete a casa. No le diré a nadie que viniste. Puede ser una orden, si todavía necesitas una. |
+| `aren_raise.wav` | raise | Then quietly, please. There are people asleep. | Subtítulo: Entonces, sin hacer ruido. Hay gente durmiendo. |
+| `aren_lower.wav` | lower | I know. So am I. Come, get up. There is a great deal to do. | Subtítulo: Lo sé. Yo también. Anda, levántate. Hay mucho que hacer. |
+| `aren_again.wav` | again | You again. You can still go home, Kael. | Subtítulo: Otra vez tú. Todavía puedes irte a casa, Kael. |
+| `aren_phase_2.wav` | phase_2 | Good. Now, the way I taught them. | Subtítulo: Bien. Ahora, como se lo enseñé a ellos. |
+| `aren_phase_3.wav` | phase_3 | The shield was for them. This is for you. | Subtítulo: El escudo era para ellos. Esto es para ti. |
+| `aren_like_varga.wav` | like_varga | This one was Varga's. | Subtítulo: Esta era de Varga. |
+| `aren_like_bram.wav` | like_bram | This one, Bram's. | Subtítulo: Esta, de Bram. |
+| `aren_like_ilse.wav` | like_ilse | And this one, Ilse's. | Subtítulo: Y esta, de Ilse. |
+| `aren_death.wav` | death | He gave you the sword. I would have given you the truth. | Subtítulo: Él te dio la espada. Yo te habría dado la verdad. |
+| `aren_attack_1.wav` | attack | Hah! | short controlled exhale, older man swinging a sword |
+| `aren_attack_2.wav` | attack | Hm! | low grunt of effort, older man |
+| `aren_danger_1.wav` | danger | Haaah! | firm shout of effort, older man, before a strong attack |
+| `aren_hurt_1.wav` | hurt | Ugh. | restrained grunt of pain, older man |
+| `aren_hurt_2.wav` | hurt | Hng! | pained grunt through closed teeth, older man |
+| `aren_broken_1.wav` | broken | Hah... hah... | out of breath, older man on one knee |
+| `aren_victory_1.wav` | victory | Breathe. You can still go home. | Subtítulo: Respira. Todavía puedes irte a casa. |
+
+## Hombre de Aren (`guard`)
+
+*Voz:* 
+
+| Archivo | Cuándo suena | Lee | Cómo debería sonar / subtítulo |
+|---|---|---|---|
+| `guard_warn_1.wav` | warn | Halt. Lower your sword and you may pass. | Subtítulo: Alto. Baja la espada y podrás pasar. |
+| `guard_warn_2.wav` | warn | That is far enough. The General will talk, if you put that away. | Subtítulo: Hasta ahí. El general quiere hablar contigo, si guardas eso. |
+| `guard_truce_1.wav` | truce | Slowly. The General is waiting for you. | Subtítulo: Despacio. El general te está esperando. |
+| `guard_truce_2.wav` | truce | Let him through. Aren's orders. | Subtítulo: Dejadlo pasar. Lo ha dicho Aren. |
+| `guard_spot_1.wav` | spot | He has drawn! Hold the line! | Subtítulo: ¡Ha desenvainado! ¡Aguantad! |
+| `guard_spot_2.wav` | spot | Not one step more. | Subtítulo: Ni un paso más. |
+| `guard_attack_1.wav` | attack | Hah! | short disciplined exhale, soldier striking |
+| `guard_attack_2.wav` | attack | Hup! | short grunt, soldier behind a shield |
+| `guard_danger_1.wav` | danger | Hoooh! | deep shout of effort, soldier before a strong attack |
+| `guard_hurt_1.wav` | hurt | Ugh! | pained grunt, soldier |
+| `guard_hurt_2.wav` | hurt | Agh! | short cry of pain, soldier |
+| `guard_broken_1.wav` | broken | Hah... agh... | out of breath, soldier losing balance |
+| `guard_death_1.wav` | death | The tents... do not go near the tents. | Subtítulo: Las tiendas… no te acerques a las tiendas. |
+| `guard_victory_1.wav` | victory | Back to your posts. And someone bring a blanket. | Subtítulo: A vuestros puestos. Y que alguien traiga una manta. |
+
+## El niño (`child`)
+
+*Voz:* 
+
+| Archivo | Cuándo suena | Lee | Cómo debería sonar / subtítulo |
+|---|---|---|---|
+| `child_legend.wav` | legend | And the people in the fort? | Subtítulo: ¿Y la gente del fuerte? |
+| `child_trial_grandfather.wav` | trial_grandfather | My grandfather had a sword. He dropped it one day, in the forest, and a man let him go. | Subtítulo: Mi abuelo tenía una espada. La soltó un día, en el bosque, y un hombre lo dejó marchar. |
+| `child_trial_you.wav` | trial_you | He wanted to know if it was you. | Subtítulo: Quería saber si era usted. |
+| `child_trial_again.wav` | trial_again | Tell it to me again. But the way it was. | Subtítulo: Cuéntemela otra vez. Pero como fue. |
 
 ## El muchacho (`boy`)
 
@@ -412,6 +498,14 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `frank_hint_orme_1.wav` | hint_orme | (chillido: chatter) | «Las patas. Todo lo que tiene patas se cae.» |
 | `frank_hint_orme_2.wav` | hint_orme | (chillido: chatter) | «Hay dos ruedas. Con agua debajo, resbala.» |
 | `frank_seal_seen_1.wav` | seal_seen | (chillido: sad) | «Ese sello. Ahí. Ese papel.» |
+| `frank_zone_frontier_1.wav` | zone_frontier | (chillido: chatter) | «Nadie nos pega. Qué raro. No me fío.» |
+| `frank_truce_1.wav` | truce | (chillido: whisper) | «¿La guardas? …¿De verdad? Bien. Bien.» |
+| `frank_hint_veteran_1.wav` | hint_veteran | (chillido: chatter) | «Ese no te sigue. Vete para atrás y respira.» |
+| `frank_hint_veteran_2.wav` | hint_veteran | (chillido: chatter) | «Contra la madera, una patada.» |
+| `frank_hint_horn_1.wav` | hint_horn | (chillido: chatter) | «Al del cuerno, el primero.» |
+| `frank_hint_aren_1.wav` | hint_aren | (chillido: chatter) | «Eso lo hacía la capitana. Y eso otro, el grandote.» |
+| `frank_hint_aren_2.wav` | hint_aren | (chillido: chatter) | «Te mira las manos. No hagas siempre lo mismo.» |
+| `frank_register_seen_1.wav` | register_seen | (chillido: sad) | «Un libro. Ahí.» |
 
 ## Aldeano (`villager`)
 
@@ -456,3 +550,10 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `villager_river_notary_1.wav` | river_notary | Empty. Empty. Occupied... for now. Next one. | Subtítulo: Vacía. Vacía. Ocupada… de momento. La siguiente. |
 | `villager_river_ask_pass_1.wav` | river_ask_pass | The stream comes down cloudy. Did something happen up the river? | Subtítulo: El arroyo baja turbio. ¿Ha pasado algo en el río? |
 | `villager_river_ask_mountain_1.wav` | river_ask_mountain | You came from below. Is the water still good there? | Subtítulo: Usted viene de abajo. ¿Allí el agua sigue buena? |
+| `villager_shelter_healer.wav` | shelter_healer | Wipe your boots. Everyone comes in here, but with clean boots. | Subtítulo: Límpiese las botas. Aquí entra todo el mundo, pero con las botas limpias. |
+| `villager_shelter_carter.wav` | shelter_carter | They carried me in. Look: yesterday I walked once around the yard. | Subtítulo: A mí me trajeron en brazos. Mire: ayer di una vuelta entera al patio. |
+| `villager_shelter_girl.wav` | shelter_girl | Are you sick too? There is soup. | Subtítulo: ¿Usted también está malo? Hay sopa. |
+| `villager_shelter_river.wav` | shelter_river | I came from the River City. Nobody can drink there now. Here they boil it twice. | Subtítulo: Vengo de la Ciudad del Río. Allí ya no se puede beber. Aquí la hierven dos veces. |
+| `villager_shelter_scribe.wav` | shelter_scribe | I took a book from the capital. I lost it in the pinewood, with the cart. Only names. But all of the names. | Subtítulo: Saqué un libro de la capital. Lo perdí en el pinar, con el carro. Solo eran nombres. Pero eran todos los nombres. |
+| `villager_shelter_scribe_found.wav` | shelter_scribe_found | You read it? ...I am sorry. I looked for someone in it, too. | Subtítulo: ¿Lo ha leído? …Lo siento. Yo también busqué a alguien. |
+| `villager_legend_notary.wav` | legend_notary | Kael... how is that written? | Subtítulo: Kael… ¿cómo se escribe? |

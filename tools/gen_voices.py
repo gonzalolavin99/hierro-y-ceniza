@@ -36,6 +36,11 @@ SPEAKERS = {
     "ilse": {"voice": "bf_alice", "lang": "en-gb", "speed": 0.92, "pitch": 0.9, "grit": 0.08, "reverb": 0.0},
     "dov": {"voice": "am_michael", "lang": "en-us", "speed": 0.93, "pitch": 0.95, "grit": 0.15, "reverb": 0.0},
     "boy": {"voice": "am_puck", "lang": "en-us", "speed": 1.05, "pitch": 1.1, "grit": 0.0, "reverb": 0.0},
+    "orme": {"voice": "bm_fable", "lang": "en-gb", "speed": 0.9, "pitch": 0.92, "grit": 0.12, "reverb": 0.0},
+    "worker": {"voice": "am_michael", "lang": "en-us", "speed": 1.0, "pitch": 0.92, "grit": 0.25, "reverb": 0.0},
+    "aren": {"voice": "bm_george", "lang": "en-gb", "speed": 0.88, "pitch": 0.9, "grit": 0.1, "reverb": 0.0},
+    "guard": {"voice": "am_adam", "lang": "en-us", "speed": 0.98, "pitch": 0.96, "grit": 0.15, "reverb": 0.0},
+    "child": {"voice": "af_sky", "lang": "en-us", "speed": 0.98, "pitch": 1.18, "grit": 0.0, "reverb": 0.1},
     "villager": {"voice": "bm_fable", "lang": "en-gb", "speed": 1.0, "pitch": 0.98, "grit": 0.05, "reverb": 0.0},
 }
 # Aldeanos: voz por persona (campo `name` de la línea); lo que falte sale de SPEAKERS.
