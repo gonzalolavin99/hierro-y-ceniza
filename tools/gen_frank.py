@@ -1,21 +1,17 @@
-"""Genera los chillidos de Frank (el tití) por síntesis: 100 % originales, sin voces ni grabaciones ajenas.
-Ejecutar desde G:\\Game:  python tools/gen_frank.py   (o --all para rehacerlos todos)
+"""Genera la voz de Frank (el tití) por síntesis: 100 % original, sin voces ni grabaciones ajenas.
+Ejecutar desde G:\\Game:  python tools/gen_frank.py   (o --all para rehacerla toda)
 
 Lee tools/voice_lines.json (lo genera game/tests/export_voice_script.gd) y escribe
-game/assets/audio/voice/frank/<id>.wav. Cada línea trae `chirp` (el tipo de chillido) y `chars`
-(largo del subtítulo): las frases largas chillan más rato, para que el subtítulo y el sonido vayan juntos.
+game/assets/audio/voice/frank/<id>.wav. Cada línea trae `chirp` (el tono) y `chars` (largo del subtítulo): las frases
+largas duran más, para que el subtítulo y el sonido vayan juntos.
 
-Tipos (inspirados en los monitos pequeños de verdad: silbidos largos, trinos y gorjeos):
-  call       silbidos largos y subidos, para pedir ayuda
-  chatter    parloteo: muchos gorjeos cortos que suben y bajan, como si hablara
-  happy      trino que sube, contento
-  sad        silbidos suaves que bajan despacio
-  indignant  parloteo con golpes de queja, más fuerte
-  squeak     un chillidito corto
-  twitter    gorjeo bajito, hablando solo
-  alarm      chillido agudo y áspero, susto
-  alarm_talk susto y enseguida parloteo nervioso
-  whisper    parloteo bajito y con aire, para no delatarse
+Frank ya no silba ni chilla (al jugador le resultaba agudo y molesto): murmura. Es una vocecita redonda, de pecho, entre
+300 y 750 Hz, hecha de sílabas blandas («uh-uá», «mrru»), cada una con su boca que se abre y se cierra. Tonos:
+  call       llamadas largas que suben, para pedir ayuda      chatter    parloteo tranquilo, como si hablara
+  happy      parloteo que sube y un ronroneo contento          sad        quejidos suaves que bajan despacio
+  indignant  parloteo más marcado, con resoplidos              squeak     una sola sílaba, de sorpresa
+  twitter    bajito, hablando solo                             alarm      dos «¡uh!» cortos, sin gritar
+  alarm_talk el susto y enseguida parloteo nervioso            whisper    casi todo aire, para no delatarse
 """
 import json
 import os
@@ -29,43 +25,43 @@ SR = 44100
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "game", "assets", "audio", "voice", "frank")
 LINES = os.path.join(ROOT, "tools", "voice_lines.json")
-# Más grave y suave que un tití de verdad (el jugador lo encontró demasiado chillón): todo el tono se
-# multiplica por PITCH y se recortan los agudos por encima de SOFT_CUTOFF.
-PITCH = 0.62
-SOFT_CUTOFF = 3800.0
+# Por encima de esto casi no hay nada: lo que cansa el oído son los agudos.
+SOFT_CUTOFF = 2300.0
 
 
-def tone(f_curve, amp_curve, rng, breath=0.05, harmonics=(1.0, 0.25, 0.06)):
-    """Silbido con armónicos que sigue una curva de frecuencia (Hz por muestra) y de volumen."""
-    f_curve = f_curve * PITCH
-    vibrato = 1.0 + 0.012 * np.sin(2 * np.pi * rng.uniform(18, 26) * np.arange(len(f_curve)) / SR)
-    phase = 2 * np.pi * np.cumsum(f_curve * vibrato) / SR
-    x = sum(a * np.sin((k + 1) * phase) for k, a in enumerate(harmonics))
-    noise = rng.standard_normal(len(x))
-    noise = signal.sosfilt(signal.butter(2, [1200, 4500], btype="band", fs=SR, output="sos"), noise)
-    return (x + breath * noise) * amp_curve
+def smooth(points, n):
+    """Curva suave que pasa por `points` (repartidos por igual)."""
+    x = np.linspace(0, len(points) - 1, n)
+    i = np.clip(x.astype(int), 0, len(points) - 2)
+    f = x - i
+    f = f * f * (3 - 2 * f)
+    p = np.asarray(points, dtype=float)
+    return p[i] * (1 - f) + p[i + 1] * f
 
 
-def envelope(n, attack=0.008, release=0.03):
-    a, r = max(int(attack * SR), 1), max(int(release * SR), 1)
-    env = np.ones(n)
-    env[:a] = np.linspace(0, 1, a)
-    env[-r:] *= np.linspace(1, 0, r)
-    return env
-
-
-def sweep(f0, f1, seconds, rng, curve=1.0, gain=1.0, breath=0.08):
-    n = max(int(seconds * SR), 32)
-    t = np.linspace(0, 1, n) ** curve
-    f = f0 + (f1 - f0) * t
-    return tone(f, envelope(n) * gain, rng, breath)
-
-
-def chirp_up_down(f_low, f_high, seconds, rng, gain=1.0):
-    n = max(int(seconds * SR), 32)
-    t = np.linspace(0, 1, n)
-    f = f_low + (f_high - f_low) * np.sin(np.pi * t) ** 0.8
-    return tone(f, envelope(n) * gain, rng)
+def syllable(pitch, seconds, rng, gain=1.0, air=0.05, mouth=(0.25, 1.0, 0.35), purr=0.0):
+    """Una sílaba: `pitch` son las alturas (Hz) por las que pasa; `mouth`, cuánto se abre la boca (0 a 1)."""
+    n = max(int(seconds * SR), 64)
+    t = np.arange(n) / SR
+    f = smooth(pitch, n) * (1 + 0.012 * np.sin(2 * np.pi * 5.5 * t + rng.uniform(0, 6)))
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    opening = smooth(mouth, n)
+    x = np.zeros(n)
+    # Con la boca cerrada solo se oye el tono; al abrirla aparecen los armónicos («m» → «a»).
+    centre, second = 520 + 520 * opening, 1050 + 650 * opening
+    for k in range(1, 7):
+        h = f * k
+        body = np.exp(-((h - centre) / 420) ** 2) + 0.35 * opening * np.exp(-((h - second) / 380) ** 2)
+        x += np.sin(k * phase) * (body + (0.45 if k == 1 else 0.0)) / k ** 0.6
+    if air > 0:
+        noise = signal.sosfilt(signal.butter(2, [500, 1900], btype="band", fs=SR, output="sos"), rng.standard_normal(n))
+        x += noise * air * 3.0
+    if purr > 0:
+        x *= 1 - purr * (0.5 + 0.5 * np.sin(2 * np.pi * 24 * t))
+    # Entra y se va sin golpe.
+    a, r = min(0.03, seconds * 0.3), min(0.08, seconds * 0.45)
+    env = np.clip(t / a, 0, 1) * np.clip((seconds - t) / r, 0, 1)
+    return x * np.sin(env * np.pi / 2) ** 2 * gain
 
 
 def place(parts):
@@ -78,18 +74,24 @@ def place(parts):
     return out
 
 
-def chatter(seconds, rng, loud=1.0, base=2600.0):
+def babble(seconds, rng, base=460.0, lift=1.0, gain=1.0, pace=1.0, air=0.05, lively=1.0):
+    """Parloteo con ritmo de frase: grupos de dos a cuatro sílabas, una pausa, y la última que se alarga."""
     parts, at = [], 0.0
-    while at < seconds:
-        length = rng.uniform(0.045, 0.11)
-        lo = base * rng.uniform(0.8, 1.15)
-        hi = lo * rng.uniform(1.2, 1.7)
-        s = chirp_up_down(lo, hi, length, rng, gain=loud * rng.uniform(0.6, 1.0)) if rng.random() < 0.6 \
-            else sweep(hi, lo, length, rng, gain=loud * rng.uniform(0.5, 0.9))
-        parts.append((at, s))
-        at += length + rng.uniform(0.015, 0.06)
-        if rng.random() < 0.12:  # Pausita, como entre palabras.
-            at += rng.uniform(0.08, 0.16)
+    while at < seconds - 0.08:
+        count = int(rng.integers(2, 5))
+        start = base * rng.uniform(0.92, 1.12)
+        for i in range(count):
+            last = i == count - 1
+            length = rng.uniform(0.1, 0.16) * pace * (1.6 if last else 1.0)
+            f = start * lift ** (i / max(count - 1, 1)) * rng.uniform(1 - 0.09 * lively, 1 + 0.12 * lively)
+            top = f * (1 + 0.22 * lively * rng.uniform(0.5, 1.0))
+            shape = [f, top, f * 0.88] if rng.random() < 0.65 else [f * 0.85, f, top]
+            mouth = (0.15, rng.uniform(0.6, 1.0), 0.1 if last else 0.35)
+            parts.append((at, syllable(shape, length, rng, gain * rng.uniform(0.75, 1.0), air, mouth)))
+            at += length * 0.92
+            if at >= seconds:
+                break
+        at += rng.uniform(0.11, 0.2) * pace
     return place(parts)
 
 
@@ -97,65 +99,53 @@ def make(kind, seconds, rng):
     if kind == "call":
         parts, at = [], 0.0
         while at < seconds:
-            length = rng.uniform(0.32, 0.5)
-            f0 = rng.uniform(2300, 2700)
-            parts.append((at, sweep(f0, f0 * rng.uniform(1.35, 1.55), length, rng, curve=0.6, breath=0.05)))
-            at += length + rng.uniform(0.08, 0.16)
+            f, length = rng.uniform(430, 480), rng.uniform(0.34, 0.46)
+            parts.append((at, syllable([f, f * 1.12, f * 1.5, f * 1.42], length, rng, mouth=(0.1, 0.8, 1.0, 0.4))))
+            at += length + rng.uniform(0.12, 0.2)
         return place(parts)
     if kind == "chatter":
-        return chatter(seconds, rng)
+        return babble(seconds, rng)
     if kind == "happy":
-        parts = [(0.0, chatter(min(seconds, 0.5), rng, base=2800.0))]
-        trill, at, f = [], 0.0, 2600.0
-        for _ in range(9):
-            trill.append((at, chirp_up_down(f, f * 1.25, 0.05, rng, gain=0.9)))
-            at += 0.045
-            f *= 1.05
-        parts.append((min(seconds, 0.5) + 0.05, place(trill)))
-        if seconds > 1.3:
-            parts.append((1.0, chatter(seconds - 1.0, rng, base=3000.0)))
-        return place(parts)
+        talk = babble(max(seconds - 0.45, 0.4), rng, base=500.0, lift=1.22, lively=1.2)
+        f = rng.uniform(360, 400)
+        hum = syllable([f, f * 1.18, f * 1.05], 0.5, rng, gain=0.7, mouth=(0.1, 0.3, 0.05), purr=0.55)
+        return place([(0.0, talk), (len(talk) / SR + 0.02, hum)])
     if kind == "sad":
         parts, at = [], 0.0
         while at < seconds:
-            length = rng.uniform(0.45, 0.7)
-            f0 = rng.uniform(2400, 2700)
-            parts.append((at, sweep(f0, f0 * 0.72, length, rng, curve=1.4, gain=0.55, breath=0.12)))
-            at += length + rng.uniform(0.15, 0.3)
+            f, length = rng.uniform(430, 480), rng.uniform(0.4, 0.6)
+            parts.append((at, syllable([f, f * 1.05, f * 0.7], length, rng, gain=0.7, air=0.08, mouth=(0.1, 0.5, 0.05))))
+            at += length + rng.uniform(0.18, 0.32)
         return place(parts)
     if kind == "indignant":
         parts, at = [], 0.0
         while at < seconds:
-            if rng.random() < 0.3:
-                s = sweep(3600, 2200, 0.16, rng, gain=1.0, breath=0.2)  # "¡Hmpf!"
-                parts.append((at, s))
-                at += 0.22
+            if rng.random() < 0.35:  # «¡Mpf!»
+                parts.append((at, syllable([420, 330, 270], 0.17, rng, gain=0.9, air=0.16, mouth=(0.0, 0.25, 0.0))))
+                at += 0.25
             else:
-                s = chatter(rng.uniform(0.3, 0.5), rng, loud=0.95, base=3000.0)
+                s = babble(rng.uniform(0.35, 0.55), rng, base=440.0, lift=0.9, pace=0.9, lively=1.35)
                 parts.append((at, s))
                 at += len(s) / SR
         return place(parts)
     if kind == "squeak":
-        f0 = rng.uniform(3000, 3600)
-        first = sweep(f0, f0 * rng.uniform(1.25, 1.5), rng.uniform(0.09, 0.14), rng)
-        second = sweep(f0 * 1.1, f0 * 0.9, 0.07, rng, gain=0.5)  # Coletilla más bajita.
-        return place([(0.0, first), (len(first) / SR + 0.05, second)])
+        f = rng.uniform(430, 500)
+        return place([(0.0, syllable([f, f * 1.45, f * 1.3], 0.17, rng, mouth=(0.1, 0.9, 0.3))),
+                      (0.2, syllable([f * 1.05, f * 0.9], 0.11, rng, gain=0.4, mouth=(0.3, 0.1)))])
     if kind == "twitter":
-        return chatter(seconds, rng, loud=0.5, base=2400.0)
+        return babble(seconds, rng, base=400.0, gain=0.55, pace=1.1, air=0.07, lively=0.8)
     if kind == "alarm":
-        parts = []
-        for k in range(3):
-            parts.append((k * 0.12, sweep(4200, 3300, 0.09, rng, gain=1.0, breath=0.45)))
-        return place(parts)
-    if kind == "whisper":  # Bajito y con aire, para no delatarse.
-        x = chatter(seconds, rng, loud=0.35, base=2200.0)
-        hiss = signal.sosfilt(signal.butter(2, [3000, 8000], btype="band", fs=SR, output="sos"),
-                              rng.standard_normal(len(x))) * 0.06
-        return x + hiss * np.convolve(np.abs(x), np.ones(400) / 400, mode="same") * 6.0
+        return place([(k * 0.17, syllable([620, 740, 560], 0.13, rng, gain=1.0 - 0.2 * k, air=0.12)) for k in range(2)])
+    if kind == "whisper":  # Casi todo aire, para no delatarse.
+        return babble(seconds, rng, base=360.0, gain=0.35, pace=1.05, air=0.3, lively=0.7)
     if kind == "alarm_talk":  # Susto y, enseguida, parloteo nervioso.
         start = make("alarm", 0.0, rng)
-        return place([(0.0, start), (len(start) / SR + 0.05, chatter(max(seconds - 0.45, 0.5), rng, base=3100.0))])
-    raise SystemExit("Tipo de chillido desconocido: %s" % kind)
+        return place([(0.0, start), (len(start) / SR + 0.03, babble(max(seconds - 0.45, 0.5), rng, base=500.0, pace=0.85, lively=1.2))])
+    raise SystemExit("Tono desconocido: %s" % kind)
+
+
+# Lo fuerte que suena cada tono (media, no pico): que un susto no salte por encima de una frase.
+LOUDNESS = {"whisper": 0.045, "twitter": 0.06, "sad": 0.07}
 
 
 def length_for(line):
@@ -167,13 +157,19 @@ def length_for(line):
     return float(np.clip(0.35 + chars * 0.045, 0.8, 3.2))
 
 
-def finish(x):
-    x = signal.sosfilt(signal.butter(2, 500, btype="high", fs=SR, output="sos"), x)
+def finish(x, kind):
+    x = signal.sosfilt(signal.butter(2, 180, btype="high", fs=SR, output="sos"), x)
     x = signal.sosfilt(signal.butter(4, SOFT_CUTOFF, btype="low", fs=SR, output="sos"), x)
-    # Un poco de cuerpo (que no suene a pájaro): eco cortísimo, como el pecho de un animalito.
-    d = int(0.004 * SR)
-    x = x + np.pad(x, (d, 0))[: len(x)] * 0.3
-    return x / max(np.max(np.abs(x)), 1e-6) * 0.55
+    # Un poco de aire alrededor (tres ecos cortos y apagados), para que no suene pegado al oído.
+    x = np.pad(x, (0, int(0.12 * SR)))
+    wet = np.zeros(len(x))
+    for ms, g in ((23, 0.16), (41, 0.1), (67, 0.06)):
+        d = int(ms / 1000 * SR)
+        wet[d:] += x[:-d] * g
+    x = x + signal.sosfilt(signal.butter(2, 1400, btype="low", fs=SR, output="sos"), wet)
+    loud = np.abs(x) > 0.1 * np.max(np.abs(x))
+    x = x * LOUDNESS.get(kind, 0.09) / max(np.sqrt(np.mean(x[loud] ** 2)), 1e-6)
+    return np.tanh(x * 1.4) / 1.4
 
 
 def main():
@@ -187,7 +183,7 @@ def main():
         if os.path.exists(path) and not redo:
             continue
         rng = np.random.default_rng(100 + i)
-        x = finish(make(line["chirp"], length_for(line), rng))
+        x = finish(make(line["chirp"], length_for(line), rng), line["chirp"])
         wavfile.write(path, SR, (x * 32767).astype(np.int16))
         made += 1
         print("  %-18s %4.2f s  (%s)" % (line["id"], len(x) / SR, line["chirp"]))

@@ -192,6 +192,8 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.69 **Todos los diálogos se oyen**: generadas las 487 voces que faltaban (ya no queda ninguna frase sin audio salvo los chillidos de Frank, que son otra cosa) con las mismas voces de Kokoro del PC, y comprobadas una a una transcribiéndolas. `gen_voices.py` admite `KOKORO_MODELS` para usar otra carpeta de modelos. `voice_test` exige ahora audio en todas.
 - A.70 (PR #80, hecho en el PC del jugador) vistas ya con Mixamo, las capas de Varga, Ilse y Dov no atraviesan el cuerpo en guardia (`RibbonTail`), y `turn_test` corregida (detalle en doc 08): hecho; OK del jugador.
 - A.71 (PR #80) Aviso del jugador (al continuar partida no se entendía si cargaba): pantalla de «Cargando…» con el nombre de la zona (`LoadingScreen`, `Camps.loading.open`) en Continuar, Partida nueva, Empezar de nuevo y los viajes entre actos. Y la carga del Paso baja de unos 38 s a unos 6 (`BlockBatch._shape`; detalle en doc 08). Prueba `loading_test`. OK del jugador.
+- A.72 **Nadie se come el final de una frase**: las narraciones que coinciden esperan su turno (`Story._queue`), una escena deja acabar a quien estaba hablando (y repite su subtítulo), el anciano se corrige cuando el jefe termina su frase de victoria, y un quejido ya no corta lo que un jefe le está diciendo a Kael (`Voice.phrase_left`).
+- A.73 **Frank ya no chilla** (aviso del jugador: agudo y molesto): voz nueva, redonda y de pecho, de unos 650 Hz de media en vez de 2.100, a la mitad de volumen y sin nada de agudos (`tools/gen_frank.py`).
 
 ### Hitos cerrados, en detalle
 

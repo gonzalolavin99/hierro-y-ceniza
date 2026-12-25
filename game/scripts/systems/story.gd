@@ -11,13 +11,28 @@ var act: int = 1:
 	set(value):
 		act = clampi(value, 1, 4)
 var _heard: Dictionary = {}  # evento -> true
+## Narraciones que esperan a que acabe la frase de antes (o la escena): se dicen por orden.
+var _queue: Array[StringName] = []
 
 
-## Hace hablar al anciano si esa narración aún no sonó. Devuelve true si habló.
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+
+
+func _process(_delta: float) -> void:
+	if _queue.is_empty() or Voice.phrase_left() > 0.0 or get_tree().get_first_node_in_group("cutscene") != null:
+		return
+	Voice.say(&"narrator", _queue.pop_front())
+
+
+## Hace hablar al anciano si esa narración aún no sonó; si ya hay una frase suya a medias, la dirá después.
+## Devuelve true si habló (o va a hablar).
 func narrate(event: StringName) -> bool:
 	if _heard.has(event):
 		return false
-	if not Voice.say(&"narrator", event):
+	if Voice.phrase_left() > 0.0:
+		_queue.append(event)
+	elif not Voice.say(&"narrator", event):
 		return false
 	_heard[event] = true
 	return true
@@ -95,6 +110,7 @@ func death_event() -> StringName:
 func reset() -> void:
 	act = 1
 	_heard.clear()
+	_queue.clear()
 	changed.emit()
 
 

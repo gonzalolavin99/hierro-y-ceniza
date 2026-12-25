@@ -95,7 +95,7 @@ func say(speaker: StringName, event: StringName, at: Vector3 = Vector3.ZERO) -> 
 	# Sin audio, se estima cuánto "ocupa" la línea (para los turnos y los subtítulos).
 	var busy: float = seconds if seconds > 0.0 else (0.5 + String(line.get("es", "")).length() * 0.05)
 	last_seconds = busy
-	_active[speaker] = {"priority": priority, "until": _clock + busy, "player": played[1]}
+	_active[speaker] = {"priority": priority, "until": _clock + busy, "player": played[1], "phrase": line.has("es"), "line": line}
 	# Con los subtítulos apagados siguen saliendo los de lo que no se puede entender de oído: las frases que aún
 	# no tienen audio y los chillidos de Frank.
 	if line.has("es") and (Settings.subtitles_on() or seconds <= 0.0 or line.has("chirp")):
@@ -110,6 +110,28 @@ func reset() -> void:
 	_last_time.clear()
 	for speaker: StringName in _active.keys():
 		_silence(speaker)
+
+
+## Lo que le queda (s) a la frase que se está diciendo: del narrador y los de su voz o, con `anyone`, de cualquiera.
+## Los gritos y esfuerzos no cuentan. Quien quiera hablar después espera este rato, y así nadie se come el final de una frase.
+func phrase_left(anyone: bool = false) -> float:
+	_prune()
+	var left: float = 0.0
+	for speaker: StringName in _active:
+		if _active[speaker]["phrase"] and (anyone or speaker in VoiceLines.NARRATORS):
+			left = maxf(left, _active[speaker]["until"] - _clock)
+	return left
+
+
+## Vuelve a mandar el subtítulo de lo que se está diciendo (al empezar una escena, que tiene los suyos).
+func repeat_subtitle() -> void:
+	var left: float = phrase_left(true)
+	for speaker: StringName in _active:
+		if left > 0.0 and _active[speaker]["phrase"] and is_equal_approx(_active[speaker]["until"] - _clock, left):
+			var line: Dictionary = _active[speaker]["line"]
+			if Settings.subtitles_on() or line.has("chirp"):
+				subtitle.emit(line["es"], line.get("name", VoiceLines.SPEAKER_NAMES.get(speaker, "")), left)
+			return
 
 
 ## ¿Está hablando ahora este personaje?

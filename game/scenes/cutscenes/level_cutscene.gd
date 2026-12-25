@@ -9,6 +9,8 @@ signal finished
 
 const HOLD_TO_SKIP: float = 1.0
 const BAR_HEIGHT: float = 90.0
+## Lo más que se espera a que acabe la frase de quien ya estaba hablando.
+const LET_FINISH: float = 6.0
 ## Distancia mínima de la cámara a un muro (ver clear_view).
 const CAMERA_MARGIN: float = 0.3
 
@@ -41,6 +43,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	Voice.subtitle.connect(_on_subtitle)
+	Voice.repeat_subtitle()
 	_previous_camera = get_viewport().get_camera_3d()
 	_camera = Camera3D.new()
 	_camera.fov = 48.0
@@ -111,6 +114,10 @@ func _process(delta: float) -> void:
 ## Dice una línea y espera a que termine (más `pause`). Devuelve false si se saltó la escena.
 func _line(speaker: StringName, event: StringName, pause: float = 0.5, at: Vector3 = Vector3.ZERO) -> bool:
 	if _done:
+		return false
+	# Si al empezar la escena alguien estaba a media frase, se le deja acabar.
+	var before: float = minf(Voice.phrase_left(true), LET_FINISH)
+	if before > 0.0 and not await _wait(before + 0.2):
 		return false
 	Voice.say(speaker, event, at)
 	_cast.spoke(speaker, event, Voice.last_seconds)
