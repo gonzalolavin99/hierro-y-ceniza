@@ -78,9 +78,9 @@ func travel() -> void:
 		_player.state_machine.transition_to(&"Ground")
 		traveling = false
 		return
-	Camps.fade_to(0.0, 0.9)
 	if not dry_run:
-		get_tree().change_scene_to_file(GameInfo.LEVELS[to_level])
+		Camps.loading.open(GameInfo.LEVELS[to_level])
+	Camps.fade_to(0.0, 0.9)
 
 
 func _build() -> void:

@@ -180,7 +180,7 @@ static func _cape(body: Mannequin, color: Color, rows: int, top: float, bottom: 
 	body.bone_attachment(Bones.name(&"Spine2")).add_child(clasp)
 	var cape := RibbonTail.new()
 	cape.name = "Cape"
-	cape.make_cape(rows, 0.12, top, bottom)
+	cape.make_cape(rows, 0.12, top, bottom, body.bone_attachment(Bones.name(&"Hips")))
 	cape.setup(clasp, Surface.painted(color, Surface.Kind.CLOTH, true))
 	body.add_child(cape)
 

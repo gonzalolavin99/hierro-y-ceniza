@@ -13,6 +13,8 @@ var _tween: Tween
 var level_menu: LevelMenu
 ## Menú de pausa (Start / Esc).
 var pause_menu: PauseMenu
+## Pantalla de «Cargando…» al cambiar de nivel.
+var loading: LoadingScreen
 
 
 func _ready() -> void:
@@ -37,6 +39,8 @@ func _ready() -> void:
 	add_child(level_menu)
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
+	loading = LoadingScreen.new()
+	add_child(loading)
 
 
 ## Oscurece (1) o aclara (0) la pantalla en `seconds`, con un texto opcional en el centro.
