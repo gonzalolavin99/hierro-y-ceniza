@@ -64,7 +64,7 @@ func _leave() -> void:
 	_viewport.get_parent().visible = false
 	get_tree().paused = false
 	if not stay:
-		get_tree().change_scene_to_file(GameInfo.MENU_SCENE)
+		get_tree().change_scene_to_file(GameInfo.CREDITS_SCENE)
 	queue_free()
 
 
