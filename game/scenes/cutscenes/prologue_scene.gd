@@ -555,6 +555,7 @@ func _the_way() -> bool:
 		return false
 	var tween := create_tween()
 	tween.tween_property(_title, "modulate:a", 1.0, 1.6)
+	tween.parallel().tween_property(_black, "color:a", 0.5, 1.6)  # Las cumbres son claras: que se lea.
 	tween.tween_interval(3.0)
 	tween.tween_property(_black, "color:a", 1.0, 1.8)
 	tween.tween_property(_title, "modulate:a", 0.0, 1.0)

@@ -51,6 +51,7 @@ func make_cape(rows: int, row_length: float, top: float, bottom: float) -> void:
 
 func _ready() -> void:
 	top_level = true
+	process_priority = 10  # Después de mover el cuerpo: si no, va un fotograma por detrás de la muñeca.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # Ya se coloca en cada fotograma.
 	global_transform = Transform3D.IDENTITY
 	mesh = _mesh
@@ -116,6 +117,9 @@ func _move(from: Vector3, step: float) -> void:
 
 ## La capa, con pliegues que se abren hacia abajo y los bordes echados hacia los hombros.
 const FOLDS: int = 9
+## El cabo de la cinta no cuelga como una tabla: se ondula y se retuerce, más cuanto más abajo.
+const CURL: float = 0.016
+const TWIST: float = 1.5
 const FOLD_DEPTH: float = 0.028
 const WRAP: float = 0.09
 
@@ -167,9 +171,13 @@ func _draw_strip() -> void:
 		if side.length() < 0.1:
 			side = along.cross(Vector3.FORWARD if absf(along.z) < 0.9 else Vector3.RIGHT)
 		side = side.normalized()
-		var half: Vector3 = side * 0.5 * lerpf(width.x, width.y, float(i) / (count - 1)) * (0.6 if i == count - 1 else 1.0)
+		var down: float = float(i) / (count - 1)
+		var face: Vector3 = side.cross(along).normalized()
+		var at: Vector3 = points[i] + face * CURL * down * sin(i * 1.5 - _time * 2.4) + side * CURL * 0.6 * down * sin(i * 0.9 + _time * 1.6)
+		side = side.rotated(along, TWIST * down * sin(_time * 0.8 + 0.7))
+		var half: Vector3 = side * 0.5 * lerpf(width.x, width.y, down) * (0.45 if i == count - 1 else 1.0)
 		_mesh.surface_set_normal(side.cross(along).normalized())
-		_mesh.surface_add_vertex(points[i] - half)
+		_mesh.surface_add_vertex(at - half)
 		_mesh.surface_set_normal(side.cross(along).normalized())
-		_mesh.surface_add_vertex(points[i] + half)
+		_mesh.surface_add_vertex(at + half)
 	_mesh.surface_end()

@@ -912,8 +912,17 @@ func _build_ribbon() -> void:
 	band.position = Vector3(0.0, -0.035, 0.0)
 	wrist.add_child(band)
 	var knot := Node3D.new()
-	knot.position = Vector3(0.0, 0.0, 0.045)
+	knot.position = Vector3(0.0, 0.0, 0.043)
 	band.add_child(knot)
+	var tie := MeshInstance3D.new()
+	var lump := SphereMesh.new()
+	lump.radius = 0.014
+	lump.height = 0.024
+	lump.radial_segments = 8
+	lump.rings = 4
+	lump.material = cloth
+	tie.mesh = lump
+	knot.add_child(tie)
 	var tail := RibbonTail.new()
 	tail.name = "RibbonTail"
 	tail.setup(knot, cloth)

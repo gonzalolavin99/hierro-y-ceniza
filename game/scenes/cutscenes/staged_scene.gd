@@ -35,8 +35,8 @@ var _overlay_was_visible: bool = false
 var _sub_tween: Tween
 ## Personajes caminando ahora → su velocidad (para su animación de pasos).
 var _walkers: Dictionary = {}
-## …y el tween que los lleva.
-var _walk_tweens: Dictionary[Mannequin, Tween] = {}
+## Paseos en marcha: [desde, hasta, segundos, lo que lleva].
+var _paths: Dictionary[Mannequin, Array] = {}
 var _follow_target: Node3D
 var _follow_offset: Vector3
 var _follow_look: Vector3
@@ -94,6 +94,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	if _fire_light:
 		_fire_light.light_energy = 2.6 + sin(_time * 13.0) * 0.25 + sin(_time * 7.3) * 0.2
+	_advance(delta)
 	_talkers().look()
 	for body: Mannequin in _walkers:
 		body.update_locomotion(_walkers[body], -body.global_basis.z)
@@ -181,24 +182,28 @@ func _walk(body: Mannequin, to: Vector3, speed: float) -> float:
 	if flat.length() > 0.01:
 		body.rotation.y = atan2(-flat.x, -flat.z)
 	_walkers[body] = flat / seconds
-	if _walk_tweens.has(body):
-		_walk_tweens[body].kill()
-	var tween := create_tween()
-	_walk_tweens[body] = tween
-	tween.tween_property(body, "global_position", to, seconds)
-	tween.tween_callback(_stop_walking.bind(body))
+	_paths[body] = [from, to, seconds, 0.0]
 	return seconds
+
+
+## Mueve a los que caminan antes que nada en el fotograma (con un Tween, lo que cuelga de ellos iría un fotograma tarde).
+func _advance(delta: float) -> void:
+	for body: Mannequin in _paths.keys():
+		var path: Array = _paths[body]
+		path[3] += delta
+		body.global_position = (path[0] as Vector3).lerp(path[1], minf(path[3] / path[2], 1.0))
+		if path[3] >= path[2]:
+			_stop_walking(body)
 
 
 func _stop_walking(body: Mannequin) -> void:
 	_walkers.erase(body)
+	_paths.erase(body)
 	body.update_locomotion(Vector3.ZERO, -body.global_basis.z)
 
 
 ## Lo planta en otro sitio, mirando a `look` (corta el paseo que llevara).
 func _stand_at(body: Mannequin, at: Vector3, look: Vector3) -> void:
-	if _walk_tweens.has(body):
-		_walk_tweens[body].kill()
 	body.global_position = at
 	_face(body, look)
 	_stop_walking(body)

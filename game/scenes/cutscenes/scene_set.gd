@@ -240,8 +240,8 @@ static func home(l: SceneSet) -> void:
 	l._box(Vector3(3.6, 0.4, -3.0), Vector3(1.4, 0.08, 0.4), BEAM.lightened(0.05), false)
 	for x: float in [3.05, 4.15]:
 		l._box(Vector3(x, 0.19, -3.0), Vector3(0.08, 0.38, 0.36), BEAM, false)
-	RiverDressing.clump(l, Vector3(2.55, 0.2, 0.0), Vector3(0.46, 0.44, 0.62), StylePalette.LEATHER)
-	l._box(Vector3(2.55, 0.42, 0.0), Vector3(0.12, 0.1, 0.62), StylePalette.WOOD, false)
+	RiverDressing.clump(l, Vector3(2.37, 0.2, -1.3), Vector3(0.46, 0.44, 0.62), StylePalette.LEATHER)
+	l._box(Vector3(2.37, 0.42, -1.3), Vector3(0.12, 0.1, 0.62), StylePalette.WOOD, false)
 
 
 # --- La salida --------------------------------------------------------------------------------------------
