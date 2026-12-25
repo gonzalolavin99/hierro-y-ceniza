@@ -8,11 +8,11 @@ extends RefCounted
 const ITEMS: Dictionary[StringName, Dictionary] = {
 	# --- Equipo y recuerdos (siempre) ---
 	&"sword": {"name": "Espada del Regente", "kind": "Arma",
-		"text": "Acero templado en las forjas de la capital, con el sello del Regente grabado en la guarda. Se la entregaron a Kael el día en que juró obedecer. Nunca le explicaron del todo qué estaba jurando."},
+		"text": "Era del padre del Regente, que se la dio a Kael con las dos manos la mañana en que salió de la capital. Lleva su sello en la guarda. Está tan bien equilibrada que casi no se nota que uno la lleva."},
 	&"lira_ribbon": {"name": "Cinta de Lira", "kind": "Recuerdo",
 		"text": "Una cinta azul, descolorida por el sol y el sudor. Kael la lleva atada a la muñeca y nunca se la quita. Era de su hermana. No recuerda bien cuándo se la dio; prefiere no intentarlo."},
 	&"bandage": {"name": "Vendaje", "kind": "Consumible",
-		"text": "Lino hervido y bien enrollado. En los cordones de la frontera lo hervían dos veces antes de usarlo; en la capital, nadie lo hervía. Uno cura casi la mitad de las heridas. Se reponen al descansar junto al fuego."},
+		"text": "Lino hervido y bien enrollado. Lira hervía las vendas dos veces, y Kael también. En el cuartel se reían de él, hasta que veían cicatrizar las suyas. Uno cura casi la mitad de las heridas. Se reponen al descansar junto al fuego."},
 	# --- Armas secundarias ---
 	&"crossbow": {"name": "Ballesta de muñeca", "kind": "Arma secundaria",
 		"text": "Ballesta pequeña atada al antebrazo, de los talleres del Regente. Sus virotes cortos hacen poco daño, pero uno a tiempo interrumpe al que se prepara para golpear. En los cordones aprendieron a temer su chasquido."},
@@ -31,7 +31,7 @@ const ITEMS: Dictionary[StringName, Dictionary] = {
 	&"varga_banner": {"name": "Estandarte de Varga", "kind": "Objeto clave",
 		"text": "El Regente pidió sus estandartes. Este es de tela gris, sin emblema ni color: el mismo gris que se ataba en las puertas de los enfermos. Los soldados de Varga no defendían un señor. Defendían una línea que nadie debía cruzar. Venía atado con una cinta azul, vieja y descolorida, con el mismo nudo que la de Kael."},
 	&"grey_cloth": {"name": "Tela gris", "kind": "Objeto clave",
-		"text": "Se ataba en las puertas de las casas con enfermos de la Ceniza. Para el soldado del Regente, marcaba un objetivo. Para el vecino, significaba «no entres»."},
+		"text": "Se ataba en las puertas de las casas con enfermos de la Ceniza. Nadie recuerda quién ató la primera. Todos recuerdan la primera vez que la vieron en su calle."},
 	&"ration_list": {"name": "Lista de raciones", "kind": "Objeto clave",
 		"text": "«Casa del pozo: cuatro bocas. Pan y agua cada dos días, en la puerta. Que nadie entre. — V.»"},
 	&"bram_key": {"name": "Llave del Carcelero", "kind": "Objeto clave",

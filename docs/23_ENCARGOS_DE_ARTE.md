@@ -6,9 +6,10 @@ tal cual en el juego**: sirven para esculpir encima las caras, el pelo y la ropa
 ## Cómo hacerlo
 
 1. Abre un chat nuevo en ChatGPT y pega primero el **mensaje de estilo**. No pidas imagen todavía.
-2. Después pega **un encargo cada vez**. Sale una imagen por personaje.
+2. Después, **un personaje cada vez**: adjunta su foto de «cómo es ahora», pega su encargo y termina con «Haz la imagen A».
+   Cuando te guste, dile «Ahora la imagen B, la misma persona».
 3. Si algo no te gusta, pídele el cambio ahí mismo («más joven», «sin barba»). Tú eres quien decide cómo son.
-4. Descarga la imagen en **PNG, al tamaño original** (no una captura de pantalla) y ponle el nombre que dice cada encargo.
+4. Descarga la imagen en **PNG, al tamaño original** (no una captura de pantalla) y ponle el nombre que dice cada encargo, con `_a` o `_b` (por ejemplo `kael_a.png`).
 5. Pásamelas por el chat, de una en una o todas juntas.
 
 **Si solo haces unas pocas**, este es el orden que más ayuda: Kael, el Regente, Aren, Varga, Frank.
@@ -32,10 +33,17 @@ remendada. Solo personas normales: nada de magia, criaturas, calaveras, runas ni
 COLORES: gris pizarra, piedra, hueso, tierra, cuero oscuro y verde musgo apagado. El rojo óxido solo lo lleva Varga. El
 azul claro solo aparece en una cinta de tela.
 
-FORMATO DE CADA LÁMINA: una sola imagen horizontal, fondo gris claro liso, luz suave y pareja, sin sombras fuertes y sin
-textos. Arriba, el mismo personaje de cuerpo entero tres veces: de frente, de perfil y de espaldas, de pie, con los
-brazos un poco separados del cuerpo y a la misma altura. Abajo, cuatro primeros planos de su cara: de frente serio, de
-perfil, y dos expresiones que te diré. Tiene que ser claramente la misma persona en todas las vistas.
+CADA PERSONAJE ES OTRA PERSONA: cambia de verdad la forma del cráneo, la mandíbula, la nariz, los ojos, el nacimiento del
+pelo y el peinado. Si tapo la ropa y el color del pelo, tengo que seguir sabiendo quién es quién.
+
+FORMATO: por cada personaje te pediré DOS imágenes horizontales, con fondo gris claro liso, luz suave y pareja, sin
+sombras fuertes y sin textos.
+- IMAGEN A, LA CABEZA: la misma cabeza seis veces, grande y bien detallada. Arriba: de frente, en tres cuartos y de perfil,
+  con gesto neutro. Abajo: de espaldas (para ver el peinado) y dos expresiones que te diré.
+- IMAGEN B, EL CUERPO: de cuerpo entero tres veces, a la misma altura: de frente, de perfil y de espaldas, de pie, con los
+  brazos un poco separados del cuerpo.
+Tiene que ser claramente la misma persona en las dos imágenes. Te enviaré también una captura de cómo es ahora: úsala solo
+para la ropa general; la cara y el pelo hay que rehacerlos desde cero.
 ```
 
 ---
@@ -160,6 +168,31 @@ lo hace único. Cola larga con anillos claros y oscuros.
 DETALLES: un trocito de cuerda vieja en el tobillo (se escapó de una jaula) y una bufandita hecha con un retal gris.
 LÁMINA: arriba, sentado de frente, de perfil y de espaldas. Abajo, seis expresiones en vez de cuatro: contento, tapándose
 los ojos, señalando algo, indignado con los brazos cruzados, dormido hecho una bola, y triste.
+```
+
+## 10. Lira, la hermana de Kael — `lira.png`
+
+```
+LIRA. Chica de 19 años, hermana pequeña de Kael. Sale poco, pero tiene que doler no volver a verla. Se le nota que es su
+hermana solo en los ojos grises y en la forma de las cejas; en lo demás no se parecen.
+CARA: redonda y viva, mejillas llenas, nariz pequeña y respingona, hoyuelos al sonreír, dientes un poco separados. Piel
+clara con un poco de rubor.
+PELO: castaño claro, ondulado y muy abundante, suelto por debajo de los hombros, con una cinta azul trenzada en un lado.
+CUERPO: pequeña y ligera.
+ROPA: vestido sencillo de lana azul apagado con mandil claro, chal gris, zapatos de cuero.
+EXPRESIONES: (1) riéndose de alguien a quien quiere; (2) valiente, aguantando las ganas de llorar.
+```
+
+## 11. Kael anciano — `kael_anciano.png`
+
+```
+KAEL ANCIANO. El mismo Kael del primer encargo, 50 años después (80 años). Cuenta su historia junto al fuego. Tiene que
+reconocerse: misma nariz torcida, misma cicatriz en la ceja izquierda y en la barbilla, mismos ojos grises con ojeras.
+CARA: muy arrugada, mejillas hundidas, manchas de la edad, párpados caídos.
+PELO Y BARBA: pelo blanco, fino y escaso por arriba, atado atrás como cuando era joven; barba corta, blanca y mal cortada.
+CUERPO: delgado, encorvado, manos nudosas.
+ROPA: manto gris oscuro gastado, la misma bufanda ya deshilachada, y la cinta azul en la muñeca, casi blanca.
+EXPRESIONES: (1) mirando el fuego, recordando; (2) a punto de confesar algo.
 ```
 
 ---

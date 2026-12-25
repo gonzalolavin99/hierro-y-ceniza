@@ -73,6 +73,8 @@ func _ready() -> void:
 	PassLife.dress(self)
 	PassDressing.falls(self)
 	_path_talk(&"falls", FALLS_AT, 15.0)
+	_path_talk(&"pine", Vector3(-3.0, 0.0, -2.0), 6.0)
+	_path_talk(&"fort", Vector3(35.0, FORT_Y, -125.0), 6.0)
 	_path_talk(&"climb", Vector3(0.0, 4.0, -62.0))
 	for at in LANTERNS:
 		_lantern(at)

@@ -127,13 +127,13 @@ const LINES: Dictionary = {
 			{"id": "soldier_talk_cape_1", "name": "Berto", "en": "Aren't you cold?", "es": "¿Tú no tienes frío?"},
 		]},
 		&"talk_cape_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "soldier_talk_cape_2", "name": "Lino", "en": "I burned mine. With the rest.", "es": "La mía la quemé. Con las demás."},
+			{"id": "soldier_talk_cape_2", "name": "Lino", "en": "I burned it. Orders. We all burned ours.", "es": "La quemé. Órdenes. Las quemamos todos."},
 		]},
 		&"talk_cape_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "soldier_talk_cape_3", "name": "Berto", "en": "Nobody asked you to.", "es": "Nadie te lo pidió."},
+			{"id": "soldier_talk_cape_3", "name": "Berto", "en": "In the middle of winter?", "es": "¿En pleno invierno?"},
 		]},
 		&"talk_cape_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "soldier_talk_cape_4", "name": "Lino", "en": "An old man was watching. If mine does not burn, why should his?", "es": "Un viejo estaba mirando. Si la mía no arde, ¿por qué va a arder la suya?"},
+			{"id": "soldier_talk_cape_4", "name": "Lino", "en": "The captain threw hers in first. Try arguing with that.", "es": "La capitana echó la suya la primera. A ver quién discute eso."},
 		]},
 		&"talk_cape_5": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "soldier_talk_cape_5", "name": "Berto", "en": "Come here. Half a cape each.", "es": "Anda, ven. Media capa para cada uno."},
@@ -148,28 +148,28 @@ const LINES: Dictionary = {
 			{"id": "soldier_talk_gate_3", "name": "Nuño", "en": "And if he does not listen?", "es": "¿Y si no escucha?"},
 		]},
 		&"talk_gate_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "soldier_talk_gate_4", "name": "Iago", "en": "Then he does not reach Bram's door.", "es": "Entonces que no llegue a la puerta de Bram."},
+			{"id": "soldier_talk_gate_4", "name": "Iago", "en": "Then he does not reach Bram's door. What is in there does not come out.", "es": "Entonces que no llegue a la puerta de Bram. Lo que hay ahí dentro no sale."},
 		]},
 		&"talk_gate_5": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "soldier_talk_gate_5", "name": "Nuño", "en": "I have never hurt anyone, Iago.", "es": "Yo nunca le he hecho daño a nadie, Iago."},
+			{"id": "soldier_talk_gate_5", "name": "Nuño", "en": "Have you seen them?", "es": "¿Tú los has visto?"},
 		]},
 		&"talk_gate_6": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "soldier_talk_gate_6", "name": "Iago", "en": "Good. Let's keep it that way.", "es": "Mejor. Que siga así."},
+			{"id": "soldier_talk_gate_6", "name": "Iago", "en": "I have heard them. That is enough for me.", "es": "Los he oído. Con eso me basta."},
 		]},
 		&"talk_singing_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "soldier_talk_singing_1", "name": "Marcial", "en": "Did you hear singing last night?", "es": "¿Oíste cantar anoche?"},
 		]},
 		&"talk_singing_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "soldier_talk_singing_2", "name": "Goyo", "en": "The old woman at the back. She sings sitting up now.", "es": "La vieja del fondo. Ya canta sentada."},
+			{"id": "soldier_talk_singing_2", "name": "Goyo", "en": "At the back. No words. Always the same tune.", "es": "Al fondo. Sin letra. Siempre la misma."},
 		]},
 		&"talk_singing_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "soldier_talk_singing_3", "name": "Marcial", "en": "And the big man?", "es": "¿Y el grandote?"},
 		]},
 		&"talk_singing_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "soldier_talk_singing_4", "name": "Goyo", "en": "Outside the door, humming along. Very badly.", "es": "Al otro lado de la puerta, siguiéndole la canción. Fatal."},
+			{"id": "soldier_talk_singing_4", "name": "Goyo", "en": "Sitting against the door. Listening.", "es": "Sentado contra la puerta. Escuchando."},
 		]},
 		&"talk_singing_5": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "soldier_talk_singing_5", "name": "Marcial", "en": "Best thing I have heard all winter.", "es": "Lo mejor que he oído en todo el invierno."},
+			{"id": "soldier_talk_singing_5", "name": "Marcial", "en": "...Tonight I sleep in the yard.", "es": "…Yo esta noche duermo en el patio."},
 		]},
 		&"talk_eleven_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "soldier_talk_eleven_1", "name": "Alda", "en": "She counted the villages again.", "es": "Ha vuelto a contar las aldeas."},
@@ -203,7 +203,7 @@ const LINES: Dictionary = {
 		&"ally_down": {"chance": 1.0, "cooldown": 12.0, "lines": [
 			{"id": "soldier_ally_down_1", "en": "No! Get up! Get up!", "es": "¡No! ¡Levántate! ¡Levántate!"},
 			{"id": "soldier_ally_down_2", "en": "Hold on, I am coming!", "es": "¡Aguanta, que ya voy!"},
-			{"id": "soldier_ally_down_3", "en": "He had two children...", "es": "Tenía dos hijos…"},
+			{"id": "soldier_ally_down_3", "en": "You will pay for that!", "es": "¡Esa la vas a pagar!"},
 		]},
 		&"talk_kitchen_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "soldier_talk_kitchen_1", "name": "Saqueador", "en": "When the old man falls, the kitchen first. Then the blankets.", "es": "Cuando caiga el viejo, primero la cocina. Luego las mantas."},
@@ -329,7 +329,7 @@ const LINES: Dictionary = {
 			{"id": "narrator_story_vow_stop", "en": "He told the Regent he would stop them. He did not say how.", "es": "Le dijo al Regente que los detendría. No le dijo cómo."},
 		]},
 		&"story_vow_end": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "narrator_story_vow_end", "en": "He promised the Regent he would finish them. And he was a man of his word. I wish he had not been.", "es": "Le prometió al Regente que acabaría con ellos. Y era hombre de palabra. Ojalá no lo hubiera sido."},
+			{"id": "narrator_story_vow_end", "en": "He promised the Regent he would finish them. And he was a man of his word.", "es": "Le prometió al Regente que acabaría con ellos. Y era hombre de palabra."},
 		]},
 		&"story_ilse_before": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_ilse_before", "en": "Ilse the Huntress guarded the mountain road. Against whom, he never asked.", "es": "Ilse, la Cazadora, vigilaba el camino de la montaña. Contra quién, él nunca lo preguntó."},
@@ -437,7 +437,7 @@ const LINES: Dictionary = {
 			{"id": "narrator_story_camp_last", "en": "It was his last campfire as a soldier. Frank did not make a sound all night. Neither did he.", "es": "Fue su última fogata de soldado. Frank no chilló en toda la noche. Él tampoco dijo nada."},
 		]},
 		&"story_prologue_obey": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "narrator_story_prologue_obey", "en": "He was obedient. From far away, the two look much the same.", "es": "Era obediente. De lejos se parecen mucho."},
+			{"id": "narrator_story_prologue_obey", "en": "Nobody ever saw him take one step back.", "es": "Nadie lo vio nunca dar un paso atrás."},
 		]},
 		&"story_prologue_well": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_prologue_well", "en": "And at midday everyone went down to the old well with their buckets. As always.", "es": "Y a mediodía bajaban todos con los cubos al pozo viejo. Como siempre."},
@@ -468,7 +468,7 @@ const LINES: Dictionary = {
 			{"id": "narrator_story_prologue_leave", "en": "At dawn he picked it up again. The candle he left burning.", "es": "Al amanecer la volvió a coger. La vela la dejó encendida."},
 		]},
 		&"story_prologue_stone": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "narrator_story_prologue_stone", "en": "The warrior found it strange. He put it away, the way you put a pebble in your pocket.", "es": "Al guerrero le pareció raro. Se lo guardó, como se guarda una piedra en el bolsillo."},
+			{"id": "narrator_story_prologue_stone", "en": "The warrior carried it with him, the way you carry a pebble in your boot.", "es": "Al guerrero se le quedó dentro, como una piedrecita en la bota."},
 		]},
 		&"story_varga_ribbon": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_varga_ribbon", "en": "On her wrist she wore a blue ribbon, an old one. The same as his. The warrior saw it. He said nothing.", "es": "En la muñeca llevaba una cinta azul, vieja. Igual que la de él. El guerrero la vio. No dijo nada."},
@@ -745,6 +745,33 @@ const LINES: Dictionary = {
 		&"camp_9_k": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_camp_9", "en": "You could leave now. I would understand.", "es": "Podrías irte ahora. Lo entendería."},
 		]},
+		&"path_pine_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_pine_1", "en": "Before me, who looked after you?", "es": "Antes de mí, ¿quién te cuidaba?"},
+		]},
+		&"path_pine_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_pine_3", "en": "What became of her?", "es": "¿Y qué fue de ella?"},
+		]},
+		&"path_fort_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_fort_2", "en": "No.", "es": "No."},
+		]},
+		&"path_fort_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_fort_4", "en": "...Sorry.", "es": "…Perdona."},
+		]},
+		&"path_scarf_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_scarf_1", "en": "Stop chewing the scarf.", "es": "Deja de morder la bufanda."},
+		]},
+		&"path_scarf_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_scarf_3", "en": "It's wet.", "es": "Está mojada."},
+		]},
+		&"path_mill_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_mill_2", "en": "You have been complaining since the Pass.", "es": "Llevas quejándote desde el Paso."},
+		]},
+		&"path_cook_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_cook_2", "en": "Is it her?", "es": "¿Es ella?"},
+		]},
+		&"path_cook_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_cook_4", "en": "We'll keep looking.", "es": "Seguiremos mirando."},
+		]},
 		&"path_climb_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_path_climb_1", "en": "You can see the whole village from here.", "es": "Desde aquí se ve toda la aldea."},
 		]},
@@ -895,25 +922,25 @@ const LINES: Dictionary = {
 		]},
 		# Escena antes del duelo (VargaIntro).
 		&"intro_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "varga_intro_1", "en": "Stop there. That smoke is not a village burning. It's their clothes. The sick ones.", "es": "Alto ahí. Ese humo no es una aldea ardiendo. Es su ropa. La de los enfermos."},
+			{"id": "varga_intro_1", "en": "Stop there. Nobody crosses this pass. Not with a seal, not with grain, not with tears.", "es": "Alto ahí. Este paso no lo cruza nadie. Ni con sello, ni con grano, ni con lágrimas."},
 		]},
 		&"intro_1b": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "varga_intro_1b", "en": "The Regent says many things. Did he also tell you why this pass is closed?", "es": "El Regente dice muchas cosas. ¿Te dijo también por qué está cerrado este paso?"},
+			{"id": "varga_intro_1b", "en": "I have burned many things this winter. I do not regret a single one.", "es": "He quemado muchas cosas este invierno. No me arrepiento de ninguna."},
 		]},
 		&"intro_2b": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "varga_intro_2b", "en": "...Then you know what it does. And still you can't see what I'm doing here.", "es": "…Entonces sabes lo que hace. Y aun así no ves lo que hago aquí."},
+			{"id": "varga_intro_2b", "en": "Then you know what it is to stand on the wrong side of a door. This one stays shut.", "es": "Entonces sabes lo que es quedarse al otro lado de una puerta. Esta sigue cerrada."},
 		]},
 		&"intro_name": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "varga_intro_name", "en": "What was her name?", "es": "¿Cómo se llamaba?"},
 		]},
 		&"intro_name_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "varga_intro_name_2", "en": "Lira. ...I ask them too, when I bring the water. Every one. So that somebody knows.", "es": "Lira. …Yo también se lo pregunto, cuando les llevo el agua. A todos. Para que alguien lo sepa."},
+			{"id": "varga_intro_name_2", "en": "Lira. ...I will not forget it. I am good with names.", "es": "Lira. …No se me va a olvidar. Se me dan bien los nombres."},
 		]},
 		&"intro_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "varga_intro_2", "en": "And did he tell you why his wagons are in such a hurry to cross a closed pass?", "es": "¿Y te dijo por qué sus carros tienen tanta prisa por cruzar un paso cerrado?"},
+			{"id": "varga_intro_2", "en": "Such a hurry, those wagons. Have you never wondered why?", "es": "Qué prisa tienen esos carros. ¿Nunca te has preguntado por qué?"},
 		]},
 		&"intro_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "varga_intro_3", "en": "Then come. I hope you live long enough to regret them.", "es": "Entonces ven. Ojalá vivas lo bastante para arrepentirte de ellas."},
+			{"id": "varga_intro_3", "en": "And I have mine. I gave them to myself. Draw.", "es": "Y yo las mías. Me las di yo sola. Desenvaina."},
 		]},
 		&"phase": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "varga_phase_1", "en": "Not yet. Look at the smoke, soldier. Ask yourself what we are burning.", "es": "Todavía no. Mira el humo, soldado. Pregúntate qué estamos quemando."},
@@ -966,7 +993,7 @@ const LINES: Dictionary = {
 			{"id": "bram_broken_1", "say": "Hah... hahh...", "effort": "heavy exhausted breathing, huge man falling to one knee"},
 		]},
 		&"phase": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "bram_phase_1", "en": "I carried them here. One by one. You will not undo it.", "es": "Yo los traje aquí. En brazos, uno a uno. No vas a deshacerlo."},
+			{"id": "bram_phase_1", "en": "I brought them here. One by one. You are not taking them from me.", "es": "Los traje yo. Uno a uno. Y tú no te los vas a llevar."},
 		]},
 		&"death": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "bram_death_1", "en": "The key... don't let them out. You don't know what you're doing.", "es": "La llave… no los dejes salir. No sabes lo que haces."},
@@ -1001,7 +1028,7 @@ const LINES: Dictionary = {
 			{"id": "bram_intro_2", "en": "And where would they go? With you?", "es": "¿Y adónde van a ir? ¿Contigo?"},
 		]},
 		&"intro_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "bram_intro_3", "en": "I sleep out here. On this side. Someone has to hear them if they call.", "es": "Yo duermo aquí fuera. De este lado. Alguien tiene que oírlos si llaman."},
+			{"id": "bram_intro_3", "en": "Nobody leaves. I sleep against the door. If they scratch, I hear them.", "es": "De aquí no sale nadie. Duermo contra la puerta. Si arañan, los oigo."},
 		]},
 		&"intro_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "bram_intro_4", "en": "Go home, lad. Don’t make me make noise.", "es": "Vete a casa, muchacho. No me hagas hacer ruido."},
@@ -1224,7 +1251,7 @@ const LINES: Dictionary = {
 			{"id": "dov_prologue_what", "en": "The Regent himself. What did he want?", "es": "El Regente en persona. ¿Qué quería?"},
 		]},
 		&"prologue_sword": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "dov_prologue_sword", "en": "...And for that he gives you a sword?", "es": "…¿Y para eso te da una espada?"},
+			{"id": "dov_prologue_sword", "en": "Good sword. Hardly weighs a thing, does it?", "es": "Buena espada. Casi ni pesa, ¿no?"},
 		]},
 		&"prologue_fire": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "dov_prologue_fire", "en": "I go back up to the mountain tomorrow. If you ever come by, there's a fire.", "es": "Yo mañana vuelvo a la montaña. Si algún día subes, hay fuego."},
@@ -1551,6 +1578,8 @@ const LINES: Dictionary = {
 		&"heal": {"chance": 0.15, "cooldown": 180.0, "lines": [
 			{"id": "frank_heal_1", "chirp": "chatter", "es": "«Aprieta fuerte. Así.»"},
 			{"id": "frank_heal_2", "chirp": "twitter", "es": "«Ya está. Como nuevo. Casi.»"},
+			{"id": "frank_heal_3", "chirp": "whisper", "es": "«No mires. Mírame a mí. Eso.»"},
+			{"id": "frank_heal_4", "chirp": "chatter", "es": "«Sopla. Con las pupas se sopla.»"},
 		]},
 		&"bandages_out": {"chance": 1.0, "cooldown": 180.0, "lines": [
 			{"id": "frank_bandages_out_1", "chirp": "chatter", "es": "«No quedan vendas. En un campamento te dan más.»"},
@@ -1560,10 +1589,13 @@ const LINES: Dictionary = {
 			{"id": "frank_death_first_1", "chirp": "chatter", "es": "«Bueno. Otra vez. Yo no he visto nada.»"},
 			{"id": "frank_death_first_2", "chirp": "twitter", "es": "«Te guardé el sitio en el hombro.»"},
 			{"id": "frank_death_first_3", "chirp": "chatter", "es": "«Eso dolió de mirar. Vamos otra vez.»"},
+			{"id": "frank_death_first_4", "chirp": "sad", "es": "«No me hagas eso. …Venga. Vamos.»"},
 		]},
 		&"death_again": {"chance": 0.5, "cooldown": 0.0, "lines": [
 			{"id": "frank_death_again_1", "chirp": "chatter", "es": "«Respira. Míralo antes de pegarle.»"},
 			{"id": "frank_death_again_2", "chirp": "happy", "es": "«Cada vez aguantas más. Lo estoy contando.»"},
+			{"id": "frank_death_again_3", "chirp": "chatter", "es": "«No pasa nada por perder. Yo pierdo siempre a todo y mírame.»"},
+			{"id": "frank_death_again_4", "chirp": "happy", "es": "«Otra vez. Yo te sujeto la bufanda.»"},
 		]},
 		# Pistas según quién lo venció (a partir de la segunda vez).
 		&"hint_soldier": {"chance": 1.0, "cooldown": 0.0, "lines": [
@@ -1637,6 +1669,9 @@ const LINES: Dictionary = {
 		&"rest": {"chance": 0.2, "cooldown": 300.0, "lines": [
 			{"id": "frank_rest_1", "chirp": "twitter", "es": "«Duerme. Yo vigilo. …Un rato.»"},
 			{"id": "frank_rest_2", "chirp": "chatter", "es": "«¿Has comido algo hoy? Yo sí. Tu pan.»"},
+			{"id": "frank_rest_3", "chirp": "twitter", "es": "«Hoy el cuento lo pongo yo: había una vez un plátano. Fin.»"},
+			{"id": "frank_rest_4", "chirp": "happy", "es": "«Esta parte me gusta. La de no hacer nada contigo.»"},
+			{"id": "frank_rest_5", "chirp": "whisper", "es": "«Échate para allá, que ocupas tu sitio y el mío.»"},
 		]},
 		# Le rompen la guardia a Kael.
 		&"stagger": {"chance": 0.3, "cooldown": 60.0, "lines": [
@@ -1645,15 +1680,43 @@ const LINES: Dictionary = {
 		]},
 		# Después de un golpe mortal: la conciencia de Kael (nunca en un duelo con jefe).
 		&"kill": {"chance": 0.12, "cooldown": 240.0, "lines": [
+			{"id": "frank_kill_4", "chirp": "chatter", "es": "«Ya está. Ya pasó. Respira.»"},
+			{"id": "frank_kill_5", "chirp": "whisper", "es": "«Te tiembla un poco la mano. No se lo digo a nadie.»"},
+			{"id": "frank_kill_6", "chirp": "twitter", "es": "«Peleas como quien barre. Muy serio.»"},
+		]},
+		# Las dudas llegan con los actos: en el primero, ninguna; en el segundo, estas; desde el tercero, las de abajo.
+		&"kill_2": {"chance": 0.12, "cooldown": 240.0, "lines": [
 			{"id": "frank_kill_1", "chirp": "sad", "es": "«Ese también tenía a alguien esperándolo en casa…»"},
 			{"id": "frank_kill_2", "chirp": "sad", "es": "«¿Seguro que eran rebeldes?»"},
+		]},
+		&"kill_3": {"chance": 0.12, "cooldown": 240.0, "lines": [
 			{"id": "frank_kill_3", "chirp": "chatter", "es": "«El Regente no se mancha las manos, ¿eh? Para eso estás tú.»"},
+			{"id": "frank_kill_7", "chirp": "sad", "es": "«Yo ya no quiero contar.»"},
+		]},
+		# Varias paradas buenas seguidas sin que lo toquen.
+		&"clang": {"chance": 0.5, "cooldown": 150.0, "lines": [
+			{"id": "frank_clang_1", "chirp": "happy", "es": "«¡Clin, clin, clin! Otra vez, que me gusta.»"},
+			{"id": "frank_clang_2", "chirp": "happy", "es": "«¡Ni te ha rozado! ¡Ni a mí!»"},
+		]},
+		# Le queda muy poca vida.
+		&"pale": {"chance": 0.6, "cooldown": 90.0, "lines": [
+			{"id": "frank_pale_1", "chirp": "alarm_talk", "es": "«¡Estás blanco! ¡Venda, venda!»"},
+			{"id": "frank_pale_2", "chirp": "alarm_talk", "es": "«¡Grandullón! ¡Que no te aguanto yo solo!»"},
+		]},
+		# Ha salido vivo por los pelos.
+		&"safe": {"chance": 0.6, "cooldown": 240.0, "lines": [
+			{"id": "frank_safe_1", "chirp": "sad", "es": "«Creí que te caías. No me gusta creer eso.»"},
+			{"id": "frank_safe_2", "chirp": "twitter", "es": "«Ya. Ya está. Te noto el corazón desde aquí.»"},
 		]},
 		# Kael lleva rato quieto.
 		&"idle_long": {"chance": 1.0, "cooldown": 240.0, "lines": [
 			{"id": "frank_idle_long_1", "chirp": "chatter", "es": "«¿Nos quedamos a vivir aquí?»"},
 			{"id": "frank_idle_long_2", "chirp": "chatter", "es": "«Si no vas tú, voy yo. …No. Mejor tú.»"},
 			{"id": "frank_idle_long_3", "chirp": "twitter", "es": "«Me aburro. Te voy a peinar.»"},
+			{"id": "frank_idle_long_4", "chirp": "twitter", "es": "«Te he contado las canas. Una. Le he puesto nombre.»"},
+			{"id": "frank_idle_long_5", "chirp": "chatter", "es": "«¿Sabes silbar? Yo tampoco. Podemos no saber juntos.»"},
+			{"id": "frank_idle_long_6", "chirp": "happy", "es": "«Desde aquí arriba se está muy bien. Que lo sepas.»"},
+			{"id": "frank_idle_long_7", "chirp": "whisper", "es": "«Si nos quedamos muy quietos, a lo mejor el mundo se arregla solo.»"},
 		]},
 		# --- Avisos de peligro (FrankAdvisor): chilla y señala. ---
 		&"warn_archer": {"chance": 1.0, "cooldown": 25.0, "lines": [
@@ -1676,6 +1739,7 @@ const LINES: Dictionary = {
 		&"found_item": {"chance": 0.4, "cooldown": 30.0, "lines": [
 			{"id": "frank_found_item_1", "chirp": "happy", "es": "«¡La mitad es mía!»"},
 			{"id": "frank_found_item_2", "chirp": "happy", "es": "«¿Ves? Sin mí, ni lo encuentras.»"},
+			{"id": "frank_found_item_3", "chirp": "chatter", "es": "«¿Se come? …Pues vaya.»"},
 		]},
 		&"poacher_note": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "frank_poacher_note_1", "chirp": "sad", "es": "«…Esa jaula era para mí.»"},
@@ -1772,10 +1836,10 @@ const LINES: Dictionary = {
 			{"id": "frank_talk_cape", "chirp": "whisper", "es": "«Media capa cada uno. …Eso lo hago yo contigo.»"},
 		]},
 		&"talk_gate": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "frank_talk_gate", "chirp": "sad", "es": "«Ese no sabe ni coger la espada.»"},
+			{"id": "frank_talk_gate", "chirp": "sad", "es": "«¿Qué hay detrás de esa puerta? …No. No me lo digas.»"},
 		]},
 		&"talk_singing": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "frank_talk_singing", "chirp": "twitter", "es": "«¿Los presos cantan? Qué cárcel más rara.»"},
+			{"id": "frank_talk_singing", "chirp": "twitter", "es": "«Una cárcel que canta. Yo tampoco duermo hoy.»"},
 		]},
 		&"talk_eleven": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "frank_talk_eleven", "chirp": "chatter", "es": "«Once. Yo solo sé contar hasta banana.»"},
@@ -1815,6 +1879,36 @@ const LINES: Dictionary = {
 		]},
 		&"camp_9": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "frank_camp_9", "chirp": "chatter", "es": "«Alguien tiene que cuidarte. Ya te lo dije.»"},
+		]},
+		&"path_pine_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_pine_2", "chirp": "chatter", "es": "«Una cocinera. Me guardaba las peladuras.»"},
+		]},
+		&"path_pine_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_pine_4", "chirp": "sad", "es": "«No lo sé. Por eso miro en todas las cocinas.»"},
+		]},
+		&"path_fort_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_fort_1", "chirp": "whisper", "es": "«¿Estás nervioso?»"},
+		]},
+		&"path_fort_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_fort_3", "chirp": "whisper", "es": "«Me estás apretando la cola.»"},
+		]},
+		&"path_scarf_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_scarf_2", "chirp": "chatter", "es": "«No la muerdo. La caliento.»"},
+		]},
+		&"path_scarf_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_scarf_4", "chirp": "happy", "es": "«Eso es que funciona.»"},
+		]},
+		&"path_mill_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_mill_1", "chirp": "chatter", "es": "«Yo trabajo como un molino: sin quejarme.»"},
+		]},
+		&"path_mill_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_mill_3", "chirp": "indignant", "es": "«Eso es cantar.»"},
+		]},
+		&"path_cook_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_cook_1", "chirp": "happy", "es": "«Huele a cocina. ¡Huele a cocina!»"},
+		]},
+		&"path_cook_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_cook_3", "chirp": "sad", "es": "«No. …Pero también guarda las peladuras.»"},
 		]},
 		&"path_climb_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "frank_path_climb_2", "chirp": "whisper", "es": "«Qué pequeña. Parece que no le duele nada.»"},
@@ -1911,13 +2005,13 @@ const LINES: Dictionary = {
 			{"id": "villager_sweeper_after_1", "name": "Aldeana", "en": "No one came to the door today. Nor yesterday.", "es": "Hoy nadie vino a la puerta. Ni ayer."},
 		]},
 		&"old_man": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "villager_old_man_1", "name": "Viejo", "en": "My son's blankets... they burned them yesterday. Better that than the other thing.", "es": "Las mantas de mi hijo… las quemaron ayer. Mejor eso que lo otro."},
+			{"id": "villager_old_man_1", "name": "Viejo", "en": "My son's blankets... they burned them yesterday. All of them. He was standing there.", "es": "Las mantas de mi hijo… las quemaron ayer. Todas. Con él delante."},
 		]},
 		&"old_man_after": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_old_man_after_1", "name": "Viejo", "en": "No one burns the clothes anymore. She said it was the only thing that worked.", "es": "Ya nadie quema la ropa. Ella decía que era lo único que servía."},
 		]},
 		&"child": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "villager_child_1", "name": "Niño", "en": "That's the captain. She brings us water when there's none.", "es": "Es la capitana. Nos trae el agua cuando no hay."},
+			{"id": "villager_child_1", "name": "Niño", "en": "That's the captain. She says we can't come out.", "es": "Es la capitana. Dice que no podemos salir."},
 		]},
 		&"child_after": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_child_after_1", "name": "Niño", "en": "Have you seen the captain? She didn't bring the water today.", "es": "¿Ha visto a la capitana? Hoy no ha traído el agua."},
@@ -1926,10 +2020,10 @@ const LINES: Dictionary = {
 			{"id": "villager_road_man_1", "name": "Aldeano", "en": "They sent soldiers, not physicians. Again.", "es": "Mandaron soldados, no médicos. Otra vez."},
 		]},
 		&"road_man_after": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "villager_road_man_after_1", "name": "Aldeano", "en": "Now the Regent's men will come. Those don't warn you.", "es": "Ahora vendrán los del Regente. Esos no avisan."},
+			{"id": "villager_road_man_after_1", "name": "Aldeano", "en": "They say the Regent's wagons are coming at last. I hope they bring physicians.", "es": "Dicen que por fin vienen los carros del Regente. Ojalá traigan médicos."},
 		]},
 		&"mother": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "villager_mother_1", "name": "Madre", "en": "Don't look. He's one of the Regent's men.", "es": "No mires. Es de los del Regente."},
+			{"id": "villager_mother_1", "name": "Madre", "en": "Don't look, girl. Keep walking.", "es": "No mires, hija. Tú sigue andando."},
 		]},
 		&"mother_after": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_mother_after_1", "name": "Madre", "en": "Don't look, girl. He's leaving.", "es": "No mires, hija. Ya se va."},
@@ -2058,10 +2152,10 @@ const LINES: Dictionary = {
 			{"id": "villager_child_after_more", "name": "Niño", "en": "I made her another drawing. This one has no smoke.", "es": "Le he hecho otro dibujo. Este no tiene humo."},
 		]},
 		&"road_man_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "villager_road_man_more", "name": "Aldeano", "en": "I wrote three letters to the capital. They came back closed. All three.", "es": "Escribí tres cartas a la capital. Volvieron cerradas. Las tres."},
+			{"id": "villager_road_man_more", "name": "Aldeano", "en": "I wrote three letters to the capital. I don't know if anyone lets them through.", "es": "Escribí tres cartas a la capital. No sé si alguien las deja pasar."},
 		]},
 		&"road_man_after_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "villager_road_man_after_more", "name": "Aldeano", "en": "First they write down the houses. Then the carts come. Then the houses are nobody's.", "es": "Primero apuntan las casas. Luego pasan los carros. Luego las casas ya no son de nadie."},
+			{"id": "villager_road_man_after_more", "name": "Aldeano", "en": "Some gentlemen came by with a book. They were writing down the houses. It must be for the bread.", "es": "Han pasado unos señores con un libro. Apuntaban las casas. Será para repartir el pan."},
 		]},
 		&"mother_more": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_mother_more", "name": "Madre", "en": "I am not asking you to help. I am asking you not to knock.", "es": "No le pido que ayude. Le pido que no llame a la puerta."},
@@ -2118,10 +2212,10 @@ const LINES: Dictionary = {
 			{"id": "villager_prologue_road_1", "name": "Carretero", "en": "Going up to the Pass, soldier? Save yourself the walk. It is closed.", "es": "¿Subes al Paso, soldado? Ahórratelo. Está cerrado."},
 		]},
 		&"prologue_bread_back": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "villager_prologue_bread_back_1", "name": "Carretero", "en": "They gave us bread for the way back. And told us not to drink from any well down here.", "es": "Nos dieron pan para la vuelta. Y nos dijeron que no bebiéramos de ningún pozo de aquí abajo."},
+			{"id": "villager_prologue_bread_back_1", "name": "Carretero", "en": "A woman with a sword turned us back. She threw a sack of bread in the cart, as you would to a dog.", "es": "Nos echó una mujer con espada. Nos tiró un saco de pan al carro, como a los perros."},
 		]},
 		&"prologue_odd": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "villager_prologue_odd_1", "name": "Su mujer", "en": "Strange, isn’t it? Bandits who hand out bread.", "es": "Raro, ¿verdad? Bandidos que dan pan."},
+			{"id": "villager_prologue_odd_1", "name": "Su mujer", "en": "And not to drink along the way, she said. As if the water were hers too.", "es": "Y que no bebiéramos por el camino, dijo. Como si el agua también fuera suya."},
 		]},
 		&"road_carter": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_road_carter", "name": "Carretero", "en": "That is him. The one who opens the roads.", "es": "Es él. El que abre los caminos."},
