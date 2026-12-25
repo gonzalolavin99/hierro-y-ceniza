@@ -130,6 +130,10 @@ var can_stomp: bool = true
 var engaged_enemy: Enemy
 ## Agachado (L3 / C): cuesta más verte y casi no haces ruido.
 var crouching: bool = false
+## Lleva la espada envainada y camina (Truce, Acto IV).
+var sword_lowered: bool = false
+## Lo que puede hacer sin sacarla.
+const CALM_STATES: Array[StringName] = [&"Ground", &"Scripted", &"Rest", &"Heal"]
 ## Vendajes que quedan.
 ## Experiencia que lleva encima (se pierde al morir y queda en su morral).
 var xp: int = 0:
@@ -206,6 +210,8 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("art_next"):
 		arts.cycle()
 	_update_crouch()
+	if sword_lowered and state_machine.current.name not in CALM_STATES:
+		raise_sword()
 
 	_update_lock_on()
 	root_motion_velocity = body.consume_root_motion() / maxf(delta, 0.0001)
@@ -234,6 +240,21 @@ func _update_crouch() -> void:
 	elif state != &"Ground" and state != &"Deathblow":
 		crouching = false
 	body.set_crouching(crouching)
+
+
+## Envaina y camina, sin guardia.
+func lower_sword() -> void:
+	sword_lowered = true
+	crouching = false
+	lock_target = null
+	body.at_ease(&"calm")
+
+
+func raise_sword() -> void:
+	if not sword_lowered:
+		return
+	sword_lowered = false
+	body.at_ease(&"")
 
 
 ## Distancia (m) a la que los enemigos desprevenidos te oyen ahora. Quieto o agachado, casi nada.
@@ -601,6 +622,7 @@ func _on_thrust_countered(to_attacker: Vector3) -> void:
 
 
 func respawn() -> void:
+	raise_sword()
 	global_position = _spawn_position
 	velocity = Vector3.ZERO
 	reset_physics_interpolation()

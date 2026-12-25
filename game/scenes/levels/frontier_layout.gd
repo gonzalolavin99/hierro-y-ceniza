@@ -39,6 +39,7 @@ func _ready() -> void:
 	_build_field()
 	_build_shelter()
 	_build_yard()
+	add_child(Truce.new())
 	for part: Array in [
 		[Vector3(0.0, ROAD_Y, 1.0), Vector3(0.0, ROAD_Y, 40.0)], [Vector3(0.0, 0.0, 53.0), Vector3(0.0, 0.0, 236.0)],
 	]:
@@ -112,6 +113,13 @@ func _build_road() -> void:
 	add_child(back)
 
 
+## Los hombres de Aren: dan el alto y dejan pasar a quien baja la espada (Truce).
+func _cordon(enemy: Enemy) -> void:
+	enemy.cordon = true
+	enemy.warns_first = true
+	enemy.voice = &"guard"
+
+
 # --- B. El Primer Alto ------------------------------------------------------------------
 
 func _build_halt() -> void:
@@ -123,10 +131,10 @@ func _build_halt() -> void:
 	_fence_gate(74.0, 20.0, 3.0)
 	for at: Vector3 in [Vector3(-9.0, 0.0, 62.0), Vector3(10.0, 0.0, 66.0), Vector3(-12.0, 0.0, 82.0), Vector3(12.0, 0.0, 84.0)]:  # Parapetos.
 		_box(at + Vector3.UP * 0.6, Vector3(4.0, 1.2, 0.8), TIMBER)
-	_enemy(SHIELD, Vector3(0.0, 0.0, 68.0), 0.0)
-	_enemy(SHIELD, Vector3(3.0, 0.0, 81.0), 0.0)
-	_enemy(SPEARMAN, Vector3(-3.0, 0.0, 82.0), 0.0)
-	_enemy(ARCHER, Vector3(9.0, 0.0, 88.0), 0.0)
+	_enemy(SHIELD, Vector3(0.0, 0.0, 68.0), 0.0, _cordon)
+	_enemy(SHIELD, Vector3(3.0, 0.0, 81.0), 0.0, _cordon)
+	_enemy(SPEARMAN, Vector3(-3.0, 0.0, 82.0), 0.0, _cordon)
+	_enemy(ARCHER, Vector3(9.0, 0.0, 88.0), 0.0, _cordon)
 	_zone(&"story_frontier_halt", Vector3(0.0, 0.0, 77.0), Vector3(12.0, 4.0, 2.0))
 
 
@@ -175,10 +183,10 @@ func _build_field() -> void:
 		_box(Vector3(side * 6.4, 4.2, 197.4), Vector3(4.0, 8.4, 3.4), TIMBER.darkened(0.12))
 	for at: Vector3 in [Vector3(-12.0, 0.0, 180.0), Vector3(11.0, 0.0, 178.0), Vector3(-7.0, 0.0, 186.0)]:
 		_box(at + Vector3.UP * 0.6, Vector3(4.0, 1.2, 0.8), TIMBER)
-	_enemy(SHIELD, Vector3(-3.0, 0.0, 187.0), 0.0)
-	_enemy(SHIELD, Vector3(3.0, 0.0, 187.0), 0.0)
-	_enemy(SOLDIER, Vector3(-8.0, 0.0, 191.0), 0.0)
-	_enemy(ARCHER, Vector3(9.0, 0.0, 191.0), 0.0)
+	_enemy(SHIELD, Vector3(-3.0, 0.0, 187.0), 0.0, _cordon)
+	_enemy(SHIELD, Vector3(3.0, 0.0, 187.0), 0.0, _cordon)
+	_enemy(SOLDIER, Vector3(-8.0, 0.0, 191.0), 0.0, _cordon)
+	_enemy(ARCHER, Vector3(9.0, 0.0, 191.0), 0.0, _cordon)
 	# El callejón del atajo, por fuera de la empalizada: sale junto al campo de la fogata.
 	_rock_z(149.6, 26.0, 33.0)
 	_rock_x(32.6, 150.0, 212.0)

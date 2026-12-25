@@ -95,6 +95,8 @@ var death_line: StringName = &"death"
 ## Soldado de la aldea (Paso 4): al ver a Kael cerca no ataca enseguida; primero le avisa (estado Warn).
 ## Empieza tranquilo en su puesto. No se combina con starts_unaware.
 @export var warns_first: bool = false
+## Hombre de Aren (Acto IV): da el alto, y a quien baja la espada (Truce) lo deja pasar. Va con `warns_first`.
+@export var cordon: bool = false
 ## Puntos de su ronda (posiciones en el mundo). Vacío = vigila quieto en su puesto.
 @export var patrol_points: PackedVector3Array = PackedVector3Array()
 @export var patrol_speed: float = 1.1
@@ -154,6 +156,9 @@ const WARN_RANGE: float = 10.0
 const WARN_TIME: float = 3.0
 const WARN_CLOSE: float = 5.0
 const WARN_LEAVE: float = 12.0
+## Los hombres de Aren tienen más paciencia: hay que dar tiempo a bajar la espada.
+const CORDON_TIME: float = 6.0
+const CORDON_CLOSE: float = 3.2
 
 ## Parte de la postura que recibe el que para con escudo.
 const SHIELD_POSTURE: float = 0.2
@@ -772,7 +777,7 @@ func alert() -> void:
 	var calls: bool = false
 	for node in get_tree().get_nodes_in_group("enemies"):
 		var other := node as Enemy
-		if other and other != self and not other.alerted and not other.is_dead() \
+		if other and other != self and other.cordon == cordon and not other.alerted and not other.is_dead() \
 				and other.global_position.distance_to(global_position) <= ALARM_RADIUS:
 			other.hear_alarm(0.4)
 			calls = true

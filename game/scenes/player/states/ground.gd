@@ -2,6 +2,10 @@ extends PlayerState
 ## En el suelo: quieto o corriendo con el stick. Con objetivo fijado, camina de lado mirándolo.
 
 
+## Al paso, con la espada envainada.
+const WALK: float = 2.9
+
+
 func enter(_msg: Dictionary) -> void:
 	player.body.set_blocking(false)
 	player.body.stop_action(0.18)
@@ -10,6 +14,8 @@ func enter(_msg: Dictionary) -> void:
 func physics_update(delta: float) -> void:
 	var direction: Vector3 = player.get_move_direction()
 	var speed: float = player.lock_on_speed_for(direction) if player.lock_target else player.run_speed
+	if player.sword_lowered:
+		speed = minf(speed, WALK)
 	if player.crouching:
 		speed = player.crouch_speed
 	player.move_horizontal(direction, speed * minf(direction.length(), 1.0), player.ground_acceleration, delta)
