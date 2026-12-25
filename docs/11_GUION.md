@@ -145,6 +145,31 @@ cuando Kael ya se ha ido, una nota grave que no cuadra (el que vuelva a jugar la
 siempre "acabar", "cerrar", "detener"; el mapa de la mesa tiene las cinco fichas sobre **los cinco pozos y
 pasos de agua** del reino; y en el recuerdo, la puerta de la casa de Lira tiene una tela gris atada.
 
+### Prólogo, versión 3 — "Cuéntame la del guerrero" ✅ (en el juego; lo nuevo es 🔶)
+
+El jugador pidió cinemáticas más largas y profundas, sobre todo la primera. Dura unos cinco minutos y medio (se salta
+manteniendo A). Conserva todo lo de la versión 2 y añade lo que le faltaba: **ver** lo que Kael perdió, **ver** por qué
+la gente quiere al Regente, y que alguien haga la pregunta que Kael no hace.
+
+1. **La fogata.** Es el niño quien pide la historia. A los dos se los ve de espaldas: sus caras se guardan para el final.
+2. **La capital, al amanecer.** El Regente reparte pan todas las mañanas; una mujer le da las gracias. Kael pasa por
+   delante de una puerta con tela gris. *"El guerrero conocía bien aquella tela. No la miró dos veces."*
+3. **El salón.** El Regente baja y lo levanta. Habla de Lira antes que de nada: *"Aquella semana estabas de guardia.
+   Aquí, por mí. Eso no se me olvida."* 🔶
+4. **Los recuerdos.** El mercado y la cinta. Después, la puerta de Lira: ella está al otro lado y no le abre. *"No entres.
+   Si entras, te la llevas tú."* Él promete volver en cinco días. *"Tardó seis."* 🔶 Y la cama hecha.
+5. **La esperanza, el mapa y los cinco**, y la elección, como en la versión 2.
+6. **La espada.** Kael ha llegado sin ella. El Regente le da la de su padre: *"Decía que pesa menos si uno no le hace
+   preguntas."* 🔶
+7. **El Regente, a solas.** Nadie lo mira. Tumba la ficha de Bram con un dedo. No dice nada.
+8. **La puerta de la ciudad.** Dov lo espera. *"…¿Y para eso te da una espada?"* Es la pregunta de todo el juego. 🔶
+9. **El camino**, la cinta y el título, con las montañas delante.
+
+**Las escenas de los jefes** también se alargan (🔶): Varga le pregunta a Kael cómo se llamaba su hermana; Ilse cuenta
+todas las noches a diecinueve niños; Orme explica que primero fue el agua y después la máquina; Dov lleva puestos los
+guantes que Kael le dio. **Los finales**: en La leyenda, Kael deja la medalla en la cama vacía; en El juicio, una mujer
+le pregunta quién es, él se lo dice, y ella le sujeta la otra punta de la manta.
+
 ### Ideas para dar más profundidad (propuesta 🔶)
 
 - **Frank le tiene miedo al sello del Regente.** ✅ (con las cartas) Creció en la colección de animales del palacio. Cada vez que

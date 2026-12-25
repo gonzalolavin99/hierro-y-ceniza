@@ -368,6 +368,9 @@ const LINES: Dictionary = {
 		&"story_legend_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_legend_2", "en": "They gave him a medal. In a very large hall. There was no one in it.", "es": "Le dieron una medalla. En una sala muy grande. No había nadie."},
 		]},
+		&"story_legend_home": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_legend_home", "en": "He left the medal on the bed. It weighed so little that it made no mark.", "es": "Dejó la medalla encima de la cama. Pesaba tan poco que no dejó marca."},
+		]},
 		&"story_legend_fire": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_legend_fire", "en": "And so the kingdom was saved. And the warrior went home, and... no. There was no one at home.", "es": "Y así se salvó el reino. Y el guerrero volvió a su casa, y… no. En su casa no había nadie."},
 		]},
@@ -385,6 +388,9 @@ const LINES: Dictionary = {
 		]},
 		&"story_trial_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_trial_3", "en": "When he came out, he asked for work in a lazaret. He washed blankets. He boiled the bandages twice.", "es": "Al salir pidió trabajo en un lazareto. Lavaba mantas. Hervía las vendas dos veces."},
+		]},
+		&"story_trial_name": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_trial_name", "en": "A woman asked him who he was. He told her. She looked at him for a while. Then she took the other end of the blanket.", "es": "Una mujer le preguntó quién era. Se lo dijo. Ella se quedó mirándolo. Luego le sujetó la otra punta de la manta."},
 		]},
 		&"story_trial_end": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_trial_end", "en": "Sit down, then. It is a long one.", "es": "Siéntate, entonces. Es larga."},
@@ -526,12 +532,18 @@ const LINES: Dictionary = {
 		&"varga_1c": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_scene_varga_1c", "en": "I don't need him to. My sister died of this same fever. Nobody came for her. I won't let you make anyone else wait.", "es": "No necesito que me lo diga. Mi hermana murió de esta misma fiebre. Nadie vino a ayudarla. No dejaré que hagas esperar a nadie más."},
 		]},
+		&"varga_name": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_scene_varga_name", "en": "...Lira.", "es": "…Lira."},
+		]},
 		&"varga_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_scene_varga_2", "en": "I have my orders.", "es": "Tengo mis órdenes."},
 		]},
 		# Acto II: con Dov, junto al fuego, y con Ilse.
 		&"dov_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_dov_1", "en": "Did you bring the order?", "es": "¿Traes la orden?"},
+		]},
+		&"dov_1b": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_dov_1b", "en": "And you lost them.", "es": "Y los perdiste."},
 		]},
 		&"dov_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_dov_2", "en": "They must be hiding the sick.", "es": "Estarán escondiendo a los enfermos."},
@@ -551,6 +563,9 @@ const LINES: Dictionary = {
 		&"ilse_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_ilse_3", "en": "Step away from the road.", "es": "Apártate del camino."},
 		]},
+		&"ilse_3b": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_ilse_3b", "en": "In the capital there are many missing.", "es": "En la capital faltan muchos."},
+		]},
 		&"frank_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_scene_frank_1", "en": "Go on. Back to your own kind.", "es": "Anda, vete. Vuelve con los tuyos."},
 		]},
@@ -563,6 +578,9 @@ const LINES: Dictionary = {
 		]},
 		&"orme_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_orme_2", "en": "Open the dam.", "es": "Abre la presa."},
+		]},
+		&"orme_2b": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_orme_2b", "en": "And you keep it behind a war machine.", "es": "Y la guardas detrás de una máquina de guerra."},
 		]},
 		# Acto IV: ante el libro y ante Aren.
 		&"register_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
@@ -679,6 +697,12 @@ const LINES: Dictionary = {
 		&"intro_2b": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "varga_intro_2b", "en": "...Then you know what it does. And still you can't see what I'm doing here.", "es": "…Entonces sabes lo que hace. Y aun así no ves lo que hago aquí."},
 		]},
+		&"intro_name": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "varga_intro_name", "en": "What was her name?", "es": "¿Cómo se llamaba?"},
+		]},
+		&"intro_name_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "varga_intro_name_2", "en": "Lira. ...I ask them too, when I bring the water. Every one. So that somebody knows.", "es": "Lira. …Yo también se lo pregunto, cuando les llevo el agua. A todos. Para que alguien lo sepa."},
+		]},
 		&"intro_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "varga_intro_2", "en": "And did he tell you why his wagons are in such a hurry to cross a closed pass?", "es": "¿Y te dijo por qué sus carros tienen tanta prisa por cruzar un paso cerrado?"},
 		]},
@@ -769,6 +793,12 @@ const LINES: Dictionary = {
 		&"intro_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "ilse_intro_3", "en": "I hunt whoever climbs up to steal. Nothing else has climbed up this winter.", "es": "Cazo a los que suben a robar. Este invierno no ha subido otra cosa."},
 		]},
+		&"intro_3b": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "ilse_intro_3b", "en": "Nineteen children sleep down there. I count them every night. This winter I haven't lost one.", "es": "Ahí abajo duermen diecinueve niños. Los cuento todas las noches. Este invierno no me ha faltado ninguno."},
+		]},
+		&"intro_3c": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "ilse_intro_3c", "en": "I know. That is why the path is closed.", "es": "Lo sé. Por eso está cerrado el camino."},
+		]},
 		&"intro_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "ilse_intro_4", "en": "Did you see one grey cloth in that village? Just one? ...Then the road stays shut.", "es": "¿Viste una tela gris en ese pueblo? ¿Una sola? …Pues el camino sigue cerrado."},
 		]},
@@ -828,6 +858,9 @@ const LINES: Dictionary = {
 		]},
 		&"intro_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "orme_intro_3", "en": "Do you know what is under us? Eleven clean wells. It took me two winters to find them.", "es": "¿Sabes qué hay debajo de nosotros? Once pozos limpios. Tardé dos inviernos en encontrarlos."},
+		]},
+		&"intro_3b": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "orme_intro_3b", "en": "First came the water. The machine came later, when I learned who wanted it.", "es": "Primero fue el agua. La máquina vino después, cuando supe quién la quería."},
 		]},
 		&"intro_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "orme_intro_4", "en": "No. I already answered that once.", "es": "No. Eso ya lo contesté una vez."},
@@ -919,6 +952,12 @@ const LINES: Dictionary = {
 		]},
 		&"scene_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "dov_scene_1", "en": "You took less than I did to get up here. Sit down, man. The fire is free.", "es": "Tardaste menos que yo en subir. Siéntate, hombre. El fuego es gratis."},
+		]},
+		&"scene_1b": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "dov_scene_1b", "en": "Remember our first watch? It was snowing. You gave me your gloves.", "es": "¿Te acuerdas de la primera guardia? Nevaba. Me diste tus guantes."},
+		]},
+		&"scene_1c": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "dov_scene_1c", "en": "...I'm wearing them.", "es": "…Los llevo puestos."},
 		]},
 		&"scene_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "dov_scene_2", "en": "The same as always. Ilse, up there, past the second bridge. After that, the river.", "es": "La de siempre. Ilse, arriba, pasado el segundo puente. Después, el río."},

@@ -8,7 +8,6 @@ const ENERGY: float = 1.9
 const RANGE: float = 9.0
 
 var light: OmniLight3D
-var _flame: MeshInstance3D
 var _time: float = 0.0
 
 
@@ -34,15 +33,8 @@ func _ready() -> void:
 	embers.radial_segments = 10
 	embers.rings = 1
 	_mesh(embers, _glow(Color("b8501c"), 0.9)).position.y = HEIGHT + 0.13
-	var tongue := CylinderMesh.new()
-	tongue.top_radius = 0.0
-	tongue.bottom_radius = 0.2
-	tongue.height = 0.5
-	tongue.radial_segments = 7
-	tongue.rings = 1
-	_flame = _mesh(tongue, _glow(Color("d96a1e"), 1.1))
-	_flame.position.y = HEIGHT + 0.38
-	_flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for flame in Campfire.flames(self, Vector3(0.0, HEIGHT + 0.08, 0.0) / 0.7, 0.7):
+		flame.visibility_range_end = 90.0
 	light = OmniLight3D.new()
 	light.light_color = Color(1.0, 0.64, 0.32)
 	light.light_energy = ENERGY
@@ -68,8 +60,6 @@ func _process(delta: float) -> void:
 	_time += delta
 	var flicker: float = 0.86 + 0.09 * sin(_time * 9.0) + 0.05 * sin(_time * 21.3 + 1.0)
 	light.light_energy = ENERGY * flicker
-	_flame.scale = Vector3(1.0, 0.8 + 0.5 * (flicker - 0.72), 1.0)
-	_flame.rotation.y = _time * 0.7
 
 
 func _mesh(mesh: Mesh, material: Material) -> MeshInstance3D:

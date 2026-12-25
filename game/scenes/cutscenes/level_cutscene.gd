@@ -13,6 +13,8 @@ const BAR_HEIGHT: float = 90.0
 const CAMERA_MARGIN: float = 0.3
 
 var _player: Player
+## Enemigos que perseguían a Kael al empezar: esperan quietos a que acabe la escena.
+var _held: Array[Enemy] = []
 ## Quién sale: en `_begin()`, con _cast.add(…).
 var _cast := SceneCast.new()
 var _camera: Camera3D
@@ -42,6 +44,7 @@ func _ready() -> void:
 	_previous_camera = get_viewport().get_camera_3d()
 	_camera = Camera3D.new()
 	_camera.fov = 48.0
+	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # Los cortes son cortes: sin deslizarse.
 	_player.get_parent().add_child(_camera)
 	_camera.make_current()
 	var hud: Node = get_tree().get_first_node_in_group("hud")
@@ -52,10 +55,19 @@ func _ready() -> void:
 	DebugOverlay.visible = false
 	_player.state_machine.transition_to(&"Scripted")
 	_begin()
+	_hold_the_rest()
 	var tween := create_tween().set_parallel()
 	tween.tween_property(_top, "offset_bottom", BAR_HEIGHT, 0.6)
 	tween.tween_property(_bottom, "offset_top", -BAR_HEIGHT, 0.6)
 	_run()
+
+
+## Quien viniera detrás de Kael no puede colarse en la conversación.
+func _hold_the_rest() -> void:
+	for enemy: Enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy.has_target() and enemy.state_name() != &"Scripted" and enemy.process_mode != Node.PROCESS_MODE_DISABLED:
+			enemy.process_mode = Node.PROCESS_MODE_DISABLED
+			_held.append(enemy)
 
 
 func is_done() -> bool:
@@ -162,6 +174,10 @@ func _finish() -> void:
 		hud.visible = _hud_was_visible
 	DebugOverlay.visible = _overlay_was_visible
 	_player.state_machine.transition_to(&"Ground")
+	for enemy in _held:
+		if is_instance_valid(enemy):
+			enemy.process_mode = Node.PROCESS_MODE_INHERIT
+	_held.clear()
 	_cast.dismiss()
 	_end()
 	_subtitle.modulate.a = 0.0

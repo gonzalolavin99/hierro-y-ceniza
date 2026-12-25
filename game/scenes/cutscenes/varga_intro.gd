@@ -3,7 +3,7 @@ extends LevelCutscene
 ## Escena antes del duelo con Varga (solo la primera vez): en el propio patio, con bandas negras de cine.
 ## Varga está junto a la ropa de los enfermos que arde; se gira, habla con Kael y desenvaina.
 ## Kael y Varga quedan en el estado "Scripted" mientras dura. Mantener A 1 s la salta.
-## Al terminar emite `finished` y devuelve la cámara y los controles. Planos: wide, varga, kael, walk, draw.
+## Al terminar emite `finished` y devuelve la cámara y los controles. Planos: smoke, wide, varga, kael, walk, draw.
 
 var _arena: Node3D
 var _varga: Enemy
@@ -25,6 +25,13 @@ func _begin() -> void:
 
 
 func _run() -> void:
+	# 0. Lo primero, el fuego: lo que arde es ropa.
+	shot = &"smoke"
+	var pyre: Vector3 = _arena.to_global(VargaArena.PYRE_AT)
+	_place(pyre + Vector3(-2.3, 0.9, 1.7), pyre + Vector3.UP * 0.7)
+	_push(pyre + Vector3(-2.5, 1.7, 1.9), 4.5)
+	if not await _wait(2.8):
+		return
 	# 1. Plano abierto desde detrás de Kael: Varga, de espaldas, junto al fuego de la ropa.
 	shot = &"wide"
 	var kael_at: Vector3 = _player.global_position
@@ -75,6 +82,17 @@ func _run() -> void:
 	shot = &"varga"
 	_close_up(_varga.body, 1.6, 1.35)
 	if not await _say_varga(&"intro_2b"):
+		return
+	# El nombre. Es lo único que se dicen de verdad, y los dos lo saben.
+	if not await _say_varga(&"intro_name"):
+		return
+	shot = &"kael"
+	_close_up(_player.body, 1.6, 1.15)
+	if not await _wait(0.9) or not await _line(&"kael_scene", &"varga_name", 0.9):
+		return
+	shot = &"varga"
+	_close_up(_varga.body, 1.6, 1.25)
+	if not await _say_varga(&"intro_name_2") or not await _wait(0.7):
 		return
 	shot = &"kael"
 	_close_up(_player.body, 1.6, 1.3)

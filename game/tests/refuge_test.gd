@@ -75,7 +75,7 @@ func _dov() -> void:
 		_check("La escena empieza, con Kael al otro lado del fuego", scene != null and _player.global_position.distance_to(dov.guest_spot()) < 0.6)
 		if answer == 0:
 			await _until(func() -> bool: return scene.box.is_asking(), 90.0)
-			_check("Hablan, y Dov pregunta", _spoken.filter(func(s: String) -> bool: return s.begins_with("dov") or s.begins_with("kael_scene")) == ["dov/scene_1", "kael_scene/dov_1", "dov/scene_2", "dov/scene_3", "kael_scene/dov_2", "dov/scene_4", "dov/scene_5"])
+			_check("Hablan, y Dov pregunta", _spoken.filter(func(s: String) -> bool: return s.begins_with("dov") or s.begins_with("kael_scene")) == ["dov/scene_1", "dov/scene_1b", "kael_scene/dov_1b", "dov/scene_1c", "kael_scene/dov_1", "dov/scene_2", "dov/scene_3", "kael_scene/dov_2", "dov/scene_4", "dov/scene_5"])
 		else:
 			scene._skip()
 			await _until(func() -> bool: return scene.box.is_asking(), 3.0)

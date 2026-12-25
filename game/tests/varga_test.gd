@@ -41,13 +41,15 @@ func _run() -> void:
 	_check("…sin controles para Kael y con Varga quieta", _player.state_machine.current.name == &"Scripted" and varga.state_name() == &"Scripted")
 	var shots: Array[StringName] = []
 	var intro: VargaIntro = _arena.intro
-	for i in 600:  # La escena entera (unos 50 s con la conversación ampliada).
+	Engine.time_scale = 4.0
+	for i in 1100:  # La escena entera (alrededor de un minuto y medio).
 		await _wait(0.1)
 		if intro == null or not is_instance_valid(intro) or intro.is_done():
 			break
 		if not intro.shot in shots:
 			shots.append(intro.shot)
-	_check("Recorre sus planos %s" % str(shots), shots == [&"wide", &"varga", &"kael", &"walk", &"draw"])
+	Engine.time_scale = 1.0
+	_check("Recorre sus planos %s" % str(shots), shots == [&"smoke", &"wide", &"varga", &"kael", &"walk", &"draw"])
 	await _wait(0.8)
 	_check("Al terminar empieza el duelo", _arena.is_active() and varga.has_target())
 	_check("…y Kael vuelve a moverse", _player.state_machine.current.name != &"Scripted")

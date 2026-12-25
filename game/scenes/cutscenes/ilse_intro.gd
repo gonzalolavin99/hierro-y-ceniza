@@ -2,7 +2,7 @@ class_name IlseIntro
 extends LevelCutscene
 ## Escena antes del duelo con Ilse (solo la primera vez), en su propio rellano: ella habla de lejos, con el arco bajo;
 ## no se acerca nunca. Termina con el arco tensado. Mantener A 1 s la salta.
-## Planos: wide, ilse, kael, side, aim.
+## Planos: village, wide, ilse, kael, side, aim.
 
 var _ilse: Ilse
 
@@ -28,6 +28,12 @@ func _run() -> void:
 	var ilse: Vector3 = _ilse.global_position
 	var across: Vector3 = (ilse - kael).normalized()
 	var side: Vector3 = across.cross(Vector3.UP)
+	# 0. Desde la espalda de ella: lo que guarda, y el que sube.
+	shot = &"village"
+	_place(ilse + across * 2.2 + Vector3.UP * 2.3 + side * 1.0, kael + Vector3.UP * 0.6)
+	_push(ilse + across * 1.5 + Vector3.UP * 2.0 + side * 0.9, 5.0)
+	if not await _wait(3.2):
+		return
 	# 1. Desde detrás de Kael: ella, pequeña, al fondo.
 	shot = &"wide"
 	_place(kael - across * 2.6 + Vector3.UP * 1.9 + side * 0.9, ilse + Vector3.UP * 1.2)
@@ -45,6 +51,8 @@ func _run() -> void:
 	_place(mid + side * far + Vector3.UP * 6.5, mid + Vector3.UP)
 	_push(mid + side * (far - 1.0) + Vector3.UP * 5.8, 7.0)
 	if not await _line(&"ilse", &"intro_3", 0.5, _ilse.lock_point()):
+		return
+	if not await _she(&"intro_3b") or not await _he(&"ilse_3b") or not await _she(&"intro_3c") or not await _wait(0.8):
 		return
 	if not await _he(&"ilse_3"):
 		return

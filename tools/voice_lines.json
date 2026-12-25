@@ -315,6 +315,18 @@
       "text": "You took less than I did to get up here. Sit down, man. The fire is free."
     },
     {
+      "event": "scene_1b",
+      "id": "dov_scene_1b",
+      "phrase": true,
+      "text": "Remember our first watch? It was snowing. You gave me your gloves."
+    },
+    {
+      "event": "scene_1c",
+      "id": "dov_scene_1c",
+      "phrase": true,
+      "text": "...I'm wearing them."
+    },
+    {
       "event": "scene_2",
       "id": "dov_scene_2",
       "phrase": true,
@@ -1617,6 +1629,18 @@
       "text": "I hunt whoever climbs up to steal. Nothing else has climbed up this winter."
     },
     {
+      "event": "intro_3b",
+      "id": "ilse_intro_3b",
+      "phrase": true,
+      "text": "Nineteen children sleep down there. I count them every night. This winter I haven't lost one."
+    },
+    {
+      "event": "intro_3c",
+      "id": "ilse_intro_3c",
+      "phrase": true,
+      "text": "I know. That is why the path is closed."
+    },
+    {
       "event": "intro_4",
       "id": "ilse_intro_4",
       "phrase": true,
@@ -1843,6 +1867,12 @@
       "text": "I don't need him to. My sister died of this same fever. Nobody came for her. I won't let you make anyone else wait."
     },
     {
+      "event": "varga_name",
+      "id": "kael_scene_varga_name",
+      "phrase": true,
+      "text": "...Lira."
+    },
+    {
       "event": "varga_2",
       "id": "kael_scene_varga_2",
       "phrase": true,
@@ -1853,6 +1883,12 @@
       "id": "kael_dov_1",
       "phrase": true,
       "text": "Did you bring the order?"
+    },
+    {
+      "event": "dov_1b",
+      "id": "kael_dov_1b",
+      "phrase": true,
+      "text": "And you lost them."
     },
     {
       "event": "dov_2",
@@ -1891,6 +1927,12 @@
       "text": "Step away from the road."
     },
     {
+      "event": "ilse_3b",
+      "id": "kael_ilse_3b",
+      "phrase": true,
+      "text": "In the capital there are many missing."
+    },
+    {
       "event": "frank_1",
       "id": "kael_scene_frank_1",
       "phrase": true,
@@ -1913,6 +1955,12 @@
       "id": "kael_orme_2",
       "phrase": true,
       "text": "Open the dam."
+    },
+    {
+      "event": "orme_2b",
+      "id": "kael_orme_2b",
+      "phrase": true,
+      "text": "And you keep it behind a war machine."
     },
     {
       "event": "register_1",
@@ -2399,6 +2447,12 @@
       "text": "They gave him a medal. In a very large hall. There was no one in it."
     },
     {
+      "event": "story_legend_home",
+      "id": "narrator_story_legend_home",
+      "phrase": true,
+      "text": "He left the medal on the bed. It weighed so little that it made no mark."
+    },
+    {
       "event": "story_legend_fire",
       "id": "narrator_story_legend_fire",
       "phrase": true,
@@ -2433,6 +2487,12 @@
       "id": "narrator_story_trial_3",
       "phrase": true,
       "text": "When he came out, he asked for work in a lazaret. He washed blankets. He boiled the bandages twice."
+    },
+    {
+      "event": "story_trial_name",
+      "id": "narrator_story_trial_name",
+      "phrase": true,
+      "text": "A woman asked him who he was. He told her. She looked at him for a while. Then she took the other end of the blanket."
     },
     {
       "event": "story_trial_end",
@@ -2555,6 +2615,12 @@
       "id": "orme_intro_3",
       "phrase": true,
       "text": "Do you know what is under us? Eleven clean wells. It took me two winters to find them."
+    },
+    {
+      "event": "intro_3b",
+      "id": "orme_intro_3b",
+      "phrase": true,
+      "text": "First came the water. The machine came later, when I learned who wanted it."
     },
     {
       "event": "intro_4",
@@ -3139,6 +3205,18 @@
       "id": "varga_intro_2b",
       "phrase": true,
       "text": "...Then you know what it does. And still you can't see what I'm doing here."
+    },
+    {
+      "event": "intro_name",
+      "id": "varga_intro_name",
+      "phrase": true,
+      "text": "What was her name?"
+    },
+    {
+      "event": "intro_name_2",
+      "id": "varga_intro_name_2",
+      "phrase": true,
+      "text": "Lira. ...I ask them too, when I bring the water. Every one. So that somebody knows."
     },
     {
       "event": "intro_2",
