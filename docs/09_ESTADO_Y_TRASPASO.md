@@ -160,6 +160,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.39 Arte del Acto III, pasos 2 y 3: el acueducto con su caída de agua, bordes de los canales, fuentes, bancos y macetas; los molinos son casas de vigas con ruedas que giran (casi se paran cuando cae Orme).
 - A.40 Arte del Acto III, paso 4: la Plaza de los Pozos con casas habitadas (humo y velas), pozos de sillares, puestos de mercado, tilos, ropa tendida y fuente.
 - A.41 Arte del Acto III, paso 5: talleres con portones, poleas, fragua, grúa, saetas y una máquina a medio hacer; la oficina de Orme por dentro (planos, libros, maqueta, catre).
+- A.42 Arte del Acto III, pasos 6 y 7: la presa con el embalse a un lado y el río muy abajo al otro (compuertas que sueltan agua); el patio de Orme con torres, galería, marcas de tiro y planos.
 
 ### Hitos cerrados, en detalle
 

@@ -346,6 +346,7 @@ func _build_dam() -> void:
 	_box(Vector3(-4.7, y + 0.5, 202.0), Vector3(0.6, 1.0, 7.0), FORT)
 	_enemy(SAPPER, Vector3(0.0, y, 214.0), 0.0)
 	_enemy(CROSSBOWMAN, Vector3(0.0, y, 230.0), 0.0)
+	RiverDressing.dam(self, y, RIVER_Y)
 	var gate := LatchedGate.new()
 	gate.name = "ShortcutGate"
 	gate.gate_id = &"river_shortcut"
@@ -377,6 +378,8 @@ func _build_yard() -> void:
 	_wall(Vector3(-(YARD_HALF + 2.5) * 0.5, y, north), Vector3(YARD_HALF - 2.5, 8.0, 1.0))
 	_wall((Vector3((YARD_HALF + 2.5) * 0.5, y, north)), Vector3(YARD_HALF - 2.5, 8.0, 1.0))
 	_wall_z(south + 0.5, -YARD_HALF, YARD_HALF, y, 8.0)
+	RiverDressing.gate(self, Vector3(0.0, y, north), 5.0, Basis(), 8.6)
+	RiverDressing.yard(self, YARD_AT, YARD_HALF, RIVER_Y)
 	_zone(&"story_orme_before", Vector3(0.0, y, 232.0), Vector3(9.0, 4.0, 3.0))
 	var arena := OrmeYard.new()
 	arena.name = "OrmeYard"
