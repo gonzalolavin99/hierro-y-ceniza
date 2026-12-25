@@ -184,6 +184,9 @@ static func pose(name: StringName) -> PackedVector3Array:
 			p[P.ARM_L] = Vector3(0.2, -0.75, 0.62); p[P.FORE_L] = Vector3(-0.42, -0.2, 1.0)
 			p[P.ARM_R] = Vector3(0.2, -0.75, 0.62); p[P.FORE_R] = Vector3(-0.42, -0.2, 1.0)
 			p[P.SPINE] = Vector3(0.34, 0.0, 0.0); p[P.HEAD] = Vector3(0.05, 0.0, 0.0); p[P.TWIST] = Vector3(0.4, 0.4, 0.0)
+		&"horn":  # El corneta: el cuerno en los labios y el pecho lleno.
+			p[P.ARM_R] = Vector3(0.34, -0.5, 0.7); p[P.FORE_R] = Vector3(-0.62, 0.72, 0.22)
+			p[P.SPINE] = Vector3(-0.1, 0.0, 0.0); p[P.HEAD] = Vector3(-0.16, 0.0, 0.0)
 		&"guard":  # De plantón, con la lanza de pie en la derecha.
 			p[P.ARM_R] = Vector3(0.3, -1.0, 0.1); p[P.FORE_R] = Vector3(0.12, 0.05, 1.0)
 		&"heavy":

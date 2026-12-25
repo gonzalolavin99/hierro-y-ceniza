@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/training_soldier.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scenes/enemies/corneta.gd" id="2_corneta"]
+[ext_resource type="Script" path="res://scenes/enemies/states/horn.gd" id="3_horn"]
+
+[node name="Corneta" instance=ExtResource("1_base")]
+script = ExtResource("2_corneta")
+display_name = "Corneta"
+voice = &"guard"
+xp_reward = 80
+walk_speed = 3.4
+moveset = Array[StringName]([&"quick", &"double"])
+danger_moveset = Array[StringName]([])
+danger_ratio = 0.0
+idle_wait = Vector2(1.2, 2.4)
+keep_away_range = 1.6
+damage_scale = 0.8
+cordon = true
+warns_first = true
+
+[node name="Mannequin" parent="Model"]
+outfit = &"hornblower"
+body_color = Color(0.36, 0.33, 0.29, 1)
+
+[node name="Health" parent="."]
+max_health = 75.0
+
+[node name="Posture" parent="."]
+max_posture = 70.0
+regen_rate = 12.0
+
+[node name="Horn" type="Node" parent="StateMachine"]
+script = ExtResource("3_horn")

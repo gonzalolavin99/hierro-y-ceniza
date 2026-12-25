@@ -6,7 +6,7 @@ extends RefCounted
 ## derecha (en la izquierda va Frank), cinturón, brazales y botas. Piezas simples
 ## provisionales, colgadas de los huesos, con los colores de StylePalette.
 
-const KINDS: Array[StringName] = [&"soldier", &"spearman", &"archer", &"bandit", &"varga", &"bram", &"trapper", &"shield_guard", &"ilse", &"boy", &"crossbowman", &"sapper", &"orme"]
+const KINDS: Array[StringName] = [&"soldier", &"spearman", &"archer", &"bandit", &"varga", &"bram", &"trapper", &"shield_guard", &"ilse", &"boy", &"crossbowman", &"sapper", &"orme", &"hornblower"]
 ## Los de Kael y Dov van aparte: no son enemigos.
 const KAEL: StringName = &"kael"
 const DOV: StringName = &"dov"
@@ -56,6 +56,10 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 			for side: float in [-1.0, 1.0]:
 				_pauldron(0.095, StylePalette.SLATE, side * 0.17, 0.13)
 			_limbs(body, StylePalette.LEATHER, StylePalette.LEATHER)
+		&"hornblower":  # El corneta: gorro de paño con vuelta y el cuerno a la cadera (el de tocar es cosa suya).
+			_piece(&"Head", _dome(0.114), StylePalette.EARTH, Vector3(0, 0.17, -0.008), Vector3(-0.08, 0, 0), Vector3(1.02, 1.05, 1.1))
+			_piece(&"Head", _ring(0.092, 0.126), StylePalette.BONE, Vector3(0, 0.166, -0.004), Vector3(-0.08, 0, 0), Vector3(1, 1.3, 1.07))
+			_limbs(body, StylePalette.SLATE_DARK, StylePalette.LEATHER)
 		&"spearman":  # Casco cónico de hierro, cota larga y clara.
 			_piece(&"Head", _dome(0.114), StylePalette.SLATE, Vector3(0, 0.17, -0.002), Vector3.ZERO, Vector3(0.94, 1.0, 1.04))
 			_piece(&"Head", _tube(0.01, 0.07, 0.085), StylePalette.SLATE, Vector3(0, 0.298, -0.002))

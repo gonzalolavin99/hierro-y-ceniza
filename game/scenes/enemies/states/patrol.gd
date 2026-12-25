@@ -40,8 +40,9 @@ func physics_update(delta: float) -> void:
 		enemy.face_direction(dir, delta, 0.6)
 		# Camina hacia donde mira: si el punto queda a su espalda, primero se gira.
 		var ahead: float = clampf(enemy.get_facing().dot(dir), 0.0, 1.0)
-		enemy.move_horizontal(dir, enemy.patrol_speed * ahead, delta, 6.0)
+		enemy.move_horizontal(dir, (enemy.walk_speed if enemy.returning else enemy.patrol_speed) * ahead, delta, 20.0 if enemy.returning else 6.0)
 		return
+	enemy.returning = false
 	enemy.move_horizontal(Vector3.ZERO, 0.0, delta, 6.0)
 	if route.size() == 1:
 		enemy.face_direction(enemy.post_facing(), delta, 0.4)

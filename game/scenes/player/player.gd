@@ -214,7 +214,7 @@ func _physics_process(delta: float) -> void:
 		raise_sword()
 
 	_update_lock_on()
-	root_motion_velocity = body.consume_root_motion() / maxf(delta, 0.0001)
+	root_motion_velocity = Mannequin.step_velocity(body.consume_root_motion(), delta)
 	state_machine.physics_update(delta)
 	# El empujón se suma solo durante este movimiento: no se acumula en la velocidad.
 	velocity += push

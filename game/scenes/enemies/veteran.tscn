@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/shield_guard.tscn" id="1_base"]
+
+[node name="Veteran" instance=ExtResource("1_base")]
+display_name = "Veterano del cordón"
+voice = &"guard"
+xp_reward = 110
+walk_speed = 2.8
+turn_speed = 6.0
+hits_before_answer = 3
+answer_pattern = &"shield_bash"
+blocks_before_counter = 3
+moveset = Array[StringName]([&"shield_combo", &"shield_cut", &"shield_combo", &"slash_thrust"])
+danger_moveset = Array[StringName]([&"thrust", &"sweep"])
+danger_ratio = 0.2
+damage_scale = 1.15
+cordon = true
+warns_first = true
+post_leash = 13.0
+
+[node name="Health" parent="."]
+max_health = 165.0
+
+[node name="Posture" parent="."]
+max_posture = 125.0
+regen_rate = 9.0

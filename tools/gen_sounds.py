@@ -452,6 +452,18 @@ def bell(variant):
     return reverb(fade_out(x, 0.3), 0.9, 0.2)
 
 
+def horn(variant):
+    """El cuerno de los hombres de Aren: dos notas largas, roncas, que tardan en llenarse de aire."""
+    t = t_axis(2.6)
+    f = 146.8 * (1.0 + 0.335 * (1.0 / (1.0 + np.exp(-(t - 0.85) * 40.0)))) * (1.0 + 0.012 * np.sin(2 * np.pi * 5.1 * t) * np.clip(t - 0.4, 0, 1))
+    f *= 0.985 if variant == 2 else 1.0
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    swell = np.clip(t / 0.18, 0, 1) * np.clip((2.3 - t) / 0.5, 0, 1)
+    x = sum((0.62 ** k) * np.sin((k + 1) * phase + 0.4 * k) * (0.55 + 0.45 * swell) for k in range(9)) * swell
+    x += 0.05 * band(rng.standard_normal(len(t)), 300, 1800) * swell
+    return reverb(fade_out(lowpass(x, 2600), 0.3), 1.2, 0.28)
+
+
 # Las variantes 4 y 5 de los choques quedan entre las tres primeras (que ya gustaron), no más agudas.
 BETWEEN = {4: 1.5, 5: 2.5}
 
@@ -488,6 +500,7 @@ SOUNDS = {
     "bow": (bow, 3),
     "creak": (creak, 4),
     "bell": (bell, 1),
+    "horn": (horn, 2),
 }
 
 if __name__ == "__main__":

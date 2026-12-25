@@ -32,6 +32,7 @@ const LOOKS: Dictionary[StringName, Dictionary] = {
 	&"kael": {"shirt": StylePalette.STONE, "vest": StylePalette.LEATHER, "cowl": StylePalette.SLATE, "strap": 1, "legs": StylePalette.SLATE_DARK, "hair": StylePalette.LEATHER, "style": &"tied", "chest": 1.04,
 		"skirt": [StylePalette.LEATHER, 0.17]},
 	&"soldier": {"vest": StylePalette.SLATE_DARK, "open": false, "cowl": StylePalette.EARTH, "sash": StylePalette.RUST, "legs": StylePalette.SLATE_DARK, "gloves": StylePalette.LEATHER, "skirt": [StylePalette.EARTH, 0.3]},
+	&"hornblower": {"vest": StylePalette.SLATE, "open": false, "cowl": StylePalette.BONE, "sash": StylePalette.STRAW, "strap": 1, "skirt": [StylePalette.EARTH, 0.3], "legs": StylePalette.SLATE_DARK, "gloves": StylePalette.LEATHER, "hair": StylePalette.EARTH, "limbs": 0.96},
 	&"spearman": {"vest": StylePalette.SLATE, "open": false, "mantle": [StylePalette.SLATE_DARK, 0.225, 0.12], "skirt": [StylePalette.SLATE, 0.42], "legs": StylePalette.EARTH, "limbs": 0.96},
 	&"archer": {"vest": StylePalette.LEATHER, "mantle": [StylePalette.MOSS, 0.22, 0.13], "strap": -1, "hood": StylePalette.MOSS, "skirt": [StylePalette.LEATHER, 0.22], "legs": StylePalette.LEATHER, "limbs": 0.93, "chest": 0.95, "beard": StylePalette.WOOD},
 	&"bandit": {"vest": StylePalette.EARTH, "cowl": StylePalette.ASH, "tail": true, "strap": -1, "hair": StylePalette.EARTH, "skirt": [StylePalette.WOOD, 0.2], "legs": StylePalette.SLATE_DARK, "beard": StylePalette.LEATHER, "waist": 1.08},
