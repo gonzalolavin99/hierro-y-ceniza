@@ -15,7 +15,7 @@ extends Node
 ##   más nueva que el juego no se tocan.
 ## - Cada dato se comprueba antes de usarlo: un dato raro se ignora en vez de romper la carga.
 
-const VERSION: int = 2
+const VERSION: int = 3
 
 var path: String = "user://save.json"
 ## Para las pruebas: guardar/cargar aunque no sea la escena principal.
@@ -161,6 +161,15 @@ func _migrate(data: Dictionary, from_version: int) -> Dictionary:
 		# v1 no guardaba las técnicas: se queda con la inicial.
 		if not data.has("arts"):
 			data["arts"] = [String(PlayerArts.STARTING)]
+	if from_version < 3:
+		# Hasta v2 los actos I a III eran llanos: el sitio de aparecer y el morral se posan sobre el terreno de ahora.
+		var spawn: Array = _array(data.get("spawn"))
+		if spawn.size() == 4 and spawn.all(_is_number):
+			data["spawn"] = _vec(Relief.arrival(StringName(str(data.get("level", ""))), Vector3(spawn[0], spawn[1], spawn[2]))) + [spawn[3]]
+		var satchel: Dictionary = _dict(data.get("satchel"))
+		var at: Array = _array(satchel.get("at"))
+		if at.size() == 3 and at.all(_is_number):
+			satchel["at"] = _vec(Relief.arrival(StringName(str(satchel.get("level", data.get("level", "")))), Vector3(at[0], at[1], at[2])))
 	data["version"] = VERSION
 	return data
 

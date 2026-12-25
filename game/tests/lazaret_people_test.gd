@@ -32,7 +32,7 @@ func _ready() -> void:
 		most = maxi(most, here.size())
 		for p: Villager in here:
 			var at: Vector3 = p.global_position
-			lowest = minf(lowest, at.y)
+			lowest = minf(lowest, Relief.to_plan(at).y)
 			query.transform.origin = at + Vector3.UP * 1.0
 			if not space.intersect_shape(query, 1).is_empty():
 				stuck.append(at.snappedf(0.1))

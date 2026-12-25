@@ -10,7 +10,6 @@ const LAYOUT_DARK := Color("241d18")  ## Huecos: ventanas, puertas, el fondo de 
 # --- Aldea ----------------------------------------------------------------------
 
 static func village(l: IronPassLayout) -> void:
-	verge(l, Vector3(0.0, 0.0, 77.0), Vector3(0.0, 0.0, 21.0), 8.0, LevelLayout.DIRT)
 	dirt(l, Rect2(-32.0, 22.0, 64.0, 54.0), 5.5)
 	# La casa del arquero: zócalo y vigas, como las demás.
 	l._box(Vector3(25.0, 0.22, 44.0), Vector3(7.2, 0.44, 7.2), StylePalette.SLATE, false)
@@ -81,32 +80,33 @@ static func house(l: LevelLayout, at: Vector3, basis: Basis, face: float, quaran
 
 # --- Camino y paredes de roca ---------------------------------------------------
 
-## Peñascos a lo largo de una pared de roca, de `from` a `to` (al pie), para que no parezca un muro. Sobresalen menos
-## de medio metro y no chocan: la pared de verdad sigue siendo la recta de detrás.
-static func cliff(l: IronPassLayout, from: Vector3, to: Vector3, height: float) -> void:
+## Una pared de roca de `from` a `to` (al pie): losas altas y torcidas, unas delante de otras, y bloques caídos al pie. Solo
+## de vista; sobresalen menos de un metro y la pared que choca queda dentro.
+static func cliff(l: LevelLayout, from: Vector3, to: Vector3, height: float) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(from) ^ hash(to)
 	var run: Vector3 = to - from
 	var along: Vector3 = run.normalized()
-	var at: float = rng.randf_range(0.5, 1.5)
+	var across := Vector3(-along.z, 0.0, along.x)
+	var yaw: float = atan2(-along.z, along.x)
+	var at: float = rng.randf_range(0.2, 0.9)
 	while at < run.length():
-		var wide: float = rng.randf_range(2.0, 3.6)
-		var tall: float = height * rng.randf_range(0.45, 1.12)
-		var turn := Basis(Vector3.UP, atan2(-along.z, along.x) + rng.randf_range(-0.12, 0.12)) * Basis(Vector3.BACK, rng.randf_range(-0.07, 0.07))
-		var color: Color = IronPassLayout.CLIFF.lightened(rng.randf_range(0.0, 0.1))
-		l._box(from + along * at + Vector3.UP * (tall * 0.5 - 0.1), Vector3(wide, tall, rng.randf_range(1.2, 1.7)), color, false, turn)
-		at += wide * rng.randf_range(0.75, 1.3)
+		var wide: float = rng.randf_range(2.4, 4.6)
+		var tall: float = height * (rng.randf_range(0.95, 1.35) if rng.randf() < 0.35 else rng.randf_range(0.6, 0.95))
+		var turn := Basis(Vector3.UP, yaw + rng.randf_range(-0.2, 0.2)) * Basis(Vector3.BACK, rng.randf_range(-0.1, 0.1))
+		var color: Color = LevelLayout.CLIFF.lerp(StylePalette.STONE, rng.randf_range(0.0, 0.16)).lightened(rng.randf_range(0.0, 0.1))
+		l._rock_mesh(from + along * at + Vector3.DOWN * 1.2, Vector3(wide, tall + 1.2, rng.randf_range(1.6, 2.2)), color, turn, RockMesh.Kind.SLAB)
+		if rng.randf() < 0.55:  # Un bloque caído, arrimado.
+			var size: float = rng.randf_range(0.5, 1.15)
+			var way: float = 1.0 if rng.randf() < 0.5 else -1.0
+			l._rock_mesh(from + along * (at + wide * 0.4) + across * way * rng.randf_range(0.7, 0.95) + Vector3.DOWN * size * 0.25, Vector3(size * 1.4, size, size * 1.1), color.darkened(0.08), Basis(Vector3.UP, rng.randf() * TAU))
+		at += wide * rng.randf_range(0.55, 0.85)
 
 
 static func road(l: IronPassLayout) -> void:
-	verge(l, Vector3(0.0, 0.0, 144.0), Vector3(0.0, 0.0, 80.0), 9.0, LevelLayout.DIRT)
-	verge(l, Vector3(40.0, 0.0, 40.0), Vector3(40.0, 0.0, -56.0), 7.0, LevelLayout.DIRT)
 	rock(l, Vector3(-2.5, 0.0, 114.0), Vector3(4.0, 1.0, 2.0), false)
 	rock(l, Vector3(2.5, 0.0, 114.0), Vector3(4.0, 1.8, 2.0), false)
-	# Rodadas de carro en la tierra y restos de quien huyó por aquí.
-	for x: float in [-1.0, 1.0]:
-		l._box(Vector3(x, 0.022, 122.0), Vector3(0.28, 0.02, 9.0), StylePalette.EARTH, false)
-		l._box(Vector3(x, 0.022, 98.0), Vector3(0.28, 0.02, 28.0), StylePalette.EARTH, false)
+	# Restos de quien huyó por aquí (las rodadas las pinta el terreno).
 	cart(l, Vector3(3.6, 0.0, 133.0), -0.5)
 	l._box(Vector3(2.0, 0.14, 131.5), Vector3(0.7, 0.28, 0.5), StylePalette.BONE.darkened(0.2), false, Basis(Vector3.UP, 0.6))
 	barrel(l, Vector3(-13.0, 0.0, 95.2))
@@ -138,11 +138,11 @@ static func dirt(l: LevelLayout, area: Rect2, free: float) -> void:
 			continue
 		if i % 6 == 0:
 			var size: float = rng.randf_range(0.16, 0.4)
-			l._box(at + Vector3.UP * size * 0.2, Vector3(size * 1.5, size * 0.7, size), LevelLayout.ROCK, false, turn)
+			l._rock_mesh(at + Vector3.DOWN * size * 0.15, Vector3(size * 1.5, size * 0.8, size), LevelLayout.ROCK, turn)
 		elif i % 6 == 1:
 			for k in 4:
 				l._box(at + Vector3(0.09 * (k - 1.5), 0.15, 0.05 * (k % 2)), Vector3(0.025, 0.36, 0.025), StylePalette.MOSS, false, turn * Basis(Vector3.BACK, 0.3 * (k - 1.5)))
-		else:
+		elif l.relief == null:  # Con relieve, las manchas las pinta el terreno.
 			var tone: Color = StylePalette.EARTH.darkened(0.16) if i % 2 == 0 else StylePalette.EARTH.lerp(StylePalette.ASH, 0.22)
 			l._ring(at + Vector3.UP * 0.005, rng.randf_range(0.7, 2.0), 0.01 + 0.002 * (i % 4), tone, turn.scaled_local(Vector3(1.0, 1.0, rng.randf_range(0.45, 0.85))))
 
@@ -151,21 +151,18 @@ static func dirt(l: LevelLayout, area: Rect2, free: float) -> void:
 static func rock(l: LevelLayout, at: Vector3, size: Vector3, moss: bool) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(at)
-	for i in 6:
-		var part := Vector3(size.x * rng.randf_range(0.3, 0.55), size.y * rng.randf_range(0.5, 0.97), size.z * rng.randf_range(0.85, 1.12))
-		var x: float = lerpf(-0.5, 0.5, (i + 0.5) / 6.0) * (size.x - part.x * 0.6)
-		var turn := Basis(Vector3.UP, rng.randf_range(-0.22, 0.22)) * Basis(Vector3.BACK, rng.randf_range(-0.12, 0.12))
-		l._box(at + Vector3(x, part.y * 0.48 - 0.03, 0.0), part, LevelLayout.ROCK.lerp(StylePalette.STONE, rng.randf_range(0.0, 0.5)).darkened(rng.randf_range(0.0, 0.15)), false, turn)
+	for i in 3:
+		var part := Vector3(size.x * rng.randf_range(0.55, 0.75), size.y * rng.randf_range(0.8, 1.05), size.z * rng.randf_range(0.95, 1.2))
+		var x: float = lerpf(-0.5, 0.5, (i + 0.5) / 3.0) * (size.x - part.x * 0.5)
+		l._rock_mesh(at + Vector3(x, -0.08 - 0.02 * i, 0.0), part, LevelLayout.ROCK.lerp(StylePalette.STONE, rng.randf_range(0.0, 0.4)).darkened(rng.randf_range(0.0, 0.12)), Basis(Vector3.UP, rng.randf_range(-0.3, 0.3)), RockMesh.Kind.SLAB)
 	if moss:
 		for i in 3:
-			l._box(at + Vector3((i - 1) * size.x * 0.27, size.y + 0.015 + 0.006 * i, 0.06 * i), Vector3(size.x * 0.34, 0.05, size.z * rng.randf_range(0.5, 0.85)), StylePalette.MOSS, false, Basis(Vector3.UP, rng.randf_range(-0.3, 0.3)))
+			l._rock_mesh(at + Vector3((i - 1) * size.x * 0.27, size.y - 0.14, 0.06 * i), Vector3(size.x * 0.42, 0.2, size.z * rng.randf_range(0.5, 0.85)), StylePalette.MOSS, Basis(Vector3.UP, rng.randf_range(-0.3, 0.3)))
 
 
 # --- Bosque ---------------------------------------------------------------------
 
 static func forest(l: IronPassLayout) -> void:
-	for i in IronPassLayout.FOREST_PATH.size() - 1:
-		verge(l, IronPassLayout.FOREST_PATH[i], IronPassLayout.FOREST_PATH[i + 1], 2.6, LevelLayout.FOREST)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = IronPassLayout.TREE_SEED + 1
 	# Helechos y piedras hasta el tobillo (no esconden a nadie), tocones y troncos caídos.
@@ -176,7 +173,7 @@ static func forest(l: IronPassLayout) -> void:
 			continue
 		if i % 5 == 0:
 			var size: float = rng.randf_range(0.25, 0.5)
-			l._box(at + Vector3.UP * size * 0.25, Vector3(size * 1.5, size * 0.8, size), StylePalette.SLATE, false, turn)
+			l._rock_mesh(at + Vector3.DOWN * size * 0.15, Vector3(size * 1.7, size, size * 1.2), StylePalette.SLATE, turn)
 			continue
 		for k in 4:
 			var leaf := turn * Basis(Vector3.UP, k * TAU / 4.0) * Basis(Vector3.BACK, 0.55)
@@ -216,7 +213,7 @@ static func fortress(l: IronPassLayout) -> void:
 	for at: Vector3 in [Vector3(-4.2, y, -78.5), Vector3(4.2, y, -78.5), Vector3(-28.3, y, -101.5), Vector3(-9.6, y, -124.6), Vector3(28.6, y, -119.4), Vector3(28.6, y, -130.6)]:
 		var brazier := Brazier.new()
 		brazier.position = at
-		l.add_child(brazier)
+		l._put(brazier)
 	# Almenas y un zócalo más oscuro en los muros.
 	_battlements(l, Vector3(-29.5, y, -69.0), Vector3(-5.5, y, -69.0))
 	_battlements(l, Vector3(5.5, y, -69.0), Vector3(29.5, y, -69.0))
@@ -295,7 +292,7 @@ static func lazaret_inside(l: IronPassLayout, at: Vector3) -> void:
 	barrel(l, at + Vector3(2.6, 0.0, -5.0))
 	var brazier := Brazier.new()
 	brazier.position = at + Vector3(0.0, 0.0, -1.4)
-	l.add_child(brazier)
+	l._put(brazier)
 
 
 ## El patio de la guardia: el cobertizo donde duermen, con sus jergones; armeros, leña y barriles.

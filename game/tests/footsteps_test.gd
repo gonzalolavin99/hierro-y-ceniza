@@ -54,7 +54,7 @@ func _of(node: Node) -> Footsteps:
 
 
 func _walk(seconds: float) -> int:
-	await _place(Vector3(0.0, 0.1, 118.0))  # Con sitio para correr hacia donde mira la cámara.
+	await _place(Vector3(1.0, 0.1, 64.0))  # Con sitio para correr hacia donde mira la cámara.
 	var before: int = _steps.count
 	Input.action_press("move_forward")
 	await _wait(seconds)
@@ -65,7 +65,7 @@ func _walk(seconds: float) -> int:
 
 
 func _place(at: Vector3) -> void:
-	_player.global_position = at
+	_player.global_position = Relief.to_world(at)
 	_player.velocity = Vector3.ZERO
 	await _wait(0.4)
 

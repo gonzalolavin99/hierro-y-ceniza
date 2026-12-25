@@ -7,11 +7,15 @@ extends RefCounted
 const CELL: float = 32.0
 
 var pieces: int = 0
+## El relieve del nivel, si tiene: cada pieza se posa sobre él.
+var relief: Relief
 var _cells: Dictionary[Vector2i, Array] = {}
 var _cloths: Dictionary[Vector2i, SurfaceTool] = {}
 
 
 func add(mesh: Mesh, where: Transform3D, color: Color) -> void:
+	if relief:
+		where = relief.warp(where)
 	var cell := Vector2i(floori(where.origin.x / CELL), floori(where.origin.z / CELL))
 	if not _cells.has(cell):
 		_cells[cell] = []
@@ -24,6 +28,9 @@ func add(mesh: Mesh, where: Transform3D, color: Color) -> void:
 func cloth(top: Vector3, size: Vector2, color: Color, basis: Basis = Basis(), sway: float = 1.0) -> void:
 	const COLUMNS: int = 3
 	const ROWS: int = 6
+	if relief:
+		basis = relief.skew(top) * basis
+		top = relief.place(top)
 	var cell := Vector2i(floori(top.x / CELL), floori(top.z / CELL))
 	if not _cloths.has(cell):
 		_cloths[cell] = SurfaceTool.new()

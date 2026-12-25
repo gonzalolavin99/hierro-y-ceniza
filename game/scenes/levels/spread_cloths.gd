@@ -9,6 +9,7 @@ const HOUSES: Array = [[Vector3(-25.0, 0.0, 50.0), 0.2], [Vector3(13.0, 0.0, 66.
 
 func _ready() -> void:
 	add_to_group("world_changers")
+	_batch.relief = Relief.current
 	for house: Array in HOUSES:
 		var at: Vector3 = house[0]
 		var basis := Basis(Vector3.UP, house[1])

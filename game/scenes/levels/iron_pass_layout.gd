@@ -54,9 +54,10 @@ const CLOTH_FIRE_RANGE: float = 18.0
 
 
 func _ready() -> void:
-	Footsteps.refine = _ground_at
+	Footsteps.refine = func(at: Vector3) -> StringName: return _ground_at(Relief.to_plan(at))
+	relief = make_relief()
 	_start_world()
-	_box(Vector3(0.0, -0.5, 0.0), Vector3(420.0, 1.0, 420.0), DIRT)  # El suelo de todo.
+	_build_terrain()
 	_build_road()
 	_build_village()
 	_build_forest()
@@ -84,9 +85,9 @@ func _ready() -> void:
 	air.name = "ZoneAir"
 	air.mood = mood
 	add_child(air)
-	ambience.river_points = PackedVector3Array([Vector3(43.0, 0.5, 30.0), Vector3(43.0, 0.5, -5.0), Vector3(43.0, 0.5, -40.0)])
+	ambience.river_points = PackedVector3Array([Relief.to_world(Vector3(43.0, 0.5, 30.0)), Relief.to_world(Vector3(43.0, 0.5, -5.0)), Relief.to_world(Vector3(43.0, 0.5, -40.0))])
 	# Casas habitadas: se oye hablar bajo dentro (paso 4).
-	ambience.murmur_points = PackedVector3Array([Vector3(-11.0, 1.4, 42.0), Vector3(13.0, 1.4, 66.0), Vector3(13.0, 1.4, 33.0)])
+	ambience.murmur_points = PackedVector3Array([Relief.to_world(Vector3(-11.0, 1.4, 42.0)), Relief.to_world(Vector3(13.0, 1.4, 66.0)), Relief.to_world(Vector3(13.0, 1.4, 33.0))])
 	add_child(ambience)
 	# …y tienen una vela encendida: dos ventanas en la cara de la puerta (el mismo sitio que PassDressing.house).
 	for home: Array in [[Vector3(-11.0, 0.0, 42.0), -0.1], [Vector3(13.0, 0.0, 66.0), 0.15], [Vector3(13.0, 0.0, 33.0), -0.2]]:
@@ -94,13 +95,107 @@ func _ready() -> void:
 		for z: float in [-1.9, 1.9]:
 			var window := LitWindow.new().setup(Vector3(0.03, 0.84, 0.64), ambience)
 			window.transform = Transform3D(turn, home[0] + turn * Vector3((-1.0 if home[0].x > 0.0 else 1.0) * 3.055, 1.8, z))
-			add_child(window)
+			_put(window)
+
+
+# --- El terreno (docs/21) ------------------------------------------------------------
+
+## Se entra por una garganta que serpentea y sube, la aldea va en bancales, el bosque en ladera y la fortaleza en lo alto.
+static func make_relief() -> Relief:
+	var r := Relief.new(11)
+	r.climbs = [[136.0, 0.0], [128.0, 0.5], [116.0, 1.7], [104.0, 3.4], [94.0, 3.9], [80.0, 5.6], [64.0, 6.0], [36.0, 9.4], [22.0, 9.8], [-10.0, 13.4], [-26.0, 13.8], [-46.0, 16.5]]
+	r.bends = [[137.0, 0.0], [121.0, 5.0], [101.0, -4.0], [84.0, 0.0], [16.0, 0.0], [-10.0, -4.0], [-34.0, 2.5], [-50.0, 0.0]]
+	r.rough = [[134.0, 0.0], [120.0, 0.35], [84.0, 0.3], [60.0, 0.5], [18.0, 0.6], [4.0, 1.7], [-36.0, 1.7], [-48.0, 0.0]]
+	r.tilts = [[18.0, 0.0], [2.0, 0.075], [-34.0, 0.075], [-48.0, 0.0]]
+	r.pads = [[-4.0, 71.0, 3.0], [-24.0, 64.0, 5.0], [-25.0, 50.0, 5.0], [-11.0, 42.0, 5.0], [13.0, 66.0, 5.0], [25.0, 58.0, 5.0], [13.0, 33.0, 5.0], [27.0, 27.0, 5.0],
+		[-24.0, 30.0, 5.0], [-17.0, 30.0, 2.0], [25.0, 42.0, 8.0], [5.0, 50.0, 3.0], [7.2, 41.3, 1.5], [-26.5, -15.0, 3.0], [-33.0, -12.0, 3.0], [34.2, 39.0, 2.0], [10.0, 99.0, 3.0]]
+	return r
+
+
+func _build_terrain() -> void:
+	var t := Terrain.new(21)
+	t.relief = relief
+	t.rooms = [Rect2(-5.0, 80.0, 10.0, 66.0), Rect2(-13.5, 94.5, 9.0, 13.0), Rect2(4.0, 82.5, 9.5, 21.0), Rect2(-35.5, 20.5, 71.0, 57.0), Rect2(-5.5, 77.0, 11.0, 4.0),
+		Rect2(-41.5, -51.5, 72.0, 71.0), Rect2(-5.5, 19.0, 11.0, 3.0), Rect2(32.0, -90.5, 11.5, 134.0), Rect2(-31.0, -151.0, 62.0, 100.0), Rect2(30.0, -142.0, 72.0, 34.0)]
+	t.area = Rect2(-66.0, -170.0, 192.0, 336.0)
+	t.base = func(x: float, z: float) -> float:
+		var up: float = clampf((-50.0 - z) / 18.0, 0.0, 1.0) if x < 31.0 else clampf((-57.0 - z) / 24.0, 0.0, 1.0)
+		return up * FORT_Y - 0.35 * minf(up * 6.0, 1.0)
+	# Al este del sendero, el valle: por ahí se ve de dónde se viene y cuánto se ha subido.
+	t.side = func(x: float, z: float) -> float:
+		var open: float = smoothstep(43.0, 46.0, x) * smoothstep(60.0, 40.0, z) * smoothstep(-96.0, -82.0, z)
+		return lerpf(1.0, -1.0, open)
+	t.paint = _paint
+	t.climb = 1.05
+	t.wall = 7.5
+	t.colors = {"ground": DIRT, "path": PATH, "grass": FOREST, "rock": Color("4a4d4f"), "snow": Color("8d9296")}
+	t.build(self, world)
+	_plant_slopes(t)
+
+
+## Qué hay en cada punto del suelo: camino, hierba, nieve de las cumbres y barro.
+func _paint(x: float, z: float) -> Color:
+	var p := Vector2(x, z)
+	var way: float = INF
+	if z > 78.0:
+		way = absf(x - 0.8 * sin(z * 0.21)) - 1.4
+	elif z > 19.0 and x < 36.0:
+		way = absf(x - 0.9 * sin(z * 0.17)) - 1.5
+		way = minf(way, Geometry2D.get_closest_point_to_segment(p, Vector2(1.0, 39.0), Vector2(35.0, 39.0)).distance_to(p) - 0.3)
+		way = minf(way, Geometry2D.get_closest_point_to_segment(p, Vector2(0.0, 31.0), Vector2(-17.0, 32.0)).distance_to(p) - 0.2)
+		way = minf(way, Geometry2D.get_closest_point_to_segment(p, Vector2(0.0, 58.0), Vector2(-20.0, 60.0)).distance_to(p) - 0.2)
+	elif x < 31.0:
+		way = _distance_to_path(Vector3(x, 0.0, z)) - 0.7
+		way = minf(way, Geometry2D.get_closest_point_to_segment(p, Vector2(-3.0, -8.0), Vector2(-27.0, -13.0)).distance_to(p) + 0.1)
+	if x >= 31.5 and z < 46.0:
+		way = absf(x - 38.0 - 0.8 * sin(z * 0.13)) - 1.1
+	var trail: float = 1.0 - smoothstep(0.0, 1.9, way)
+	var forest: bool = z < 21.0 and z > -53.0 and x < 32.0 and x > -43.0
+	var green: float = 0.95 if forest else (0.62 if x > 31.0 and z < 46.0 else 0.4)
+	green *= smoothstep(0.2, 2.4, way)
+	var tall: float = 0.0
+	if x < -60.0 or x > 60.0 or z > 160.0 or z < -165.0:  # Las cumbres de lejos, con nieve.
+		tall = smoothstep(55.0, 85.0, maxf(maxf(-x - 20.0, x - 45.0), maxf(z - 110.0, -120.0 - z)))
+	var wet: float = smoothstep(2.2, 0.6, absf(x - 42.9)) * 0.7 if x > 31.5 and z < 44.0 and z > -56.0 else 0.0
+	return Color(trail, green, tall, wet)
+
+
+## Hierba en lo llano y pinos y arbustos por las laderas.
+func _plant_slopes(t: Terrain) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = TREE_SEED + 5
+	var tufts: Array = []
+	for i in 16000:
+		var x: float = rng.randf_range(-42.0, 43.0)
+		var z: float = rng.randf_range(-52.0, 146.0)
+		var d: float = t.outside(x, z)
+		if d > 1.0:
+			continue
+		var here: Color = _paint(x, z)
+		if rng.randf() > (here.g - 0.25) * 1.5 or here.r > 0.3:
+			continue
+		var s: float = rng.randf_range(0.75, 1.5)
+		var tone: Color = StylePalette.MOSS.lerp(StylePalette.STRAW, rng.randf_range(0.0, 0.3) if z < 20.0 else rng.randf_range(0.35, 0.75)).darkened(rng.randf_range(0.0, 0.2))
+		tufts.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.7, 1.1), s)), t.spot(x, z)), tone])
+	Greenery.grass(self, tufts)
+	var firs: Array = []
+	for i in 5200:
+		var x: float = rng.randf_range(-150.0, 180.0)
+		var z: float = rng.randf_range(-240.0, 230.0)
+		var d: float = t.outside(x, z)
+		if d < 3.0 or d > 78.0 or rng.randf() < d / 95.0:
+			continue
+		var foot: Vector3 = t.spot(x, z)
+		if absf(t.height(x + 1.5, z) - t.height(x - 1.5, z)) + absf(t.height(x, z + 1.5) - t.height(x, z - 1.5)) > 4.6:
+			continue  # En la pared no agarran.
+		var s: float = rng.randf_range(0.7, 1.35)
+		firs.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.25), s)), foot), StylePalette.MOSS.darkened(rng.randf_range(0.05, 0.4))])
+	Greenery.pines(self, firs, false)
 
 
 # --- A. Camino del Paso (tutorial) -------------------------------------------
 
 func _build_road() -> void:
-	_box(Vector3(0.0, 0.01, 112.0), Vector3(9.0, 0.02, 66.0), PATH, false)
 	# Paredes de roca a los lados, con dos ensanches (soldado de práctica y bandido).
 	_cliff_x(-5.5, 80.0, 94.0)
 	_cliff_x(-5.5, 108.0, 146.0)
@@ -142,7 +237,7 @@ func _build_road() -> void:
 	snare.name = "FrankSnare"
 	snare.position = Vector3(10.0, 0.0, 99.0)
 	snare.rotation.y = PI * 0.5
-	add_child(snare)
+	_put(snare)
 	var sweeper := _enemy(SOLDIER, Vector3(9.5, 0.0, 88.0), 90.0, func(e: Enemy) -> void:
 		e.moveset = [&"single"]
 		e.danger_moveset = [&"sweep"]
@@ -175,10 +270,9 @@ func _build_village() -> void:
 	door.needs_frank = false
 	door.position = VILLAGE_DOOR_AT
 	door.rotation.y = -PI * 0.5  # Su lado de abrir (−Z) da al sendero (este).
-	add_child(door)
+	_put(door)
 	_cliff_z(20.0, -42.0, -6.0)
 	_cliff_z(20.0, 6.0, 36.0)
-	_box(Vector3(0.0, 0.01, 49.0), Vector3(8.0, 0.02, 58.0), PATH, false)
 
 	var camp := _campfire(Vector3(-4.0, 0.0, 71.0), "Campamento de la aldea")
 	camp.rotation.y = PI * 0.5
@@ -213,10 +307,10 @@ func _build_village() -> void:
 	glow.light_energy = 2.0
 	glow.omni_range = 9.0
 	glow.position = CLOTH_FIRE_AT + Vector3(0.0, 1.6, 0.0)
-	add_child(glow)
+	_put(glow)
 	var smoke := SmokeColumn.new().setup(18.0, 34)
 	smoke.position = CLOTH_FIRE_AT + Vector3(0.0, 1.3, 0.0)
-	add_child(smoke)
+	_put(smoke)
 	for i in 5:  # Las llamas, bajas: es tela, arde mal.
 		var flame := MeshInstance3D.new()
 		var cone := CylinderMesh.new()
@@ -229,7 +323,7 @@ func _build_village() -> void:
 		flame.mesh = cone
 		flame.position = CLOTH_FIRE_AT + Vector3(cos(i * 2.4) * 0.6, 1.05 - 0.04 * i, sin(i * 2.4) * 0.6)
 		flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(flame)
+		_put(flame)
 	_fire_sound(CLOTH_FIRE_AT + Vector3(0.0, 0.6, 0.0))  # Crepita (#33); baja cuando alguien habla.
 	# Aldeanos (paso 4.2): no pelean; cada uno dice su frase una vez al pasar Kael. Fuera del camino (|x| >= 5;
 	# la calle va de x -4 a 4) y lejos de los dos grupos de soldados.
@@ -247,7 +341,7 @@ func _build_village() -> void:
 	deserter.name = "Deserter"
 	deserter.position = Vector3(-17.0, 0.0, 50.0)
 	deserter.rotation.y = -PI * 0.5  # Mira a la calle (+X).
-	add_child(deserter)
+	_put(deserter)
 	_tip(Vector3(2.8, 2.4, 62.0), "PATADA  {kick}: rompe la guardia\nde quien se cubre mucho")
 	# Grupo 1 (junto a la hoguera), grupo 2 con el lancero (salida norte) y el arquero en la azotea.
 	# Los de a pie son de Varga y guardan la cuarentena: avisan antes de atacar (Paso 4). El arquero, todavía no.
@@ -268,7 +362,6 @@ func _build_forest() -> void:
 	_cliff_x(31.0, -52.0, 20.0)
 	_cliff_z(-52.0, -42.0, -5.5)
 	_cliff_z(-52.0, 5.5, 31.0)
-	_box(Vector3(-5.5, 0.01, -16.0), Vector3(70.0, 0.02, 70.0), FOREST, false)
 	_zone(&"story_pass_forest", Vector3(0.0, 0.0, 14.0), Vector3(12.0, 4.0, 6.0))
 	_tip(Vector3(-2.8, 2.4, 16.5), "AGACHARSE  {crouch}: casi no haces ruido\nPor la espalda, sin que te vean:\n{attack} = golpe mortal")
 	# Rocas para esconderse.
@@ -277,8 +370,6 @@ func _build_forest() -> void:
 			Vector3(4, 0, -42), Vector3(24, 0, 4)]:
 		_box(at + Vector3(0.0, 0.65, 0.0), Vector3(2.6, 1.3, 1.8), ROCK)
 		PassDressing.rock(self, at, Vector3(2.6, 1.3, 1.8), true)
-	for i in FOREST_PATH.size() - 1:
-		_strip(FOREST_PATH[i], FOREST_PATH[i + 1], 2.6, PATH)
 	_plant_trees()
 	# El campamento de los cazadores (oeste): la despensa de la nota.
 	var store := LatchedGate.new()
@@ -286,7 +377,7 @@ func _build_forest() -> void:
 	store.gate_id = &"poacher_store"
 	store.position = Vector3(-33.0, 0.0, -12.0)
 	store.rotation.y = -PI * 0.5  # Puerta hacia el este.
-	add_child(store)
+	_put(store)
 	_cache(&"poacher_note", Vector3(-33.6, 0.0, -11.4), 150, &"poacher_note")
 	_cache(&"forest_back", Vector3(26.5, 0.0, -47.5), 200, &"grey_cloth")
 	_box(Vector3(-28.5, 0.3, -9.0), Vector3(1.6, 0.6, 1.0), WOOD)  # Tronco donde se sentaban.
@@ -303,7 +394,7 @@ func _build_forest() -> void:
 	_sentry(Vector3(9.0, 0.0, -12.0), 90.0)
 	_sentry(Vector3(-22.0, 0.0, -34.0), -90.0)
 	var patrol := _sentry(Vector3(-4.0, 0.0, -18.0), 90.0)
-	patrol.patrol_points = PackedVector3Array([Vector3(-4, 0, -18), Vector3(16, 0, -26), Vector3(16, 0, -6), Vector3(-4, 0, -6)])
+	patrol.patrol_points = PackedVector3Array([Relief.to_world(Vector3(-4, 0, -18)), Relief.to_world(Vector3(16, 0, -26)), Relief.to_world(Vector3(16, 0, -6)), Relief.to_world(Vector3(-4, 0, -6))])
 	var archer := _enemy(ARCHER, Vector3(4.0, 1.4, -42.0), 180.0)  # Sobre la roca del fondo.
 	archer.starts_unaware = true
 	archer.display_name = "Centinela"
@@ -352,17 +443,17 @@ func _plant_trees() -> void:
 	crowns.instance_count = spots.size()
 	for i in spots.size():
 		var at: Vector3 = spots[i]
-		trunks.set_instance_transform(i, Transform3D(Basis(), at + Vector3.UP * 3.5))
+		trunks.set_instance_transform(i, Transform3D(Basis(), relief.place(at) + Vector3.UP * 3.5))
 		var s: float = rng.randf_range(0.85, 1.25)
 		var turn := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.05, 0.05))
-		crowns.set_instance_transform(i, Transform3D(turn.scaled(Vector3(s, rng.randf_range(0.9, 1.35), s)), at + Vector3.UP * 3.4))
+		crowns.set_instance_transform(i, Transform3D(turn.scaled(Vector3(s, rng.randf_range(0.9, 1.35), s)), relief.place(at) + Vector3.UP * 3.4))
 		crowns.set_instance_color(i, StylePalette.MOSS.darkened(rng.randf_range(0.0, 0.28)))
 		var shape := CollisionShape3D.new()
 		var cylinder := CylinderShape3D.new()
 		cylinder.radius = 0.4
 		cylinder.height = 7.0
 		shape.shape = cylinder
-		shape.position = at + Vector3.UP * 3.5
+		shape.position = relief.place(at) + Vector3.UP * 3.5
 		world.add_child(shape)
 	for mm in [trunks, crowns]:
 		var node := MultiMeshInstance3D.new()
@@ -424,7 +515,7 @@ func _build_fortress() -> void:
 	yard.name = "BramYard"
 	yard.position = Vector3(-20.0, top, -122.0)
 	yard.rotation.y = PI  # Mira al sur, hacia por donde llega Kael.
-	add_child(yard)
+	_put(yard)
 
 
 ## Por dentro se puede entrar cuando Kael abre las puertas (aviso del jugador: antes era un bloque macizo). Las puertas
@@ -451,17 +542,28 @@ func _build_shortcut() -> void:
 	gate.passage = true
 	gate.position = SHORTCUT_AT
 	gate.rotation.y = PI * 0.5  # Puerta hacia el oeste (el patio de la fortaleza).
-	add_child(gate)
+	_put(gate)
 	# Rellano al otro lado del portón, a la altura de la meseta, y rampa que baja hacia el sur.
 	_box(Vector3(37.0, FORT_Y * 0.5, -85.95), Vector3(12.0, FORT_Y, 10.1), FORT.darkened(0.25))
 	_ramp(Vector3(40.0, FORT_Y, -81.0), Vector3(40.0, 0.0, -57.0), 7.0, PATH)
 	_cliff_x(31.5, -81.0, 20.0, 9.0)
-	_cliff_x(44.0, -91.0, 44.0, 9.0)
+	_cliff_x(44.0, -91.0, -80.0, 9.0)
+	_cliff_x(44.0, 38.0, 44.0, 9.0)
+	# Hacia el este el sendero va colgado sobre el valle: un pretil de rocas bajas, y lo que choca detrás, sin verse.
+	for i in 40:
+		var z: float = -78.5 + i * 2.95
+		_solid(Transform3D(Basis(), Vector3(44.0, 4.0 + _lane_base(z), z)), Vector3(1.0, 10.0, 2.96), &"stone")
+		var size: float = 0.75 + 0.5 * absf(sin(z * 1.7))
+		_rock_mesh(Vector3(44.0 + 0.25 * sin(z * 0.9), _lane_base(z) - 0.35, z), Vector3(1.5, size + 0.3, 2.2 + 0.8 * sin(z)), CLIFF.lerp(StylePalette.STONE, 0.15), Basis(Vector3.UP, 0.2 * sin(z * 2.0)))
 	_cliff_z(-91.0, 31.0, 44.0, 9.0)
 	_cliff_z(44.0, 36.0, 44.0)
-	_box(Vector3(40.0, 0.01, -8.0), Vector3(7.0, 0.02, 98.0), PATH, false)
 	# El arroyo que baja junto al sendero (solo de vista; su rumor lo pone Ambience).
 	_box(Vector3(42.9, 0.025, -6.0), Vector3(1.0, 0.02, 94.0), Color("46525a"), false)
+
+
+## Altura del sendero del atajo en `z` (la rampa que baja de la fortaleza).
+func _lane_base(z: float) -> float:
+	return clampf((-57.0 - z) / 24.0, 0.0, 1.0) * FORT_Y
 
 
 # --- E. Patio de Varga ---------------------------------------------------------
@@ -474,17 +576,17 @@ func _build_arena() -> void:
 	arena.name = "VargaArena"
 	arena.position = ARENA_AT
 	arena.with_campfire = false  # La suya está en el patio de la guardia.
-	add_child(arena)
+	_put(arena)
 	var door := TravelPoint.new()
 	door.name = "ToHighMountain"
 	door.needs = StoryMarks.BOSS_VARGA
 	door.action_text = "Subir a la Montaña Alta"
 	door.locked_text = "Atrancada. Varga tiene la llave"
 	door.to_level = &"high_mountain"
-	door.arrival = HighMountainLayout.START
+	door.arrival = Relief.arrival(&"high_mountain", HighMountainLayout.START)
 	door.arrival_facing = HighMountainLayout.START_FACING
 	door.position = MOUNTAIN_DOOR_AT
-	add_child(door)
+	_put(door)
 
 
 ## El patio de la guardia: vacío (la guardia está fuera, con Kael ya dentro). Un sitio para respirar antes de Varga.
@@ -538,7 +640,7 @@ func _fire_sound(at: Vector3) -> void:
 	crackle.max_distance = CLOTH_FIRE_RANGE
 	crackle.position = at
 	crackle.autoplay = true
-	add_child(crackle)
+	_put(crackle)
 
 
 ## Casa maciza de 6 × 3,5 × 6 m con tejado a dos aguas (de vista); la puerta mira al camino (+X o −X).
@@ -568,7 +670,7 @@ func _villager(at: Vector3, facing_degrees: float, event: StringName, robe: Colo
 	v.gesture = gesture
 	v.position = at
 	v.rotation.y = deg_to_rad(facing_degrees)
-	add_child(v)
+	_put(v)
 	return v
 
 

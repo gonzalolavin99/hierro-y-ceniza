@@ -25,10 +25,10 @@ func _ready() -> void:
 	# Kael llega a la aldea: los soldados de la aldea despiertan y siguen en su sitio.
 	var soldier: Enemy
 	for e in enemies:
-		if e.global_position.distance_to(Vector3(9, 0, 55)) < 1.0:
+		if e.global_position.distance_to(Relief.to_world(Vector3(9, 0, 55))) < 1.0:
 			soldier = e
 	var post: Vector3 = soldier.global_position
-	player.set_spawn(Vector3(9.0, 0.0, 64.0), 180.0)
+	player.set_spawn(Relief.to_world(Vector3(9.0, 0.0, 64.0)), 180.0)
 	player.respawn()
 	await _wait(0.6)
 	_check("Al acercarse Kael, el soldado de la aldea despierta", not soldier.asleep)
