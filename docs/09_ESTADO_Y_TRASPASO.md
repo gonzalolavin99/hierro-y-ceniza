@@ -163,6 +163,10 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.42 Arte del Acto III, pasos 6 y 7: la presa con el embalse a un lado y el río muy abajo al otro (compuertas que sueltan agua); el patio de Orme con torres, galería, marcas de tiro y planos.
 - A.43 Arte del Acto III, paso 8: ballestero, zapador y Orme de cerca (madera de verdad en escudo, maza y ballesta; gorra, compás y regla de Orme; el delantal ya no se pincha con la túnica).
 - A.44 Arte del Acto III, paso 9: luz de tarde en la ciudad, aire frío en la presa, hojas y agua en el aire, menos niebla; capturas en docs/estilo/acto3_*.png. Unos 270 dibujos y 440.000 triángulos en lo peor, medido sin tarjeta gráfica: faltan los FPS del PC.
+- A.45 Acto IV en bloques, jugable de principio a fin (docs/20, pasos 1 a 14): la Frontera (zona, veterano del cordón, corneta, el Abrigo y su gente, el registro de la capital), bajar la espada, y Aren: conversación, decisión y duelo en tres fases (vida 340, postura 230, tres golpes mortales).
+- A.46 Los dos finales: `StagedScene` (sacada de PrologueScene: decorado propio, cámara, subtítulos, saltar con A) → `EndingScene` → `LegendEnding` y `TrialEnding`. Los lanza `Story.play_ending`, desde `ArenYard.ended`. Al acabar: créditos (`credits.tscn`), menú, y la partida queda en la última fogata con Aren esperando.
+- A.47 En una escena con decorado, `Voice.staged` hace que todos hablen como el narrador (el juego está en pausa y el reloj de las voces, parado: sin esto, el niño y el notario no llegaban a hablar).
+- A.48 Falta en el Acto IV: el arte, las voces de Kokoro de las frases nuevas, y probar en el PC la dificultad de Aren (medida solo con un jugador automático), los FPS y las animaciones reales.
 
 ### Hitos cerrados, en detalle
 
