@@ -199,7 +199,7 @@ func _process(delta: float) -> void:
 		_still = 0.0
 		if can_talk() and not is_quiet():
 			if _frank.say(&"idle_long"):
-				_frank.gesture(Frank.Pose.SCRATCH, 2.4)
+				_frank.gesture([Frank.Pose.SCRATCH, Frank.Pose.CROSS_ARMS].pick_random(), 2.8)
 
 
 func _on_state_changed(state_name: StringName) -> void:

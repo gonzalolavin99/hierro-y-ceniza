@@ -213,6 +213,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.90 Dov esculpido: cabeza nueva desde su lámina (rizos con volumen, sienes canas, barba con dos mechas), chaleco, esclavina, capa larga y guantes remendados.
 - A.91 Lira esculpida: melena larga con volumen, trenza con la cinta azul, chal, delantal con lazo y falda. Estatura propia (0,94).
 - A.92 Kael anciano esculpido: las mismas cicatrices, coronilla despejada y coleta, manto roto en capas, bufanda deshilachada y la cinta azul desteñida en la muñeca.
+- A.93 Frank rehecho desde su lámina: cara pintada con ojos de verdad que parpadean, abanicos blancos, mechones sueltos, bufanda, cuerda de la red en el tobillo, cola gorda a anillos, codos y gesto de brazos cruzados (cuando se ofende).
 
 ### Hitos cerrados, en detalle
 

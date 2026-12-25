@@ -9,20 +9,27 @@ extends Node3D
 ## largo, Frank lo siguió igual, ofendido).
 
 enum Mode { HIDDEN, TRAPPED, GROUND, RUNNING, HOPPING, PERCHED }
-enum Pose { IDLE, CLING, COVER_EYES, POINT, SAD, TOUCH_CURLS, LOOK_OUT, DOZE, CHEER, SCRATCH }
+enum Pose { IDLE, CLING, COVER_EYES, POINT, SAD, TOUCH_CURLS, LOOK_OUT, DOZE, CHEER, SCRATCH, CROSS_ARMS }
 
 signal perched
 
 const STORY_MET: StringName = StoryMarks.FRANK_MET
 const STORY_FREED: StringName = StoryMarks.FRANK_FREED
 
-const FUR := Color(0.58, 0.37, 0.2)
-const FUR_DARK := Color(0.4, 0.24, 0.13)
-const CURLS := Color(0.68, 0.38, 0.16)
-const FACE := Color(0.93, 0.83, 0.68)
-const HANDS := Color(0.22, 0.16, 0.12)
+## Los colores de su lámina (docs/estilo/referencias/frank_b.jpg).
+const FUR := Color(0.52, 0.32, 0.18)
+const FUR_DARK := Color(0.4, 0.23, 0.13)
+const CURLS := Color(0.66, 0.36, 0.15)
+const FACE := Color(0.62, 0.5, 0.45)
+const BELLY := Color(0.8, 0.71, 0.57)
+const TUFTS := Color(0.95, 0.9, 0.83)
+const HANDS := Color(0.42, 0.32, 0.28)
+const RING_DARK := Color(0.27, 0.19, 0.14)
+const RING_PALE := Color(0.87, 0.79, 0.66)
+## Lo grande que es respecto a sus medidas de abajo.
+const SIZE: float = 0.93
 ## Sobre el hombro: cuánto hacia el cuello (0 = articulación del brazo, 1 = cuello) y cuánto encima.
-const PERCH_TOWARD_NECK: float = 0.3
+const PERCH_TOWARD_NECK: float = 0.16
 const PERCH_HEIGHT: float = 0.065
 const TAIL_SEGMENTS: int = 12
 const TAIL_SEGMENT_LENGTH: float = 0.042
@@ -55,6 +62,7 @@ var _brows: Array[Node3D] = []
 var _brow: Vector2 = Vector2.ZERO  # (subida, inclinación) actuales; inclinación > 0 = pena
 var _lids: float = 1.0  # 1 = ojos abiertos, 0 = cerrados
 var _arms: Array[Node3D] = []  # [izquierdo, derecho]
+var _elbows: Array[Node3D] = []
 var _legs: Array[Node3D] = []
 var _tail: Array[Node3D] = []
 var _time: float = 0.0
@@ -64,6 +72,7 @@ var _talk_until: float = 0.0
 var _shake_until: float = 0.0
 var _flinch_until: float = 0.0
 var _arm_angles: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]  # (x, z) actuales, suavizados
+var _elbow_angles: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 var _head_angles: Vector2 = Vector2.ZERO
 # Salto: de `_hop_from` a lo que devuelva `_hop_target` (se recalcula: el hombro se mueve).
 var _hop_from: Transform3D
@@ -343,25 +352,33 @@ func _animate(delta: float) -> void:
 	_rig.rotation.x = lerpf(_rig.rotation.x, -0.35 * flinch, minf(delta * 14.0, 1.0))
 	# Brazos según la pose.
 	var targets: Array[Vector2] = _pose_arms(pose if flinch == 0.0 else Pose.CLING)
+	var folds: Array[Vector2] = _pose_elbows(pose if flinch == 0.0 else Pose.CLING)
 	for i in 2:
 		_arm_angles[i] = _arm_angles[i].lerp(targets[i], minf(delta * 10.0, 1.0))
 		var swing: float = sin(_time * 16.0 + i * PI) * 0.6 if running else 0.0
 		_arms[i].rotation = Vector3(_arm_angles[i].x + swing, 0.0, _arm_angles[i].y)
+		_elbow_angles[i] = _elbow_angles[i].lerp(folds[i], minf(delta * 10.0, 1.0))
+		_elbows[i].rotation = Vector3(_elbow_angles[i].x, 0.0, _elbow_angles[i].y)
 	for i in 2:
-		_legs[i].rotation.x = 1.3 + (sin(_time * 16.0 + i * PI) * 0.7 if running else 0.0)
+		_legs[i].rotation.x = sin(_time * 16.0 + i * PI) * 0.7 if running else 0.0
 	# Cabeza: mira al objetivo; al hablar, cabecea deprisa; triste, cabizbajo.
 	var aim: Vector2 = _head_aim()
 	if pose == Pose.SAD:
 		aim = Vector2(-0.45, aim.y * 0.3)
 	elif pose == Pose.DOZE:  # Da cabezadas.
-		aim = Vector2(-0.4 - 0.12 * maxf(sin(_time * 1.3), 0.0), 0.15)
+		aim = Vector2(-0.55 - 0.12 * maxf(sin(_time * 1.3), 0.0), 0.15)
 	elif pose == Pose.LOOK_OUT:  # Otea de lado a lado.
 		aim = Vector2(0.1, sin(_time * 1.6) * 0.7)
+	elif pose == Pose.CROSS_ARMS:  # Muy digno: la barbilla arriba y la cara vuelta.
+		aim = Vector2(0.28, 0.55)
 	if talking:
 		aim += Vector2(sin(_time * 28.0) * 0.08, sin(_time * 13.0) * 0.06)
 	_head_angles = _head_angles.lerp(aim, minf(delta * 9.0, 1.0))
 	_head.rotation = Vector3(_head_angles.x, _head_angles.y, sin(_time * 1.1) * 0.06 if pose not in [Pose.TOUCH_CURLS, Pose.SCRATCH] else 0.25)
-	_mouth.scale.y = MOUTH_SIZE.y * ((0.6 + absf(sin(_time * 30.0)) * 2.2) if talking else 0.4)
+	# Callado, la boca es la pintada; al chillar o reír se abre de verdad.
+	var open: float = 0.5 + absf(sin(_time * 30.0)) * 1.6 if talking else (1.5 if pose == Pose.CHEER else 0.0)
+	_mouth.visible = open > 0.0
+	_mouth.scale.y = MOUTH_SIZE.y * maxf(open, 0.1)
 	# Parpadeo.
 	if _time >= _blink_at:
 		_blink_end = _time + 0.12
@@ -371,9 +388,10 @@ func _animate(delta: float) -> void:
 	_lids = lerpf(_lids, face.z, minf(delta * 8.0, 1.0))
 	for eye in _eyes:
 		eye.scale.y = maxf(0.15, 0.0 if _time < _blink_end else _lids)
-		(eye.get_child(1) as Node3D).visible = eye.scale.y > 0.3  # Cerrado, sin brillo.
+		for k in 3:  # Cerrado, solo se ve la línea de las pestañas (el párpado está pintado).
+			(eye.get_child(k) as Node3D).visible = eye.scale.y > 0.3
 	for i in 2:
-		_brows[i].position.y = 0.026 + 0.008 * _brow.x + (absf(sin(_time * 9.0)) * 0.002 if talking else 0.0)
+		_brows[i].position.y = 0.0225 + 0.008 * _brow.x + (absf(sin(_time * 9.0)) * 0.002 if talking else 0.0)
 		_brows[i].rotation.z = (-1.0 if i == 0 else 1.0) * -_brow.y
 	# Cola: cuelga hacia atrás, se mece y la punta se enrosca (triste: se la abraza).
 	for i in _tail.size():
@@ -407,6 +425,8 @@ func _expression(which: Pose) -> Vector3:
 			return Vector3(1.0, 0.0, 1.05)
 		Pose.SCRATCH:
 			return Vector3(0.5, -0.2, 0.85)
+		Pose.CROSS_ARMS:
+			return Vector3(-0.5, -0.5, 0.6)
 	return Vector3(0.0, 0.0, 1.0)
 
 
@@ -414,28 +434,54 @@ func _expression(which: Pose) -> Vector3:
 func _pose_arms(which: Pose) -> Array[Vector2]:
 	match which:
 		Pose.CLING:
-			return [Vector2(2.7, -0.45), Vector2(2.7, 0.45)]
+			return [Vector2(2.1, -0.35), Vector2(2.1, 0.35)]
 		Pose.COVER_EYES:
-			return [Vector2(2.2, 0.38), Vector2(2.2, -0.38)]
+			return [Vector2(1.42, 0.05), Vector2(1.42, -0.05)]
 		Pose.POINT:
 			# Brazo derecho estirado hacia el objetivo (más arriba si está alto: un arquero en un muro).
 			var flat: float = Vector2(point_direction.x, point_direction.z).length()
 			var lift: float = clampf(atan2(point_direction.y, maxf(flat, 0.001)), -0.5, 0.9)
-			return [Vector2(0.3, -0.1), Vector2(1.55 + lift, 0.0)]
+			return [Vector2(0.36, 0.16), Vector2(1.55 + lift, 0.0)]
 		Pose.SAD:
-			return [Vector2(0.9, 0.7), Vector2(0.9, -0.7)]
+			return [Vector2(0.42, 0.2), Vector2(0.42, -0.2)]
 		Pose.TOUCH_CURLS:
-			return [Vector2(0.35, -0.15), Vector2(2.9, -0.35)]
+			return [Vector2(0.36, 0.16), Vector2(1.7, 0.35)]
 		Pose.LOOK_OUT:  # La mano de visera.
-			return [Vector2(0.4, -0.15), Vector2(2.55, -0.22)]
+			return [Vector2(0.36, 0.16), Vector2(1.5, 0.2)]
 		Pose.DOZE:  # Las manos en la barriga.
-			return [Vector2(0.75, 0.45), Vector2(0.75, -0.45)]
+			return [Vector2(0.55, 0.05), Vector2(0.55, -0.05)]
 		Pose.CHEER:  # Los dos puños arriba, a botes.
-			var pump: float = sin(_time * 11.0) * 0.35
-			return [Vector2(2.6 + pump, -0.3), Vector2(2.6 + pump, 0.3)]
+			var pump: float = sin(_time * 11.0) * 0.3
+			return [Vector2(2.3 + pump, -0.4), Vector2(2.3 + pump, 0.4)]
 		Pose.SCRATCH:  # Se rasca detrás de la oreja.
-			return [Vector2(0.4, -0.15), Vector2(2.75 + sin(_time * 19.0) * 0.16, 0.12)]
-	return [Vector2(0.4, -0.15), Vector2(0.4, 0.15)]
+			return [Vector2(0.36, 0.16), Vector2(1.75, 0.55)]
+		Pose.CROSS_ARMS:
+			return [Vector2(0.75, -0.1), Vector2(0.9, 0.1)]
+	return [Vector2(0.36, 0.16), Vector2(0.36, -0.16)]
+
+
+## Lo que se doblan los codos en cada pose: (adelante, hacia el otro lado) de [izquierdo, derecho].
+func _pose_elbows(which: Pose) -> Array[Vector2]:
+	match which:
+		Pose.CLING:
+			return [Vector2(0.7, 0.35), Vector2(0.7, -0.35)]
+		Pose.COVER_EYES:
+			return [Vector2(1.62, 0.16), Vector2(1.62, -0.16)]
+		Pose.POINT:
+			return [Vector2(0.08, 0.0), Vector2.ZERO]
+		Pose.TOUCH_CURLS:
+			return [Vector2(0.08, 0.0), Vector2(1.35 + sin(_time * 5.0) * 0.12, -0.5)]
+		Pose.LOOK_OUT:
+			return [Vector2(0.08, 0.0), Vector2(1.55, -0.5)]
+		Pose.DOZE:
+			return [Vector2(0.95, 0.75), Vector2(0.95, -0.75)]
+		Pose.CHEER:
+			return [Vector2(0.5, 0.2), Vector2(0.5, -0.2)]
+		Pose.SCRATCH:
+			return [Vector2(0.08, 0.0), Vector2(1.45 + sin(_time * 19.0) * 0.2, -0.45)]
+		Pose.CROSS_ARMS:
+			return [Vector2(0.75, 1.25), Vector2(0.75, -1.25)]
+	return [Vector2(0.08, 0.0), Vector2(0.08, 0.0)]
 
 
 ## (inclinación, giro) de la cabeza hacia `look_target` o hacia donde señala.
@@ -461,11 +507,10 @@ static func _basis_facing(direction: Vector3) -> Basis:
 # --- Construcción (piezas simples) --------------------------------------------------------------
 
 func _build() -> void:
-	var hands: StandardMaterial3D = _material(HANDS)
 	var pupil: StandardMaterial3D = _material(Color(0.03, 0.02, 0.02))
 	pupil.roughness = 0.12
 	pupil.metallic_specular = 0.9
-	var iris: StandardMaterial3D = _material(Color(0.42, 0.22, 0.07))
+	var iris: StandardMaterial3D = _material(Color(0.43, 0.19, 0.05))
 	iris.roughness = 0.2
 	var glint := StandardMaterial3D.new()
 	glint.albedo_color = Color.WHITE
@@ -473,73 +518,111 @@ func _build() -> void:
 	_rig = Node3D.new()
 	_rig.name = "Rig"
 	add_child(_rig)
-	# Cuerpo sentado: cadera, barriga clara, pecho, lomo y hombros, todo fundido.
-	_part(_rig, FrankFur.melt("body" + _age(), [
-		[Vector3(0.0, 0.055, 0.015), Vector3(0.062, 0.05, 0.06), _tone(FUR), 0.013], [Vector3(0.0, 0.115, 0.008), Vector3(0.045, 0.065, 0.044), _tone(FUR), 0.014],
-		[Vector3(0.0, 0.1, 0.034), Vector3(0.042, 0.075, 0.034), _tone(FUR_DARK), 0.015], [Vector3(0.0, 0.088, -0.028), Vector3(0.036, 0.05, 0.03), FACE, 0.009],
-		[Vector3(0.036, 0.158, -0.004), Vector3(0.026, 0.022, 0.024), _tone(FUR), 0.013], [Vector3(-0.036, 0.158, -0.004), Vector3(0.026, 0.022, 0.024), _tone(FUR), 0.013],
-		[Vector3(0.0, 0.178, -0.006), Vector3(0.032, 0.026, 0.03), _tone(FUR), 0.015]], Vector3(0.0, 0.1, 0.0)))
-	# Patas dobladas (sentado): muslo, pantorrilla y pie largo con sus dedos.
+	_rig.scale = Vector3.ONE * SIZE
+	# Cuerpo sentado, en pera: ancas, lomo, pecho y hombros, con la barriga clara. Encima, mechones sueltos.
+	var trunk: Array = [
+		[Vector3(0.0, 0.062, 0.022), Vector3(0.058, 0.055, 0.054), _tone(FUR_DARK), 0.013], [Vector3(0.0, 0.112, 0.004), Vector3(0.05, 0.058, 0.046), _tone(FUR), 0.014],
+		[Vector3(0.0, 0.158, -0.014), Vector3(0.046, 0.04, 0.038), _tone(FUR), 0.013],
+		[Vector3(0.0, 0.11, -0.031), Vector3(0.027, 0.062, 0.024), _tone(BELLY), 0.011], [Vector3(0.0, 0.055, -0.018), Vector3(0.03, 0.04, 0.03), _tone(BELLY), 0.009],
+		[Vector3(0.0, 0.192, -0.02), Vector3(0.03, 0.026, 0.028), _tone(FUR), 0.011]]
+	_part(_rig, FrankFur.melt("body" + _age(), trunk, Vector3(0.0, 0.1, 0.0)))
+	_locks(_rig, FrankFur.coat("body_coat" + _age(), trunk, 190, 0.021, Vector3(0.0, -0.8, 0.25)))
+	_part(_rig, FrankFur.scarf()).position = Vector3(0.0, 0.192, -0.02)
+	(_rig.get_child(-1) as MeshInstance3D).material_override = Surface.painted(StylePalette.STONE.darkened(0.1), Surface.Kind.CLOTH, true)
+	# Patas dobladas (sentado): el muslo grande con la rodilla arriba, la espinilla y el pie largo con sus dedos.
 	for side: float in [-1.0, 1.0]:
 		var hip := Node3D.new()
-		hip.position = Vector3(0.04 * side, 0.05, -0.01)
+		hip.position = Vector3(0.05 * side, 0.055, -0.002)
 		_rig.add_child(hip)
-		_part(hip, FrankFur.melt("leg%d" % side + _age(), [
-			[Vector3(0.004 * side, -0.018, 0.004), Vector3(0.026, 0.04, 0.028), _tone(FUR), 0.011], [Vector3(0.003 * side, -0.05, 0.0), Vector3(0.015, 0.026, 0.016), _tone(FUR), 0.007],
-			[Vector3(0.0, -0.074, -0.01), Vector3(0.0125, 0.0085, 0.024), HANDS, 0.0]], Vector3(0.003 * side, -0.035, 0.0), 14, 14, 0.008))
-		_part(hip, _fingers(4, Vector3(0.0, -0.077, -0.03), Vector3(0.0, -0.1, -1.0), 0.0056, 0.0036, 0.017))
+		var leg: Array = [
+			[Vector3(0.014 * side, 0.01, -0.004), Vector3(0.027, 0.046, 0.04), _tone(FUR), 0.013], [Vector3(0.01 * side, -0.02, -0.022), Vector3(0.018, 0.028, 0.02), _tone(FUR), 0.01],
+			[Vector3(0.004 * side, -0.044, -0.045), Vector3(0.0125, 0.0085, 0.03), HANDS, 0.0]]
+		_part(hip, FrankFur.melt("leg%d" % side + _age(), leg, Vector3(0.01 * side, -0.012, -0.018), 16, 16, 0.01))
+		_locks(hip, FrankFur.coat("leg_coat%d" % side + _age(), leg, 70, 0.018, Vector3(0.15 * side, -0.8, 0.1), 0.01))
+		_part(hip, _fingers(4, Vector3(0.004 * side, -0.047, -0.074), Vector3(0.0, -0.12, -1.0), 0.0062, 0.0037, 0.021))
 		_legs.append(hip)
-	# Brazos: pivote en el hombro, el brazo cuelga hacia -Y.
+		if side > 0.0:  # El trozo de cuerda de la red, que aún lleva en el tobillo derecho.
+			var twine := TorusMesh.new()
+			twine.inner_radius = 0.0165
+			twine.outer_radius = 0.0205
+			twine.rings = 14
+			twine.ring_segments = 6
+			for k in 2:
+				_part(hip, twine).transform = Transform3D(Basis(Vector3.RIGHT, 0.5 + k * 0.2), Vector3(0.009 * side, -0.027 + k * 0.004, -0.028))
+			for k in 2:
+				hip.add_child(_ball(Vector3(0.02 + k * 0.006, -0.03 - k * 0.008, -0.046), Vector3(0.0017, 0.013, 0.0017), _material(StylePalette.EARTH.lightened(0.45))))
+				(hip.get_child(-1) as Node3D).rotation = Vector3(0.3, 0.0, 0.5 + k * 0.7)
+			for piece in hip.get_children():
+				if piece is MeshInstance3D and (piece as MeshInstance3D).mesh == twine:
+					(piece as MeshInstance3D).material_override = _material(StylePalette.EARTH.lightened(0.45))
+	# Brazos largos, con codo: el brazo cuelga hacia -Y desde el hombro, y el antebrazo desde el codo.
 	for side: float in [-1.0, 1.0]:
 		var shoulder := Node3D.new()
-		shoulder.position = Vector3(0.05 * side, 0.16, -0.01)
+		shoulder.position = Vector3(0.043 * side, 0.166, -0.022)
 		_rig.add_child(shoulder)
-		_part(shoulder, FrankFur.melt("arm%d" % side + _age(), [
-			[Vector3(0.0, -0.018, 0.0), Vector3(0.017, 0.03, 0.017), _tone(FUR), 0.012], [Vector3(0.002 * side, -0.056, 0.002), Vector3(0.0125, 0.033, 0.013), _tone(FUR), 0.01],
-			[Vector3(0.0, -0.094, 0.0), Vector3(0.0105, 0.012, 0.0075), HANDS, 0.0]], Vector3(0.0, -0.05, 0.0), 14, 14, 0.008))
-		_part(shoulder, _fingers(4, Vector3(0.0, -0.103, 0.0), Vector3(0.0, -1.0, -0.12), 0.0048, 0.0031, 0.016))
-		_part(shoulder, _fingers(1, Vector3(-0.009 * side, -0.093, -0.003), Vector3(-0.7 * side, -0.7, -0.3), 0.0, 0.0031, 0.011))
+		var upper: Array = [[Vector3(0.0, -0.014, 0.0), Vector3(0.02, 0.028, 0.02), _tone(FUR), 0.012], [Vector3(0.0, -0.05, 0.0), Vector3(0.0145, 0.036, 0.0145), _tone(FUR), 0.011]]
+		_part(shoulder, FrankFur.melt("arm%d" % side + _age(), upper, Vector3(0.0, -0.034, 0.0), 14, 14, 0.008))
+		_locks(shoulder, FrankFur.coat("arm_coat" + _age(), upper, 36, 0.017, Vector3(0.0, -0.9, 0.0), 0.008))
 		_arms.append(shoulder)
-	# Cabeza: cráneo, mofletes peludos, antifaz claro, hocico corto y mechones claros en las orejas, como los titíes.
+		var elbow := Node3D.new()
+		elbow.position = Vector3(0.0, -0.076, 0.0)
+		shoulder.add_child(elbow)
+		var fore: Array = [[Vector3(0.0, -0.006, 0.0), Vector3(0.0135, 0.018, 0.0135), _tone(FUR), 0.01], [Vector3(0.0, -0.038, 0.0), Vector3(0.0105, 0.03, 0.0105), _tone(FUR_DARK), 0.006],
+			[Vector3(0.0, -0.07, -0.001), Vector3(0.0115, 0.013, 0.0075), HANDS, 0.0]]
+		_part(elbow, FrankFur.melt("fore" + _age(), fore, Vector3(0.0, -0.032, 0.0), 14, 14, 0.008))
+		_locks(elbow, FrankFur.coat("fore_coat" + _age(), fore, 26, 0.013, Vector3(0.0, -0.9, 0.0), 0.008))
+		_part(elbow, _fingers(4, Vector3(0.0, -0.08, -0.001), Vector3(0.0, -1.0, -0.2), 0.0054, 0.0033, 0.02))
+		_part(elbow, _fingers(1, Vector3(-0.01 * side, -0.069, -0.003), Vector3(-0.7 * side, -0.7, -0.3), 0.0, 0.0033, 0.012))
+		_elbows.append(elbow)
+	# Cabeza: cráneo, mofletes peludos y hocico corto; la cara es la de su lámina (tools/gen_frank_face.py).
 	_head = Node3D.new()
 	_head.name = "Head"
-	_head.position = Vector3(0.0, 0.215, -0.005)
+	_head.position = Vector3(0.0, 0.243, -0.026)
 	_rig.add_child(_head)
 	_part(_head, FrankFur.melt("head" + _age(), [
-		[Vector3(0.0, 0.006, 0.008), Vector3(0.055, 0.051, 0.052), _tone(FUR), 0.013],
-		[Vector3(0.04, -0.022, -0.012), Vector3(0.02, 0.024, 0.024), _tone(FUR), 0.016], [Vector3(-0.04, -0.022, -0.012), Vector3(0.02, 0.024, 0.024), _tone(FUR), 0.016],
-		[Vector3(0.0, 0.03, -0.034), Vector3(0.036, 0.013, 0.017), _tone(FUR_DARK), 0.008],
-		[Vector3(0.021, 0.0, -0.041), Vector3(0.022, 0.023, 0.018), FACE, 0.0025], [Vector3(-0.021, 0.0, -0.041), Vector3(0.022, 0.023, 0.018), FACE, 0.0025],
-		[Vector3(0.0, -0.024, -0.052), Vector3(0.0215, 0.0155, 0.021), FACE, 0.0], [Vector3(0.0, -0.008, -0.058), Vector3(0.0085, 0.013, 0.011), FACE.darkened(0.08), 0.0],
-		[Vector3(0.0, -0.038, -0.038), Vector3(0.022, 0.01, 0.018), FACE, 0.005]], Vector3(0.0, 0.0, -0.005), 26, 32, 0.009))
+		[Vector3(0.0, 0.006, 0.008), Vector3(0.055, 0.051, 0.052), _tone(FUR), 0.012],
+		[Vector3(0.038, -0.024, -0.014), Vector3(0.02, 0.024, 0.024), _tone(FUR), 0.013], [Vector3(-0.038, -0.024, -0.014), Vector3(0.02, 0.024, 0.024), _tone(FUR), 0.013],
+		[Vector3(0.0, 0.022, -0.036), Vector3(0.036, 0.016, 0.016), _tone(FACE), 0.003],
+		[Vector3(0.021, 0.0, -0.041), Vector3(0.022, 0.023, 0.018), _tone(FACE), 0.0022], [Vector3(-0.021, 0.0, -0.041), Vector3(0.022, 0.023, 0.018), _tone(FACE), 0.0022],
+		[Vector3(0.0, -0.026, -0.05), Vector3(0.0225, 0.0165, 0.021), _tone(FACE), 0.0022], [Vector3(0.0, -0.0115, -0.0585), Vector3(0.0095, 0.0115, 0.0115), _tone(FACE), 0.0],
+		[Vector3(0.0, -0.041, -0.038), Vector3(0.022, 0.011, 0.018), _tone(FACE), 0.005]], Vector3(0.0, 0.0, -0.005), 30, 36, 0.009, true))
+	var fans := RandomNumberGenerator.new()
+	fans.seed = 21
 	for side: float in [-1.0, 1.0]:
 		_part(_head, FrankFur.melt("ear%d" % side + _age(), [
-			[Vector3(0.058 * side, 0.006, 0.006), Vector3(0.007, 0.02, 0.015), FACE.darkened(0.3), 0.003]], Vector3(0.058 * side, 0.006, 0.006), 8, 10))
-		_part(_head, FrankFur.melt("tuft%d" % side + _age(), [
-			[Vector3(0.062 * side, 0.014, 0.014), Vector3(0.008, 0.016, 0.012), FACE, 0.024]], Vector3(0.062 * side, 0.014, 0.014), 8, 10))
-		_head.add_child(_ball(Vector3(0.0042 * side, -0.0165, -0.0715), Vector3(0.0024, 0.0018, 0.0016), hands))  # Narinas.
-	_head.add_child(_ball(Vector3(0.0, -0.0125, -0.0682), Vector3(0.0072, 0.0045, 0.0042), _material(Color(0.5, 0.33, 0.27))))
-	_mouth = _ball(Vector3(0.0, -0.0315, -0.0695), MOUTH_SIZE, hands)
+			[Vector3(0.058 * side, 0.0, 0.004), Vector3(0.007, 0.02, 0.015), FACE.darkened(0.15), 0.003]], Vector3(0.058 * side, 0.0, 0.004), 8, 10))
+		# Los abanicos blancos: nacen sobre la oreja, se abren hacia arriba y afuera, y caen.
+		var fan: Array = []
+		for i in 190:
+			var turn: float = fans.randf_range(-0.75, 1.25)  # De colgar casi recto a subir.
+			var lean: float = fans.randf_range(-0.55, 0.6)
+			fan.append([Vector3((0.052 + fans.randf() * 0.006) * side, 0.016 + turn * 0.012, 0.004 + lean * 0.016), Vector3(side * cos(turn), sin(turn) + 0.25, lean),
+				fans.randf_range(0.042, 0.066), _tone(TUFTS).darkened(fans.randf_range(0.0, 0.14)), fans.randf_range(0.0028, 0.0046), 0.5])
+		_locks(_head, FrankFur.locks("fan%d" % side + _age(), fan))
+	_mouth = _ball(Vector3(0.0, -0.0335, -0.0695), MOUTH_SIZE, _material(Color(0.2, 0.09, 0.08)))
+	_mouth.visible = false
 	_head.add_child(_mouth)
 	for side: float in [-1.0, 1.0]:
 		var eye := Node3D.new()
-		eye.position = Vector3(0.0215 * side, 0.003, -0.0535)
+		eye.position = Vector3(0.0215 * side, 0.003, -0.0562)
 		_head.add_child(eye)
-		eye.add_child(_ball(Vector3.ZERO, Vector3(0.0135, 0.0142, 0.0085), iris))
-		eye.add_child(_ball(Vector3(0.004 * side, 0.0052, -0.0085), Vector3(0.0034, 0.0034, 0.002), glint))
-		eye.add_child(_ball(Vector3(0.0, 0.0, -0.0028), Vector3(0.0088, 0.0098, 0.0067), pupil))
-		eye.add_child(_ball(Vector3(0.0, 0.0, 0.0022), Vector3(0.0162, 0.0166, 0.0072), hands))  # El borde del párpado.
+		eye.add_child(_ball(Vector3.ZERO, Vector3(0.0108, 0.0108, 0.0082), iris))
+		eye.add_child(_ball(Vector3(0.0032 * side, 0.0042, -0.0078), Vector3(0.0022, 0.0022, 0.0014), glint))
+		eye.add_child(_ball(Vector3(0.0, 0.0, -0.0032), Vector3(0.0075, 0.0079, 0.0057), pupil))
+		eye.add_child(_ball(Vector3(0.0, 0.0, 0.0018), Vector3(0.0126, 0.0121, 0.0074), _material(Color(0.2, 0.13, 0.12))))  # El borde del párpado.
 		_eyes.append(eye)
 		var brow := Node3D.new()
-		brow.position = Vector3(0.022 * side, 0.026, -0.0545)
+		brow.position = Vector3(0.022 * side, 0.0225, -0.0555)
 		_head.add_child(brow)
-		for k in 3:  # Tres mechones, no un palote.
-			brow.add_child(_ball(Vector3((k - 1) * 0.0072 * side, 0.0012 * (1 - absi(k - 1)), 0.0016 * absi(k - 1)), Vector3(0.0058, 0.0036 - 0.0006 * k, 0.0044), _material(_tone(FUR_DARK))))
+		var hairs: Array = []
+		for k in 9:
+			hairs.append([Vector3((k - 4) * 0.0024 * side, 0.0008 * (2 - absi(k - 4)), 0.0009 * absi(k - 4)), Vector3(side * (0.35 + k * 0.08), 0.9, -0.35), 0.0085, _tone(FACE).lightened(0.12 if k % 2 == 0 else 0.3), 0.0012, 0.2])
+		_part(brow, FrankFur.locks("brow%d" % side + _age(), hairs))
 		_brows.append(brow)
 	_build_curls()
-	# Cola: larga, peluda y a anillos (como la de los titíes); una cadena de articulaciones que nace detrás, abajo.
+	# Cola: larga, gorda, peluda y a anillos claros y oscuros; una cadena de articulaciones que nace detrás, abajo.
 	var base := Node3D.new()
-	base.position = Vector3(0.0, 0.04, 0.06)
+	base.position = Vector3(0.0, 0.04, 0.066)
 	base.rotation.x = -1.0  # Hacia atrás y abajo.
 	_rig.add_child(base)
 	var parent: Node3D = base
@@ -548,20 +631,25 @@ func _build() -> void:
 		if i > 0:
 			joint.position = Vector3(0.0, -TAIL_SEGMENT_LENGTH, 0.0)
 		parent.add_child(joint)
-		var dark: bool = i % 2 == 1 or i == TAIL_SEGMENTS - 1
-		var tone: Color = _tone(FUR_DARK) if dark else _tone(FUR).lightened(0.12)
-		var thick: float = lerpf(0.0085, 0.0055, float(i) / TAIL_SEGMENTS)
+		var tone: Color = _tone(RING_DARK if i % 2 == 1 else RING_PALE)
+		var thick: float = lerpf(0.0115, 0.0085, float(i) / TAIL_SEGMENTS)
 		var last: bool = i == TAIL_SEGMENTS - 1
 		_part(joint, FrankFur.tube("tail%d" % i + _age(), [Vector3(0, 0.006, 0), Vector3(0, -TAIL_SEGMENT_LENGTH * 0.5, 0), Vector3(0, -TAIL_SEGMENT_LENGTH - (0.0 if last else 0.004), 0)],
-			[thick, thick, 0.001 if last else thick * 0.97], [tone, tone, tone], 0.011))
+			[thick, thick, 0.002 if last else thick * 0.97], [tone, tone, tone], 0.0125))
 		_tail.append(joint)
 		parent = joint
 
 
-func _part(parent: Node3D, mesh: Mesh) -> void:
+func _part(parent: Node3D, mesh: Mesh) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
 	part.mesh = mesh
 	parent.add_child(part)
+	return part
+
+
+## Mechones: sin sombra propia (son finos y ya la da el cuerpo).
+func _locks(parent: Node3D, mesh: Mesh) -> void:
+	_part(parent, mesh).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## Dedos en fila: `count` desde `at`, hacia `way`, separados `gap`.
@@ -585,17 +673,17 @@ func _build_curls() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var spots: Array = []
-	const TRIES: int = 190
+	const TRIES: int = 330
 	for i in TRIES:
 		var y: float = 1.0 - 2.0 * (i + 0.5) / TRIES
 		var angle: float = i * 2.399963 + rng.randf_range(-0.15, 0.15)
 		var flat: float = sqrt(1.0 - y * y)
 		var dir := Vector3(cos(angle) * flat, y, sin(angle) * flat)
-		if y < -0.12 or (dir.z < -0.25 and dir.y < 0.6) or (absf(dir.x) > 0.8 and dir.y < 0.4 and dir.z < 0.45):
+		if y < -0.62 or (dir.z < -0.2 and dir.y < 0.5) or (absf(dir.x) > 0.72 and dir.y < 0.42 and dir.z < 0.4) or (dir.y < -0.1 and dir.z < 0.35):
 			continue  # Deja despejadas la cara y las orejas.
 		var at := Vector3(dir.x * 0.055, dir.y * 0.052 + 0.006, dir.z * 0.053 + 0.008)
-		var way: Vector3 = (dir + Vector3(rng.randf_range(-0.35, 0.35), 0.25, rng.randf_range(-0.25, 0.35))).normalized()
-		spots.append([at, way, rng.randf_range(0.036, 0.05), _tone(CURLS).darkened(rng.randf_range(0.05, 0.4))])
+		var way: Vector3 = (dir + Vector3(rng.randf_range(-0.35, 0.35), 0.35, rng.randf_range(-0.25, 0.35))).normalized()
+		spots.append([at, way, rng.randf_range(0.044, 0.062), _tone(CURLS).darkened(rng.randf_range(0.05, 0.4))])
 	var hair := MeshInstance3D.new()
 	hair.name = "Curls"
 	hair.mesh = FrankFur.ringlets(spots)

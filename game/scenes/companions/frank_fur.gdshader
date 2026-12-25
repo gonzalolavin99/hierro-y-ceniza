@@ -7,6 +7,8 @@ render_mode cull_back, diffuse_burley, specular_disabled;
 uniform float density = 230.0;  // Mechones por metro.
 uniform float curl = 0.62;      // Cuánto se retuercen (en mechones).
 
+uniform sampler2D face : source_color, filter_linear_mipmap, repeat_disable;  // La cara, de su lámina (tools/gen_frank_face.py).
+
 varying vec3 root;
 varying vec3 out_way;
 
@@ -45,6 +47,15 @@ void fragment() {
 	}
 	vec3 base = pow(COLOR.rgb, vec3(2.2));
 	float shade = mix(0.38, 1.22, high) * mix(1.0, 0.78 + own * 0.44, clamp(2.0 - pixel, 0.0, 1.0));
+	bool painted = UV2.y > 1.5;  // La cabeza lleva la cara de la lámina por delante.
+	if (painted) {
+		vec2 sheet = vec2(276.0 - root.x / 0.000462, 188.0 - (root.y - 0.003) / 0.000462);
+		float inside = 1.0 - smoothstep(0.72, 1.0, length((sheet - vec2(276.0, 218.0)) / vec2(118.0, 104.0)));
+		inside *= smoothstep(-0.012, -0.028, root.z);
+		vec3 drawn = texture(face, (sheet - vec2(150.0, 110.0)) / vec2(252.0, 210.0)).rgb;
+		base = mix(base, drawn * 0.72, inside);
+		shade = mix(shade, mix(0.92, 1.12, high), inside);
+	}
 	if (UV2.y < 0.5) {  // Sin pelo: cara y manos.
 		shade = 1.0;
 	}
