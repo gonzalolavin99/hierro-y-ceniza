@@ -148,7 +148,7 @@ func _run() -> void:
 	_advisor.idle_long_after = 1.0
 	await _wait(1.6)
 	_check("Quieto un rato: «¿Nos quedamos a vivir aquí?»", _spoken.has("frank/idle_long"))
-	_check("…y se rasca la cabeza", _frank.pose == Frank.Pose.SCRATCH)
+	_check("…y se rasca la cabeza o se cruza de brazos", _frank.pose in [Frank.Pose.SCRATCH, Frank.Pose.CROSS_ARMS])
 	_advisor.idle_long_after = 1e9
 
 	# 9. Momentos serios: tras morir Varga, cabizbajo y sin bromas (las pistas, sí).

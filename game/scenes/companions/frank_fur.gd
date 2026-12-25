@@ -4,7 +4,7 @@ extends RefCounted
 ## rizado encima (frank_fur.gdshader), y los rulos de la cabeza son tirabuzones de verdad (ringlets). Todo se calcula una vez.
 ## Una bola: [centro, radios, color, largo del pelo (m; 0 = piel)].
 
-const LAYERS: int = 8
+const LAYERS: int = 6
 ## Cuánto se funden las bolas entre sí (m).
 const BLEND: float = 0.013
 
@@ -16,11 +16,12 @@ static func material() -> ShaderMaterial:
 	if _material == null:
 		_material = ShaderMaterial.new()
 		_material.shader = load("res://scenes/companions/frank_fur.gdshader")
+		_material.set_shader_parameter("face", load("res://assets/faces/frank_cara.png"))
 	return _material
 
 
 ## `name` identifica la parte (se hace una vez). `center`: un punto de dentro desde el que se ve toda la forma.
-static func melt(name: String, balls: Array, center: Vector3, rings: int = 18, sides: int = 24, blend: float = BLEND) -> ArrayMesh:
+static func melt(name: String, balls: Array, center: Vector3, rings: int = 18, sides: int = 24, blend: float = BLEND, drawn: bool = false) -> ArrayMesh:
 	if _made.has(name):
 		return _made[name]
 	var points := PackedVector3Array()
@@ -64,7 +65,7 @@ static func melt(name: String, balls: Array, center: Vector3, rings: int = 18, s
 			var a: int = ring * sides + side
 			var b: int = ring * sides + (side + 1) % sides
 			faces.append_array([a, b, a + sides, b, b + sides, a + sides])
-	_made[name] = _grow(points, normals, colors, lengths, faces)
+	_made[name] = _grow(points, normals, colors, lengths, faces, drawn)
 	return _made[name]
 
 
@@ -94,7 +95,7 @@ static func tube(name: String, path: PackedVector3Array, radii: PackedFloat32Arr
 
 
 ## La piel y, encima, las capas de pelo.
-static func _grow(points: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, lengths: PackedFloat32Array, faces: PackedInt32Array) -> ArrayMesh:
+static func _grow(points: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, lengths: PackedFloat32Array, faces: PackedInt32Array, drawn: bool = false) -> ArrayMesh:
 	var all: Array = []
 	all.resize(Mesh.ARRAY_MAX)
 	var at := PackedVector3Array()
@@ -112,7 +113,7 @@ static func _grow(points: PackedVector3Array, normals: PackedVector3Array, color
 			ways.append(normals[i])
 			tones.append(Color(colors[i], high))
 			roots.append(Vector2(points[i].x, points[i].y))
-			more.append(Vector2(points[i].z, 1.0 if lengths[i] > 0.0012 else 0.0))
+			more.append(Vector2(points[i].z, 2.0 if drawn else (1.0 if lengths[i] > 0.0012 else 0.0)))
 		for f in range(0, faces.size(), 3):
 			if layer > 0 and lengths[faces[f]] < 0.0012 and lengths[faces[f + 1]] < 0.0012 and lengths[faces[f + 2]] < 0.0012:
 				continue
@@ -149,8 +150,8 @@ static func _distance(at: Vector3, balls: Array, blend: float) -> float:
 
 ## Los rulos: tirabuzones que salen de la cabeza, giran y caen. `spots`: [dónde nace, hacia dónde, largo, color].
 static func ringlets(spots: Array) -> ArrayMesh:
-	const STEPS: int = 14
-	const SIDES: int = 5
+	const STEPS: int = 13
+	const SIDES: int = 4
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rng := RandomNumberGenerator.new()
@@ -163,21 +164,21 @@ static func ringlets(spots: Array) -> ArrayMesh:
 		var other: Vector3 = way.cross(side)
 		var spin: float = 1.0 if rng.randf() < 0.5 else -1.0
 		var start: float = rng.randf() * TAU
-		var turns: float = rng.randf_range(1.4, 2.0)
-		var loop: float = rng.randf_range(0.0085, 0.012)
+		var turns: float = rng.randf_range(1.1, 1.7)
+		var loop: float = rng.randf_range(0.0085, 0.0135)
 		var line := PackedVector3Array()
 		for i in STEPS + 1:
 			var t: float = float(i) / STEPS
 			var angle: float = start + t * TAU * turns * spin
 			var open: float = loop * sin(minf(t * 2.2, 1.0) * PI * 0.5) * (1.0 - 0.35 * t)
-			var drop: Vector3 = Vector3.DOWN * long * 0.55 * t * t
+			var drop: Vector3 = Vector3.DOWN * long * 0.4 * t * t
 			line.append(root + way * long * t + drop + (side * cos(angle) + other * sin(angle)) * open)
 		var before := PackedVector3Array()
 		for i in STEPS + 1:
 			var along: Vector3 = (line[mini(i + 1, STEPS)] - line[maxi(i - 1, 0)]).normalized()
 			var a: Vector3 = along.cross(Vector3(0.31, 0.9, 0.27)).normalized()
 			var b: Vector3 = along.cross(a)
-			var thick: float = 0.0052 * (1.0 - 0.7 * pow(float(i) / STEPS, 2.5))
+			var thick: float = 0.0056 * (1.0 - 0.75 * pow(float(i) / STEPS, 2.5))
 			var ring := PackedVector3Array()
 			for k in SIDES:
 				ring.append((a * cos(TAU * k / SIDES) + b * sin(TAU * k / SIDES)) * thick)
@@ -194,3 +195,116 @@ static func ringlets(spots: Array) -> ArrayMesh:
 	var mesh: ArrayMesh = tool.commit()
 	mesh.surface_set_material(0, material())
 	return mesh
+
+
+## Mechones sueltos: tiras finas y algo onduladas que rompen el contorno (el pelaje del cuerpo y los abanicos de las orejas).
+## `spots`: [dónde nace, hacia dónde, largo, color, medio ancho, cuánto cae].
+static func locks(name: String, spots: Array) -> ArrayMesh:
+	if _made.has(name):
+		return _made[name]
+	const STEPS: int = 5
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	for spot: Array in spots:
+		var way: Vector3 = (spot[1] as Vector3).normalized()
+		var wide: Vector3 = way.cross(Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.4, 0.4), rng.randf_range(-1, 1))).normalized()
+		var up: Vector3 = wide.cross(way).normalized()
+		var wave: float = rng.randf() * TAU
+		var before: Array[Vector3] = []
+		for i in STEPS + 1:
+			var t: float = float(i) / STEPS
+			var at: Vector3 = spot[0] + way * spot[2] * t + Vector3.DOWN * spot[2] * spot[5] * t * t + wide * sin(wave + t * 5.0) * spot[2] * 0.09
+			var half: float = spot[4] * (1.0 - pow(t, 1.8))
+			var row: Array[Vector3] = [at - wide * half, at + up * half * 0.7, at + wide * half]
+			if i > 0:
+				var tone: Color = (spot[3] as Color).darkened(0.4 * (1.0 - t))
+				for k in 2:
+					for corner: Vector3 in [before[k], row[k], row[k + 1], before[k], row[k + 1], before[k + 1]]:
+						tool.set_normal((up + wide * (0.7 if corner == row[2] or corner == before[2] else -0.3)).normalized())
+						tool.set_color(Color(tone, 0.0))
+						tool.add_vertex(corner)
+					for corner: Vector3 in [before[k], row[k + 1], row[k], before[k], before[k + 1], row[k + 1]]:  # Por detrás.
+						tool.set_normal(up)
+						tool.set_color(Color(tone.darkened(0.12), 0.0))
+						tool.add_vertex(corner)
+			before = row
+	tool.index()
+	var mesh: ArrayMesh = tool.commit()
+	mesh.surface_set_material(0, material())
+	_made[name] = mesh
+	return mesh
+
+
+## Reparte `count` mechones por encima de unas bolas (las de `melt`), a favor de `flow` (hacia dónde se peina).
+static func coat(name: String, balls: Array, count: int, long: float, flow: Vector3, blend: float = BLEND) -> ArrayMesh:
+	if _made.has(name):
+		return _made[name]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var spots: Array = []
+	for i in count * 4:
+		if spots.size() >= count:
+			break
+		var ball: Array = balls[rng.randi() % balls.size()]
+		if ball[3] < 0.008:
+			continue
+		var dir := Vector3(rng.randfn(), rng.randfn(), rng.randfn()).normalized()
+		var at: Vector3 = ball[0] + dir * ball[1]
+		if _distance(at, balls, blend) < -0.0022:  # Queda dentro de otra bola.
+			continue
+		var out: Vector3 = (dir / (ball[1] as Vector3)).normalized()
+		spots.append([at + out * 0.001, out * 0.75 + flow, long * rng.randf_range(0.7, 1.25), (ball[2] as Color).lightened(rng.randf_range(0.0, 0.22)).darkened(rng.randf_range(0.0, 0.16)), 0.0036, 0.35])
+	return locks(name, spots)
+
+
+## La bufandita: un aro de tela con pliegues, el nudo a un lado y dos puntas deshilachadas.
+static func scarf() -> ArrayMesh:
+	if _made.has("scarf"):
+		return _made["scarf"]
+	const AROUND: int = 28
+	const SIDES: int = 9
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(0)
+	var ring := func(i: int, k: int) -> Vector3:
+		var a: float = TAU * i / AROUND
+		var b: float = TAU * k / SIDES
+		var thick: float = 0.0105 + 0.0016 * sin(a * 5.0 + b * 2.0) + 0.001 * sin(a * 11.0)
+		var out := Vector3(sin(a), 0.0, -cos(a))
+		return Vector3(sin(a) * 0.043, 0.004 * sin(a + 0.6) + 0.006 * cos(a) * -1.0, -cos(a) * 0.041) + out * cos(b) * thick * 0.85 + Vector3.UP * sin(b) * thick * 1.25
+	for i in AROUND:
+		for k in SIDES:
+			for q: Vector2i in [Vector2i(0, 0), Vector2i(1, 1), Vector2i(1, 0), Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+				tool.set_uv(Vector2(float(i + q.x) / AROUND * 5.0, float(k + q.y) / SIDES * 1.4))
+				tool.add_vertex(ring.call(i + q.x, k + q.y))
+	# Nudo.
+	var knot := Vector3(-0.026, -0.008, -0.047)
+	for i in 8:
+		for k in 5:
+			for q: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+				var a: float = TAU * (i + q.x) / 8.0
+				var b: float = PI * (k + q.y) / 5.0
+				tool.set_uv(Vector2((i + q.x) / 8.0, (k + q.y) / 5.0))
+				tool.add_vertex(knot + Vector3(cos(a) * sin(b) * 0.0125, cos(b) * 0.0135, sin(a) * sin(b) * 0.0105) * (1.0 + 0.1 * sin(a * 3.0 + b * 4.0)))
+	# Puntas: tiras con el borde roto.
+	for tail: Array in [[Vector3(-0.004, -1.0, -0.12), 0.046, 0.011], [Vector3(-0.42, -1.0, -0.16), 0.043, 0.0105]]:
+		var way: Vector3 = (tail[0] as Vector3).normalized()
+		var wide: Vector3 = way.cross(Vector3(0.1, 0.0, -1.0)).normalized()
+		var front: Vector3 = wide.cross(way).normalized()
+		var spot := func(row: int, col: int) -> Vector3:
+			var t: float = row / 6.0
+			var torn: float = [0.0, -0.006, 0.004, -0.004, 0.003][col] if row == 6 else 0.0
+			var half: float = tail[2] * (0.55 + 0.45 * t)
+			return knot + way * (0.006 + tail[1] * t + torn) + wide * half * (col / 2.0 - 1.0) + front * (0.003 * sin(col * 1.9 + row * 0.8) + 0.002)
+		for row in 6:
+			for col in 4:
+				for q: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+					tool.set_uv(Vector2((col + q.y) / 4.0 * 0.6, (row + q.x) / 6.0))
+					tool.add_vertex(spot.call(row + q.x, col + q.y))
+	tool.index()
+	tool.generate_normals()
+	tool.generate_tangents()
+	_made["scarf"] = tool.commit()
+	return _made["scarf"]

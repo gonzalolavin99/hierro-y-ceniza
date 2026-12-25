@@ -119,6 +119,7 @@ func frank_frees_himself() -> void:
 	drop_bag()
 	await frank.perched
 	frank.say(&"offended")
+	frank.gesture(Frank.Pose.CROSS_ARMS, 7.0)
 	await get_tree().create_timer(Voice.last_seconds + 0.4, false).timeout
 	frank.say(&"offended_2")
 	await get_tree().create_timer(Voice.last_seconds + 0.6, false).timeout

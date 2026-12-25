@@ -75,7 +75,7 @@ recta, como una prolongación de los dedos). Con las animaciones de Mixamo hay q
 
 ## Qué se haría con cada uno, si se aprueba
 
-| Personaje | Cambio | Cómo se comprueba |
+| Personaje | Cambio (ya hecho) | Cómo se comprueba |
 |---|---|---|
 | Todos los de retrato | Dar la vuelta a los triángulos de la cabeza (`outward`) | Gris: la luz cae del mismo lado que en el cuerpo |
 | Regente | Hombros estrechos, algo de vientre, caída del manto y la túnica | Silueta contra `regent_b` |
@@ -86,6 +86,29 @@ recta, como una prolongación de los dedos). Con las animaciones de Mixamo hay q
 | Orme | Costado y delantal desde su perfil | `orme_b`; golpe de martillo |
 | Kael anciano | Cara y cuerpo nuevos desde su lámina: capa rota, encorvado, coleta blanca y la misma cinta azul ya desteñida | `old_kael_*`; no se ve hasta el epílogo |
 | Dov, Lira, Frank | Cara y cuerpo nuevos desde sus láminas; gestos de Frank | `dov_*`, `lira_*`, `frank_*` |
+
+## El resto del elenco: hecho
+
+Mismo método que Kael, cada uno con las medidas de **su** lámina B (no se reutilizan las de Kael). Límite: 15.000 triángulos.
+
+| Personaje | Triángulos | Lo suyo | Alto (Kael = 1) |
+|---|---|---|---|
+| Regente | ver A.84 | Manto largo, porte recto, cara cuidada | 1,04 |
+| Aren | 13.814 | Ancho, delantal de herrero, escudo | 1,03 |
+| Varga | 14.942 | Capa unida a la espalda, armadura continua | 1,02 |
+| Bram | 10.456 | Espalda y vientre grandes, melena y barba con volumen, cadena | 1,08 |
+| Ilse | 14.854 | Capa, carcaj con flechas, trenza | 0,95 |
+| Orme | 12.506 | Mandil abierto por detrás, herramientas, ballesta de mano | 0,95 |
+| Dov | menos de 15.000 | Rizos, esclavina, capa larga, guantes remendados | 0,98 |
+| Lira | 11.600 | Melena larga, trenza con cinta, chal, delantal con lazo | 0,94 |
+| Kael anciano | 14.692 | Mismas cicatrices, coronilla despejada, manto roto, cinta desteñida | 0,98 |
+| Frank | 98.754 (antes 59.804) | Cara de su lámina, abanicos blancos, bufanda, cuerda en el tobillo, codos y gesto de brazos cruzados | — |
+
+Comparativas: `docs/revision_personajes/<quien>_{cuerpo,gris,cara,poses,juego,detalles}.jpg` (Frank: `cuerpo, cara, gestos, juego`).
+
+**Aproximaciones y restos conocidos.** Lo que tapan los brazos en la lámina se rellena con tela de al lado; en la melena de Lira se nota
+un corte de costado, muy de cerca. Kael anciano va menos encorvado que en su lámina (la postura la pone la animación). El gesto «dormido
+hecho un ovillo» de Frank es de momento una cabezada sentado. Sin comprobar aquí: las animaciones reales de Mixamo y los FPS en el PC del jugador.
 
 ## Cómo repetirlo
 
@@ -103,6 +126,9 @@ WHO=kael,regent,aren,varga,bram,ilse,orme,dov,lira LINE=1 OLD=1 OUT=<carpeta> TA
 1. Solo el cuerpo: en `game/scenes/characters/sculpted_body.gd`, poner `enabled` en `false`.
 2. Todo: copiar `docs/personajes_originales/modelos/kael/cabeza.json` y `cabeza.png` sobre `game/assets/faces/kael.json` y
    `kael.png`, y borrar `game/assets/sculpts/kael.*`.
+
+Con cualquier otro es igual: borrar `game/assets/sculpts/<quien>*` devuelve el cuerpo de antes; en Dov, Lira y Kael anciano, borrar también
+`game/assets/faces/<quien>.*` (no tenían cabeza de lámina). Frank: copiar los tres `frank*.txt` de `docs/personajes_originales/generadores/`.
 
 Los modelos y generadores originales de todos están en `docs/personajes_originales/`.
 
