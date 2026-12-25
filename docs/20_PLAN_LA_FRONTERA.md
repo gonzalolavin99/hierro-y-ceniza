@@ -126,8 +126,8 @@ Los dos terminan en la fogata, donde se ve **por primera vez** al anciano y al n
 8. ✅ Aren: la conversación y la decisión.
 9. ✅ Aren: el duelo, sus tres fases.
 10. ✅ Las escenas del final, sobre la misma base que el prólogo.
-11. Final "La leyenda".
-12. Final "El juicio".
+11. ✅ Final "La leyenda".
+12. ✅ Final "El juicio".
 13. Los créditos y la vuelta al menú.
 14. Música y sonidos del acto, y Frank en la Frontera.
 15. Prueba completa y documentos al día.

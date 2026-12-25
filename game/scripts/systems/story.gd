@@ -67,6 +67,25 @@ func _on_prologue_finished() -> void:
 	SaveGame.save(get_tree().get_first_node_in_group("player") as Player)
 
 
+## Pone uno de los dos finales (&"legend" o &"trial"): el juego queda en pausa; luego, los créditos y el menú.
+func play_ending(ending: StringName) -> EndingScene:
+	get_tree().paused = true
+	var scene: EndingScene = TrialEnding.new() if ending == &"trial" else LegendEnding.new()
+	get_tree().root.add_child(scene)
+	scene.finished.connect(_on_ending_finished.bind(ending))
+	return scene
+
+
+## La partida no se cierra: "Continuar" lleva a la última fogata, con Aren esperando y la conversación por delante.
+func _on_ending_finished(ending: StringName) -> void:
+	mark_heard(StoryMarks.ENDING_TRIAL if ending == &"trial" else StoryMarks.ENDING_LEGEND)
+	unmark(StoryMarks.SCENE_AREN)
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if player:
+		player.set_spawn(FrontierLayout.LAST_FIRE + Vector3(2.2, 0.1, 0.0), 180.0)
+		SaveGame.save(player)
+
+
 ## Evento de voz del anciano al morir Kael, según el acto.
 func death_event() -> StringName:
 	return &"player_death" if act <= 1 else StringName("player_death_%d" % act)

@@ -72,6 +72,7 @@ var _player: Player
 
 
 func _ready() -> void:
+	ended.connect(Story.play_ending)
 	_build_bar()
 	_build_music(MUSIC)
 	_dress()
