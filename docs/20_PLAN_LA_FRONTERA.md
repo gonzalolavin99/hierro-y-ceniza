@@ -122,7 +122,7 @@ Los dos terminan en la fogata, donde se ve **por primera vez** al anciano y al n
 4. ✅ Bajar la espada.
 5. ✅ El veterano del cordón y el corneta.
 6. ✅ El Abrigo y su gente. Dov.
-7. El registro de la capital.
+7. ✅ El registro de la capital.
 8. Aren: la conversación y la decisión.
 9. Aren: el duelo, sus tres fases.
 10. Las escenas del final, sobre la misma base que el prólogo.
