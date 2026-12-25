@@ -34,7 +34,7 @@ static func head(guise: StringName, robe: Color, scarf: Color, size: float, seed
 	var skin: Color = SKINS[rng.randi() % SKINS.size()]
 	var hair: Color = HAIRS[rng.randi() % HAIRS.size()]
 	var face: Dictionary = {"nose": rng.randf_range(0.9, 1.15), "nose_w": rng.randf_range(0.95, 1.35), "bend": rng.randf_range(-0.002, 0.002), "cheek": rng.randf_range(0.7, 1.3),
-		"gaunt": rng.randf_range(0.1, 0.8), "chin": rng.randf_range(0.8, 1.2), "lids": rng.randf_range(0.15, 0.5), "age": rng.randf_range(0.1, 0.6), "tilt": rng.randf_range(-0.03, 0.1),
+		"gaunt": rng.randf_range(0.1, 0.8), "chin": rng.randf_range(0.8, 1.2), "lids": rng.randf_range(0.15, 0.5), "age": rng.randf_range(0.1, 0.6), "tilt": rng.randf_range(-0.03, 0.1), "warm": 0.25 + 0.15 * (seed_ % 5),
 		"eye": [Color("4a3a28"), BodyMesh.GREY_EYE, BodyMesh.GREEN_EYE][rng.randi() % 3]}
 	var look: Dictionary = {"skin": skin, "hair": hair, "jaw": rng.randf_range(0.92, 1.06), "face": face}
 	if guise not in [&"girl", &"boy"] and rng.randi() % 4 == 0:  # Canas.
@@ -49,7 +49,7 @@ static func head(guise: StringName, robe: Color, scarf: Color, size: float, seed
 			else:
 				look.merge({"cover": [&"kerchief", cloth.darkened(0.08)], "hat": true}, true)
 		&"girl", &"boy":
-			face.merge({"fem": 0.9 if guise == &"girl" else 0.6, "nose": 0.76, "nose_w": 0.95, "eyes": 1.2, "chin": 0.6, "cheek": 0.5, "gaunt": 0.0, "age": 0.0, "lids": 0.0, "bend": 0.0, "freckles": rng.randf_range(0.0, 1.0)}, true)
+			face.merge({"young": 1.0, "warm": 0.8, "fem": 0.9 if guise == &"girl" else 0.6, "nose": 0.76, "nose_w": 0.95, "eyes": 1.2, "chin": 0.6, "cheek": 0.5, "gaunt": 0.0, "age": 0.0, "lids": 0.0, "bend": 0.0, "freckles": rng.randf_range(0.0, 1.0)}, true)
 			look.merge({"jaw": 0.95, "brow": 0.45, "style": &"braid_back" if guise == &"girl" else &"short"}, true)
 		&"elder":
 			face.merge({"age": 1.0, "gaunt": 0.7, "lids": 0.5, "long": rng.randf_range(0.02, 0.06), "tilt": 0.1}, true)
@@ -92,10 +92,18 @@ static func body(guise: StringName, robe: Color, scarf: Color, sleeves: Array, s
 			_gown(m, robe, -up, guise == &"noble")
 		_:
 			_smock(m, robe, -up, rng)
+	if guise in [&"man", &"woman", &"noble"]:  # Lo que cuelga del cinto dice de qué vive.
+		var trade: Array = [[&"tools", &"pouch"], [&"rope", &"flask"], [&"knife", &"pouch"], [&"flask", &"tools"]][rng.randi() % 4] if guise == &"man" else ([&"keys", &"book"] if guise == &"noble" else [[&"keys", &"pouch"], [&"pouch"], [&"flask", &"keys"]][rng.randi() % 3])
+		for i in trade.size():
+			var angle: float = [PI * 0.98, PI * 1.72][i]
+			var out := Vector3(cos(angle), 0.0, sin(angle))
+			m._gear(trade[i], m._v(out.x * (0.198 if guise != &"woman" else 0.18), -up + 0.915, out.z * 0.15), out)
 	var linen: Color = robe if guise in [&"notary", &"noble"] else [StylePalette.STONE.lightened(0.1), StylePalette.ASH, robe.lightened(0.1)][rng.randi() % 3]
 	if scarf.a > 0.0 or guise == &"noble":
 		m._look["tail"] = guise == &"man" or guise == &"boy"
 		m._cowl(m._v(0, -up + 1.43, 0), scarf if scarf.a > 0.0 else StylePalette.BONE)
+	if guise in [&"woman", &"girl"]:
+		linen = StylePalette.STONE.lightened(0.1)  # Las mangas son de la misma camisa.
 	for side: float in sleeves:
 		arm(m, side, linen, -up, guise in [&"notary", &"noble"])
 	return m._sew()
@@ -110,6 +118,7 @@ static func _pleats(color: Color, deep: float = 0.12) -> Callable:
 
 ## Tronco con camisa: `low`, hasta dónde baja.
 static func _trunk(m: BodyMesh, y: float, color: Color, slim: float) -> void:
+	m._as = Surface.Kind.CLOTH
 	m._loft([
 		m._ring(m._v(0, y + 0.88, 0), 0.158, 0.118, 0.116, ON, color),
 		m._ring(m._v(0, y + 1.02, 0), 0.15 * slim, 0.116, 0.108, ON, color, 0.002),
@@ -117,9 +126,18 @@ static func _trunk(m: BodyMesh, y: float, color: Color, slim: float) -> void:
 		m._ring(m._v(0, y + 1.32, 0), 0.186 * lerpf(slim, 1.0, 0.5), 0.12, 0.118, ON, color),
 		m._ring(m._v(0, y + 1.385, 0), 0.15 * lerpf(slim, 1.0, 0.5), 0.088, 0.098, ON, color),
 		m._ring(m._v(0, y + 1.43, 0), 0.075, 0.066, 0.068, ON, color.darkened(0.2)),
+	], 0.9)
+	m._loft([  # El cuello vuelto de la camisa.
+		m._ring(m._v(0, y + 1.405, 0.002), 0.112, 0.1, 0.09, ON, color.lightened(0.06), 0.004, {3: m._v(0, -0.03, 0.006)}),
+		m._ring(m._v(0, y + 1.45, 0), 0.08, 0.074, 0.072, ON, color.lightened(0.06), 0.002, {3: m._v(0, -0.028, 0.0)}),
+		m._ring(m._v(0, y + 1.442, 0), 0.066, 0.06, 0.06, ON, color.darkened(0.3), 0.0, {3: m._v(0, -0.02, 0.0)}),
+	], 0.95)
+	m._as = Surface.Kind.SKIN
+	m._loft([
 		m._ring(m._v(0, y + 1.435, 0.004), 0.056, 0.053, 0.053, ON, m._look["skin"]),
 		m._ring(m._v(0, y + 1.53, 0.008), 0.053, 0.05, 0.05, ON, m._look["skin"]),
 	], 0.9)
+	m._as = -1
 
 
 ## Ella: corpiño con cordones, falda de mucho vuelo, mandil y toquilla cruzada.

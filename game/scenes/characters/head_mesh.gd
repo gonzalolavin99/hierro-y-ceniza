@@ -9,7 +9,8 @@ extends RefCounted
 ## lids: párpados caídos (0–1). age: arrugas (0–1). fem: facciones suaves (0–1). stubble: sombra de barba. freckles: pecas.
 ## tilt: caída del ojo hacia fuera. eye: color del iris. long: barba larga (m). thin: pelo ralo por arriba.
 const FACE: Dictionary = {"nose": 1.0, "nose_w": 1.0, "bend": 0.0, "cheek": 1.0, "gaunt": 0.0, "chin": 1.0, "lips": 1.0, "eyes": 1.0, "lids": 0.15, "age": 0.0, "fem": 0.0,
-	"stubble": 0.0, "freckles": 0.0, "tilt": 0.0, "eye": Color("4a3a28"), "long": 0.0, "thin": false}
+	"stubble": 0.0, "freckles": 0.0, "tilt": 0.0, "eye": Color("4a3a28"), "long": 0.0, "thin": false,
+	"young": 0.0, "warm": 0.0}  # young: cara redonda de niño. warm: el gesto en reposo, más amable.
 
 ## La calavera, de la barbilla a la coronilla: [altura, medio ancho, delante, detrás, centro].
 const SHAPE: Array = [[-0.022, 0.006, 0.012, 0.01, 0.052], [-0.018, 0.024, 0.038, 0.03, 0.045], [0.0, 0.046, 0.066, 0.064, 0.034], [0.026, 0.062, 0.081, 0.082, 0.02], [0.05, 0.069, 0.09, 0.09, 0.01],
@@ -116,7 +117,7 @@ func _slice(y: float) -> Array:
 		var a: float = SHAPE[k][c]
 		var b: float = SHAPE[k + 1][c]
 		out.append(cubic_interpolate(a, b, SHAPE[maxi(k - 1, 0)][c], SHAPE[mini(k + 2, SHAPE.size() - 1)][c], t))
-	out[0] *= lerpf(jaw, 1.0, smoothstep(0.03, 0.085, y))
+	out[0] *= lerpf(jaw, 1.0, smoothstep(0.03, 0.085, y)) * (1.0 + 0.09 * float(face["young"]) * _bump(0.0, y, 0.0, 0.05, 1.0, 0.035))
 	return out
 
 
@@ -130,11 +131,12 @@ static func _bump(x: float, y: float, cx: float, cy: float, rx: float, ry: float
 func _relief(x: float, y: float) -> float:
 	var a: float = absf(x)
 	var soft: float = face["fem"]
-	var out: float = 0.0055 * _bump(a, y, 0.026, 0.1365, 0.03, 0.0085) * (1.0 - 0.75 * soft)  # El ceño.
+	var out: float = 0.0055 * _bump(a, y, 0.026, 0.1365, 0.03, 0.0085) * (1.0 - 0.75 * soft) * (1.0 - 0.7 * float(face["young"]))  # El ceño.
 	out -= 0.0115 * _bump(a, y, EYE.x, EYE.y, 0.0215, 0.0125)  # Las cuencas.
 	out -= 0.003 * _bump(a, y, 0.013, 0.115, 0.007, 0.012)
 	out += 0.002 * soft * _bump(a, y, 0.045, 0.05, 0.02, 0.02)  # Mejillas llenas.
-	out += 0.0062 * float(face["cheek"]) * _bump(a, y, 0.048, 0.088, 0.02, 0.012)  # Los pómulos.
+	out += 0.006 * float(face["young"]) * _bump(a, y, 0.045, 0.058, 0.024, 0.022)
+	out += 0.0062 * (1.0 - 0.7 * float(face["young"])) * float(face["cheek"]) * _bump(a, y, 0.048, 0.088, 0.02, 0.012)  # Los pómulos.
 	out -= (0.002 + 0.0075 * float(face["gaunt"])) * _bump(a, y, 0.05, 0.053, 0.018, 0.018)
 	out += 0.0055 * _bump(a, y, 0.0, 0.044, 0.027, 0.018)  # Lo que abultan los dientes.
 	out -= 0.004 * _bump(a, y, 0.0, 0.0255, 0.018, 0.006)
@@ -190,7 +192,7 @@ func _skull() -> void:
 			var p := Vector3(x, y, z) + out * (_relief(x, y) * ahead + grow * hairy * hairy * tuft)
 			p.y -= hairy * (0.004 + float(face["long"]) * smoothstep(0.03, -0.02, y) * tuft)
 			if y < 0.034:  # La barbilla de ellas y de los niños, más corta.
-				p.y = 0.034 + (p.y - 0.034) * (1.0 - 0.24 * float(face["fem"]))
+				p.y = 0.034 + (p.y - 0.034) * (1.0 - 0.24 * float(face["fem"]) - 0.14 * float(face["young"]))
 			line.append(at + p * m._unit)
 			tones.append(_tone(x, y, ahead))
 			furry.append(hairy)
@@ -361,7 +363,7 @@ func _eye(side: float) -> void:
 ## La ceja: dos mechones que siguen el hueso.
 func _brow(side: float) -> void:
 	var color: Color = m._look["hair"] if m._look["hair"] else (beard if beard else StylePalette.LEATHER)
-	var thick: float = m._look["brow"]
+	var thick: float = float(m._look["brow"]) * (1.0 - 0.5 * float(face["young"]))
 	if thick <= 0.0:
 		return
 	m._as = Surface.Kind.HAIR
@@ -370,7 +372,7 @@ func _brow(side: float) -> void:
 	var path: Array = []
 	for k in 5:
 		var x: float = lerpf(0.0125, 0.0535, k / 4.0)
-		var y: float = 0.1335 + arch * sin(PI * k / 4.0 * 0.8) - 0.004 * pow(k / 4.0, 3.0)
+		var y: float = 0.1335 + arch * sin(PI * k / 4.0 * 0.8) - 0.004 * pow(k / 4.0, 3.0) + float(face["warm"]) * (0.0042 * (1.0 - k / 4.0) - 0.0008)
 		path.append(at + m._v(side * x, y, front(x, y) + 0.0012))
 	m._lock(path, (0.0034 + 0.0031 * thick) * (1.0 - 0.32 * float(face["fem"])), on, color.darkened(0.1))
 	m._lock([path[0] + m._v(0, -0.0015, 0), path[1] + m._v(0, 0.002, 0.0006), path[2] + m._v(0, 0.0015, 0)], (0.0022 + 0.0026 * thick) * (1.0 - 0.4 * float(face["fem"])), on, color.darkened(0.2))
@@ -422,6 +424,7 @@ func _lips() -> void:
 			var t: float = absf(x) / wide
 			var full: float = 1.0 - pow(t, 2.4)
 			var y: float = lerpf(0.0412, rows[r][0] - (0.0012 * exp(-pow(x / 0.004, 2.0)) if r == 0 else 0.0), full)
+			y += float(face["warm"]) * (0.0042 * t * t - 0.0006)
 			line.append(at + m._v(x, y, front(x, y) + 0.0022 + rows[r][1] * full - 0.0012 * t))
 		grid.append(line)
 	var inside: Vector3 = at + m._v(0, 0.042, 0.03)

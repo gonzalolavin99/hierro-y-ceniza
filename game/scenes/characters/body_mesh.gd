@@ -9,7 +9,7 @@ extends RefCounted
 ## Puntos por anillo: el tronco, la cabeza y la ropa ancha; y los brazos y las piernas. Con 14, el punto 3 queda justo
 ## delante y el 10 justo detrás: ahí van la nariz, la abertura del chaleco y la raya de la espalda.
 const SIDES: int = 14
-const LIMB_SIDES: int = 9
+const LIMB_SIDES: int = 11
 ## La cabeza, algo mayor que la real y más metida en los hombros: a la distancia de la cámara se lee mejor.
 const HEAD: float = 1.12
 const HEAD_DROP: float = 0.022
@@ -30,52 +30,84 @@ const COMMON: Dictionary = {"chest": 1.0, "waist": 1.0, "hips": 1.0, "limbs": 1.
 	"style": &"short", "beard": null, "hood": null, "peak": 0.0, "skirt": null,
 	"vest": null, "open": true, "mantle": null, "cowl": null, "fur": false, "tail": false, "strap": 0, "sash": null, "apron": null, "trim": null,
 	"fringe": true, "shirt": null, "face": {}, "hat": false, "blank": false,
-	"quilt": false, "patch": null, "ragged": 0.0, "studs": false, "tails": 0.0, "cover": null}
+	"quilt": false, "patch": null, "ragged": 0.0, "studs": false, "tails": 0.0, "cover": null,
+	"gear": [], "tassets": null, "knees": null, "collar": null, "pelt": null, "chain": false}
+## Lo que cada uno lleva encima además de la ropa: su oficio se lee en el cinto. gear: cosas colgadas del cinto (_gear), de la
+## derecha hacia atrás. tassets: escarcelas (láminas que cubren las caderas). knees: rodilleras. collar: cuello levantado. pelt:
+## piel sobre los hombros. chain: cadena de cargo.
+const KIT: Dictionary[StringName, Dictionary] = {
+	&"kael": {"tails": 0.4, "ragged": 0.014, "gear": [&"flask", &"rope", &"pouch", &"knife"], "knees": StylePalette.LEATHER},
+	&"soldier": {"tassets": StylePalette.SLATE_DARK, "gear": [&"pouch", &"knife"], "chest": 1.05},
+	&"hornblower": {"gear": [&"pouch", &"flask"], "knees": StylePalette.EARTH},
+	&"spearman": {"tassets": StylePalette.SLATE, "gear": [&"pouch"], "limbs": 0.94, "chest": 1.02},
+	&"archer": {"tails": 0.16, "gear": [&"knife", &"rope"], "knees": StylePalette.EARTH},
+	&"bandit": {"tails": 0.2, "gear": [&"flask", &"rope", &"knife"], "knees": StylePalette.LEATHER, "chest": 1.06},
+	&"varga": {"tails": 0.26, "tassets": StylePalette.SLATE, "knees": StylePalette.SLATE},
+	&"bram": {"waist": 1.36, "gear": [&"keys", &"tools"], "knees": StylePalette.LEATHER},
+	&"trapper": {"pelt": StylePalette.EARTH, "gear": [&"knife", &"pouch"], "tails": 0.12},
+	&"shield_guard": {"tassets": StylePalette.SLATE_DARK, "knees": StylePalette.SLATE, "gear": [&"pouch"]},
+	&"crossbowman": {"gear": [&"flask", &"tools"], "collar": StylePalette.SLATE},
+	&"sapper": {"gear": [&"flask", &"tools"], "knees": StylePalette.LEATHER},
+	&"orme": {"gear": [&"book", &"tools"], "collar": StylePalette.SLATE},
+	&"ilse": {"tails": 0.22, "gear": [&"pouch", &"knife"], "knees": StylePalette.LEATHER},
+	&"boy": {"gear": [&"rope"]},
+	&"aren": {"tassets": StylePalette.SLATE_DARK, "gear": [&"pouch", &"book"]},
+	&"deserter": {"gear": [&"flask"], "collar": StylePalette.SLATE_DARK},
+	&"old_kael": {"tails": 0.36, "gear": [&"flask", &"pouch"]},
+	&"regent": {"collar": StylePalette.SLATE_DARK, "chain": true, "gear": [&"keys", &"book"]},
+	&"dov": {"gear": [&"flask", &"knife", &"pouch"], "knees": StylePalette.LEATHER},
+}
 const GREY_EYE := Color("5b6b74")
 const GREEN_EYE := Color("55633d")
 const LOOKS: Dictionary[StringName, Dictionary] = {
 	&"kael": {"tails": 0.24, "patch": StylePalette.EARTH, "ragged": 0.006, "face": {"stubble": 0.7, "gaunt": 0.35, "nose": 1.05, "bend": 0.0016, "lids": 0.3, "age": 0.15, "eye": GREY_EYE}, "shirt": StylePalette.STONE, "vest": StylePalette.LEATHER, "cowl": StylePalette.SLATE, "strap": 1, "legs": StylePalette.SLATE_DARK, "hair": StylePalette.LEATHER, "style": &"tied", "chest": 1.04,
 		"skirt": [StylePalette.LEATHER, 0.17]},
 	&"soldier": {"quilt": true, "hat": true, "hair": StylePalette.EARTH, "face": {"stubble": 0.5, "nose_w": 1.2, "cheek": 0.8, "lids": 0.35}, "vest": StylePalette.SLATE_DARK, "open": false, "cowl": StylePalette.EARTH, "sash": StylePalette.RUST, "legs": StylePalette.SLATE_DARK, "gloves": StylePalette.LEATHER, "skirt": [StylePalette.EARTH, 0.3]},
-	&"hornblower": {"quilt": true, "hat": true, "face": {"nose": 1.15, "gaunt": 0.5, "freckles": 0.6, "eyes": 1.06, "eye": GREEN_EYE}, "vest": StylePalette.SLATE, "open": false, "cowl": StylePalette.BONE, "sash": StylePalette.STRAW, "strap": 1, "skirt": [StylePalette.EARTH, 0.3], "legs": StylePalette.SLATE_DARK, "gloves": StylePalette.LEATHER, "hair": StylePalette.EARTH, "limbs": 0.96},
+	&"hornblower": {"quilt": true, "hat": true, "face": {"warm": 0.3, "young": 0.3, "nose": 1.15, "gaunt": 0.5, "freckles": 0.6, "eyes": 1.06, "eye": GREEN_EYE}, "vest": StylePalette.SLATE, "open": false, "cowl": StylePalette.BONE, "sash": StylePalette.STRAW, "strap": 1, "skirt": [StylePalette.EARTH, 0.3], "legs": StylePalette.SLATE_DARK, "gloves": StylePalette.LEATHER, "hair": StylePalette.EARTH, "limbs": 0.96},
 	&"spearman": {"quilt": true, "studs": true, "hat": true, "hair": StylePalette.LEATHER, "jaw": 0.93, "face": {"nose": 1.1, "bend": -0.002, "stubble": 0.9, "gaunt": 0.4, "age": 0.3}, "vest": StylePalette.SLATE, "open": false, "mantle": [StylePalette.SLATE_DARK, 0.225, 0.12], "skirt": [StylePalette.SLATE, 0.42], "legs": StylePalette.EARTH, "limbs": 0.96},
 	&"archer": {"ragged": 0.01, "jaw": 0.92, "face": {"gaunt": 0.4, "nose": 1.1, "eye": GREEN_EYE}, "vest": StylePalette.LEATHER, "mantle": [StylePalette.MOSS, 0.22, 0.13], "strap": -1, "hood": StylePalette.MOSS, "skirt": [StylePalette.LEATHER, 0.22], "legs": StylePalette.LEATHER, "limbs": 0.93, "chest": 0.95, "beard": StylePalette.WOOD},
 	&"bandit": {"patch": StylePalette.ASH, "ragged": 0.02, "face": {"bend": 0.0035, "nose_w": 1.25, "lids": 0.45, "gaunt": 0.5, "age": 0.35}, "vest": StylePalette.EARTH, "cowl": StylePalette.ASH, "tail": true, "strap": -1, "hair": StylePalette.EARTH, "skirt": [StylePalette.WOOD, 0.2], "legs": StylePalette.SLATE_DARK, "beard": StylePalette.LEATHER, "waist": 1.08},
 	&"varga": {"face": {"fem": 0.9, "cheek": 1.2, "nose": 0.9, "nose_w": 0.85, "chin": 0.8, "lids": 0.35, "gaunt": 0.2, "lips": 1.0, "age": 0.15, "tilt": -0.09, "eye": GREY_EYE}, "vest": StylePalette.SLATE_DARK, "open": false, "sash": StylePalette.RUST, "trim": StylePalette.SLATE, "fringe": false, "skirt": [StylePalette.SLATE_DARK, 0.34], "legs": StylePalette.SLATE_DARK, "hair": StylePalette.LEATHER, "style": &"tied", "chest": 0.95, "waist": 0.88, "hips": 1.02,
 		"limbs": 0.92, "neck": 0.86, "jaw": 0.92, "brow": 0.6, "gloves": StylePalette.LEATHER},
-	&"bram": {"patch": StylePalette.LEATHER, "ragged": 0.012, "face": {"nose_w": 1.45, "nose": 1.05, "bend": 0.003, "age": 0.8, "lids": 0.55, "cheek": 1.2, "long": 0.02, "eyes": 0.94, "eye": GREY_EYE}, "apron": [StylePalette.LEATHER, 0.44], "strap": 1, "skirt": [StylePalette.EARTH, 0.2], "chest": 1.18, "waist": 1.28, "hips": 1.12, "limbs": 1.22, "neck": 1.3, "jaw": 1.16, "legs": StylePalette.EARTH, "beard": StylePalette.ASH},
+	&"bram": {"patch": StylePalette.LEATHER, "ragged": 0.012, "face": {"warm": 0.3, "nose_w": 1.45, "nose": 1.05, "bend": 0.003, "age": 0.8, "lids": 0.55, "cheek": 1.2, "long": 0.02, "eyes": 0.94, "eye": GREY_EYE}, "apron": [StylePalette.LEATHER, 0.44], "strap": 1, "skirt": [StylePalette.EARTH, 0.2], "chest": 1.18, "waist": 1.28, "hips": 1.12, "limbs": 1.22, "neck": 1.3, "jaw": 1.16, "legs": StylePalette.EARTH, "beard": StylePalette.ASH},
 	&"trapper": {"ragged": 0.014, "face": {"cheek": 1.2, "nose_w": 1.15, "lids": 0.4, "long": 0.035, "age": 0.3}, "vest": StylePalette.LEATHER, "cowl": StylePalette.EARTH, "fur": true, "strap": 1, "hood": StylePalette.WOOD, "peak": 0.02, "skirt": [StylePalette.EARTH, 0.28], "legs": StylePalette.EARTH, "beard": StylePalette.WOOD, "gloves": StylePalette.LEATHER},
 	&"shield_guard": {"quilt": true, "studs": true, "hat": true, "face": {"nose_w": 1.3, "chin": 1.3, "stubble": 0.8, "eyes": 0.95, "lids": 0.4}, "vest": StylePalette.SLATE, "open": false, "cowl": StylePalette.BONE, "skirt": [StylePalette.SLATE, 0.32], "chest": 1.1, "waist": 1.1, "limbs": 1.1, "neck": 1.1, "legs": StylePalette.SLATE_DARK, "gloves": StylePalette.LEATHER,
 		"hair": StylePalette.WOOD},
 	# Los de Orme: obreros, no soldados. Mandil de cuero y nada de rojo.
 	&"crossbowman": {"hat": true, "face": {"nose": 1.12, "nose_w": 1.15, "age": 0.35, "freckles": 0.5, "eye": GREEN_EYE}, "apron": [StylePalette.LEATHER, 0.4], "cowl": StylePalette.STRAW, "skirt": [StylePalette.SLATE, 0.2], "legs": StylePalette.SLATE_DARK, "hair": StylePalette.WOOD, "beard": StylePalette.WOOD, "gloves": StylePalette.LEATHER, "waist": 1.06},
-	&"orme": {"hat": true, "face": {"nose": 1.22, "age": 1.0, "gaunt": 0.6, "lids": 0.4, "long": 0.015, "tilt": 0.1, "eye": GREY_EYE}, "apron": [StylePalette.LEATHER, 0.62], "vest": StylePalette.SLATE, "strap": -1, "skirt": [StylePalette.SLATE, 0.3], "legs": StylePalette.EARTH, "gloves": StylePalette.LEATHER, "beard": StylePalette.ASH, "hair": StylePalette.ASH, "waist": 1.08, "chest": 0.97},
+	&"orme": {"hat": true, "face": {"warm": 0.3, "nose": 1.22, "age": 1.0, "gaunt": 0.6, "lids": 0.4, "long": 0.015, "tilt": 0.1, "eye": GREY_EYE}, "apron": [StylePalette.LEATHER, 0.62], "vest": StylePalette.SLATE, "strap": -1, "skirt": [StylePalette.SLATE, 0.3], "legs": StylePalette.EARTH, "gloves": StylePalette.LEATHER, "beard": StylePalette.ASH, "hair": StylePalette.ASH, "waist": 1.08, "chest": 0.97},
 	&"sapper": {"hat": true, "face": {"nose_w": 1.4, "cheek": 0.9, "eyes": 0.93, "age": 0.3, "long": 0.02}, "apron": [StylePalette.LEATHER, 0.5], "strap": -1, "skirt": [StylePalette.EARTH, 0.22], "legs": StylePalette.EARTH, "gloves": StylePalette.LEATHER, "beard": StylePalette.LEATHER, "hair": StylePalette.LEATHER, "chest": 1.14, "waist": 1.14, "hips": 1.06, "limbs": 1.18, "neck": 1.2, "jaw": 1.08},
-	&"ilse": {"face": {"fem": 1.0, "nose": 0.8, "chin": 0.7, "nose_w": 0.82, "cheek": 1.15, "freckles": 0.8, "eyes": 1.08, "tilt": -0.05, "eye": GREEN_EYE}, "vest": StylePalette.LEATHER, "mantle": [StylePalette.ASH, 0.215, 0.15], "cowl": StylePalette.BONE, "fur": true, "strap": -1, "skirt": [StylePalette.LEATHER, 0.3], "legs": StylePalette.EARTH, "hair": StylePalette.WOOD, "style": &"braid", "chest": 0.91, "waist": 0.84, "hips": 1.0, "limbs": 0.88,
+	&"ilse": {"face": {"warm": 0.25, "fem": 1.0, "nose": 0.8, "chin": 0.7, "nose_w": 0.82, "cheek": 1.15, "freckles": 0.8, "eyes": 1.08, "tilt": -0.05, "eye": GREEN_EYE}, "vest": StylePalette.LEATHER, "mantle": [StylePalette.ASH, 0.215, 0.15], "cowl": StylePalette.BONE, "fur": true, "strap": -1, "skirt": [StylePalette.LEATHER, 0.3], "legs": StylePalette.EARTH, "hair": StylePalette.WOOD, "style": &"braid", "chest": 0.91, "waist": 0.84, "hips": 1.0, "limbs": 0.88,
 		"neck": 0.82, "jaw": 0.93, "brow": 0.55, "gloves": StylePalette.LEATHER},
-	&"boy": {"patch": StylePalette.MOSS, "ragged": 0.008, "hat": true, "face": {"fem": 0.7, "nose": 0.82, "eyes": 1.16, "cheek": 0.6, "freckles": 1.0, "chin": 0.7, "lids": 0.0}, "vest": StylePalette.EARTH, "cowl": StylePalette.WOOD, "tail": true, "skirt": [StylePalette.EARTH, 0.34], "legs": StylePalette.WOOD, "hair": StylePalette.WOOD, "chest": 0.86, "waist": 0.86, "hips": 0.88, "limbs": 0.84, "neck": 0.8, "jaw": 0.86,
+	&"boy": {"patch": StylePalette.MOSS, "ragged": 0.008, "hat": true, "face": {"young": 0.55, "warm": 0.4, "fem": 0.7, "nose": 0.82, "eyes": 1.16, "cheek": 0.6, "freckles": 1.0, "chin": 0.7, "lids": 0.0}, "vest": StylePalette.EARTH, "cowl": StylePalette.WOOD, "tail": true, "skirt": [StylePalette.EARTH, 0.34], "legs": StylePalette.WOOD, "hair": StylePalette.WOOD, "chest": 0.86, "waist": 0.86, "hips": 0.88, "limbs": 0.84, "neck": 0.8, "jaw": 0.86,
 		"brow": 0.6},
-	&"aren": {"quilt": true, "ragged": 0.012, "face": {"age": 0.9, "gaunt": 0.8, "nose": 1.12, "bend": -0.0015, "lids": 0.5, "cheek": 1.2, "tilt": 0.08, "eye": GREY_EYE}, "vest": StylePalette.SLATE, "open": false, "cowl": StylePalette.BONE, "sash": StylePalette.STRAW, "skirt": [StylePalette.SLATE, 0.6], "legs": StylePalette.SLATE_DARK, "hair": StylePalette.ASH, "beard": StylePalette.ASH, "gloves": StylePalette.LEATHER,
+	&"aren": {"quilt": true, "ragged": 0.012, "face": {"warm": 0.35, "age": 0.9, "gaunt": 0.8, "nose": 1.12, "bend": -0.0015, "lids": 0.5, "cheek": 1.2, "tilt": 0.08, "eye": GREY_EYE}, "vest": StylePalette.SLATE, "open": false, "cowl": StylePalette.BONE, "sash": StylePalette.STRAW, "skirt": [StylePalette.SLATE, 0.6], "legs": StylePalette.SLATE_DARK, "hair": StylePalette.ASH, "beard": StylePalette.ASH, "gloves": StylePalette.LEATHER,
 		"chest": 1.08, "waist": 1.06, "limbs": 1.05, "neck": 1.05},
-	&"deserter": {"patch": StylePalette.EARTH, "ragged": 0.024, "face": {"gaunt": 0.7, "stubble": 0.9, "eyes": 1.07, "tilt": 0.08, "nose": 0.95, "chin": 0.8}, "vest": StylePalette.SLATE_DARK, "hair": StylePalette.EARTH, "legs": StylePalette.SLATE_DARK, "skirt": [StylePalette.EARTH, 0.3], "limbs": 0.95},
+	&"deserter": {"patch": StylePalette.EARTH, "ragged": 0.024, "face": {"warm": 0.6, "gaunt": 0.7, "stubble": 0.9, "eyes": 1.07, "tilt": 0.08, "nose": 0.95, "chin": 0.8}, "vest": StylePalette.SLATE_DARK, "hair": StylePalette.EARTH, "legs": StylePalette.SLATE_DARK, "skirt": [StylePalette.EARTH, 0.3], "limbs": 0.95},
 	# Los del prólogo.
 	# El anciano y el niño: bajo la capucha no se les ve la cara (hasta el epílogo).
 	&"by_the_fire": {"blank": true, "mantle": [StylePalette.SLATE_DARK, 0.24, 0.2], "skin": StylePalette.SLATE_DARK, "hood": StylePalette.SLATE_DARK, "brow": 0.0, "skirt": [StylePalette.SLATE_DARK, 0.5]},
 	# El epílogo: aquí sí se les ve la cara. El anciano lleva el pelo atado, como siempre.
-	&"old_kael": {"tails": 0.12, "ragged": 0.012, "patch": StylePalette.EARTH, "face": {"gaunt": 0.7, "nose": 1.1, "bend": 0.0016, "lids": 0.5, "age": 1.0, "tilt": 0.08, "eye": GREY_EYE}, "mantle": [StylePalette.SLATE_DARK, 0.235, 0.2], "vest": StylePalette.LEATHER, "cowl": StylePalette.SLATE, "hair": StylePalette.BONE, "style": &"tied", "beard": StylePalette.ASH, "legs": StylePalette.SLATE_DARK, "skirt": [StylePalette.SLATE_DARK, 0.4], "chest": 0.96, "limbs": 0.95},
-	&"washer": {"face": {"age": 0.9, "nose_w": 1.2, "lids": 0.45, "thin": true, "tilt": 0.1}, "apron": [StylePalette.BONE, 0.5], "hair": StylePalette.ASH, "style": &"tied", "beard": StylePalette.ASH, "legs": StylePalette.EARTH, "skirt": [StylePalette.EARTH, 0.2], "limbs": 0.97},
-	&"child": {"patch": StylePalette.EARTH, "face": {"fem": 0.8, "nose": 0.75, "eyes": 1.2, "cheek": 0.5, "chin": 0.6, "lids": 0.0, "freckles": 0.5}, "vest": StylePalette.MOSS, "cowl": StylePalette.EARTH, "hair": StylePalette.LEATHER, "legs": StylePalette.EARTH, "skirt": [StylePalette.MOSS, 0.3], "chest": 0.86, "waist": 0.88, "hips": 0.88, "limbs": 0.86, "neck": 0.76, "jaw": 0.82, "brow": 0.45},
-	&"young_kael": {"face": {"fem": 0.35, "nose": 0.95, "eyes": 1.08, "chin": 0.85, "lids": 0.1, "eye": GREY_EYE}, "vest": StylePalette.LEATHER, "hair": StylePalette.LEATHER, "chest": 0.9, "waist": 0.88, "limbs": 0.88, "neck": 0.86, "jaw": 0.88, "skirt": [StylePalette.LEATHER, 0.2]},
-	&"regent": {"face": {"nose": 1.15, "nose_w": 0.9, "age": 0.7, "gaunt": 0.5, "lids": 0.5, "lips": 0.8, "tilt": -0.05}, "mantle": [StylePalette.SLATE_DARK, 0.225, 0.16], "vest": StylePalette.SLATE_DARK, "trim": StylePalette.ASH, "fringe": false, "hair": StylePalette.ASH, "beard": StylePalette.ASH, "waist": 1.05, "skirt": [StylePalette.SLATE_DARK, 0.66],
+	&"old_kael": {"tails": 0.12, "ragged": 0.012, "patch": StylePalette.EARTH, "face": {"warm": 0.5, "gaunt": 0.7, "nose": 1.1, "bend": 0.0016, "lids": 0.5, "age": 1.0, "tilt": 0.08, "eye": GREY_EYE}, "mantle": [StylePalette.SLATE_DARK, 0.235, 0.2], "vest": StylePalette.LEATHER, "cowl": StylePalette.SLATE, "hair": StylePalette.BONE, "style": &"tied", "beard": StylePalette.ASH, "legs": StylePalette.SLATE_DARK, "skirt": [StylePalette.SLATE_DARK, 0.4], "chest": 0.96, "limbs": 0.95},
+	&"washer": {"face": {"warm": 0.7, "age": 0.9, "nose_w": 1.2, "lids": 0.45, "thin": true, "tilt": 0.1}, "apron": [StylePalette.BONE, 0.5], "hair": StylePalette.ASH, "style": &"tied", "beard": StylePalette.ASH, "legs": StylePalette.EARTH, "skirt": [StylePalette.EARTH, 0.2], "limbs": 0.97},
+	&"child": {"patch": StylePalette.EARTH, "face": {"young": 1.0, "warm": 0.8, "fem": 0.8, "nose": 0.75, "eyes": 1.2, "cheek": 0.5, "chin": 0.6, "lids": 0.0, "freckles": 0.5}, "vest": StylePalette.MOSS, "cowl": StylePalette.EARTH, "hair": StylePalette.LEATHER, "legs": StylePalette.EARTH, "skirt": [StylePalette.MOSS, 0.3], "chest": 0.86, "waist": 0.88, "hips": 0.88, "limbs": 0.86, "neck": 0.76, "jaw": 0.82, "brow": 0.45},
+	&"young_kael": {"face": {"young": 0.4, "warm": 0.4, "fem": 0.35, "nose": 0.95, "eyes": 1.08, "chin": 0.85, "lids": 0.1, "eye": GREY_EYE}, "vest": StylePalette.LEATHER, "hair": StylePalette.LEATHER, "chest": 0.9, "waist": 0.88, "limbs": 0.88, "neck": 0.86, "jaw": 0.88, "skirt": [StylePalette.LEATHER, 0.2]},
+	&"regent": {"face": {"warm": 0.6, "nose": 1.15, "nose_w": 0.9, "age": 0.7, "gaunt": 0.5, "lids": 0.5, "lips": 0.8, "tilt": -0.05}, "mantle": [StylePalette.SLATE_DARK, 0.225, 0.16], "vest": StylePalette.SLATE_DARK, "trim": StylePalette.ASH, "fringe": false, "hair": StylePalette.ASH, "beard": StylePalette.ASH, "waist": 1.05, "skirt": [StylePalette.SLATE_DARK, 0.66],
 		"legs": StylePalette.SLATE_DARK},
-	&"lira": {"face": {"fem": 1.0, "nose": 0.8, "nose_w": 0.88, "eyes": 1.14, "cheek": 0.7, "chin": 0.75, "lids": 0.0, "eye": GREY_EYE}, "fringe": false, "vest": StylePalette.SLATE, "hair": StylePalette.LEATHER, "style": &"braid", "chest": 0.84, "waist": 0.84, "hips": 0.9, "limbs": 0.82, "neck": 0.78, "jaw": 0.94,
+	&"lira": {"face": {"young": 0.35, "warm": 0.7, "fem": 1.0, "nose": 0.8, "nose_w": 0.88, "eyes": 1.14, "cheek": 0.7, "chin": 0.75, "lids": 0.0, "eye": GREY_EYE}, "fringe": false, "vest": StylePalette.SLATE, "hair": StylePalette.LEATHER, "style": &"braid", "chest": 0.84, "waist": 0.84, "hips": 0.9, "limbs": 0.82, "neck": 0.78, "jaw": 0.94,
 		"brow": 0.5, "skirt": [StylePalette.STEEL, 0.5]},
-	&"dov": {"tails": 0.2, "ragged": 0.008, "face": {"nose_w": 1.3, "bend": -0.003, "age": 0.85, "lids": 0.35, "cheek": 1.1, "long": 0.03, "eye": Color("5a3d22")}, "vest": StylePalette.LEATHER, "mantle": [StylePalette.SLATE, 0.235, 0.2], "cowl": StylePalette.SLATE, "skirt": [StylePalette.LEATHER, 0.24], "legs": StylePalette.SLATE_DARK, "hair": StylePalette.ASH, "beard": StylePalette.ASH, "waist": 1.1, "chest": 1.03},
+	&"dov": {"tails": 0.2, "ragged": 0.008, "face": {"warm": 0.5, "nose_w": 1.3, "bend": -0.003, "age": 0.85, "lids": 0.35, "cheek": 1.1, "long": 0.03, "eye": Color("5a3d22")}, "vest": StylePalette.LEATHER, "mantle": [StylePalette.SLATE, 0.235, 0.2], "cowl": StylePalette.SLATE, "skirt": [StylePalette.LEATHER, 0.24], "legs": StylePalette.SLATE_DARK, "hair": StylePalette.ASH, "beard": StylePalette.ASH, "waist": 1.1, "chest": 1.03},
 }
 
 ## Los gestos de la cara y las manos (formas de mezcla de la malla): los usa BodyActing. Solo los llevan los que hablan.
 const SHAPES: Array[StringName] = [&"blink", &"brows_up", &"brows_down", &"brows_sad", &"open", &"smile", &"relax"]
 const ACTORS: Array[StringName] = [&"kael", &"varga", &"ilse", &"dov", &"regent", &"lira", &"young_kael", &"bram", &"boy", &"deserter", &"aren", &"old_kael", &"washer", &"child"]
+
+## Lo alto que es cada uno (1: la medida del esqueleto). Solo cambia lo que se ve: los golpes se miden igual.
+const TALL: Dictionary[StringName, float] = {
+	&"bram": 1.08, &"spearman": 1.05, &"shield_guard": 1.03, &"archer": 1.03, &"varga": 1.02, &"aren": 1.03, &"regent": 1.04, &"hornblower": 0.95,
+	&"bandit": 0.98, &"sapper": 0.96, &"orme": 0.95, &"crossbowman": 0.98, &"ilse": 0.95, &"trapper": 1.01, &"dov": 0.98, &"washer": 0.94,
+}
 
 static var _made: Dictionary[String, ArrayMesh] = {}
 
@@ -109,7 +141,7 @@ static func wear(skeleton: Skeleton3D, kind: StringName, shirt: Color) -> MeshIn
 	if not _made.has(key):
 		var maker := BodyMesh.new()
 		maker._skeleton = skeleton
-		maker._look = COMMON.merged(LOOKS.get(kind, {}), true)
+		maker._look = COMMON.merged(LOOKS.get(kind, {}), true).merged(KIT.get(kind, {}), true)
 		maker._shirt = maker._look["shirt"] if maker._look["shirt"] else shirt
 		maker._acts = kind in ACTORS
 		_made[key] = maker._make()
@@ -182,6 +214,7 @@ func _make() -> ArrayMesh:
 	_torso()
 	_skirt()
 	_clothes()
+	_kit()
 	_unit *= HEAD
 	_head()
 	_unit /= HEAD
@@ -209,6 +242,12 @@ func _sew() -> ArrayMesh:
 		made_of.append((_kinds[i] as Surface.Kind) if _kinds[i] >= 0 else _kind(_colors[i], _on_head[i] == 1))
 	for i in _points.size():  # Sombra pintada: lo que mira al suelo, más oscuro; y un poco de grano, que no parezca plástico.
 		var under: float = clampf(-_normals[i].y, 0.0, 1.0) * 0.3 - maxf(_normals[i].y, 0.0) * 0.05
+		if _skeleton:  # Bajo el faldón, en las axilas y donde las botas pisan, más sombra.
+			var p: Vector3 = _points[i] / _unit
+			var hip: float = _at(&"Hips").y / _unit
+			if _look["skirt"] and absf(p.x) < 0.24:
+				under += 0.3 * smoothstep(0.0, 0.1, hip - p.y) * smoothstep(-0.12, 0.06, p.y - (hip + 0.08 - float(_look["skirt"][1]))) * (1.0 if Vector2(p.x, p.z).length() < 0.15 else 0.0)
+			under += 0.16 * smoothstep(0.12, 0.0, p.y)
 		var grain: float = 0.05 * (absf(fmod(_points[i].dot(Vector3(127.1, 311.7, 74.7)) * 43.7, 1.0)) - 0.5)
 		_colors[i] = _colors[i].darkened(under + grain) if under + grain > 0.0 else _colors[i].lightened(-under - grain)
 		_colors[i] = Surface.tag(_colors[i], made_of[i])
@@ -374,6 +413,8 @@ func _braid(at: Vector3, on: Dictionary, color: Color) -> void:
 func _hood(at: Vector3, on: Dictionary, color: Color, peak: float) -> void:
 	var tone: Callable = func(i: int) -> Color: return color.darkened(0.2) if i in [0, 5] else color
 	var rim: Color = color.darkened(0.25)
+	var was: int = _as
+	_as = Surface.Kind.CLOTH
 	_loft([
 		_ring(at + _v(0, -0.07, -0.01), 0.128, 0.088, 0.118, {&"Head": 0.25, &"Neck": 0.75}, tone, 0.004),
 		_ring(at + _v(0, -0.015, -0.018), 0.112, 0.062, 0.124, {&"Head": 0.8, &"Neck": 0.2}, tone, 0.004),
@@ -386,6 +427,134 @@ func _hood(at: Vector3, on: Dictionary, color: Color, peak: float) -> void:
 		_ring(at + _v(0, 0.265 + peak, -0.045 - peak * 0.4), 0.046, 0.044, 0.08, on, color),
 		_ring(at + _v(0, 0.276 + peak, -0.07 - peak * 0.4), 0.008, 0.01, 0.014, on, color),
 	], 0.98)
+	_as = was
+
+
+# --- Lo que se lleva encima (KIT) ----------------------------------------------------------------
+
+func _kit() -> void:
+	var hips: Vector3 = _at(&"Hips")
+	var belt: Vector3 = hips + _v(0, 0.08, 0)
+	var w: float = 0.16 * float(_look["hips"]) * lerpf(_look["waist"], 1.0, 0.5)
+	const SLOTS: Array[float] = [PI * 1.0, PI * 1.27, PI * 1.52, PI * 1.74]
+	for i in (_look["gear"] as Array).size():
+		var angle: float = SLOTS[i]
+		var out := Vector3(cos(angle), 0.0, sin(angle))
+		var at: Vector3 = belt + Vector3(out.x * (w + 0.03), 0.0, out.z * 0.165) * _unit
+		_gear(_look["gear"][i], at, out)
+	if _look["tassets"]:
+		var iron: Color = _look["tassets"]
+		for angle: float in [PI * 0.17, PI * 0.36, PI * 0.64, PI * 0.83]:
+			var out := Vector3(cos(angle), 0.0, sin(angle))
+			var on: Dictionary = {&"Hips": 0.55, (&"LeftUpLeg" if out.x > 0.0 else &"RightUpLeg"): 0.45}
+			for k in 3:  # Tres láminas que se montan.
+				var at: Vector3 = belt + Vector3(out.x * (w + 0.028 + 0.016 * k), -0.045 - 0.058 * k, out.z * (0.142 + 0.018 * k)) * _unit
+				_box(at, Vector3(0.1 - 0.004 * k, 0.066, 0.014), PI * 0.5 - angle, on, iron.lightened(0.05 * k))
+				_box(at + _v(0, -0.03, 0) + out * 0.004 * _unit, Vector3(0.102 - 0.004 * k, 0.01, 0.016), PI * 0.5 - angle, on, iron.darkened(0.35))
+	if _look["knees"]:
+		for side: StringName in [&"Left", &"Right"]:
+			var upper := StringName(side + "UpLeg")
+			var lower := StringName(side + "Leg")
+			var a: Vector3 = _at(upper)
+			var b: Vector3 = _at(lower)
+			var c: Vector3 = _at(StringName(side + "Foot"))
+			var k: float = _look["limbs"]
+			var way: Vector3 = (b - a).normalized()
+			var pad: Color = _look["knees"]
+			var rows: Array = []
+			for row: Array in [[a.lerp(b, 0.84), 0.071, 1.0, 0.95, pad.darkened(0.35)], [a.lerp(b, 0.87), 0.075, 1.16, 0.8, pad], [a.lerp(b, 0.97), 0.077, 1.34, 0.45, pad.lightened(0.06)], [b.lerp(c, 0.1), 0.075, 1.14, 0.2, pad.darkened(0.35)], [b.lerp(c, 0.13), 0.069, 1.0, 0.05, pad]]:
+				var ring: Array = _tube(row[0], way, row[1] * k, {upper: row[3], lower: 1.0 - row[3]}, row[4])
+				ring[2] = Vector3.BACK * row[1] * k * row[2] * _unit
+				ring[3] = Vector3.BACK * row[1] * k * _unit
+				rows.append(ring)
+			_loft(rows, 1.0, false, LIMB_SIDES)
+	var neck: Vector3 = _at(&"Neck")
+	var chest: Dictionary = {&"Spine2": 1.0}
+	if _look["collar"]:
+		var cloth: Color = _look["collar"]
+		var gap: Dictionary = {3: _v(0, -0.05, 0.02), 2: _v(-0.01, -0.012, 0.012), 4: _v(0.01, -0.012, 0.012)}
+		var on: Dictionary = {&"Spine2": 0.6, &"Neck": 0.4}
+		_loft([
+			_ring(neck + _v(0, 0.0, 0.0), 0.098, 0.088, 0.088, on, cloth, 0.0, gap),
+			_ring(neck + _v(0, 0.05, -0.004), 0.094, 0.09, 0.086, on, cloth.lightened(0.05), 0.0, gap),
+			_ring(neck + _v(0, 0.062, -0.004), 0.092, 0.088, 0.084, on, cloth.darkened(0.3), 0.0, gap),
+			_ring(neck + _v(0, 0.045, 0.0), 0.076, 0.07, 0.07, on, cloth.darkened(0.4), 0.0, gap),
+		], 0.95)
+	if _look["pelt"]:  # Una piel echada sobre los hombros, a mechones.
+		var fur: Color = _look["pelt"]
+		var top := Vector3(neck.x, _at(&"LeftArm").y, neck.z)
+		var tone: Callable = func(i: int) -> Color: return fur if i % 2 == 0 else fur.darkened(0.22)
+		_as = Surface.Kind.HAIR
+		_loft([
+			_ring(top + _v(0, 0.07, -0.01), 0.1, 0.09, 0.09, chest, tone, 0.004),
+			_ring(top + _v(0, 0.045, -0.01), 0.21, 0.13, 0.15, chest, tone, 0.012),
+			_ring(top + _v(0, -0.03, -0.01), 0.255, 0.155, 0.18, chest, tone, 0.018),
+			_ring(top + _v(0, -0.1, -0.01), 0.25, 0.165, 0.19, chest, tone, 0.026),
+			_ring(top + _v(0, -0.09, -0.01), 0.2, 0.13, 0.15, chest, fur.darkened(0.5), 0.0),
+		], 0.94)
+		_as = -1
+	if _look["chain"]:  # La cadena del cargo: eslabones planos y una placa lisa.
+		for i in 13:
+			var t: float = i / 6.0 - 1.0
+			var at: Vector3 = _on_torso(neck.y - (0.02 + 0.17 * (1.0 - t * t)) * _unit, PI * 0.5 + t * 0.95, 0.055)
+			_box(at, Vector3(0.024, 0.017, 0.008), 0.0, chest, StylePalette.ASH if i % 2 == 0 else StylePalette.STRAW)
+		_box(_on_torso(neck.y - 0.215 * _unit, PI * 0.5, 0.058), Vector3(0.044, 0.05, 0.01), 0.0, chest, StylePalette.STRAW)
+
+
+## Una cosa colgada del cinto en `at`; `out`, hacia fuera del cuerpo.
+func _gear(thing: StringName, at: Vector3, out: Vector3) -> void:
+	var on: Dictionary = {&"Hips": 1.0}
+	var turn: float = atan2(out.x, out.z)
+	var down: Vector3 = Vector3.DOWN * _unit
+	var side: Vector3 = Vector3(out.z, 0.0, -out.x) * _unit
+	var away: Vector3 = out * _unit
+	match thing:
+		&"pouch":
+			_box(at + down * 0.05, Vector3(0.088, 0.085, 0.046), turn, on, StylePalette.EARTH)
+			_box(at + down * 0.026 + away * 0.006, Vector3(0.096, 0.044, 0.05), turn, on, StylePalette.LEATHER)
+			_box(at + down * 0.05 + away * 0.03, Vector3(0.014, 0.018, 0.012), turn, on, StylePalette.ASH)
+		&"flask":  # Cantimplora de calabaza con su tapón y su cuerda.
+			var rows: Array = []
+			for row: Array in [[0.0, 0.012, StylePalette.WOOD], [0.018, 0.016, StylePalette.EARTH], [0.04, 0.033, StylePalette.EARTH], [0.058, 0.026, StylePalette.LEATHER], [0.072, 0.034, StylePalette.EARTH], [0.105, 0.05, StylePalette.EARTH], [0.135, 0.04, StylePalette.EARTH], [0.152, 0.012, StylePalette.EARTH]]:
+				rows.append(_ring(at + down * row[0] + away * 0.02, row[1], row[1], row[1], on, row[2]))
+			_loft(rows, 1.0, false, 8)
+		&"rope":
+			_coil(at + down * 0.09 + away * 0.012, side.normalized(), Vector3.DOWN, 0.062, 0.013, on, StylePalette.STRAW.darkened(0.1))
+			_coil(at + down * 0.096 + away * 0.034, side.normalized(), Vector3.DOWN, 0.058, 0.013, on, StylePalette.STRAW)
+			_box(at + down * 0.035 + away * 0.024, Vector3(0.03, 0.03, 0.05), turn, on, StylePalette.LEATHER)
+		&"knife":
+			var way: Vector3 = (down + side * 0.35).normalized() * _unit
+			_box(at + down * 0.01 + away * 0.012, Vector3(0.034, 0.05, 0.03), turn, on, StylePalette.LEATHER.darkened(0.2))
+			_lock([at - way * 0.035 + away * 0.018, at + away * 0.018, at + way * 0.02 + away * 0.018], 0.012, on, StylePalette.WOOD)
+			_lock([at + way * 0.02 + away * 0.018, at + way * 0.08 + away * 0.02, at + way * 0.15 + away * 0.022, at + way * 0.19 + away * 0.022], 0.019, on, StylePalette.LEATHER)
+		&"keys":
+			_coil(at + down * 0.05 + away * 0.016, side.normalized(), Vector3.DOWN, 0.034, 0.005, on, StylePalette.ASH.darkened(0.2))
+			for k in 3:
+				var foot: Vector3 = at + down * 0.12 + side * (k - 1) * 0.022 + away * (0.018 + 0.004 * k)
+				_box(foot, Vector3(0.008, 0.075, 0.006), turn, on, StylePalette.ASH.darkened(0.1 * k))
+				_box(foot + down * 0.03 + side * 0.008, Vector3(0.018, 0.014, 0.006), turn, on, StylePalette.ASH.darkened(0.1 * k))
+		&"tools":  # Bolsa de herramientas: martillo, cincel y tenazas.
+			_box(at + down * 0.06, Vector3(0.12, 0.09, 0.04), turn, on, StylePalette.LEATHER)
+			_box(at + down * 0.02 + away * 0.004, Vector3(0.126, 0.018, 0.046), turn, on, StylePalette.EARTH)
+			for k in 3:
+				var top: Vector3 = at + side * (k - 1) * 0.036
+				_box(top - down * 0.02, Vector3(0.012, 0.09, 0.012), turn, on, StylePalette.WOOD if k < 2 else StylePalette.SLATE)
+				_box(top - down * (0.066 if k == 0 else 0.05), Vector3(0.044 if k == 0 else 0.016, 0.022, 0.02), turn, on, StylePalette.SLATE)
+		&"book":  # Cuaderno atado con una correa.
+			_box(at + down * 0.07, Vector3(0.1, 0.13, 0.034), turn + 0.06, on, StylePalette.LEATHER)
+			_box(at + down * 0.07, Vector3(0.09, 0.134, 0.024), turn + 0.06, on, StylePalette.BONE)
+			_box(at + down * 0.07, Vector3(0.016, 0.138, 0.039), turn + 0.06, on, StylePalette.EARTH)
+
+
+## Un aro de sección redonda en el plano de `across` y `down`.
+func _coil(center: Vector3, across: Vector3, down: Vector3, radius: float, thick: float, on: Dictionary, color: Color) -> void:
+	var rings: Array = []
+	var out: Vector3 = across.cross(down).normalized()
+	for i in 11:
+		var angle: float = TAU * i / 10.0
+		var way: Vector3 = across * cos(angle) + down * sin(angle)
+		rings.append([center + way * radius * _unit, way * thick * _unit, out * thick * _unit, out * thick * _unit, on, color.darkened(0.14 * (i % 2))])
+	_loft(rings, 1.0, false, 5)
 
 
 ## Faldón con pliegues: el borde sigue a medias a cada pierna, así se abre al dar un paso en vez de atravesarlas.
@@ -423,8 +592,9 @@ func _skirt() -> void:
 	else:
 		_box(at + _v(0, 0, 0.13), Vector3(0.044, 0.04, 0.012), 0.0, hips, StylePalette.ASH)
 		_box(at + _v(0, 0, 0.134), Vector3(0.026, 0.022, 0.01), 0.0, hips, belt)
-		_box(at + _v(-0.125, -0.035, 0.085), Vector3(0.07, 0.075, 0.045), -0.75, hips, StylePalette.EARTH)
-		_box(at + _v(-0.128, -0.014, 0.088), Vector3(0.076, 0.035, 0.05), -0.75, hips, StylePalette.EARTH.darkened(0.25))
+		if (_look["gear"] as Array).is_empty() or not _look["tassets"]:
+			_box(at + _v(-0.125, -0.035, 0.085), Vector3(0.07, 0.075, 0.045), -0.75, hips, StylePalette.EARTH)
+			_box(at + _v(-0.128, -0.014, 0.088), Vector3(0.076, 0.035, 0.05), -0.75, hips, StylePalette.EARTH.darkened(0.25))
 
 
 ## Lo que va cosido sobre el tronco y se dobla con él: correa, mandil, esclavina y pañuelo.
@@ -543,14 +713,15 @@ func _arm(side: StringName) -> void:
 	_loft([
 		_tube(a - way * 0.085 * _unit - _v(0, 0.012, 0), way, 0.045, {&"Spine2": 0.75, root: 0.25}, _shirt),
 		_tube(a - way * 0.03 * _unit - _v(0, 0.01, 0), way, 0.059 * k, {root: 0.7, upper: 0.3}, _shirt.darkened(0.06)),
-		_tube(a + way * 0.025 * _unit - _v(0, 0.003, 0), way, 0.064 * k, {root: 0.3, upper: 0.7}, _shirt),
-		_tube(a + way * 0.085 * _unit, way, 0.061 * k, {upper: 1.0}, _shirt),
-		_tube(a.lerp(b, 0.52), way, 0.052 * k, {upper: 1.0}, _shirt.darkened(0.08)),
-		_tube(a.lerp(b, 0.66), way, 0.056 * k, {upper: 1.0}, _shirt),
+		_tube(a + way * 0.025 * _unit - _v(0, 0.003, 0), way, 0.069 * k, {root: 0.3, upper: 0.7}, _shirt, 0.002),
+		_tube(a + way * 0.085 * _unit, way, 0.068 * k, {upper: 1.0}, _shirt, 0.003),
+		_tube(a.lerp(b, 0.52), way, 0.057 * k, {upper: 1.0}, _shirt.darkened(0.08), 0.003),
+		_tube(a.lerp(b, 0.66), way, 0.06 * k, {upper: 1.0}, _shirt, 0.003),
 		_tube(a.lerp(b, 0.8), way, 0.048 * k, {upper: 0.95, fore: 0.05}, _shirt.darkened(0.1)),
-		_tube(a.lerp(b, 0.91), way, 0.053 * k, {upper: 0.8, fore: 0.2}, _shirt),
+		_tube(a.lerp(b, 0.91), way, 0.057 * k, {upper: 0.8, fore: 0.2}, _shirt, 0.003),
 		_tube(b.lerp(c, 0.06), low, 0.046 * k, {upper: 0.25, fore: 0.75}, _shirt.darkened(0.1)),
-		_tube(b.lerp(c, 0.24), low, 0.054 * k, {fore: 1.0}, _shirt),
+		_tube(b.lerp(c, 0.26), low, 0.064 * k, {fore: 1.0}, _shirt, 0.005),
+		_tube(b.lerp(c, 0.42), low, 0.06 * k, {fore: 1.0}, _shirt.darkened(0.12), 0.004),
 		_tube(b.lerp(c, 0.62), low, 0.045 * k, {fore: 1.0}, _shirt.darkened(0.06)),
 		_tube(b.lerp(c, 0.76), low, 0.046 * k, {fore: 1.0}, _shirt.darkened(0.22)),
 		_tube(b.lerp(c, 0.86), low, 0.041 * k, {fore: 1.0}, _shirt.darkened(0.22)),
@@ -604,14 +775,15 @@ func _leg(side: StringName) -> void:
 	var low: Vector3 = (c - b).normalized()
 	_loft([
 		_tube(a - way * 0.02 * _unit, way, 0.084 * k, {&"Hips": 0.7, upper: 0.3}, legs),
-		_tube(a + way * 0.05 * _unit, way, 0.094 * k, {&"Hips": 0.3, upper: 0.7}, legs),
-		_tube(a.lerp(b, 0.3), way, 0.087 * k, {upper: 1.0}, legs),
-		_tube(a.lerp(b, 0.62), way, 0.073 * k, {upper: 1.0}, legs.darkened(0.08)),
+		_tube(a + way * 0.05 * _unit, way, 0.099 * k, {&"Hips": 0.3, upper: 0.7}, legs, 0.002),
+		_tube(a.lerp(b, 0.3), way, 0.093 * k, {upper: 1.0}, legs, 0.003),
+		_tube(a.lerp(b, 0.62), way, 0.078 * k, {upper: 1.0}, legs.darkened(0.08), 0.003),
 		_tube(a.lerp(b, 0.76), way, 0.074 * k, {upper: 1.0}, legs),
 		_tube(a.lerp(b, 0.86), way, 0.065 * k, {upper: 0.9, lower: 0.1}, legs.darkened(0.1)),
 		_tube(a.lerp(b, 0.95), way, 0.068 * k, {upper: 0.65, lower: 0.35}, legs),
 		_tube(b.lerp(c, 0.07), low, 0.061 * k, {upper: 0.25, lower: 0.75}, legs.darkened(0.12)),
-		_tube(b.lerp(c, 0.22), low, 0.07 * k, {lower: 1.0}, legs),
+		_tube(b.lerp(c, 0.2), low, 0.079 * k, {lower: 1.0}, legs, 0.005),
+		_tube(b.lerp(c, 0.31), low, 0.078 * k, {lower: 1.0}, legs.darkened(0.12), 0.005),
 		_tube(b.lerp(c, 0.4), low, 0.06 * k, {lower: 1.0}, legs),
 	], 1.0, false, LIMB_SIDES)
 	var ground: Vector3 = Vector3(c.x, 0.0, c.z)
@@ -708,10 +880,10 @@ func _band(path: Array, half: float, lift: float, color: Color) -> void:
 
 
 ## Anillo redondo alrededor de un brazo o una pierna que va hacia `way`.
-func _tube(center: Vector3, way: Vector3, radius: float, weights: Dictionary, color: Color) -> Array:
+func _tube(center: Vector3, way: Vector3, radius: float, weights: Dictionary, color: Color, wave: float = 0.0) -> Array:
 	var side: Vector3 = way.cross(Vector3.BACK).normalized() * radius * _unit
 	var front: Vector3 = side.cross(way).normalized() * radius * _unit
-	return [center, side, front, front, weights, color]
+	return [center, side, front, front, weights, color, wave * _unit, {}]
 
 
 ## Piel entre anillos, tapada por los dos extremos. `round_` < 1 la hace más cuadrada; `flat`, a facetas.

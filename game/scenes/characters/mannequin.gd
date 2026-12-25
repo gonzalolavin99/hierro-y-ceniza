@@ -54,6 +54,8 @@ var _age: float = 0.0
 var _tree: AnimationTree
 ## Orientación base del modelo de Mixamo (girado 180°), guardada al iniciar.
 var _bot_facing: Basis
+## Lo alto que es (BodyMesh.TALL).
+var _tall: float = 1.0
 var _loco_pos: Vector2 = Vector2.ZERO
 var _loco_target: Vector2 = Vector2.ZERO
 var _block: float = 0.0
@@ -107,6 +109,8 @@ func _ready() -> void:
 	_hand_bone = _skeleton.find_bone(Bones.name(&"RightHand"))
 	_skeleton.skeleton_updated.connect(_apply_spear_thrust)
 	_bot_facing = _bot.basis
+	_tall = BodyMesh.TALL.get(outfit, 1.0)
+	_bot.basis = _bot.basis.scaled_local(Vector3.ONE * _tall)
 	_paint()
 	acting = BodyActing.new()
 	acting.name = "Acting"
@@ -418,7 +422,7 @@ func align_to_ground(floor_normal: Vector3, grounded: bool, delta: float) -> voi
 	# El modelo de Mixamo mira hacia +Z: hay que conservar su giro de 180° sobre la inclinación.
 	target_basis = target_basis * _bot_facing
 	var weight: float = 1.0 - exp(-ground_alignment_speed * delta)
-	_bot.basis = _bot.basis.slerp(target_basis, weight)
+	_bot.basis = _bot.basis.orthonormalized().slerp(target_basis, weight).scaled_local(Vector3.ONE * _tall)
 
 ## Elige la mezcla de caminar/correr y su velocidad de reproducción para que el pie apoyado
 ## avance exactamente lo que avanza el cuerpo (sin patinar), en cualquier dirección.
