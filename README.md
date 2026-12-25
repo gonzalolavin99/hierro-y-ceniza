@@ -22,6 +22,8 @@ contado por la voz de un anciano que quizá no sea tan inocente como parece.
 | Extra · Frank, el tití (compañero) | ✅ |
 | 9 · Vertical slice «El Paso de Hierro»: pasos 1–3 y 6a (menú principal y `.exe`) hechos; paso 4 en curso | 🔨 |
 | 11 · Acto II, «La Montaña Alta»: jugable de principio a fin, con su primera capa de arte | 🔨 |
+| 12 · Acto III, «La Ciudad del Río»: jugable de principio a fin, con su arte | 🔨 |
+| 13 · Acto IV y los dos finales: jugable de principio a fin, en bloques (sin arte) | 🔨 |
 
 Plan completo en [docs/05_ROADMAP.md](docs/05_ROADMAP.md).
 

@@ -23,6 +23,7 @@
 | [17_FALLOS](17_FALLOS.md) | Registro de fallos y opiniones de quienes prueban el `.exe` |
 | [18_PLAN_MONTANA_ALTA](18_PLAN_MONTANA_ALTA.md) | Plan del Acto II: mapa, cepos, enemigos nuevos, Ilse y Dov |
 | [19_PLAN_CIUDAD_DEL_RIO](19_PLAN_CIUDAD_DEL_RIO.md) | Plan del Acto III: mapa, compuertas, enemigos, Orme y la carta (construido en bloques; falta el arte) |
+| [20_PLAN_LA_FRONTERA](20_PLAN_LA_FRONTERA.md) | Plan del Acto IV: la Frontera, Aren, los dos finales y los créditos (construido en bloques; falta el arte) |
 | [GLOSARIO](GLOSARIO.md) | Términos de desarrollo explicados |
 
 ## Cómo trabajamos
