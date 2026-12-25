@@ -28,6 +28,10 @@ const PULL_STOP: float = 2.2
 const ARROW_SPREAD: float = deg_to_rad(9.0)
 const LOW_ARROW: float = 0.35
 
+## Segundos que tarda en frenar lo que venía andando al empezar un ataque, y cuánto como mucho.
+const CARRY: float = 0.18
+const CARRY_MAX: float = 2.6
+
 enum Phase { WINDUP, ACTIVE, AFTER }
 
 ## Embestida: desde qué fracción de la preparación se lanza, dónde se para y velocidad máxima.
@@ -86,6 +90,11 @@ var _airborne: bool = false
 var _sweep_hit: HitData
 var _sweep_left: float = -1.0
 var _air_time: float = 0.0
+## Este ataque ya es la continuación de otro.
+var _linked: bool = false
+## Lo que venía andando: planta el pie poco a poco en vez de pararse en seco.
+var _carry: Vector3 = Vector3.ZERO
+var _carry_left: float = 0.0
 
 
 func enter(msg: Dictionary) -> void:
@@ -101,6 +110,9 @@ func enter(msg: Dictionary) -> void:
 	_use_hold = _forced_delay < 0.0 and _data.can_hold() and (msg.get("hold", false) or enemy.mind.wants_delay())
 	_hold_feint = _use_hold and (msg.get("hold_feint", false) or enemy.mind.choose_feint())
 	_airborne = false
+	_linked = msg.get("linked", false)
+	_carry = Vector3(enemy.velocity.x, 0.0, enemy.velocity.z).limit_length(CARRY_MAX)
+	_carry_left = CARRY
 	Squad.take_turn(enemy)
 	_index = 0
 	_settled = false
@@ -140,6 +152,9 @@ func physics_update(delta: float) -> void:
 				_lunge(swing.windup + _delay - _timer + swing.active * 0.5)
 			else:
 				enemy.apply_root_motion()
+				if _carry_left > 0.0 and _index == 0 and not enemy.rooted:
+					_carry_left -= delta
+					enemy.velocity += _carry * maxf(_carry_left, 0.0) / CARRY
 			_update_hold(swing, delta)
 			if _feint and _held:
 				_cancel_feint()
@@ -168,10 +183,19 @@ func physics_update(delta: float) -> void:
 				machine.transition_to(&"Recoil", {"stuck": swing.stuck, "moves": swing.moves})
 			elif _timer >= swing.after:
 				if last:
-					machine.transition_to(&"Idle")
+					_finish()
 				else:
 					_index += 1
 					_set_phase(Phase.WINDUP)
+
+
+## Acabó el ataque: vuelve a la guardia o, a veces, enlaza con el siguiente (AttackPattern.follow).
+func _finish() -> void:
+	if _data.follow != &"" and not _linked and not enemy.mind.predictable and enemy.has_target() \
+			and enemy.mind.rng.randf() < _data.follow_chance:
+		machine.transition_to(&"Attack", {"pattern": _data.follow, "linked": true})
+	else:
+		machine.transition_to(&"Idle")
 
 
 ## ¿El clip de este golpe está llegando ya al tajo siguiente (que este patrón no da)?

@@ -43,3 +43,5 @@ damage = 24.0
 script = ExtResource("1")
 notes = "Fase 2, «esta era de Varga»: tres tajos seguidos y un giro. Se desvía entero, a ritmo; tras el giro queda abierto."
 swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2"), SubResource("swing_3"), SubResource("swing_4")])
+follow = &"aren_ilse"
+follow_chance = 0.25

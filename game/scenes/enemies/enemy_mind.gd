@@ -40,6 +40,8 @@ var deflect_streak: int = 0
 var _deflect_counted: bool = false
 
 var _clock: float = 0.0
+var _last: StringName = &""
+var _repeats: int = 0
 var _dash_times: Array[float] = []
 var _blocked_times: Array[float] = []
 var _guard_time: float = 0.0
@@ -137,7 +139,19 @@ func configure(normal: Array[StringName], danger: Array[StringName], ratio: floa
 	danger_ratio = ratio
 
 
+## Elige el siguiente ataque. Nunca el mismo tres veces seguidas, si tiene otro.
 func pick_pattern(distance: float) -> StringName:
+	var pick: StringName = _choose(distance)
+	for i in 8:
+		if predictable or pick != _last or _repeats < 1:
+			break
+		pick = _choose(distance)
+	_repeats = _repeats + 1 if pick == _last else 0
+	_last = pick
+	return pick
+
+
+func _choose(distance: float) -> StringName:
 	var close: bool = distance <= GRAB_RANGE
 	if is_turtling() and rng.randf() < 0.75:
 		if close and can_grab and rng.randf() < 0.5:

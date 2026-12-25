@@ -28,3 +28,5 @@ hop = true
 script = ExtResource("1")
 notes = "Patada y salto atrás: se quita a Kael de encima."
 swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2")])
+follow = &"ilse_double"
+follow_chance = 0.4

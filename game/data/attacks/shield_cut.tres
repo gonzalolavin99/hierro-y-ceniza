@@ -19,3 +19,5 @@ notes = "Tajo solo, por un lado del escudo. Desviarlo lo deja expuesto."
 swings = Array[ExtResource("2")]([SubResource("swing_1")])
 hold_swing = 0
 hold_seconds = 0.4
+follow = &"shield_bash"
+follow_chance = 0.3

@@ -15,6 +15,11 @@ const DIR: String = "res://data/attacks/"
 @export var hold_swing: int = -1
 @export var hold_seconds: float = 0.0
 
+@export_group("Encadenado")
+## A veces, al terminar sin que le desvíen, sigue con este otro ataque sin volver a la guardia (nunca más de uno).
+@export var follow: StringName = &""
+@export_range(0.0, 1.0) var follow_chance: float = 0.0
+
 static var _cache: Dictionary[StringName, AttackPattern] = {}
 
 

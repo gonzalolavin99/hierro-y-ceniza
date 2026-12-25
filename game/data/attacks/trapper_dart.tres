@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.44
+active = 0.12
+after = 0.22
+anim = &"slash_a"
+from = 0.1
+impact = 0.53
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("2")
+windup = 0.42
+active = 0.02
+after = 0.3
+anim = &"dodge_back"
+from = 0.15
+impact = 0.85
+no_hit = true
+hop = true
+snare = true
+
+[resource]
+script = ExtResource("1")
+notes = "Un tajo rápido y salta atrás dejando un cepo en medio: seguirlo en línea recta es pisarlo."
+swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2")])

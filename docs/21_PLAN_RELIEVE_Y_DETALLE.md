@@ -78,6 +78,17 @@ terminado se prueba y pasa a `main`.
   y un enemigo que persiguiera a Kael podía pegarle mientras hablaba. Ahora esperan quietos.
 - Las frases nuevas salen con subtítulo hasta que se generen las voces en el PC (`tools/gen_voices.py`).
 
-## E. Acto IV
+## E. Las peleas
+
+Cada uno pelea como es. No cambian la vida, el daño ni los avisos: cambia cómo se mueven, qué golpes dan y cómo los enlazan.
+
+| Paso | Qué | Estado |
+|---|---|---|
+| E1 | **Nadie se queda clavado** (`FightStyle`): mientras esperan, el bandido entra y sale, el lancero guarda la punta, el del escudo avanza recto, el veterano no da un paso de más, los tiradores van de lado apuntando, Varga ronda y Aren mide (y sin escudo se suelta) | ✅ |
+| E2 | **Golpes propios**: el bandido entra, corta y se va; el trampero hace lo mismo y deja un cepo; el lancero da dos estocadas, o golpea con el asta, pincha y recupera su distancia; el veterano empuja y da dos tajos, el último con retraso | ✅ |
+| E3 | **Enlaces**: algunos ataques siguen, a veces, con otro que le pega al personaje (el torbellino de Varga con los cuchillos; la patada de Ilse con dos flechas; la serie de Aren con el salto de Ilse). Nunca más de uno seguido, y siempre avisa | ✅ |
+| E4 | **Más fluido**: al atacar andando, plantan el pie poco a poco en vez de pararse en seco; nadie repite el mismo ataque una y otra vez; el golpe mortal a un jefe se ve a cámara lenta | ✅ |
+
+## F. Acto IV
 
 El guion escena a escena, el mapa con sus alturas, la luz, la gente y los pasos están en [22](22_ACTO_IV_GUION_Y_DISENO.md).

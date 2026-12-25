@@ -104,7 +104,7 @@ func _run() -> void:
 	var thrusts: int = 0
 	for i in 400:
 		var p: StringName = spear.mind.pick_pattern(3.0)
-		if p in THRUSTS or p == &"spear_thrust":
+		if p in THRUSTS or p in [&"spear_thrust", &"spear_double", &"spear_pole"]:
 			thrusts += 1
 	_check("El lancero usa sobre todo estocadas (%d de 400)" % thrusts, thrusts > 200)
 	await _reset(spear, 3.0)

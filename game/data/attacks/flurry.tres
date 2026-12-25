@@ -36,3 +36,5 @@ notes = "Ráfaga de tres tajos seguidos (todos se desvían; desviar los tres le 
 swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2"), SubResource("swing_3")])
 hold_swing = 2
 hold_seconds = 0.3
+follow = &"bandit_dart"
+follow_chance = 0.25

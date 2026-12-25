@@ -5,6 +5,7 @@
 
 [node name="Aren" instance=ExtResource("1_base")]
 script = ExtResource("2_aren")
+fight_style = &"general"
 display_name = "General Aren"
 boss = true
 deathblows = 3

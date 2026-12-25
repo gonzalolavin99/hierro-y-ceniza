@@ -6,6 +6,7 @@
 
 [node name="Corneta" instance=ExtResource("1_base")]
 script = ExtResource("2_corneta")
+fight_style = &"timid"
 display_name = "Corneta"
 voice = &"guard"
 xp_reward = 80

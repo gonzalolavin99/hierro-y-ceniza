@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/training_soldier.tscn" id="1_base"]
 
 [node name="Varga" instance=ExtResource("1_base")]
+fight_style = &"prowl"
 display_name = "Capitana Varga"
 boss = true
 deathblows = 2
