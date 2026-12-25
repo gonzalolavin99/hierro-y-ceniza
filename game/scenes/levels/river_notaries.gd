@@ -7,7 +7,7 @@ extends LevelLayout
 const WAGONS: Array = [[Vector3(-13.2, 0.0, 114.2), 0.1], [Vector3(-12.8, 0.0, 118.4), -0.12]]
 const DESK_AT: Vector3 = Vector3(-9.6, 0.0, 115.6)
 ## Puertas ya apuntadas (sitio de la hoja): las dos casas del norte.
-const SHEETS: PackedVector3Array = [Vector3(-14.9, 1.55, 106.2), Vector3(14.9, 1.55, 107.2)]
+const SHEETS: PackedVector3Array = [Vector3(-14.74, 1.55, 106.2), Vector3(14.74, 1.55, 107.2)]
 ## [dónde está, hacia dónde mira, evento].
 const MEN: Array = [
 	[Vector3(-10.5, 0.0, 115.6), Vector3(-8.0, 0.0, 115.2), &"river_notary"],
