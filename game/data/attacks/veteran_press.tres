@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.55
+active = 0.14
+after = 0.22
+anim = &"shove"
+from = 0.1
+impact = 0.62
+damage = 10.0
+posture = 26.0
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("2")
+windup = 0.46
+active = 0.14
+after = 0.16
+anim = &"slash_b"
+impact = 0.33
+
+[sub_resource type="Resource" id="swing_3"]
+script = ExtResource("2")
+windup = 0.62
+active = 0.14
+after = 0.9
+anim = &"slash_c"
+damage = 24.0
+lunge = true
+
+[resource]
+script = ExtResource("1")
+notes = "El veterano no corre: empujón, tajo y otro tajo que siempre llega un poco después de lo que parece."
+swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2"), SubResource("swing_3")])
+hold_swing = 2
+hold_seconds = 0.3

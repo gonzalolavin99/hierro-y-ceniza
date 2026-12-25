@@ -24,3 +24,5 @@ impact = 1.12
 script = ExtResource("1")
 notes = "Torbellino: giro completo con dos tajos."
 swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2")])
+follow = &"varga_knives"
+follow_chance = 0.35

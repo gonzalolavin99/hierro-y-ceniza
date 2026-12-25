@@ -25,3 +25,5 @@ damage = 16.0
 script = ExtResource("1")
 notes = "Cuchillo corto: dos tajos rápidos cuando Kael se le pega."
 swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2")])
+follow = &"ilse_kick"
+follow_chance = 0.4

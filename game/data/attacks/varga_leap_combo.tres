@@ -34,3 +34,5 @@ impact = 2.98
 script = ExtResource("1")
 notes = "Salto y, al caer, dos tajos rápidos."
 swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2"), SubResource("swing_3")])
+follow = &"varga_spin"
+follow_chance = 0.3

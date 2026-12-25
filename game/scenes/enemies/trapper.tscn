@@ -3,11 +3,12 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/training_soldier.tscn" id="1_base"]
 
 [node name="Trapper" instance=ExtResource("1_base")]
+fight_style = &"restless"
 display_name = "Trampero"
 xp_reward = 50
 walk_speed = 3.4
 turn_speed = 10.0
-moveset = Array[StringName]([&"quick", &"quick", &"double", &"trapper_snare"])
+moveset = Array[StringName]([&"quick", &"quick", &"double", &"trapper_dart", &"trapper_snare"])
 danger_moveset = Array[StringName]([&"sweep"])
 danger_ratio = 0.15
 idle_wait = Vector2(0.4, 1.0)

@@ -6,6 +6,8 @@ var _wait: float
 ## Sin tiro limpio (Kael tras un peñasco): se mueve de lado este rato para encontrarlo (solo quien tiene varios tiros).
 var _sidestep: float = 0.0
 var _side: float = 1.0
+## Sus pies mientras espera (FightStyle).
+var _feet := FightStyle.new()
 
 
 func enter(msg: Dictionary) -> void:
@@ -25,6 +27,9 @@ func physics_update(delta: float) -> void:
 	elif _sidestep > 0.0 and enemy.has_target():
 		_sidestep -= delta
 		enemy.move_horizontal((enemy.direction_to_target() * 0.4 + enemy.direction_to_target().cross(Vector3.UP) * _side).normalized(), enemy.walk_speed, delta)
+	elif _keeps_moving():
+		var move: Vector3 = _feet.step(enemy.fight_style, -enemy.direction_to_target(), enemy.distance_to_target(), enemy.attack_range, delta)
+		enemy.move_horizontal(move.normalized(), move.length(), delta, FightStyle.EASE)
 	else:
 		enemy.move_horizontal(Vector3.ZERO, 0.0, delta)
 	if not enemy.alerted:
@@ -67,3 +72,9 @@ func physics_update(delta: float) -> void:
 			return
 		# La mente elige el ataque según lo que ha leído del jugador.
 		machine.transition_to(&"Attack", {"pattern": enemy.mind.pick_pattern(enemy.distance_to_target())})
+
+
+## Con Kael delante no se queda clavado (salvo en las pruebas de ritmo fijo o si está tras su escudo de pie).
+func _keeps_moving() -> bool:
+	return enemy.fight_style != &"" and enemy.alerted and enemy.has_target() and _wait < FightStyle.LONGEST \
+		and not enemy.mind.predictable and not enemy.plants_pavise and enemy.is_on_floor()

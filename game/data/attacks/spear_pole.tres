@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.6
+active = 0.16
+after = 0.2
+anim = &"combo_two_hand"
+from = 0.15
+impact = 0.63
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("2")
+windup = 0.5
+after = 0.25
+anim = &"slash_d"
+impact = 0.47
+
+[sub_resource type="Resource" id="swing_3"]
+script = ExtResource("2")
+windup = 0.42
+active = 0.02
+after = 0.3
+anim = &"dodge_back"
+from = 0.15
+impact = 0.85
+no_hit = true
+hop = true
+
+[resource]
+script = ExtResource("1")
+notes = "Golpe de lado con el asta para abrir la guardia, estocada, y salto atrás para recuperar su distancia."
+swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2"), SubResource("swing_3")])

@@ -11,6 +11,10 @@ const BLOOD_COLOR: Color = Color(0.35, 0.03, 0.02)
 var blood_level: int = 1
 
 var _hitstop_until: int = 0
+## Cámara lenta (golpe mortal a un jefe): hasta cuándo, cuánto dura y a qué velocidad.
+var _slow_until: int = 0
+var _slow_msec: float = 1.0
+var _slow_scale: float = 1.0
 var _spark_material: StandardMaterial3D
 var _blood_material: StandardMaterial3D
 var _fire_material: StandardMaterial3D
@@ -40,10 +44,19 @@ func hitstop(duration: float) -> void:
 	Engine.time_scale = 0.03
 
 
+## Cámara lenta durante `seconds` reales; vuelve poco a poco a la velocidad normal.
+func slow(scale: float, seconds: float) -> void:
+	_slow_scale = scale
+	_slow_msec = seconds * 1000.0
+	_slow_until = Time.get_ticks_msec() + int(_slow_msec)
+
+
 func _process(_delta: float) -> void:
 	# Se mide en tiempo real (no afectado por la cámara lenta) para no quedarse congelado.
 	if Engine.time_scale < 1.0 and Time.get_ticks_msec() >= _hitstop_until:
-		Engine.time_scale = 1.0
+		var left: float = (_slow_until - Time.get_ticks_msec()) / _slow_msec
+		# Un poco por debajo de 1 mientras dura, para que este mismo código la termine.
+		Engine.time_scale = 1.0 if left <= 0.0 else minf(lerpf(_slow_scale, 1.0, smoothstep(0.45, 0.0, left)), 0.999)
 
 
 func shake(strength: float) -> void:

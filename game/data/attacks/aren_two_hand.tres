@@ -41,3 +41,5 @@ notes = "Fase 3: tres tajos a dos manos. El último es el que duele, y a veces l
 swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2"), SubResource("swing_3")])
 hold_swing = 2
 hold_seconds = 0.5
+follow = &"aren_feint"
+follow_chance = 0.25

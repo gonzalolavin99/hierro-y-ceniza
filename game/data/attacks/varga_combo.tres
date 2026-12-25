@@ -41,3 +41,5 @@ lunge = true
 script = ExtResource("1")
 notes = "leap: salta hacia ti y cae con el tajo · hop: salto hacia atrás (sin golpe) · throw: lanza N cuchillos (en abanico) en vez de tajar · no_hit: tramo sin golpe. Combo de cuatro: tres tajos muy seguidos y un cuarto que se hace esperar y se lanza hacia ti."
 swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2"), SubResource("swing_3"), SubResource("swing_4")])
+follow = &"varga_leap"
+follow_chance = 0.2

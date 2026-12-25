@@ -43,6 +43,8 @@ var death_line: StringName = &"death"
 @export var danger_moveset: Array[StringName] = [&"sweep", &"thrust", &"slash_thrust", &"grab"]
 ## Proporción de ataques peligrosos.
 @export var danger_ratio: float = 0.33
+## Cómo se mueve mientras espera (FightStyle). Vacío = quieto (Bram, que no lo necesita).
+@export var fight_style: StringName = &""
 ## Segundos que espera en guardia antes de atacar (mínimo, máximo).
 @export var idle_wait: Vector2 = Vector2(0.5, 1.3)
 ## Probabilidad de apartarse de un salto al ver empezar tu ataque (en vez de bloquear).
@@ -680,6 +682,8 @@ func receive_deathblow(_attacker: Node3D) -> void:
 	CombatFX.blood(at)
 	CombatFX.hitstop(0.14)
 	CombatFX.shake(0.6)
+	if boss:  # El golpe que decide la pelea se ve entero.
+		CombatFX.slow(0.3, 0.7 if deathblows_left > 1 else 1.1)
 	if deathblows_left > 1:
 		# Jefe: no cae aún. Se rehace con todo y pasa a la siguiente fase.
 		deathblows_left -= 1

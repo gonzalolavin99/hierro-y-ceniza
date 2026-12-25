@@ -18,3 +18,5 @@ posture = 30.0
 script = ExtResource("1")
 notes = "Manotazo corto: su respuesta cuando Kael le pega varias veces seguidas sin que él esté atacando. Rápido, pero se bloquea y se desvía."
 swings = Array[ExtResource("2")]([SubResource("swing_1")])
+follow = &"bram_hammer"
+follow_chance = 0.3

@@ -20,3 +20,5 @@ hit_offset = Vector3(0, 1.1, -1.25)
 script = ExtResource("1")
 notes = "Mazazo de lado de Orme, a pie: más corto y rápido que el del zapador. Se desvía."
 swings = Array[ExtResource("2")]([SubResource("swing_1")])
+follow = &"sapper_slam"
+follow_chance = 0.25

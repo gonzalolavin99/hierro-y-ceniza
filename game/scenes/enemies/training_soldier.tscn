@@ -74,6 +74,7 @@ size = Vector3(1.7, 1.4, 1.9)
 collision_layer = 4
 collision_mask = 7
 script = ExtResource("1_enemy")
+fight_style = &"soldier"
 display_name = "Soldado de práctica"
 
 [node name="Collision" type="CollisionShape3D" parent="."]

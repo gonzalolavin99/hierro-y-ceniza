@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.46
+active = 0.12
+after = 0.22
+anim = &"slash_b"
+impact = 0.33
+lunge = true
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("2")
+windup = 0.42
+active = 0.02
+after = 0.3
+anim = &"dodge_back"
+from = 0.15
+impact = 0.85
+no_hit = true
+hop = true
+
+[resource]
+script = ExtResource("1")
+notes = "Entra, corta y se va: el bandido no se queda a ver qué pasa. Desviar el tajo le hace daño de postura; para castigarlo hay que seguirlo."
+swings = Array[ExtResource("2")]([SubResource("swing_1"), SubResource("swing_2")])
