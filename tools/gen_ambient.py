@@ -328,8 +328,83 @@ def far_cough(r):
     return _far(x, 1100, 0.06, 0.3)
 
 
+def far_creak(r):
+    """Una viga o una rueda de madera que se queja: chasquidos muy seguidos cuyo ritmo sube y baja."""
+    n = int(SR * r.uniform(0.9, 1.6))
+    t = np.arange(n) / SR
+    rate = r.uniform(26, 46) * (1.0 + 0.5 * np.sin(np.pi * t / t[-1]))
+    ticks = (np.diff(np.floor(np.cumsum(rate) / SR), prepend=0) > 0).astype(float) * r.uniform(0.6, 1.0, n)
+    x = band(ticks, 280, 900, 2) + 0.5 * band(ticks, 1100, 1900, 2)
+    return lowpass(np.concatenate([x * np.sin(np.pi * t / t[-1]) ** 0.7, np.zeros(SR // 3)]), 2400)
+
+
+def far_trunk(r):
+    """Dos troncos que se rozan con el viento: un gemido grave."""
+    n = int(SR * r.uniform(1.4, 2.4))
+    t = np.arange(n) / SR
+    f = r.uniform(120, 190) * (1.0 + 0.12 * np.sin(2 * np.pi * r.uniform(0.4, 0.9) * t + r.uniform(0, 6)))
+    saw = signal.sawtooth(2 * np.pi * np.cumsum(f) / SR)
+    x = band(saw, 180, 760, 2) * (0.35 + 0.65 * smooth_noise(n / SR, 7.0)[:n]) + 0.05 * band(r.standard_normal(n), 300, 1500)
+    return np.concatenate([x * np.sin(np.pi * t / t[-1]) ** 1.4, np.zeros(SR // 4)])
+
+
+def far_cowbell(r):
+    """Un cencerro a lo lejos: dos o tres golpes flojos y desiguales. Donde nadie está enfermo, alguien saca a las cabras."""
+    x = np.zeros(int(SR * 2.4))
+    base = r.uniform(520, 760)
+    at = 0.0
+    for _ in range(int(r.integers(2, 6))):
+        t = np.arange(int(SR * 0.6)) / SR
+        hit = sum(a * np.sin(2 * np.pi * base * k * t) * np.exp(-t / d) for k, a, d in ((1.0, 1.0, 0.13), (1.52, 0.6, 0.09), (2.31, 0.35, 0.05), (3.4, 0.2, 0.03)))
+        i = int(SR * at)
+        x[i:i + len(hit)] += (hit * r.uniform(0.3, 1.0))[:len(x) - i]
+        at += r.uniform(0.16, 0.5)
+        if at > 1.8:
+            break
+    return lowpass(x, 3000)
+
+
+def far_snowfall(r):
+    """La nieve que resbala de una rama y cae: roce y un golpe sordo."""
+    n = int(SR * 1.5)
+    t = np.arange(n) / SR
+    noise = r.standard_normal(n)
+    slide = band(noise, 700, 3400) * np.clip(t / 0.5, 0, 1) ** 2 * (t < 0.62)
+    s = np.clip(t - 0.62, 0, None)
+    thud = (s > 0) * (np.sin(2 * np.pi * 62 * s) * np.exp(-s / 0.09) * 1.6 + lowpass(noise, 520) * np.exp(-s / 0.14) * 1.4)
+    return lowpass(slide * 0.5 + thud, 3600)
+
+
+def far_drip(r):
+    """Gotas que caen en agua quieta, bajo piedra."""
+    x = np.zeros(int(SR * 2.2))
+    at = 0.02
+    while at < 1.5:
+        t = np.arange(int(SR * 0.2)) / SR
+        f = r.uniform(700, 1300) * (1.0 + 1.6 * t / 0.2)
+        drop = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.028) * r.uniform(0.3, 1.0)
+        i = int(SR * at)
+        x[i:i + len(drop)] += drop
+        at += r.uniform(0.25, 0.9)
+    d = int(SR * 0.09)
+    for k in range(1, 4):
+        x[d * k:] += x[:-d * k] * 0.22 / k
+    return x
+
+
+def falls(seconds=20.0):
+    """Una cascada: mucho cuerpo grave, el golpe del agua en la poza y salpicaduras por encima."""
+    r = np.random.default_rng(1300)
+    n = r.standard_normal(int(SR * seconds))
+    x = band(n, 60, 420, 2) * (0.85 + 0.15 * smooth_noise(seconds, 1.4)) * 1.5
+    x += band(n, 420, 2400, 2) * (0.7 + 0.3 * smooth_noise(seconds, 3.0)) * 0.8
+    x += band(n, 2400, 7000, 2) * smooth_noise(seconds, 9.0) ** 2 * 0.4
+    return make_loop(x)
+
+
 FAR = {"gust": (far_gust, 4), "leaves": (far_leaves, 4), "branch": (far_branch, 3), "pebbles": (far_pebbles, 3), "ice": (far_ice, 3), "hammer": (far_hammer, 3),
-       "axe": (far_axe, 3), "bucket": (far_bucket, 3), "door": (far_door, 3), "flap": (far_flap, 3), "spoon": (far_spoon, 4), "cough": (far_cough, 4)}
+       "axe": (far_axe, 3), "bucket": (far_bucket, 3), "door": (far_door, 3), "flap": (far_flap, 3), "spoon": (far_spoon, 4), "cough": (far_cough, 4),
+       "creak": (far_creak, 4), "trunk": (far_trunk, 3), "cowbell": (far_cowbell, 4), "snowfall": (far_snowfall, 3), "drip": (far_drip, 4)}
 
 
 def wind_high(seconds=24.0):
@@ -356,6 +431,7 @@ def far_all():
         for v in range(1, count + 1):
             save(f"far_{name}_{v}.wav", fn(np.random.default_rng(2000 + i * 20 + v)), peak_db=-5.0)
     save("wind_high_loop.wav", wind_high())
+    save("falls_loop.wav", falls())
 
 
 if __name__ == "__main__":

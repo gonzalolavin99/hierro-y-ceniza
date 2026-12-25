@@ -34,6 +34,7 @@ terminado se prueba y pasa a `main`.
 | B3 | Ropa cosida: costuras, acolchados, remaches, remiendos, bajos deshilachados, pliegues en mangas y rodillas, suelas y mandiles con bolsillo; faldones largos por detrás para Kael y Dov (sirvieron juntos) | ✅ |
 | B4 | **La gente de los pueblos** (`VillagerMesh`): mujer, hombre, anciano, niña, niño, notario y noble; cara, pelo, piel, ropa y tocado distintos para cada uno | ✅ |
 | B5 | Frank: cejas de mechones y borde del párpado | ✅ |
+| B6 | **Segunda pasada**: equipo de oficio al cinto (`BodyMesh.KIT`), alturas distintas (`TALL`), mangas y calzas con volumen, telas y hierro más limpios, gesto propio en reposo (`warm`) y cara redonda para los niños (`young`) | ✅ |
 
 - Bajo la capucha del prólogo no hay rasgos (`blank`): la cara del anciano no se ve hasta el epílogo.
 - Presupuesto: 5.000–9.800 triángulos por persona con todo puesto (antes 3.000–7.000). Con diez en pantalla son 100.000: el escenario ya
@@ -51,6 +52,9 @@ terminado se prueba y pasa a `main`.
 | C5 | Lo que se les escapa: sospechan, se calman, pierden a Kael, llaman al compañero que cae. Los cuatro jefes que se vencen le piden que pare cuando le queda poca vida | ✅ |
 | C6 | **Quien se queda, escucha más**: todos los aldeanos añaden algo si Kael sigue a su lado (`<evento>_more`) | ✅ |
 | C7 | **Las noches**: cada fogata tiene su recuerdo del anciano (`Campfire.memory`) y, al volver a descansar, Kael habla con Frank (`CampTalk`, dos o tres por acto) | ✅ |
+| C8 | **Kael y Frank hablan por el camino** (`PathTalk`): diez charlas cortas al pasar por la cascada, el puente recién arreglado, los carteles de los pozos, las huellas de los carros… No paran el juego, y con peligro se callan | ✅ |
+| C9 | **Los jefes hablan en el duelo** (`BossTalk`): si Kael se venda, si para bien varios golpes, si se queda lejos y a media vida. 35 frases; ninguna avisa de un ataque | ✅ |
+| C10 | **Más sonidos**: cascadas que rugen de cerca, vigas y troncos que crujen, cencerros en el Alto Refugio, nieve que cae de las ramas, goteras en la ciudad, el hierro que resuena al herir a quien lleva armadura y el equipo de Kael al correr | ✅ |
 
 - Nada de esto es obligatorio ni corta el juego: el que corre se lo pierde, el que escucha entiende antes lo que pasa.
 - 🔶 Datos nuevos de la historia: Lira decía que Kael ronca y nunca vio la nieve; el escribano copió el nombre de su madre; el albañil

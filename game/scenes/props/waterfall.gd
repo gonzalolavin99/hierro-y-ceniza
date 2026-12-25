@@ -1,7 +1,6 @@
 class_name Waterfall
 extends Node3D
-## Una cascada: la lámina que sale de la roca y cae en arco, la espuma del pie y la bruma que levanta. Solo adorna; el ruido
-## lo pone quien la coloca (Ambience.river_points).
+## Una cascada: la lámina que sale de la roca y cae en arco, la espuma del pie y la bruma que levanta. Solo adorna, y se oye.
 
 const ROWS: int = 14
 const COLUMNS: int = 4
@@ -31,6 +30,16 @@ func setup(wide: float, tall: float, throw: float = 1.6, mist: bool = true) -> W
 	sheet.material_override = paint
 	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sheet)
+	var roar := AudioStreamPlayer3D.new()  # Su ruido: grave de lejos, con salpicaduras de cerca.
+	roar.name = "Roar"
+	roar.bus = AudioMix.AMBIENT
+	roar.stream = Ambience._loop(Ambience.DIR + "falls_loop.wav")
+	roar.volume_db = -5.0 + minf(wide, 6.0)
+	roar.unit_size = 5.0
+	roar.max_distance = 55.0
+	roar.autoplay = true
+	roar.position = Vector3(0.0, -tall * 0.8, throw)
+	add_child(roar)
 	if mist:
 		var spray := CPUParticles3D.new()
 		spray.amount = 14

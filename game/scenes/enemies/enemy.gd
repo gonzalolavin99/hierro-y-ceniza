@@ -259,6 +259,8 @@ func _ready() -> void:
 		steps.hearing = 20.0
 		steps.armored = not ranged and wears_iron()
 		add_child(steps)
+	if boss:
+		add_child(BossTalk.new())
 	posture.broken.connect(_on_posture_broken)
 	health.died.connect(_on_health_depleted)
 	hitbox.hit_landed.connect(_on_hit_landed)
@@ -586,6 +588,8 @@ func receive_hit(hit: HitData) -> int:
 	var exposed: bool = state == &"Recoil" or state == &"Dazed" or (shooting != null and shooting.is_reloading())
 	posture.add(hit.posture_damage * (1.0 if exposed else 0.5))
 	Sfx.play(&"bolt_hit" if hit.ranged else &"hit", contact)
+	if wears_iron() and not hit.ranged:
+		Sfx.play(&"hit_armor", contact)
 	CombatFX.blood(contact)
 	CombatFX.hitstop(0.05 if hit.damage < 18.0 else 0.08)
 	body.flinch(to_attacker, 0.8 if hit.damage < 18.0 else 1.2)

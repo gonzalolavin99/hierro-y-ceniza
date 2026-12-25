@@ -458,6 +458,11 @@ func _zone(event: StringName, at: Vector3, size: Vector3, act: int = 0) -> Narra
 	return zone
 
 
+## Kael y Frank hablan al pasar por aquí (PathTalk).
+func _path_talk(talk: StringName, at: Vector3, near: float = 7.0) -> void:
+	_put(PathTalk.new().setup(talk, at, near))
+
+
 ## Una carta del Regente: el objeto, su lectura y su marca se llaman igual.
 func _letter(id: StringName, after: StringName, at: Vector3) -> void:
 	var letter := SealedLetter.new()

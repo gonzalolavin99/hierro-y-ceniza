@@ -98,6 +98,21 @@ func _run() -> void:
 	_teleport(_arena.global_position + Vector3(-11.0, 0.0, 0.0))
 	await _wait(1.0)
 	_check("Volver a entrar empieza otra vez el duelo", _arena.is_active() and _arena.gate_closed())
+	# En mitad del duelo comenta lo que ve (BossTalk).
+	var said: Array[StringName] = []
+	var note := func(who: StringName, event: StringName, _id: String) -> void:
+		if who == &"varga":
+			said.append(event)
+	Voice.spoken.connect(note)
+	var words := varga.get_node("BossTalk") as BossTalk
+	Voice.reset()
+	words._on_bandages(words._bandages - 1)
+	_check("Si Kael se venda, ella lo comenta (%s)" % str(said), &"heal_seen" in said)
+	Voice.reset()
+	for i in BossTalk.PARRIES:
+		words._on_deflected()
+	_check("…y si para bien varios golpes, también", &"parried" in said)
+	Voice.spoken.disconnect(note)
 	_check("…sin repetir la escena", _arena.intro == null and varga.has_target())
 	await _break_and_deathblow(varga)
 	await _wait(2.8)

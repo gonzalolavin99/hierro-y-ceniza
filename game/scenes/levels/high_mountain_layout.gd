@@ -63,6 +63,10 @@ func _ready() -> void:
 	_build_crag()
 	for at in LANTERNS:
 		_lantern(at)
+	_path_talk(&"snow", Vector3(0.0, 0.0, 66.0))
+	_path_talk(&"icefall", Vector3(0.0, REFUGE_Y, 34.0))
+	_path_talk(&"bridge", Vector3(BRIDGE_2_X, HIGH_Y, -88.0))
+	_path_talk(&"high", Vector3(0.0, HIGH_Y, -128.0))
 	MountainDressing.port(self)
 	MountainDressing.lookout(self, REFUGE_Y)
 	MountainDressing.refuge(self, REFUGE_Y, HOUSES)

@@ -32,7 +32,7 @@ const AUDIO_PENDING: Array[String] = ["varga_intro_name", "varga_intro_name_2", 
 	# Acto IV.
 	"narrator_story_frontier_halt", "narrator_story_frontier_shelter", "narrator_story_legend_1", "narrator_story_legend_2", "narrator_story_legend_fire", "narrator_story_trial_1", "narrator_story_trial_proof", "narrator_story_trial_word", "narrator_story_trial_2", "narrator_story_trial_3", "narrator_story_trial_end", "regent_legend_thanks", "kael_register_1", "kael_register_2", "kael_aren_1", "kael_aren_2", "kael_aren_knows", "kael_aren_silent", "kael_aren_raise", "kael_aren_lower", "kael_aren_proof", "kael_aren_word", "villager_shelter_healer", "villager_shelter_carter", "villager_shelter_girl", "villager_shelter_river", "villager_shelter_scribe", "villager_shelter_scribe_after", "villager_legend_notary"]
 ## …y las de docs/21 §C, por lo que llevan en el id (conversaciones, coletillas, fogatas y avisos).
-const PENDING_PARTS: Array[String] = ["_talk_", "_suspicious_", "_calm_", "_lost_", "_ally_down_", "_mercy_", "_story_camp_", "kael_camp_", "_more"]
+const PENDING_PARTS: Array[String] = ["_talk_", "_suspicious_", "_calm_", "_lost_", "_ally_down_", "_mercy_", "_story_camp_", "kael_camp_", "_more", "kael_path_", "_heal_seen_", "_parried_", "_far_", "_half_", "soldier_spot_4", "soldier_spot_5", "soldier_spot_6"]
 ## Personajes de los actos II, III y IV: todavía no tienen ninguna voz generada.
 const SPEAKERS_PENDING: Array[StringName] = [&"ilse", &"dov", &"boy", &"orme", &"worker", &"aren", &"guard", &"child"]
 

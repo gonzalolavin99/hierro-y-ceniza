@@ -42,6 +42,8 @@ func enter(_msg: Dictionary) -> void:
 		_recovery = RECOVERY
 	player.invulnerable = true
 	Sfx.play(&"cloth", player.global_position + Vector3.UP, 0.0 if _roll else -3.0)
+	if _roll:
+		Sfx.play(&"gear", player.global_position + Vector3.UP * 0.8)
 	player.dashed.emit()
 	if player.is_on_floor():
 		CombatFX.scuff(player.global_position, player.footsteps.surface_under(), 6)

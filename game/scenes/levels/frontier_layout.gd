@@ -46,6 +46,7 @@ func _ready() -> void:
 		_strip(part[0], part[1], 3.4, PATH)
 	for at in LANTERNS:
 		_lantern(at)
+	_path_talk(&"carts", Vector3(0.0, 0.0, 58.0))
 	_finish_world()
 	_build_air()
 

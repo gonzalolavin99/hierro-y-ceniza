@@ -33,14 +33,14 @@ const HIGH_Y: float = 3.0
 ## Lo que se oye lejos en cada zona (ZoneMood): [sonido, cada cuántos segundos, volumen, a qué distancia (m)]. Cuenta cosas:
 ## en la aldea y en el abrigo tosen; en el Alto Refugio, nadie. En la Ciudad del Río se trabaja… hasta que cae Orme.
 const FAR: Dictionary = {
-	&"aldea": [[&"door", Vector2(24, 50), -15.0, Vector2(16, 30)], [&"bucket", Vector2(30, 60), -15.0, Vector2(16, 30)], [&"leaves", Vector2(12, 26), -21.0, Vector2(12, 26)]],
-	&"bosque": [[&"leaves", Vector2(6, 13), -17.0, Vector2(8, 24)], [&"branch", Vector2(18, 42), -13.0, Vector2(16, 34)], [&"gust", Vector2(24, 48), -20.0, Vector2(20, 36)]],
+	&"aldea": [[&"door", Vector2(24, 50), -15.0, Vector2(16, 30)], [&"bucket", Vector2(30, 60), -15.0, Vector2(16, 30)], [&"leaves", Vector2(12, 26), -21.0, Vector2(12, 26)], [&"creak", Vector2(22, 46), -18.0, Vector2(12, 24)]],
+	&"bosque": [[&"leaves", Vector2(6, 13), -17.0, Vector2(8, 24)], [&"branch", Vector2(18, 42), -13.0, Vector2(16, 34)], [&"gust", Vector2(24, 48), -20.0, Vector2(20, 36)], [&"trunk", Vector2(14, 34), -16.0, Vector2(12, 28)]],
 	&"fortaleza": [[&"gust", Vector2(11, 24), -16.0, Vector2(16, 34)], [&"flap", Vector2(12, 28), -15.0, Vector2(10, 22)], [&"pebbles", Vector2(30, 70), -14.0, Vector2(18, 34)]],
-	&"montana": [[&"gust", Vector2(8, 18), -13.0, Vector2(16, 36)], [&"pebbles", Vector2(20, 45), -12.0, Vector2(16, 34)], [&"ice", Vector2(32, 75), -9.0, Vector2(30, 48)]],
-	&"refugio": [[&"axe", Vector2(18, 38), -12.0, Vector2(18, 34)], [&"bucket", Vector2(26, 52), -14.0, Vector2(14, 28)], [&"door", Vector2(26, 55), -15.0, Vector2(14, 28)], [&"gust", Vector2(24, 50), -20.0, Vector2(20, 36)]],
-	&"atalaya": [[&"gust", Vector2(5, 11), -11.0, Vector2(12, 30)], [&"ice", Vector2(18, 40), -8.0, Vector2(28, 46)]],
-	&"ciudad": [[&"hammer", Vector2(12, 28), -14.0, Vector2(18, 36)], [&"bucket", Vector2(14, 32), -13.0, Vector2(14, 28)], [&"door", Vector2(20, 44), -14.0, Vector2(14, 28)], [&"axe", Vector2(30, 60), -16.0, Vector2(20, 36)]],
-	&"presa": [[&"gust", Vector2(14, 30), -17.0, Vector2(16, 34)], [&"hammer", Vector2(24, 48), -17.0, Vector2(26, 44)]],
+	&"montana": [[&"gust", Vector2(8, 18), -13.0, Vector2(16, 36)], [&"pebbles", Vector2(20, 45), -12.0, Vector2(16, 34)], [&"ice", Vector2(32, 75), -9.0, Vector2(30, 48)], [&"snowfall", Vector2(16, 38), -14.0, Vector2(10, 26)]],
+	&"refugio": [[&"cowbell", Vector2(9, 22), -15.0, Vector2(18, 38)], [&"axe", Vector2(18, 38), -12.0, Vector2(18, 34)], [&"bucket", Vector2(26, 52), -14.0, Vector2(14, 28)], [&"door", Vector2(26, 55), -15.0, Vector2(14, 28)], [&"gust", Vector2(24, 50), -20.0, Vector2(20, 36)]],
+	&"atalaya": [[&"gust", Vector2(5, 11), -11.0, Vector2(12, 30)], [&"ice", Vector2(18, 40), -8.0, Vector2(28, 46)], [&"snowfall", Vector2(20, 44), -15.0, Vector2(12, 26)]],
+	&"ciudad": [[&"drip", Vector2(6, 15), -17.0, Vector2(6, 16)], [&"creak", Vector2(14, 30), -16.0, Vector2(12, 26)], [&"hammer", Vector2(12, 28), -14.0, Vector2(18, 36)], [&"bucket", Vector2(14, 32), -13.0, Vector2(14, 28)], [&"door", Vector2(20, 44), -14.0, Vector2(14, 28)], [&"axe", Vector2(30, 60), -16.0, Vector2(20, 36)]],
+	&"presa": [[&"drip", Vector2(8, 18), -17.0, Vector2(6, 16)], [&"creak", Vector2(16, 34), -13.0, Vector2(16, 32)], [&"gust", Vector2(14, 30), -17.0, Vector2(16, 34)], [&"hammer", Vector2(24, 48), -17.0, Vector2(26, 44)]],
 	&"frontera": [[&"gust", Vector2(10, 22), -15.0, Vector2(14, 34)], [&"flap", Vector2(22, 46), -17.0, Vector2(14, 28)], [&"branch", Vector2(40, 80), -16.0, Vector2(20, 36)]],
 	&"abrigo": [[&"spoon", Vector2(7, 17), -14.0, Vector2(7, 16)], [&"flap", Vector2(12, 28), -15.0, Vector2(9, 20)], [&"cough", Vector2(24, 50), -17.0, Vector2(12, 22)], [&"axe", Vector2(28, 60), -17.0, Vector2(18, 30)]],
 }

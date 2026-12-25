@@ -72,6 +72,9 @@ const LINES: Dictionary = {
 			{"id": "soldier_spot_1", "en": "You shouldn't have come here.", "es": "No deberías haber venido."},
 			{"id": "soldier_spot_2", "en": "Halt! Who goes there?", "es": "¡Alto! ¿Quién va?"},
 			{"id": "soldier_spot_3", "en": "Draw your blade.", "es": "Desenvaina."},
+			{"id": "soldier_spot_4", "en": "There he is! With me!", "es": "¡Ahí está! ¡Conmigo!"},
+			{"id": "soldier_spot_5", "en": "It's him. The Regent's man.", "es": "Es él. El del Regente."},
+			{"id": "soldier_spot_6", "en": "Not one step closer to the houses.", "es": "Ni un paso más hacia las casas."},
 		]},
 		# Paso 4: los soldados de la aldea avisan antes de atacar (estado Warn). De momento solo subtítulo (sin .wav).
 		&"warn": {"chance": 1.0, "cooldown": 5.0, "lines": [
@@ -650,6 +653,66 @@ const LINES: Dictionary = {
 		&"camp_9_k": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_camp_9", "en": "You could leave now. I would understand.", "es": "Podrías irte ahora. Lo entendería."},
 		]},
+		&"path_climb_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_climb_1", "en": "You can see the whole village from here.", "es": "Desde aquí se ve toda la aldea."},
+		]},
+		&"path_climb_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_climb_3", "en": "From far away it doesn't smell of smoke.", "es": "De lejos no huele a humo."},
+		]},
+		&"path_falls_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_falls_1", "en": "Meltwater. It comes down from the High Mountain.", "es": "Agua de deshielo. Baja de la Montaña Alta."},
+		]},
+		&"path_falls_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_falls_3", "en": "It shows.", "es": "Se nota."},
+		]},
+		&"path_snow_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_snow_1", "en": "Snow. Hold on to the scarf.", "es": "Nieve. Agárrate a la bufanda."},
+		]},
+		&"path_snow_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_snow_3", "en": "No.", "es": "No."},
+		]},
+		&"path_bridge_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_bridge_1", "en": "New planks. New rope. Somebody looks after this.", "es": "Tablas nuevas. Cuerda nueva. Alguien cuida esto."},
+		]},
+		&"path_bridge_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_bridge_3", "en": "…Why mend it, then?", "es": "…¿Y entonces para qué lo arregla?"},
+		]},
+		&"path_icefall_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_icefall_1", "en": "The water stopped halfway down.", "es": "El agua se quedó quieta a medio caer."},
+		]},
+		&"path_icefall_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_icefall_3", "en": "Lira would say it is thinking.", "es": "Lira diría que está pensando."},
+		]},
+		&"path_high_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_high_1", "en": "If she hunted messengers, there would be something. A bag. A boot.", "es": "Si cazara mensajeros, quedaría algo. Una bolsa. Una bota."},
+		]},
+		&"path_high_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_high_3", "en": "…Quiet, now.", "es": "…Ahora, silencio."},
+		]},
+		&"path_canal_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_canal_1", "en": "Buckets, bricks, rope. I haven't seen a single weapon.", "es": "Cubos, ladrillos, cuerda. No he visto ni un arma."},
+		]},
+		&"path_canal_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_canal_3", "en": "Hush.", "es": "Anda, calla."},
+		]},
+		&"path_wells_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_wells_1", "en": "Clean water, on every sign.", "es": "Agua limpia, en todos los carteles."},
+		]},
+		&"path_wells_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_wells_3", "en": "Nothing. That is what's strange.", "es": "Nada. Eso es lo raro."},
+		]},
+		&"path_dam_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_dam_1", "en": "He said it was a weapon.", "es": "Me dijo que era un arma."},
+		]},
+		&"path_dam_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_dam_3", "en": "I see a dam. With people living under it.", "es": "Veo una presa. Con gente viviendo debajo."},
+		]},
+		&"path_carts_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_carts_1", "en": "Cart tracks. All of them going in.", "es": "Huellas de carros. Todas de ida."},
+		]},
+		&"path_carts_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_carts_3", "en": "There aren't any.", "es": "No hay."},
+		]},
 	},
 	# Lira, la hermana de Kael, de niña (el recuerdo del prólogo).
 	&"lira": {
@@ -724,6 +787,21 @@ const LINES: Dictionary = {
 			{"id": "varga_mercy_1", "en": "Stop. I am asking you, and I never ask.", "es": "Para. Te lo estoy pidiendo, y yo no pido nada."},
 			{"id": "varga_mercy_2", "en": "You are shaking, soldier. Go home.", "es": "Estás temblando, soldado. Vete a casa."},
 		]},
+		&"heal_seen": {"chance": 1.0, "cooldown": 25.0, "lines": [
+			{"id": "varga_heal_seen_1", "en": "Go on, bandage it. I respect a wound.", "es": "Véndate, anda. Yo respeto a los heridos."},
+			{"id": "varga_heal_seen_2", "en": "Tighter. Trust me, I know bandages.", "es": "Más apretada. Hazme caso, de vendas sé."},
+		]},
+		&"parried": {"chance": 1.0, "cooldown": 30.0, "lines": [
+			{"id": "varga_parried_1", "en": "They taught you well. A pity about the teacher.", "es": "Te enseñaron bien. Lástima de maestro."},
+			{"id": "varga_parried_2", "en": "A good guard. Use it for someone.", "es": "Buena guardia. Úsala para alguien."},
+		]},
+		&"far": {"chance": 1.0, "cooldown": 30.0, "lines": [
+			{"id": "varga_far_1", "en": "Doubting? Good. That is how looking begins.", "es": "¿Dudas? Bien. Así se empieza a mirar."},
+			{"id": "varga_far_2", "en": "The road back is behind you. Nobody is closing it.", "es": "El camino de vuelta está detrás de ti. Ese nadie te lo cierra."},
+		]},
+		&"half": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "varga_half_1", "en": "You haven't even asked how many are behind me.", "es": "Ni siquiera has preguntado cuántos hay detrás de mí."},
+		]},
 	},
 	# Bram, el Carcelero (mini-jefe). Un hombre enorme y bueno, agotado: no guarda presos, guarda enfermos.
 	&"bram": {
@@ -757,6 +835,21 @@ const LINES: Dictionary = {
 		&"mercy": {"chance": 1.0, "cooldown": 25.0, "lines": [
 			{"id": "bram_mercy_1", "en": "Stay on the floor. Please.", "es": "Quédate en el suelo. Por favor."},
 			{"id": "bram_mercy_2", "en": "I do not want to carry you as well.", "es": "No quiero tener que cargarte a ti también."},
+		]},
+		&"heal_seen": {"chance": 1.0, "cooldown": 25.0, "lines": [
+			{"id": "bram_heal_seen_1", "en": "Yes, patch it up. That's good.", "es": "Cúrate, sí. Eso está bien."},
+			{"id": "bram_heal_seen_2", "en": "I have bandages too. Inside. They are not for this.", "es": "Yo también tengo vendas. Dentro. No son para esto."},
+		]},
+		&"parried": {"chance": 1.0, "cooldown": 30.0, "lines": [
+			{"id": "bram_parried_1", "en": "You hold on. So do they.", "es": "Aguantas. Ellos también aguantan."},
+			{"id": "bram_parried_2", "en": "Quieter! You'll wake them!", "es": "¡Más bajo! ¡Que los despiertas!"},
+		]},
+		&"far": {"chance": 1.0, "cooldown": 30.0, "lines": [
+			{"id": "bram_far_1", "en": "Stay there. There is fine.", "es": "Quédate ahí. Ahí estás bien."},
+			{"id": "bram_far_2", "en": "Leave now and I won't tell anyone you came.", "es": "Si te vas ahora, no le digo a nadie que viniste."},
+		]},
+		&"half": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "bram_half_1", "en": "One more song and they'll be asleep. Go before it ends.", "es": "Una canción más y se duermen. Vete antes de que acabe."},
 		]},
 	},
 	# Ilse, la Cazadora (jefa de la Montaña Alta). Seca, paciente, acostumbrada a estar sola.
@@ -829,6 +922,21 @@ const LINES: Dictionary = {
 			{"id": "ilse_mercy_1", "en": "Sit in the snow a while. I can wait.", "es": "Siéntate un rato en la nieve. Yo espero."},
 			{"id": "ilse_mercy_2", "en": "The path down is still open to you.", "es": "El camino de bajada sigue abierto. Para ti."},
 		]},
+		&"heal_seen": {"chance": 1.0, "cooldown": 25.0, "lines": [
+			{"id": "ilse_heal_seen_1", "en": "Snow dulls the pain. For a while.", "es": "La nieve quita el dolor. Un rato."},
+			{"id": "ilse_heal_seen_2", "en": "Make the most of it. You won't get another.", "es": "Aprovecha. No te doy otra."},
+		]},
+		&"parried": {"chance": 1.0, "cooldown": 30.0, "lines": [
+			{"id": "ilse_parried_1", "en": "Well parried. They don't teach that down there.", "es": "Bien parado. Eso abajo no lo enseñan."},
+			{"id": "ilse_parried_2", "en": "You're learning to listen. Too late, but you are.", "es": "Vas aprendiendo a escuchar. Tarde, pero vas."},
+		]},
+		&"far": {"chance": 1.0, "cooldown": 30.0, "lines": [
+			{"id": "ilse_far_1", "en": "Far away is where I live, soldier.", "es": "Lejos es donde yo vivo, soldado."},
+			{"id": "ilse_far_2", "en": "The further you step back, the better I see you.", "es": "Cuanto más te apartas, mejor te veo."},
+		]},
+		&"half": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "ilse_half_1", "en": "Nineteen, soldier. Down there are nineteen.", "es": "Diecinueve, soldado. Ahí abajo hay diecinueve."},
+		]},
 	},
 	# Tobías Orme, el Ingeniero (jefe de la Ciudad del Río). Mayor, cansado, habla de agua como otros hablan de sus hijos.
 	&"orme": {
@@ -885,12 +993,28 @@ const LINES: Dictionary = {
 			{"id": "orme_mercy_1", "en": "Enough, lad! There are bandages in the workshop!", "es": "¡Basta, muchacho! ¡En el taller hay vendas!"},
 			{"id": "orme_mercy_2", "en": "I build things! Do not make me do this!", "es": "¡Yo construyo cosas! ¡No me hagas hacer esto!"},
 		]},
+		&"heal_seen": {"chance": 1.0, "cooldown": 25.0, "lines": [
+			{"id": "orme_heal_seen_1", "en": "That's it, that's it. With boiled water, eh?", "es": "Eso, eso. Y con agua hervida, ¿eh?"},
+			{"id": "orme_heal_seen_2", "en": "Good bandage! Bad idea!", "es": "¡Buena venda! ¡Mala idea!"},
+		]},
+		&"parried": {"chance": 1.0, "cooldown": 30.0, "lines": [
+			{"id": "orme_parried_1", "en": "With arms like that you could have raised half a canal!", "es": "¡Con esos brazos me levantabas medio canal!"},
+			{"id": "orme_parried_2", "en": "That was not in my calculations!", "es": "¡Eso no estaba en mis cálculos!"},
+		]},
+		&"far": {"chance": 1.0, "cooldown": 30.0, "lines": [
+			{"id": "orme_far_1", "en": "Thinking it over? I think everything over twice!", "es": "¿Te lo estás pensando? ¡Yo lo pienso todo dos veces!"},
+			{"id": "orme_far_2", "en": "The door is open, lad! The one out!", "es": "¡La puerta está abierta, muchacho! ¡La de salir!"},
+		]},
+		&"half": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "orme_half_1", "en": "Break it, and tomorrow these people drink mud!", "es": "¡Si la rompes, mañana esta gente bebe barro!"},
+		]},
 	},
 	# Los obreros de Orme: el ballestero y el zapador. No son soldados, y se nota.
 	&"worker": {
 		&"spot": {"chance": 1.0, "cooldown": 20.0, "lines": [
 			{"id": "worker_spot_1", "en": "He is on the canal! Get off the canal!", "es": "¡Está en el canal! ¡Fuera del canal!"},
 			{"id": "worker_spot_2", "en": "Go back. We are working.", "es": "Vuélvete. Aquí se trabaja."},
+			{"id": "worker_spot_3", "en": "Leave the tools! No, take them!", "es": "¡Dejad las herramientas! ¡No, cogedlas!"},
 		]},
 		&"attack": {"chance": 0.4, "cooldown": 0.7, "lines": [
 			{"id": "worker_attack_1", "say": "Hup!", "effort": "work-gang effort, adult man lifting a heavy mallet"},
@@ -1068,6 +1192,21 @@ const LINES: Dictionary = {
 		&"victory": {"chance": 1.0, "cooldown": 10.0, "lines": [
 			{"id": "aren_victory_1", "en": "Breathe. You can still go home.", "es": "Respira. Todavía puedes irte a casa."},
 		]},
+		&"heal_seen": {"chance": 1.0, "cooldown": 25.0, "lines": [
+			{"id": "aren_heal_seen_1", "en": "Take your time. Nobody else is in a hurry here.", "es": "Tómate tu tiempo. Aquí nadie más tiene prisa."},
+			{"id": "aren_heal_seen_2", "en": "My first bandage was worse than that one.", "es": "Mi primera venda fue peor que esa."},
+		]},
+		&"parried": {"chance": 1.0, "cooldown": 30.0, "lines": [
+			{"id": "aren_parried_1", "en": "Good. You look before you move.", "es": "Bien. Miras antes de moverte."},
+			{"id": "aren_parried_2", "en": "Someone taught you patience. It wasn't him.", "es": "Alguien te enseñó a tener paciencia. Él no fue."},
+		]},
+		&"far": {"chance": 1.0, "cooldown": 30.0, "lines": [
+			{"id": "aren_far_1", "en": "At my age one doesn't chase. One waits.", "es": "A mi edad no se corre detrás de nadie. Se espera."},
+			{"id": "aren_far_2", "en": "Breathe. In there they are learning to, as well.", "es": "Respira. Ahí dentro también están aprendiendo."},
+		]},
+		&"half": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_half_1", "en": "Do you hear? They've woken. They want to know who it is.", "es": "¿Oyes? Se han despertado. Preguntan quién es."},
+		]},
 	},
 	# Los hombres de Aren: dan el alto antes de pelear, y dejan pasar a quien baja la espada (docs/20 §3).
 	&"guard": {
@@ -1082,6 +1221,7 @@ const LINES: Dictionary = {
 		&"spot": {"chance": 1.0, "cooldown": 20.0, "lines": [
 			{"id": "guard_spot_1", "en": "He has drawn! Hold the line!", "es": "¡Ha desenvainado! ¡Aguantad!"},
 			{"id": "guard_spot_2", "en": "Not one step more.", "es": "Ni un paso más."},
+			{"id": "guard_spot_3", "en": "Shields. Slowly, as we practised.", "es": "Escudos. Despacio, como lo ensayamos."},
 		]},
 		&"attack": {"chance": 0.4, "cooldown": 0.7, "lines": [
 			{"id": "guard_attack_1", "say": "Hah!", "effort": "short disciplined exhale, soldier striking"},
@@ -1490,6 +1630,63 @@ const LINES: Dictionary = {
 		]},
 		&"camp_9": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "frank_camp_9", "chirp": "chatter", "es": "«Alguien tiene que cuidarte. Ya te lo dije.»"},
+		]},
+		&"path_climb_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_climb_2", "chirp": "whisper", "es": "«Qué pequeña. Parece que no le duele nada.»"},
+		]},
+		&"path_climb_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_climb_4", "chirp": "sad", "es": "«De lejos nada huele a nada.»"},
+		]},
+		&"path_falls_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_falls_2", "chirp": "chatter", "es": "«Yo me bañé una vez. No lo recomiendo.»"},
+		]},
+		&"path_falls_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_falls_4", "chirp": "happy", "es": "«…¿Eso ha sido una broma? ¡Has hecho una broma!»"},
+		]},
+		&"path_snow_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_snow_2", "chirp": "chatter", "es": "«¿Esto se come?»"},
+		]},
+		&"path_snow_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_snow_4", "chirp": "squeak", "es": "«Tarde.»"},
+		]},
+		&"path_bridge_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_bridge_2", "chirp": "chatter", "es": "«Será la que no quiere que pase nadie.»"},
+		]},
+		&"path_bridge_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_bridge_4", "chirp": "whisper", "es": "«Eso digo yo.»"},
+		]},
+		&"path_icefall_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_icefall_2", "chirp": "twitter", "es": "«Se habrá cansado.»"},
+		]},
+		&"path_icefall_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_icefall_4", "chirp": "sad", "es": "«Me habría caído bien.»"},
+		]},
+		&"path_high_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_high_2", "chirp": "whisper", "es": "«Yo solo he visto leña apilada. Para otros.»"},
+		]},
+		&"path_canal_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_canal_2", "chirp": "chatter", "es": "«A lo mejor tiran los ladrillos muy fuerte.»"},
+		]},
+		&"path_canal_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_canal_4", "chirp": "happy", "es": "«Has sonreído. La segunda de este mes. Las cuento.»"},
+		]},
+		&"path_wells_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_wells_2", "chirp": "chatter", "es": "«¿Y qué tiene de malo?»"},
+		]},
+		&"path_wells_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_wells_4", "chirp": "whisper", "es": "«A mí me parece lo normal.»"},
+		]},
+		&"path_dam_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_dam_2", "chirp": "whisper", "es": "«¿Tú ves un arma?»"},
+		]},
+		&"path_dam_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_dam_4", "chirp": "sad", "es": "«Entonces mírala bien. Antes de entrar.»"},
+		]},
+		&"path_carts_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_carts_2", "chirp": "chatter", "es": "«¿Y las de vuelta?»"},
+		]},
+		&"path_carts_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_carts_4", "chirp": "sad", "es": "«…No me gusta contar así.»"},
 		]},
 	},
 	# Aldeanos (pasos 4.2 y 4.5): cada uno tiene su frase de antes de Varga (`<x>`) y la de después (`<x>_after`,

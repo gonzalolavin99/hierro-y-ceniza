@@ -49,6 +49,9 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `soldier_spot_1.wav` | spot | You shouldn't have come here. | Subtítulo: No deberías haber venido. |
 | `soldier_spot_2.wav` | spot | Halt! Who goes there? | Subtítulo: ¡Alto! ¿Quién va? |
 | `soldier_spot_3.wav` | spot | Draw your blade. | Subtítulo: Desenvaina. |
+| `soldier_spot_4.wav` | spot | There he is! With me! | Subtítulo: ¡Ahí está! ¡Conmigo! |
+| `soldier_spot_5.wav` | spot | It's him. The Regent's man. | Subtítulo: Es él. El del Regente. |
+| `soldier_spot_6.wav` | spot | Not one step closer to the houses. | Subtítulo: Ni un paso más hacia las casas. |
 | `soldier_warn_1.wav` | warn | Back! Stay away from the houses. | Subtítulo: ¡Atrás! No te acerques a las casas. |
 | `soldier_surrender_1.wav` | surrender | No... no more. Take it. I only wanted to go home. | Subtítulo: No… no más. Tómala. Yo solo quería volver a casa. |
 | `soldier_attack_1.wav` | attack | Rah! | rough grunt, middle-aged man swinging a sword |
@@ -261,6 +264,26 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `kael_camp_7_b.wav` | camp_7_k2 | No. They do not. | Subtítulo: No. No lo saben. |
 | `kael_camp_8.wav` | camp_8_k | When this is over, where will you go? | Subtítulo: Cuando esto acabe, ¿adónde irás? |
 | `kael_camp_9.wav` | camp_9_k | You could leave now. I would understand. | Subtítulo: Podrías irte ahora. Lo entendería. |
+| `kael_path_climb_1.wav` | path_climb_1 | You can see the whole village from here. | Subtítulo: Desde aquí se ve toda la aldea. |
+| `kael_path_climb_3.wav` | path_climb_3 | From far away it doesn't smell of smoke. | Subtítulo: De lejos no huele a humo. |
+| `kael_path_falls_1.wav` | path_falls_1 | Meltwater. It comes down from the High Mountain. | Subtítulo: Agua de deshielo. Baja de la Montaña Alta. |
+| `kael_path_falls_3.wav` | path_falls_3 | It shows. | Subtítulo: Se nota. |
+| `kael_path_snow_1.wav` | path_snow_1 | Snow. Hold on to the scarf. | Subtítulo: Nieve. Agárrate a la bufanda. |
+| `kael_path_snow_3.wav` | path_snow_3 | No. | Subtítulo: No. |
+| `kael_path_bridge_1.wav` | path_bridge_1 | New planks. New rope. Somebody looks after this. | Subtítulo: Tablas nuevas. Cuerda nueva. Alguien cuida esto. |
+| `kael_path_bridge_3.wav` | path_bridge_3 | …Why mend it, then? | Subtítulo: …¿Y entonces para qué lo arregla? |
+| `kael_path_icefall_1.wav` | path_icefall_1 | The water stopped halfway down. | Subtítulo: El agua se quedó quieta a medio caer. |
+| `kael_path_icefall_3.wav` | path_icefall_3 | Lira would say it is thinking. | Subtítulo: Lira diría que está pensando. |
+| `kael_path_high_1.wav` | path_high_1 | If she hunted messengers, there would be something. A bag. A boot. | Subtítulo: Si cazara mensajeros, quedaría algo. Una bolsa. Una bota. |
+| `kael_path_high_3.wav` | path_high_3 | …Quiet, now. | Subtítulo: …Ahora, silencio. |
+| `kael_path_canal_1.wav` | path_canal_1 | Buckets, bricks, rope. I haven't seen a single weapon. | Subtítulo: Cubos, ladrillos, cuerda. No he visto ni un arma. |
+| `kael_path_canal_3.wav` | path_canal_3 | Hush. | Subtítulo: Anda, calla. |
+| `kael_path_wells_1.wav` | path_wells_1 | Clean water, on every sign. | Subtítulo: Agua limpia, en todos los carteles. |
+| `kael_path_wells_3.wav` | path_wells_3 | Nothing. That is what's strange. | Subtítulo: Nada. Eso es lo raro. |
+| `kael_path_dam_1.wav` | path_dam_1 | He said it was a weapon. | Subtítulo: Me dijo que era un arma. |
+| `kael_path_dam_3.wav` | path_dam_3 | I see a dam. With people living under it. | Subtítulo: Veo una presa. Con gente viviendo debajo. |
+| `kael_path_carts_1.wav` | path_carts_1 | Cart tracks. All of them going in. | Subtítulo: Huellas de carros. Todas de ida. |
+| `kael_path_carts_3.wav` | path_carts_3 | There aren't any. | Subtítulo: No hay. |
 
 ## Lira (`lira`)
 
@@ -301,6 +324,13 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `varga_victory_2.wav` | victory | Go home. Tell him the Pass is closed. | Subtítulo: Vuelve a casa. Dile que el Paso está cerrado. |
 | `varga_mercy_1.wav` | mercy | Stop. I am asking you, and I never ask. | Subtítulo: Para. Te lo estoy pidiendo, y yo no pido nada. |
 | `varga_mercy_2.wav` | mercy | You are shaking, soldier. Go home. | Subtítulo: Estás temblando, soldado. Vete a casa. |
+| `varga_heal_seen_1.wav` | heal_seen | Go on, bandage it. I respect a wound. | Subtítulo: Véndate, anda. Yo respeto a los heridos. |
+| `varga_heal_seen_2.wav` | heal_seen | Tighter. Trust me, I know bandages. | Subtítulo: Más apretada. Hazme caso, de vendas sé. |
+| `varga_parried_1.wav` | parried | They taught you well. A pity about the teacher. | Subtítulo: Te enseñaron bien. Lástima de maestro. |
+| `varga_parried_2.wav` | parried | A good guard. Use it for someone. | Subtítulo: Buena guardia. Úsala para alguien. |
+| `varga_far_1.wav` | far | Doubting? Good. That is how looking begins. | Subtítulo: ¿Dudas? Bien. Así se empieza a mirar. |
+| `varga_far_2.wav` | far | The road back is behind you. Nobody is closing it. | Subtítulo: El camino de vuelta está detrás de ti. Ese nadie te lo cierra. |
+| `varga_half_1.wav` | half | You haven't even asked how many are behind me. | Subtítulo: Ni siquiera has preguntado cuántos hay detrás de mí. |
 
 ## Bram (`bram`)
 
@@ -320,6 +350,13 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `bram_victory_1.wav` | victory | Sleep. Better you than all of them. | Subtítulo: Duerme. Mejor tú que todos ellos. |
 | `bram_mercy_1.wav` | mercy | Stay on the floor. Please. | Subtítulo: Quédate en el suelo. Por favor. |
 | `bram_mercy_2.wav` | mercy | I do not want to carry you as well. | Subtítulo: No quiero tener que cargarte a ti también. |
+| `bram_heal_seen_1.wav` | heal_seen | Yes, patch it up. That's good. | Subtítulo: Cúrate, sí. Eso está bien. |
+| `bram_heal_seen_2.wav` | heal_seen | I have bandages too. Inside. They are not for this. | Subtítulo: Yo también tengo vendas. Dentro. No son para esto. |
+| `bram_parried_1.wav` | parried | You hold on. So do they. | Subtítulo: Aguantas. Ellos también aguantan. |
+| `bram_parried_2.wav` | parried | Quieter! You'll wake them! | Subtítulo: ¡Más bajo! ¡Que los despiertas! |
+| `bram_far_1.wav` | far | Stay there. There is fine. | Subtítulo: Quédate ahí. Ahí estás bien. |
+| `bram_far_2.wav` | far | Leave now and I won't tell anyone you came. | Subtítulo: Si te vas ahora, no le digo a nadie que viniste. |
+| `bram_half_1.wav` | half | One more song and they'll be asleep. Go before it ends. | Subtítulo: Una canción más y se duermen. Vete antes de que acabe. |
 
 ## Ilse (`ilse`)
 
@@ -354,6 +391,13 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `ilse_victory_2.wav` | victory | One less. Tomorrow there will be another. | Subtítulo: Uno menos. Mañana subirá otro. |
 | `ilse_mercy_1.wav` | mercy | Sit in the snow a while. I can wait. | Subtítulo: Siéntate un rato en la nieve. Yo espero. |
 | `ilse_mercy_2.wav` | mercy | The path down is still open to you. | Subtítulo: El camino de bajada sigue abierto. Para ti. |
+| `ilse_heal_seen_1.wav` | heal_seen | Snow dulls the pain. For a while. | Subtítulo: La nieve quita el dolor. Un rato. |
+| `ilse_heal_seen_2.wav` | heal_seen | Make the most of it. You won't get another. | Subtítulo: Aprovecha. No te doy otra. |
+| `ilse_parried_1.wav` | parried | Well parried. They don't teach that down there. | Subtítulo: Bien parado. Eso abajo no lo enseñan. |
+| `ilse_parried_2.wav` | parried | You're learning to listen. Too late, but you are. | Subtítulo: Vas aprendiendo a escuchar. Tarde, pero vas. |
+| `ilse_far_1.wav` | far | Far away is where I live, soldier. | Subtítulo: Lejos es donde yo vivo, soldado. |
+| `ilse_far_2.wav` | far | The further you step back, the better I see you. | Subtítulo: Cuanto más te apartas, mejor te veo. |
+| `ilse_half_1.wav` | half | Nineteen, soldier. Down there are nineteen. | Subtítulo: Diecinueve, soldado. Ahí abajo hay diecinueve. |
 
 ## Orme (`orme`)
 
@@ -381,6 +425,13 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `orme_letter_back.wav` | letter_back | No. | Subtítulo: No. |
 | `orme_mercy_1.wav` | mercy | Enough, lad! There are bandages in the workshop! | Subtítulo: ¡Basta, muchacho! ¡En el taller hay vendas! |
 | `orme_mercy_2.wav` | mercy | I build things! Do not make me do this! | Subtítulo: ¡Yo construyo cosas! ¡No me hagas hacer esto! |
+| `orme_heal_seen_1.wav` | heal_seen | That's it, that's it. With boiled water, eh? | Subtítulo: Eso, eso. Y con agua hervida, ¿eh? |
+| `orme_heal_seen_2.wav` | heal_seen | Good bandage! Bad idea! | Subtítulo: ¡Buena venda! ¡Mala idea! |
+| `orme_parried_1.wav` | parried | With arms like that you could have raised half a canal! | Subtítulo: ¡Con esos brazos me levantabas medio canal! |
+| `orme_parried_2.wav` | parried | That was not in my calculations! | Subtítulo: ¡Eso no estaba en mis cálculos! |
+| `orme_far_1.wav` | far | Thinking it over? I think everything over twice! | Subtítulo: ¿Te lo estás pensando? ¡Yo lo pienso todo dos veces! |
+| `orme_far_2.wav` | far | The door is open, lad! The one out! | Subtítulo: ¡La puerta está abierta, muchacho! ¡La de salir! |
+| `orme_half_1.wav` | half | Break it, and tomorrow these people drink mud! | Subtítulo: ¡Si la rompes, mañana esta gente bebe barro! |
 
 ## Obrero (`worker`)
 
@@ -390,6 +441,7 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 |---|---|---|---|
 | `worker_spot_1.wav` | spot | He is on the canal! Get off the canal! | Subtítulo: ¡Está en el canal! ¡Fuera del canal! |
 | `worker_spot_2.wav` | spot | Go back. We are working. | Subtítulo: Vuélvete. Aquí se trabaja. |
+| `worker_spot_3.wav` | spot | Leave the tools! No, take them! | Subtítulo: ¡Dejad las herramientas! ¡No, cogedlas! |
 | `worker_attack_1.wav` | attack | Hup! | work-gang effort, adult man lifting a heavy mallet |
 | `worker_danger_1.wav` | danger | Heeave! | long shout of effort, adult man swinging a mallet at the ground |
 | `worker_hurt_1.wav` | hurt | Ugh! | pained grunt, adult man |
@@ -463,6 +515,13 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `aren_hurt_2.wav` | hurt | Hng! | pained grunt through closed teeth, older man |
 | `aren_broken_1.wav` | broken | Hah... hah... | out of breath, older man on one knee |
 | `aren_victory_1.wav` | victory | Breathe. You can still go home. | Subtítulo: Respira. Todavía puedes irte a casa. |
+| `aren_heal_seen_1.wav` | heal_seen | Take your time. Nobody else is in a hurry here. | Subtítulo: Tómate tu tiempo. Aquí nadie más tiene prisa. |
+| `aren_heal_seen_2.wav` | heal_seen | My first bandage was worse than that one. | Subtítulo: Mi primera venda fue peor que esa. |
+| `aren_parried_1.wav` | parried | Good. You look before you move. | Subtítulo: Bien. Miras antes de moverte. |
+| `aren_parried_2.wav` | parried | Someone taught you patience. It wasn't him. | Subtítulo: Alguien te enseñó a tener paciencia. Él no fue. |
+| `aren_far_1.wav` | far | At my age one doesn't chase. One waits. | Subtítulo: A mi edad no se corre detrás de nadie. Se espera. |
+| `aren_far_2.wav` | far | Breathe. In there they are learning to, as well. | Subtítulo: Respira. Ahí dentro también están aprendiendo. |
+| `aren_half_1.wav` | half | Do you hear? They've woken. They want to know who it is. | Subtítulo: ¿Oyes? Se han despertado. Preguntan quién es. |
 
 ## Hombre de Aren (`guard`)
 
@@ -476,6 +535,7 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `guard_truce_2.wav` | truce | Let him through. Aren's orders. | Subtítulo: Dejadlo pasar. Lo ha dicho Aren. |
 | `guard_spot_1.wav` | spot | He has drawn! Hold the line! | Subtítulo: ¡Ha desenvainado! ¡Aguantad! |
 | `guard_spot_2.wav` | spot | Not one step more. | Subtítulo: Ni un paso más. |
+| `guard_spot_3.wav` | spot | Shields. Slowly, as we practised. | Subtítulo: Escudos. Despacio, como lo ensayamos. |
 | `guard_attack_1.wav` | attack | Hah! | short disciplined exhale, soldier striking |
 | `guard_attack_2.wav` | attack | Hup! | short grunt, soldier behind a shield |
 | `guard_danger_1.wav` | danger | Hoooh! | deep shout of effort, soldier before a strong attack |
@@ -651,6 +711,25 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `frank_camp_7.wav` | camp_7 | (chillido: sad) | «No saben quién eres.» |
 | `frank_camp_8.wav` | camp_8 | (chillido: twitter) | «A donde vayas tú. …Si hay comida.» |
 | `frank_camp_9.wav` | camp_9 | (chillido: chatter) | «Alguien tiene que cuidarte. Ya te lo dije.» |
+| `frank_path_climb_2.wav` | path_climb_2 | (chillido: whisper) | «Qué pequeña. Parece que no le duele nada.» |
+| `frank_path_climb_4.wav` | path_climb_4 | (chillido: sad) | «De lejos nada huele a nada.» |
+| `frank_path_falls_2.wav` | path_falls_2 | (chillido: chatter) | «Yo me bañé una vez. No lo recomiendo.» |
+| `frank_path_falls_4.wav` | path_falls_4 | (chillido: happy) | «…¿Eso ha sido una broma? ¡Has hecho una broma!» |
+| `frank_path_snow_2.wav` | path_snow_2 | (chillido: chatter) | «¿Esto se come?» |
+| `frank_path_snow_4.wav` | path_snow_4 | (chillido: squeak) | «Tarde.» |
+| `frank_path_bridge_2.wav` | path_bridge_2 | (chillido: chatter) | «Será la que no quiere que pase nadie.» |
+| `frank_path_bridge_4.wav` | path_bridge_4 | (chillido: whisper) | «Eso digo yo.» |
+| `frank_path_icefall_2.wav` | path_icefall_2 | (chillido: twitter) | «Se habrá cansado.» |
+| `frank_path_icefall_4.wav` | path_icefall_4 | (chillido: sad) | «Me habría caído bien.» |
+| `frank_path_high_2.wav` | path_high_2 | (chillido: whisper) | «Yo solo he visto leña apilada. Para otros.» |
+| `frank_path_canal_2.wav` | path_canal_2 | (chillido: chatter) | «A lo mejor tiran los ladrillos muy fuerte.» |
+| `frank_path_canal_4.wav` | path_canal_4 | (chillido: happy) | «Has sonreído. La segunda de este mes. Las cuento.» |
+| `frank_path_wells_2.wav` | path_wells_2 | (chillido: chatter) | «¿Y qué tiene de malo?» |
+| `frank_path_wells_4.wav` | path_wells_4 | (chillido: whisper) | «A mí me parece lo normal.» |
+| `frank_path_dam_2.wav` | path_dam_2 | (chillido: whisper) | «¿Tú ves un arma?» |
+| `frank_path_dam_4.wav` | path_dam_4 | (chillido: sad) | «Entonces mírala bien. Antes de entrar.» |
+| `frank_path_carts_2.wav` | path_carts_2 | (chillido: chatter) | «¿Y las de vuelta?» |
+| `frank_path_carts_4.wav` | path_carts_4 | (chillido: sad) | «…No me gusta contar así.» |
 
 ## Aldeano (`villager`)
 
