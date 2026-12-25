@@ -211,6 +211,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.88 Ilse esculpida: esclavina con cuello de piel, bufanda, jubón, faldón, polainas cruzadas, trenza por delante y aljaba con flechas en la malla; la capa corta, de paño limpio. Las capas ya no pueden darse la vuelta por encima de la cabeza (`RibbonTail.MIN_DROP`).
 - A.89 Orme esculpido: camisa arremangada, peto con libreta y herramientas en relieve, mandil abierto por detrás, jarro colgado y ballesta de mano de madera y acero en la malla. `gen_sculpt.py` sabe hacer tubos (`rods`).
 - A.90 Dov esculpido: cabeza nueva desde su lámina (rizos con volumen, sienes canas, barba con dos mechas), chaleco, esclavina, capa larga y guantes remendados.
+- A.91 Lira esculpida: melena larga con volumen, trenza con la cinta azul, chal, delantal con lazo y falda. Estatura propia (0,94).
 
 ### Hitos cerrados, en detalle
 
