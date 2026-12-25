@@ -31,6 +31,8 @@ class Sheet:
 
     def __init__(self, who, c):
         self.im = cv2.imread(f"{ROOT}/docs/estilo/referencias/{who}_b.jpg").astype(np.float32)
+        if "flip" in c:  # Un perfil dibujado hacia el otro lado: se le da la vuelta.
+            x, y, w, h = c["flip"]; self.im[y:y + h, x:x + w] = self.im[y:y + h, x:x + w][:, ::-1].copy()
         self.c, self.s, self.ground = c, c["metres_per_px"], c["ground"]
         blur = cv2.GaussianBlur(self.im, (0, 0), 0.8)
         back = np.array(c["paper"], np.float32)
@@ -550,7 +552,7 @@ class Builder:
         for i in range(n):
             for j in range(sides + 1):
                 a = 2 * np.pi * j / sides
-                m = e1 * np.cos(a) + e2 * np.sin(a) * flat
+                m = e1 * np.cos(a) * d.get("deep", 1.0) + e2 * np.sin(a) * flat  # `deep`: aplastado de delante atrás (una tira de tela).
                 P.append(at[i] + m * line[i, 3] * S.s); N.append(m / np.linalg.norm(m))
                 U.append([(x + w * j / sides) / SIZE, (y + h * long[i]) / SIZE])
         for i in range(n - 1):
