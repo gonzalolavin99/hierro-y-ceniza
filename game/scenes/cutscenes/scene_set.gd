@@ -10,6 +10,8 @@ const TRIM := RiverDressing.TRIM
 const DARK := StylePalette.SLATE_DARK
 ## El rojo de los estandartes de palacio, y el de la alfombra.
 const BANNER := Color("6e2420")
+## Cuánto hay de una silueta del mapa a la siguiente (la niebla tapa a las demás).
+const VISION_GAP: float = 90.0
 
 
 ## Construye con `make` (una de las funciones de abajo) y devuelve el decorado, listo para poner en su sitio.
@@ -148,6 +150,7 @@ static func capital(l: SceneSet) -> void:
 	for side: float in [-1.0, 1.0]:
 		for k in 4:
 			RiverDressing.far_house(l, Vector3(side * 32.0, 0.0, -4.0 + k * 11.0), 0.1 * k, Vector3(8.0, 8.5 + (k % 2), 8.0), PLASTER.darkened(0.1))
+	RiverDressing.well(l, Vector3(-4.6, 0.0, -4.5), false)  # El pozo viejo.
 	# El pan.
 	var table := Vector3(4.3, 0.0, 1.5)
 	RiverDressing.stall(l, table, -PI * 0.5, StylePalette.STRAW, 0)
@@ -244,6 +247,46 @@ static func home(l: SceneSet) -> void:
 	l._box(Vector3(2.37, 0.42, -1.3), Vector3(0.12, 0.1, 0.62), StylePalette.WOOD, false)
 
 
+## Las cinco siluetas que Kael imagina mientras el Regente habla: una puerta, un fuego, una peña, una máquina y un llano.
+static func visions(l: SceneSet) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9
+	for i in 5:
+		var at := Vector3(i * VISION_GAP, 0.0, 0.0)
+		l._box(at + Vector3(0.0, -0.1, 0.0), Vector3(60.0, 0.2, 60.0), StylePalette.SLATE_DARK.darkened(0.2), false)
+		match i:
+			0:  # Un portón enorme, con una cadena cruzada.
+				for side: float in [-1.0, 1.0]:
+					l._box(at + Vector3(side * 1.5, 2.6, -3.0), Vector3(2.9, 5.2, 0.3), BEAM.darkened(0.2), false)
+					l._box(at + Vector3(side * 5.2, 3.6, -3.1), Vector3(4.4, 7.2, 1.0), FORT.darkened(0.25), false)
+					for y: float in [0.9, 2.6, 4.3]:
+						l._box(at + Vector3(side * 1.5, y, -2.82), Vector3(2.8, 0.18, 0.06), DARK, false)
+				l._box(at + Vector3(0.0, 6.2, -3.1), Vector3(15.0, 2.0, 1.0), FORT.darkened(0.25), false)
+				for k in 15:
+					var x: float = -2.8 + k * 0.4
+					l._ring(at + Vector3(x, 2.25 + 0.05 * x * x, -2.7), 0.17, 0.05, DARK.lightened(0.1), Basis(Vector3.RIGHT, PI * 0.5 if k % 2 else 0.35))
+			1:  # Mantas y leña ardiendo; detrás, el tejado de una casa.
+				RiverDressing.clump(l, at + Vector3(1.3, 0.2, -2.8), Vector3(2.2, 0.7, 1.6), CLOTH.darkened(0.35))
+				for k in 7:
+					l._batch.add(MountainDressing._cone(0.05, 0.07, 1.9), Transform3D(Basis(Vector3.UP, k * 0.9) * Basis(Vector3.RIGHT, 1.0), at + Vector3(1.3, 0.45, -2.8)), StylePalette.WOOD.darkened(0.4))
+				_cabin(l, at + Vector3(-5.5, 0.0, -8.5), -1.1)
+			2:  # La peña, y los pinos que asoman debajo.
+				l._rock_mesh(at + Vector3(0.0, -0.4, -1.0), Vector3(3.4, 1.95, 2.8), StylePalette.SLATE)
+				l._rock_mesh(at + Vector3(-3.6, -0.4, -4.0), Vector3(4.0, 4.6, 3.4), StylePalette.SLATE)
+				l._rock_mesh(at + Vector3(4.4, -0.4, -6.0), Vector3(5.0, 6.4, 4.0), StylePalette.SLATE)
+				var trees: Array = []
+				for k in 12:
+					trees.append([Transform3D(Basis(Vector3.UP, k).scaled(Vector3.ONE * rng.randf_range(0.7, 1.2)), at + Vector3(rng.randf_range(-9.0, 9.0), -0.3, rng.randf_range(-11.0, -6.0))), FOREST.darkened(0.4)])
+				Greenery.pines(l, trees, false)
+			3:
+				RiverDressing.half_machine(l, at + Vector3(0.9, 0.0, -0.6), 0.7)
+				RiverDressing.beams(l, at + Vector3(3.6, 0.0, -3.0))
+			4:  # Nada. Un hombre sentado y, a su lado, algo clavado en el suelo.
+				l._box(at + Vector3(0.75, 0.62, -0.1), Vector3(0.05, 1.05, 0.015), StylePalette.STEEL, false, Basis(Vector3.BACK, 0.12))
+				l._box(at + Vector3(0.69, 1.14, -0.1), Vector3(0.26, 0.04, 0.05), DARK, false, Basis(Vector3.BACK, 0.12))
+				l._box(at + Vector3(0.675, 1.26, -0.1), Vector3(0.035, 0.22, 0.035), StylePalette.LEATHER, false, Basis(Vector3.BACK, 0.12))
+
+
 # --- La salida --------------------------------------------------------------------------------------------
 
 ## La última puerta de la capital (z = 12) y el valle que sube a las montañas (hacia −Z).
@@ -292,6 +335,8 @@ static func road(l: SceneSet) -> void:
 		PassDressing.fence(l, Vector3(side * 3.2, 0.0, 6.0), Vector3(side * 4.2, 0.0, -8.0))
 	RiverDressing.gate(l, Vector3(0.0, 0.0, 12.0), 4.6, Basis(), 6.6)
 	RiverDressing.street(l, Vector3(0.0, 0.0, 16.0), Vector3(0.0, 0.0, 9.0), 4.0)
+	PassDressing.cart(l, PrologueStage.CARTER_AT + Vector3(1.9, 0.0, -1.2), 0.25)
+	RiverDressing.sacks(l, PrologueStage.CARTER_AT + Vector3(0.7, 0.0, -1.5), 2)
 	PassDressing.barrel(l, Vector3(3.4, 0.0, 9.8))
 	PassDressing.crate(l, Vector3(4.3, 0.0, 9.6), 0.3)
 

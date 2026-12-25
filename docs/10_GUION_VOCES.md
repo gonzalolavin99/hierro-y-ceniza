@@ -179,6 +179,17 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `narrator_story_camp_plaza.wav` | story_camp_plaza | He washed his hands at the well. A woman made room for him in the queue. She wished him good night. | Subtítulo: Se lavó las manos en el pozo. Una mujer le hizo sitio en la cola. Le dio las buenas noches. |
 | `narrator_story_camp_carts.wav` | story_camp_carts | The wheels had cut that road as deep as a ditch. So many carts. He counted the tracks until he fell asleep. | Subtítulo: Las ruedas habían dejado aquel camino hondo como una zanja. Tantos carros. Contó las huellas hasta dormirse. |
 | `narrator_story_camp_last.wav` | story_camp_last | It was his last campfire as a soldier. Frank did not make a sound all night. Neither did he. | Subtítulo: Fue su última fogata de soldado. Frank no chilló en toda la noche. Él tampoco dijo nada. |
+| `narrator_story_prologue_obey.wav` | story_prologue_obey | He was obedient. From far away, the two look much the same. | Subtítulo: Era obediente. De lejos se parecen mucho. |
+| `narrator_story_prologue_well.wav` | story_prologue_well | And at midday everyone went down to the old well with their buckets. As always. | Subtítulo: Y a mediodía bajaban todos con los cubos al pozo viejo. Como siempre. |
+| `narrator_story_prologue_door.wav` | story_prologue_door | They summoned the warrior at dawn. He had guarded that door for many nights. He had never walked through it. | Subtítulo: Llamaron al guerrero al amanecer. Había guardado aquella puerta muchas noches. Nunca la había cruzado. |
+| `narrator_story_prologue_watch.wav` | story_prologue_watch | Four nights he stood guard on those steps. It snowed on all four. | Subtítulo: Cuatro noches estuvo de guardia en aquellos escalones. Nevó las cuatro. |
+| `narrator_story_prologue_thanked.wav` | story_prologue_thanked | He thanked him. | Subtítulo: Le dio las gracias. |
+| `narrator_story_prologue_told.wav` | story_prologue_told | She asked him not to. | Subtítulo: Ella le pidió que no entrara. |
+| `narrator_story_prologue_could.wav` | story_prologue_could | …Yes. He could have. | Subtítulo: …Sí. Podía. |
+| `narrator_story_prologue_floor.wav` | story_prologue_floor | That night he went home. Since she was gone he slept in the hallway, on the floor. He did not dare unmake the bed. | Subtítulo: Aquella noche volvió a casa. Desde que ella faltaba dormía en el pasillo, en el suelo. No se atrevía a deshacer la cama. |
+| `narrator_story_prologue_candle.wav` | story_prologue_candle | This time he went in. He lit her candle, and laid the sword where she used to sleep. | Subtítulo: Esta vez entró. Encendió la vela de ella y dejó la espada donde ella dormía. |
+| `narrator_story_prologue_leave.wav` | story_prologue_leave | At dawn he picked it up again. The candle he left burning. | Subtítulo: Al amanecer la volvió a coger. La vela la dejó encendida. |
+| `narrator_story_prologue_stone.wav` | story_prologue_stone | The warrior found it strange. He put it away, the way you put a pebble in your pocket. | Subtítulo: Al guerrero le pareció raro. Se lo guardó, como se guarda una piedra en el bolsillo. |
 
 ## El Regente (`regent`)
 
@@ -206,6 +217,9 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `regent_letter_orme.wav` | letter_orme | Kael. Is his banner down? | Subtítulo: Kael: ¿ha caído ya su estandarte? |
 | `regent_orme_offer.wav` | orme_offer | Orme. Open the dam and go. There is gold for you and for your people. The city will have to manage. | Subtítulo: Orme: abre la presa y márchate. Hay oro para ti y para los tuyos. La ciudad tendrá que arreglárselas. |
 | `regent_legend_thanks.wav` | legend_thanks | The kingdom thanks you, Kael. Rest. Tomorrow there will be work. | Subtítulo: El reino te da las gracias, Kael. Descansa. Mañana habrá trabajo. |
+| `regent_prologue_watch.wav` | prologue_watch | Four nights, they tell me. Is there no one waiting for you? | Subtítulo: Cuatro noches, me han dicho. ¿No tienes a nadie esperándote? |
+| `regent_prologue_where.wav` | prologue_where | …A fever. Where does she live? | Subtítulo: …Fiebre. ¿Dónde vive? |
+| `regent_prologue_two.wav` | prologue_two | Two more nights, Kael. Then you go to her, and you take my own physician. You have my word. | Subtítulo: Dos noches más, Kael. Luego vas con ella y te llevas a mi médico. Tienes mi palabra. |
 
 ## Kael (`kael_scene`)
 
@@ -284,6 +298,10 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `kael_path_dam_3.wav` | path_dam_3 | I see a dam. With people living under it. | Subtítulo: Veo una presa. Con gente viviendo debajo. |
 | `kael_path_carts_1.wav` | path_carts_1 | Cart tracks. All of them going in. | Subtítulo: Huellas de carros. Todas de ida. |
 | `kael_path_carts_3.wav` | path_carts_3 | There aren't any. | Subtítulo: No hay. |
+| `kael_scene_prologue_sister.wav` | prologue_sister | My sister, my lord. She has a fever. | Subtítulo: A mi hermana, mi señor. Tiene fiebre. |
+| `kael_scene_prologue_street.wav` | prologue_street | On the street of the old well. | Subtítulo: En la calle del pozo viejo. |
+| `kael_scene_prologue_thanks.wav` | prologue_thanks | Thank you, my lord. | Subtítulo: Gracias, mi señor. |
+| `kael_scene_prologue_sent.wav` | prologue_sent | Did they throw you out? | Subtítulo: ¿Os echaron? |
 
 ## Lira (`lira`)
 
@@ -572,6 +590,9 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `child_trial_grandfather.wav` | trial_grandfather | My grandfather had a sword. He dropped it one day, in the forest, and a man let him go. | Subtítulo: Mi abuelo tenía una espada. La soltó un día, en el bosque, y un hombre lo dejó marchar. |
 | `child_trial_you.wav` | trial_you | He wanted to know if it was you. | Subtítulo: Quería saber si era usted. |
 | `child_trial_again.wav` | trial_again | Tell it to me again. But the way it was. | Subtítulo: Cuéntemela otra vez. Pero como fue. |
+| `child_prologue_brave.wav` | prologue_brave | Was he brave? | Subtítulo: ¿Era valiente? |
+| `child_prologue_why.wav` | prologue_why | And why didn’t he open the door? | Subtítulo: ¿Y por qué no abrió la puerta? |
+| `child_prologue_could.wav` | prologue_could | But he could have. | Subtítulo: Pero podía. |
 
 ## El muchacho (`boy`)
 
@@ -807,3 +828,6 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `villager_shelter_girl_more.wav` | shelter_girl_more | I stir it. It is the most important job. The general said so. | Subtítulo: Yo la remuevo. Es el trabajo más importante. Lo dijo el general. |
 | `villager_shelter_river_more.wav` | shelter_river_more | I left my door unlocked. What for, a lock. | Subtítulo: Dejé la puerta sin llave. Para qué, la llave. |
 | `villager_shelter_scribe_more.wav` | shelter_scribe_more | I copied names from eight to eight. One day I copied my mother's. | Subtítulo: Copiaba nombres de ocho a ocho. Un día copié el de mi madre. |
+| `villager_prologue_road_1.wav` | prologue_road | Going up to the Pass, soldier? Save yourself the walk. It is closed. | Subtítulo: ¿Subes al Paso, soldado? Ahórratelo. Está cerrado. |
+| `villager_prologue_bread_back_1.wav` | prologue_bread_back | They gave us bread for the way back. And told us not to drink from any well down here. | Subtítulo: Nos dieron pan para la vuelta. Y nos dijeron que no bebiéramos de ningún pozo de aquí abajo. |
+| `villager_prologue_odd_1.wav` | prologue_odd | Strange, isn’t it? Bandits who hand out bread. | Subtítulo: Raro, ¿verdad? Bandidos que dan pan. |
