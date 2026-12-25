@@ -30,11 +30,16 @@ var width: Vector2 = Vector2(WIDTH, WIDTH)
 var cape: bool = false
 ## Si la capa trae dibujo (PaintedBody.cape), va entero, de broche a bajo.
 var drawn: bool = false
+## Cabo de bufanda: su sitio en la lámina de pintura. Lleva dos caras, con grosor.
+var part := Rect2()
+var hip_back: float = HIP_BACK
+var back_curve: float = BACK_CURVE
 var _before: PackedVector3Array = PackedVector3Array()
 var _anchor: Node3D
 var _hips: Node3D
 var _mesh := ImmediateMesh.new()
 var _time: float = 0.0
+var from_phase: float = randf() * TAU
 var _pending: float = 0.0
 var _last_delta: float = 1.0 / 60.0
 
@@ -56,6 +61,14 @@ func make_cape(rows: int, row_length: float, top: float, bottom: float, hips: No
 	spacing = row_length
 	width = Vector2(top, bottom)
 	cape = true
+
+
+## Un cabo de tela con dibujo y grosor, que cuelga por la espalda sin meterse en ella.
+func make_tail(where: Rect2, wide: float, long: float, hips: Node3D, hip: float, curve: float) -> void:
+	make_cape(8, long / 7.0, wide, wide, hips)
+	part = where
+	hip_back = hip
+	back_curve = curve
 
 
 func _ready() -> void:
@@ -93,7 +106,7 @@ func _hang(from: Vector3) -> void:
 
 
 func _move(from: Vector3, step: float) -> void:
-	var push := Vector3(sin(_time * 1.7), 0.0, cos(_time * 1.1)) * BREEZE + Vector3.DOWN * GRAVITY
+	var push := Vector3(sin(_time * 1.7), 0.0, cos(_time * 1.1)) * BREEZE * (1.0 if part.size == Vector2.ZERO else 0.3) + Vector3.DOWN * GRAVITY
 	for i in range(1, count):
 		var velocity: Vector3 = (points[i] - _before[i]) / _last_delta * pow(KEEP, step)
 		_before[i] = points[i]
@@ -122,12 +135,12 @@ func _keep_behind(from: Vector3) -> void:
 	back.y = 0.0
 	back = back.normalized()
 	var hips: Vector3 = _hips.global_position - from
-	var hip_back: float = hips.dot(back) + HIP_BACK
+	var hip_line: float = hips.dot(back) + hip_back
 	for i in range(1, count):
 		var down: float = from.y - points[i].y
 		var along: float = clampf(down / maxf(-hips.y, 0.05), 0.0, 1.0)
-		var wall: float = hip_back * along + BACK_CURVE * sin(PI * along) + maxf(down + hips.y, 0.0) * SKIRT_FLARE
-		var inside: float = maxf(BEHIND * i, wall) - (points[i] - from).dot(back)
+		var wall: float = hip_line * along + back_curve * sin(PI * along) + maxf(down + hips.y, 0.0) * SKIRT_FLARE
+		var inside: float = maxf(BEHIND * i if part.size == Vector2.ZERO else 0.004 * i, wall) - (points[i] - from).dot(back)
 		if inside > 0.0:
 			# También la posición anterior: apartarla de la espalda no debe darle impulso.
 			points[i] += back * inside
@@ -180,8 +193,50 @@ func _draw_cape() -> void:
 	_mesh.surface_end()
 
 
+## El cabo: dos caras separadas (más en el centro que en los bordes) y combado a lo ancho, con una onda que baja por la tela.
+const TAIL_COLS: int = 5
+const TAIL_THICK: float = 0.011
+
+
+func _draw_tail() -> void:
+	var across: Vector3 = _anchor.global_basis.x.normalized()
+	var rows: Array[Array] = []
+	for i in count:
+		var along: Vector3 = (points[mini(i + 1, count - 1)] - points[maxi(i - 1, 0)]).normalized()
+		var side: Vector3 = (across - along * across.dot(along)).normalized()
+		var out: Vector3 = side.cross(along).normalized()
+		if out.dot(_anchor.global_basis.z) > 0.0:
+			out = -out
+		var down: float = float(i) / (count - 1)
+		var line: Array = []
+		for f in TAIL_COLS:
+			var u: float = f / float(TAIL_COLS - 1) * 2.0 - 1.0
+			var wave: float = sin(u * 2.4 + i * 0.9 + from_phase) * 0.009 * (0.35 + down) + (1.0 - u * u) * 0.008
+			var slope: float = cos(u * 2.4 + i * 0.9 + from_phase) * 0.0216 * (0.35 + down) - u * 0.016
+			var normal: Vector3 = (out - side * slope / (0.5 * width.x)).normalized()
+			var middle: Vector3 = points[i] + side * u * 0.5 * width.x + out * (wave + 0.004)
+			var thick: float = TAIL_THICK * 0.5 * (1.0 - u * u * 0.85)
+			line.append([middle, normal, thick, part.position + part.size * Vector2(0.5 - u * 0.5, down)])
+		rows.append(line)
+	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for face: float in [1.0, -1.0]:
+		for i in count - 1:
+			for f in TAIL_COLS - 1:
+				var quad: Array = [rows[i][f], rows[i][f + 1], rows[i + 1][f + 1], rows[i + 1][f]]
+				for k: int in ([0, 2, 1, 0, 3, 2] if face > 0.0 else [0, 1, 2, 0, 2, 3]):
+					var p: Array = quad[k]
+					_mesh.surface_set_normal((p[1] as Vector3) * face)
+					_mesh.surface_set_tangent(Plane(-across, 1.0))
+					_mesh.surface_set_uv(p[3])
+					_mesh.surface_add_vertex((p[0] as Vector3) + (p[1] as Vector3) * (p[2] as float) * face)
+	_mesh.surface_end()
+
+
 func _draw_strip() -> void:
 	_mesh.clear_surfaces()
+	if part.size != Vector2.ZERO:
+		_draw_tail()
+		return
 	if cape:
 		_draw_cape()
 		return

@@ -336,6 +336,8 @@ func _alive(from: PackedVector3Array) -> PackedVector3Array:
 	p[P.HEAD] += Vector3(0.0, clampf(_lead * 0.6, -0.75, 0.75), 0.0)
 	p[P.SPINE] += Vector3(0.0, clampf(_lead * 0.22, -0.3, 0.3), 0.0)
 	p[P.HEAD] += Vector3(sin(_clock * 0.7) * 0.015, sin(_clock * 0.37 + 2.0) * 0.05, sway * 0.025)
+	if manner in PLANTED:
+		_stand(p, sway)
 	if _talk_left > 0.0:
 		var beat: float = sin(_clock * 5.2) * 0.5 + sin(_clock * 3.1 + 0.7) * 0.5
 		p[P.HEAD] += Vector3(beat * 0.045, sin(_clock * 1.9) * 0.05, sin(_clock * 1.3) * 0.03)
@@ -356,6 +358,77 @@ func _swing_arms(skeleton: Skeleton3D, p: PackedVector3Array) -> void:
 		var free: float = clampf(-p[P.FORE_L + side * 2].normalized().y, 0.0, 1.0)  # Solo el que cuelga.
 		p[P.ARM_L + side * 2] += Vector3(0.0, 0.0, (step - 0.1) * 0.7 * free)
 		p[P.FORE_L + side * 2] += Vector3(0.0, 0.0, (maxf(step, 0.0) * 0.8 + 0.06) * free)
+
+
+# --- El peso ----------------------------------------------------------------------------------------------
+# Nadie espera de pie como un poste: el peso va a una pierna, esa cadera sube, los hombros lo compensan al revés y la
+# otra rodilla afloja, con el pie algo adelantado. Los pies se quedan clavados aunque el cuerpo se balancee.
+
+const PLANTED: Array[StringName] = [&"calm", &"plain", &"behind", &"proud", &"guard", &"table", &"table_far", &"tie", &"offer"]
+## Cómo se planta cada uno. weight: a qué pierna (1 izquierda, −1 derecha) y cuánto; wide: lo que abre los pies (m);
+## arms: lo que separa los brazos del cuerpo; bend: los codos; turn: hacia dónde encara los hombros.
+const BEARINGS: Dictionary[StringName, Dictionary] = {
+	&"kael": {"weight": -0.85, "wide": 0.015, "bend": 0.08, "turn": 0.07},
+	&"regent": {"weight": 0.3, "wide": -0.02, "bend": 0.12},
+	&"aren": {"weight": -0.45, "wide": 0.045, "arms": 0.08, "bend": 0.1, "turn": -0.05},
+	&"varga": {"weight": 0.9, "wide": 0.05, "arms": 0.07, "turn": -0.1},
+	&"bram": {"weight": 0.5, "wide": 0.07, "arms": 0.16, "bend": 0.12},
+	&"ilse": {"weight": 1.0, "wide": 0.0, "bend": 0.1, "turn": 0.12},
+	&"orme": {"weight": -0.5, "wide": 0.03, "arms": 0.08, "bend": 0.16},
+	&"dov": {"weight": 0.7, "wide": 0.04, "arms": 0.07, "bend": 0.06, "turn": 0.06},
+	&"lira": {"weight": -0.7, "wide": -0.025, "bend": 0.14, "turn": -0.06},
+	&"old_kael": {"weight": 0.6, "wide": 0.0, "bend": 0.16, "turn": 0.05},
+}
+var bearing: Dictionary = {"weight": 0.6}
+
+
+func _stand(p: PackedVector3Array, sway: float) -> void:
+	var weight: float = float(bearing.get("weight", 0.6)) + sway * 0.12
+	var wide: float = bearing.get("wide", 0.0)
+	var hangs := Vector2(clampf(-p[P.FORE_L].normalized().y, 0.0, 1.0), clampf(-p[P.FORE_R].normalized().y, 0.0, 1.0))
+	p[P.HIPS] = Vector3(0.036 * weight, 0.0, 0.0)
+	p[P.HIPS_TURN] += Vector3(0.0, 0.05 * weight, 0.055 * weight)
+	p[P.SPINE] += Vector3(0.0, float(bearing.get("turn", 0.0)), -0.09 * weight)
+	p[P.HEAD] += Vector3(0.0, 0.0, 0.03 * weight)
+	for side: int in 2:
+		var out: float = 1.0 if side == 0 else -1.0
+		var free: float = hangs[side]
+		p[P.ARM_L + side * 2] += Vector3(float(bearing.get("arms", 0.0)) + 0.03 * weight * out, 0.0, 0.03 * weight * out - 0.02) * free
+		p[P.FORE_L + side * 2] += Vector3(0.0, 0.0, float(bearing.get("bend", 0.06)) - 0.05 * weight * out) * free
+	var turn := Basis.from_euler(p[P.HIPS_TURN])
+	var center: Vector3 = _rest[&"Hips"].origin + Vector3(p[P.HIPS].x, 0.0, 0.0) * _unit
+	var feet: Array[Vector3] = []
+	var hips: Array[Vector3] = []
+	center.y -= 0.004 * _unit
+	for side: int in 2:
+		var name: String = "Left" if side == 0 else "Right"
+		var out: float = 1.0 if side == 0 else -1.0
+		var idle: float = maxf(-weight * out, 0.0)  # Cuánto descansa esta pierna.
+		var at: Vector3 = _rest[StringName(name + "Foot")].origin
+		feet.append(at + Vector3(out * (wide + 0.03 * idle), 0.0, 0.075 * idle - 0.02) * _unit)
+		hips.append(turn * (_rest[StringName(name + "UpLeg")].origin - _rest[&"Hips"].origin))
+		var flat := Vector2(feet[side].x - center.x - hips[side].x, feet[side].z - center.z - hips[side].z).length()
+		center.y = minf(center.y, at.y + sqrt(maxf(pow(_leg_length() * 0.9985, 2.0) - flat * flat, 0.01)) - hips[side].y)
+	for side: int in 2:
+		var bones: PackedVector3Array = _solve_leg(side, center + hips[side], feet[side], 0.16)
+		var out := Vector3(1.0 if side == 0 else -1.0, 1.0, 1.0)
+		p[P.THIGH_L + side * 2] = bones[0] * out
+		p[P.SHIN_L + side * 2] = bones[1] * out
+
+
+## Hacia dónde van el muslo y la espinilla para que el tobillo llegue a `foot`, con la rodilla delante (y `open` hacia fuera).
+func _solve_leg(side: int, hip: Vector3, foot: Vector3, open: float) -> PackedVector3Array:
+	var name: String = "Left" if side == 0 else "Right"
+	var thigh: float = _rest[StringName(name + "UpLeg")].origin.distance_to(_rest[StringName(name + "Leg")].origin)
+	var shin: float = _rest[StringName(name + "Leg")].origin.distance_to(_rest[StringName(name + "Foot")].origin)
+	var way: Vector3 = foot - hip
+	var far: float = clampf(way.length(), absf(thigh - shin) + 0.01, (thigh + shin) * 0.999)
+	way = way.normalized()
+	var bend: float = acos(clampf((thigh * thigh + far * far - shin * shin) / (2.0 * thigh * far), -1.0, 1.0))
+	var ahead := Vector3(open * (1.0 if side == 0 else -1.0), 0.0, 1.0)
+	ahead = (ahead - way * ahead.dot(way)).normalized()
+	var upper: Vector3 = way * cos(bend) + ahead * sin(bend)
+	return [upper, (way * far - upper * thigh).normalized()]
 
 
 # --- Andar ------------------------------------------------------------------------------------------------
@@ -459,16 +532,9 @@ func _walk_pose(p: PackedVector3Array) -> void:
 		var name: String = "Left" if side == 0 else "Right"
 		var out := Vector3(1.0 if side == 0 else -1.0, 1.0, 1.0)
 		var hip: Vector3 = center + turn * (_rest[StringName(name + "UpLeg")].origin - _rest[&"Hips"].origin)
-		var thigh: float = _rest[StringName(name + "UpLeg")].origin.distance_to(_rest[StringName(name + "Leg")].origin)
-		var shin: float = _rest[StringName(name + "Leg")].origin.distance_to(_rest[StringName(name + "Foot")].origin)
-		var way: Vector3 = feet[side] - hip
-		var far: float = clampf(way.length(), absf(thigh - shin) + 0.01, (thigh + shin) * 0.999)
-		way = way.normalized()
-		var bend: float = acos(clampf((thigh * thigh + far * far - shin * shin) / (2.0 * thigh * far), -1.0, 1.0))
-		var ahead := Vector3(0.1 * out.x, 0.0, 1.0)
-		ahead = (ahead - way * ahead.dot(way)).normalized()
-		var upper: Vector3 = way * cos(bend) + ahead * sin(bend)
-		var lower: Vector3 = (way * far - upper * thigh).normalized()
+		var bones: PackedVector3Array = _solve_leg(side, hip, feet[side], 0.1)
+		var upper: Vector3 = bones[0]
+		var lower: Vector3 = bones[1]
 		p[P.THIGH_L + side * 2] = p[P.THIGH_L + side * 2].normalized().lerp(upper * out, g)
 		p[P.SHIN_L + side * 2] = p[P.SHIN_L + side * 2].normalized().lerp(lower * out, g)
 		# El brazo: atrás cuando su pierna va delante. Solo el que cuelga.

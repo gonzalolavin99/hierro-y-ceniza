@@ -23,7 +23,10 @@ func _ready() -> void:
 	if ResourceLoader.exists("res://scenes/characters/sculpted_body.gd"):
 		load("res://scenes/characters/sculpted_body.gd").set("enabled", OS.get_environment("OLD") == "")
 	_studio()
-	if OS.get_environment("LINE") != "":
+	if OS.get_environment("DETAIL") != "":
+		for who: String in OS.get_environment("WHO").split(","):
+			await _detail(who)
+	elif OS.get_environment("LINE") != "":
 		await _line(OS.get_environment("WHO").split(","))
 	else:
 		for who: String in OS.get_environment("WHO").split(","):
@@ -50,6 +53,43 @@ func _studio() -> void:
 	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_camera.size = TALL
 	_camera.make_current()
+
+
+## De cerca: el puño con el arma, la mano suelta, los pies, los hombros y la espalda. Con DETAIL=1.
+func _detail(who: String) -> void:
+	for armed: bool in [true, false]:
+		var body := load("res://scenes/characters/mannequin.tscn").instantiate() as Mannequin
+		body.outfit = StringName(who)
+		body.weapon = Mannequin.Weapon.SWORD if armed else Mannequin.Weapon.NONE
+		body.ribbon = who == "kael"
+		add_child(body)
+		if not armed:
+			body.at_ease(&"calm")
+		await get_tree().create_timer(0.8).timeout
+		var hand: Vector3 = body.bone_attachment(Bones.name(&"RightHand" if armed else &"LeftHand")).global_position
+		await get_tree().process_frame
+		hand = body.bone_attachment(Bones.name(&"RightHand" if armed else &"LeftHand")).global_position
+		_camera.size = 0.42
+		var side: float = signf(hand.x)
+		for shot: Array in [["fuera", Vector3(side * 4, 0.6, 1.2)], ["delante", Vector3(side * 0.8, 0.6, 4)], ["dentro", Vector3(-side * 3.0, 0.3, 3)]]:
+			await _aim(hand + shot[1], hand + Vector3.DOWN * 0.06, "%s_d_%s_%s" % [who, "puno" if armed else "mano", shot[0]])
+		if not armed:
+			_camera.size = 0.6
+			for shot: Array in [["frente", Vector3(0, 0.5, 4)], ["tres", Vector3(-3, 1.0, 3)], ["perfil", Vector3(-4, 0.4, 0)], ["atras", Vector3(2, 0.8, -4)]]:
+				await _aim(Vector3(0, 0.2, 0) + shot[1], Vector3(0, 0.2, 0.05), "%s_d_pies_%s" % [who, shot[0]])
+			_camera.size = 0.75
+			for shot: Array in [["frente", Vector3(0, 0.2, 4)], ["tres", Vector3(-2.6, 0.8, 3)], ["perfil", Vector3(-4, 0.2, 0)], ["atras", Vector3(2.4, 0.9, -3)]]:
+				await _aim(Vector3(0, 1.36, 0) + shot[1], Vector3(0, 1.36, 0), "%s_d_hombros_%s" % [who, shot[0]])
+		body.queue_free()
+	_camera.size = TALL
+
+
+func _aim(from: Vector3, to: Vector3, file: String) -> void:
+	_camera.look_at_from_position(from, to)
+	(get_node("Sun") as Node3D).global_basis = _camera.global_basis * Basis.from_euler(Vector3(-0.6, 0.65, 0))
+	for i in 3:
+		await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s%s.png" % [_out, _tag, file])
 
 
 ## Todos en fila, a la misma escala y pisando la misma línea: en gris y con textura, de frente y de perfil. Con LINE=1.

@@ -203,6 +203,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.80 Arreglo: al dejar la llave en el lazareto mientras alguien hablaba, la respuesta de dentro se perdía; ahora espera su turno.
 - A.81 **Orme, de su lámina**: calva, bigotazo, delantal con sus herramientas, gafas de alambre y tiza en la oreja (de bulto) y su ballesta de mano. Las caras de todos, sin cortes en las sienes: cara, sien y oreja sacan el dibujo del perfil por su hondura. Gola de hierro para Varga y nuca de Ilse.
 - A.82 Revisión de personajes ([docs/24](24_REVISION_DE_PERSONAJES.md)): piloto de Kael con cuerpo esculpido desde las tres vistas de su lámina y cabeza a escala y bien iluminada. **Espera la aprobación del jugador antes de tocar a los demás o pasar a main.** Originales en `docs/personajes_originales/`. Guardadas las láminas de Dov, Frank, Lira y Kael anciano.
+- A.83 Kael aprobado: su acabado es el mínimo para todo el elenco. Pulido final (botas con suela, puño que rodea el mango, bufanda con física, hombros, postura con el peso en una pierna, cinta apagada). Detalle en docs/24. **Mirar en el PC**: la hoja va girada 38° respecto a la mano.
 
 ### Hitos cerrados, en detalle
 
