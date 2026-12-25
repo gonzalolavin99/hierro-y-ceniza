@@ -14,9 +14,21 @@ const LEVELS: Dictionary[StringName, String] = {
 	&"high_mountain": "res://scenes/levels/high_mountain.tscn",
 	&"river_city": "res://scenes/levels/river_city.tscn",
 }
+## Cómo se llama cada nivel en pantalla.
+const LEVEL_TITLES: Dictionary[StringName, String] = {
+	&"iron_pass": "El Paso de Hierro",
+	&"high_mountain": "La Montaña Alta",
+	&"river_city": "La Ciudad del Río",
+}
 const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
 
 
 ## ¿Es un nivel de la partida? (el patio de pruebas y el menú, no)
 static func is_level(scene_path: String) -> bool:
 	return scene_path in LEVELS.values()
+
+
+## El nombre de un nivel por su ruta (vacío si no es de la partida).
+static func level_title(scene_path: String) -> String:
+	var id: Variant = LEVELS.find_key(scene_path)
+	return LEVEL_TITLES.get(id, "") if id != null else ""

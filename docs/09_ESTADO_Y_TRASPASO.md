@@ -147,6 +147,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.26 Fuera la plasticina: superficies con dibujo y relieve en personajes y escenarios (`Surface`, texturas de `tools/gen_surfaces.py`), muros de sillares y pinos con ramas en punta (`BranchMesh`).
 - A.27 Frank rehecho: cuerpo fundido en una sola forma, pelaje rizado por capas, rulos de tirabuzón, orejas con mechones y cola a anillos (`FrankFur`).
 - A.28 vistas ya con Mixamo, las capas de Varga, Ilse y Dov no atraviesan el cuerpo en guardia (`RibbonTail`), y `turn_test` corregida (detalle en doc 08): hecho; OK del jugador.
+- A.29 Aviso del jugador (al continuar partida no se entendía si cargaba): pantalla de «Cargando…» con el nombre de la zona (`LoadingScreen`, `Camps.loading.open`) en Continuar, Partida nueva, Empezar de nuevo y los viajes entre actos. Y la carga del Paso baja de unos 38 s a unos 6 (`BlockBatch._shape`; detalle en doc 08). Prueba `loading_test`. OK del jugador.
 
 ### Hitos cerrados, en detalle
 
@@ -498,6 +499,8 @@ Archivos usados: Great Sword Pack + One/Two Hand Sword Combo + Sword Fight One +
 
 ## 5. Lecciones aprendidas (evitan horas de depuración)
 
+- **`surface_get_arrays` espera a la tarjeta gráfica** (unos 4 ms por malla, también `get_mesh_arrays`): con miles de
+  piezas son decenas de segundos. Sin ventana no se nota: medir la carga siempre **con ventana**.
 - **Enemigos colocados girados en el nivel**: el modelo gira *dentro* del cuerpo, así que `Enemy.face_direction`
   pasa la dirección del mundo a la del cuerpo. Sin eso, un enemigo puesto con 180° te da la espalda al pelear
   (pasó con lancero, arquero, bandido y guardias). Lo comprueba `enemy_types_test` (sección 9).

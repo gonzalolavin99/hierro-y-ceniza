@@ -184,3 +184,11 @@ rápido real, aceptable); el soldado patina un poco al girar sobre sí mismo (fa
 - **Tajo tras girar**: el juego estaba bien. `light_1` da un pasito de lado de unos 6 cm, también sin girar: es de la
   animación. `turn_test` lo compara ahora con el mismo tajo sin giro, con el cuerpo parado a medio girar, y falla si
   se quita la corrección del giro en `Mannequin._on_mixer_applied`.
+
+## Carga de los niveles (2026-12-24)
+
+- **Problema:** al pulsar Continuar, la pantalla se quedaba quieta y sin aviso. Medido con ventana: 38 s en el Paso, 32 de ellos construyendo el nivel.
+- **Causa:** al fundir las piezas quietas (`BlockBatch.merge`), cada una (6.792 en el Paso) pedía sus datos a la tarjeta gráfica, unos 4 ms cada vez.
+- **Arreglo:** cada forma (caja, cilindro…) se lee una vez a tamaño 1 y cada pieza la estira. Comparadas las mallas de los tres niveles con las de antes: mismos puntos, caras y colores; solo cambian un poco algunas normales (0,07 como mucho).
+- **Aviso:** `LoadingScreen` sale antes de empezar a cargar y se quita cuando el nivel ya se ve.
+- **Prueba:** `loading_test`.
