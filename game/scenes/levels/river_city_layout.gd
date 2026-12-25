@@ -1,6 +1,6 @@
 class_name RiverCityLayout
 extends LevelLayout
-## La Ciudad del Río (Acto III) "en bloques", sin arte (docs/19_PLAN_CIUDAD_DEL_RIO.md). Baja con el río, de norte a sur
+## La Ciudad del Río (Acto III, docs/19_PLAN_CIUDAD_DEL_RIO.md); lo que solo se ve está en RiverDressing. Baja con el río, de norte a sur
 ## (sur = +Z): A. el Acueducto (fogata 1) → B. los Molinos → C. la Plaza de los Pozos (fogata 2) → D. los Talleres, con la
 ## oficina de Orme apartada → E. la Coronación de la presa, con el atajo que baja a la plaza → F. el Patio de la Máquina.
 ## Los canales (Canal) tienen una rampa a cada lado: vacíos se cruzan por el fondo; los mueven sus ruedas. El río de fuera mata (FallZone).
@@ -31,7 +31,7 @@ const YARD_AT: Vector3 = Vector3(0.0, DAM_Y, 256.0)
 const YARD_HALF: float = 20.0
 const WALL: float = 5.0
 
-const PAVING := Color("5c5b56")
+const PAVING := Color("625e55")
 const CANAL_BED := StylePalette.SLATE
 ## El color de cada canal: el mismo en sus postes y en sus ruedas.
 const MARK_1 := Color("c29a4e")
@@ -61,10 +61,29 @@ func _ready() -> void:
 	_build_workshops()
 	_build_dam()
 	_build_yard()
+	RiverDressing.skyline(self)
+	_build_streets()
 	for at in LANTERNS:
 		_lantern(at)
 	_finish_world()
 	_build_air()
+
+
+## La calle mayor cruza la ciudad de punta a punta; los canales la cortan.
+func _build_streets() -> void:
+	for part: Array in [
+		[Vector3(0.0, AQUEDUCT_Y, 1.0), Vector3(0.0, AQUEDUCT_Y, CANAL_1_Z)], [Vector3(0.0, AQUEDUCT_Y, CANAL_1_Z + CANAL_WIDE), Vector3(0.0, AQUEDUCT_Y, 36.0)],
+		[Vector3(0.0, AQUEDUCT_Y, 36.0), Vector3(0.0, MILLS_Y, 47.0)], [Vector3(0.0, MILLS_Y, 47.0), Vector3(0.0, MILLS_Y, CANAL_2_Z)],
+		[Vector3(0.0, MILLS_Y, CANAL_2_Z + CANAL_WIDE), Vector3(0.0, MILLS_Y, 90.0)], [Vector3(0.0, MILLS_Y, 90.0), Vector3(0.0, TOWN_Y, 100.0)],
+		[Vector3(0.0, TOWN_Y, 100.0), Vector3(0.0, TOWN_Y, 187.0)], [Vector3(0.0, TOWN_Y, 187.0), Vector3(0.0, DAM_Y, 199.0)],
+		[Vector3(0.0, DAM_Y, 199.0), Vector3(0.0, DAM_Y, YARD_AT.z - YARD_HALF)],
+	]:
+		RiverDressing.street(self, part[0], part[1], 3.4)
+	for area: Array in [
+		[Rect2(-12.0, 0.0, 24.0, 20.0), AQUEDUCT_Y], [Rect2(-12.0, 31.0, 24.0, 5.0), AQUEDUCT_Y], [Rect2(-22.0, 47.0, 44.0, 13.0), MILLS_Y],
+		[Rect2(-22.0, 71.0, 44.0, 19.0), MILLS_Y], [Rect2(-26.0, 100.0, 52.0, 36.0), TOWN_Y], [Rect2(-22.0, 143.0, 46.0, 44.0), TOWN_Y], [Rect2(-46.0, 160.0, 13.0, 16.0), TOWN_Y],
+	]:
+		RiverDressing.paving(self, area[0], area[1])
 
 
 ## Terreno macizo, desde el fondo del río hasta `top`.
@@ -80,18 +99,25 @@ func _wall_z(z: float, x0: float, x1: float, y: float, height: float = WALL) -> 
 	_wall(Vector3((x0 + x1) * 0.5, y, z), Vector3(x1 - x0, height, 1.0))
 
 
+## Toda muralla va vestida. Las que bajan al fondo de un canal tienen el suelo CANAL_DEEP más arriba.
+func _wall(at: Vector3, size: Vector3) -> void:
+	super(at, size)
+	RiverDressing.wall(self, at, size, CANAL_DEEP if is_equal_approx(size.y, WALL + CANAL_DEEP) else 0.0)
+
+
 ## Pared de lado a lado con un hueco de 8 m en medio.
 func _wall_gap(z: float, half: float, y: float, gap: float = 4.0) -> void:
 	_wall_z(z, -half, -gap, y)
 	_wall_z(z, gap, half, y)
+	RiverDressing.gate(self, Vector3(0.0, y, z), gap * 2.0)
 
 
 ## Canal que cruza el camino: la zanja de x0 a x1 desde `z`, con una rampa en cada orilla (en x = 0).
 func _canal(z: float, x0: float, x1: float, y: float) -> void:
 	_land(x0, x1, z, z + CANAL_WIDE, y - CANAL_DEEP, CANAL_BED)
 	var bed: float = y - CANAL_DEEP
-	_ramp(Vector3(0.0, bed, z + CANAL_SLOPE), Vector3(0.0, y, z), 3.4, PATH)
-	_ramp(Vector3(0.0, bed, z + CANAL_WIDE - CANAL_SLOPE), Vector3(0.0, y, z + CANAL_WIDE), 3.4, PATH)
+	_ramp(Vector3(0.0, bed, z + CANAL_SLOPE), Vector3(0.0, y, z), 3.4, RiverDressing.STREET.darkened(0.2))
+	_ramp(Vector3(0.0, bed, z + CANAL_WIDE - CANAL_SLOPE), Vector3(0.0, y, z + CANAL_WIDE), 3.4, RiverDressing.STREET.darkened(0.2))
 
 
 ## El agua de un canal y sus dos ruedas, una en cada orilla. `at`: el centro del cruce, a la altura de la orilla.
@@ -127,7 +153,6 @@ func _build_aqueduct() -> void:
 	_wall_x(12.5, -1.0, 36.0, y - CANAL_DEEP, WALL + CANAL_DEEP)
 	_wall_z(-0.5, -13.0, 13.0, y)
 	_wall_gap(36.5, 13.0, y)
-	_strip(Vector3(0.0, y, 1.0), Vector3(0.0, y, CANAL_1_Z), 3.0, PATH)
 	_campfire(Vector3(-7.0, y, 10.0), "El Acueducto")
 	var back := TravelPoint.new()
 	back.name = "ToHighMountain"
@@ -139,7 +164,7 @@ func _build_aqueduct() -> void:
 	add_child(back)
 	_zone(&"story_river", Vector3(0.0, y, 9.0), Vector3(24.0, 4.0, 4.0), 3)
 	_enemy(SOLDIER, Vector3(2.0, y, 34.0), 0.0)
-	_ramp(Vector3(0.0, MILLS_Y, 47.0), Vector3(0.0, y, 36.0), 8.0, PATH)
+	_ramp(Vector3(0.0, MILLS_Y, 47.0), Vector3(0.0, y, 36.0), 8.0, RiverDressing.STREET.darkened(0.2))
 	_wall_x(-4.5, 36.0, 47.0, MILLS_Y, WALL + 3.0)
 	_wall_x(4.5, 36.0, 47.0, MILLS_Y, WALL + 3.0)
 
@@ -164,7 +189,7 @@ func _build_mills() -> void:
 	_enemy(CROSSBOWMAN, Vector3(-6.0, y, 74.0), 0.0)
 	_enemy(CROSSBOWMAN, Vector3(7.0, y, 84.0), 0.0)
 	_cache(&"river_mills", Vector3(-20.0, y, 87.6), 200)
-	_ramp(Vector3(0.0, TOWN_Y, 100.0), Vector3(0.0, y, 90.0), 8.0, PATH)
+	_ramp(Vector3(0.0, TOWN_Y, 100.0), Vector3(0.0, y, 90.0), 8.0, RiverDressing.STREET.darkened(0.2))
 	_wall_x(-4.5, 90.0, 100.0, TOWN_Y, WALL + 3.0)
 	_wall_x(4.5, 90.0, 100.0, TOWN_Y, WALL + 3.0)
 
@@ -286,7 +311,7 @@ func _build_workshops() -> void:
 	_enemy(SAPPER, Vector3(-3.0, y, 172.0), 0.0)
 	_enemy(SHIELD, Vector3(2.0, y, 182.0), 0.0)
 	_build_office()
-	_ramp(Vector3(0.0, y, 187.0), Vector3(0.0, DAM_Y, 199.0), 8.0, PATH)
+	_ramp(Vector3(0.0, y, 187.0), Vector3(0.0, DAM_Y, 199.0), 8.0, RiverDressing.STREET.darkened(0.2))
 	_wall_x(-4.5, 188.0, 198.0, y, WALL + 4.0)
 	_wall_x(4.5, 188.0, 198.0, y, WALL + 4.0)
 
@@ -297,8 +322,8 @@ func _build_office() -> void:
 	var bed: float = y - CANAL_DEEP
 	var x: float = CANAL_3_X
 	_land(x, x + CANAL_WIDE, 160.0, 176.0, bed, CANAL_BED)
-	_ramp(Vector3(x + CANAL_SLOPE, bed, 168.0), Vector3(x, y, 168.0), 3.4, PATH)
-	_ramp(Vector3(x + CANAL_WIDE - CANAL_SLOPE, bed, 168.0), Vector3(x + CANAL_WIDE, y, 168.0), 3.4, PATH)
+	_ramp(Vector3(x + CANAL_SLOPE, bed, 168.0), Vector3(x, y, 168.0), 3.4, RiverDressing.STREET.darkened(0.2))
+	_ramp(Vector3(x + CANAL_WIDE - CANAL_SLOPE, bed, 168.0), Vector3(x + CANAL_WIDE, y, 168.0), 3.4, RiverDressing.STREET.darkened(0.2))
 	_water(&"office", Vector3(x + CANAL_WIDE * 0.5, y, 168.0), PI * 0.5, Vector2(-8.0, 8.0), true, MARK_3)
 	_land(-46.0, x, 160.0, 176.0, y)
 	_wall_z(159.5, -47.0, -22.0, bed, WALL + CANAL_DEEP)
@@ -345,7 +370,7 @@ func _build_dam() -> void:
 	_box(SHORTCUT_AT + Vector3.UP * 4.0, Vector3(1.0, 2.0, 3.6), FORT)
 	_wall_z(206.5, 5.0, 35.0, y)
 	_wall_z(198.5, 5.0, 27.0, y)
-	_ramp(Vector3(30.5, TOWN_Y, 143.0), Vector3(30.5, y, 199.5), 7.0, PATH)
+	_ramp(Vector3(30.5, TOWN_Y, 143.0), Vector3(30.5, y, 199.5), 7.0, RiverDressing.STREET.darkened(0.2))
 	_wall_x(26.5, 137.0, 199.0, TOWN_Y, WALL + 4.0)
 	_wall_x(34.5, 144.0, 207.0, TOWN_Y, WALL + 4.0)
 
@@ -384,6 +409,10 @@ func _build_air() -> void:
 	mood.name = "ZoneMood"
 	mood.finder = mood_at
 	add_child(mood)
+	mood.mountains = MountainRing.new()
+	mood.mountains.position = Vector3(0.0, -14.0, 138.0)
+	mood.mountains.scale.y = 0.55  # Río abajo ya no hay cumbres: cerros.
+	add_child(mood.mountains)
 	var ambience := Ambience.new()
 	ambience.name = "Ambience"
 	ambience.fortress_above = false

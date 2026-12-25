@@ -143,3 +143,18 @@ El jugador pidió seguir lo recomendado en las tres:
   en cada orilla y en el fondo.
 - **Los actos I y II aún no los ha jugado el jugador** con las animaciones de verdad. Lo que se aprenda ahí puede cambiar
   este plan.
+
+## 12. El arte (abierto por el jugador el 2026-12-25)
+
+Idea: una ciudad **cuidada**, que funciona. Piedra bien cortada, tejados de pizarra, vigas a la vista, contraventanas
+pintadas y agua por todas partes. Tiene que dar pena haberla roto. Lo que solo se ve está en `RiverDressing` y no choca.
+
+1. ✅ Murallas, puertas en arco, la calle de losas y la ciudad de tejados detrás.
+2. El Acueducto: los arcos, su agua y los bordes de los canales.
+3. Los Molinos: casas de verdad y ruedas que giran.
+4. La Plaza de los Pozos: casas, ventanas con luz, árboles, ropa tendida y pozos.
+5. Los Talleres y la oficina de Orme.
+6. La presa: el embalse a un lado, el vacío al otro.
+7. El Patio de la Máquina.
+8. La gente del acto, de cerca.
+9. El aire de cada zona, rendimiento, capturas y prueba completa.
