@@ -38,6 +38,14 @@ terminado se prueba y pasa a `main`.
   dibuja 400.000–600.000. Sin medir en el PC del jugador.
 - Láminas: `docs/estilo/personajes_caras.png`, `personajes_cuerpos.png` y `personajes_pueblo.png`.
 
-## C. Diálogos y sonido · D. Cinemáticas · E. Acto IV
+## C. Diálogos y sonido
+
+| Paso | Qué | Estado |
+|---|---|---|
+| C1 | **Cada zona suena a lo suyo** (`Ambience.FAR`): ráfagas, hojas, ramas, piedras que ruedan, hielo, un hacha, el cubo del pozo, martillos, puertas, lonas, cucharas. Cuenta cosas: en la aldea y en el abrigo se tose; en el Alto Refugio, nadie; en la Ciudad del Río se trabaja hasta que cae Orme | ✅ |
+| C2 | **Eco de cada sitio** (`Ambience.ECHO`) y techo: dentro de una casa suena cerrado y el viento se queda fuera. La montaña tiene su propio viento, que silba | ✅ |
+| C3 | **Cuerpo y armas**: hierro que tintinea al andar (quien va cubierto), envainar y desenvainar, el cuerpo que cae, escudos de madera, puertas, papel, la fogata que se aviva, charcos en los canales y el corazón de Kael con poca vida (`Heartbeat`) | ✅ |
+
+## D. Cinemáticas · E. Acto IV
 
 Se detallan al empezar cada uno.

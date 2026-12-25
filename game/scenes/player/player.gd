@@ -187,6 +187,7 @@ func _ready() -> void:
 	add_child(frank)
 	footsteps = Footsteps.new()
 	add_child(footsteps)
+	add_child(Heartbeat.new())
 
 
 func _physics_process(delta: float) -> void:

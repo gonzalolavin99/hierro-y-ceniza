@@ -54,6 +54,13 @@ static func covers(feet: Vector3) -> bool:
 	return all.any(func(canal: Canal) -> bool: return canal.depth_at(feet) > WADE)
 
 
+## ¿Es el fondo de un canal? Aunque lo vacíen, quedan charcos.
+static func is_bed(feet: Vector3) -> bool:
+	return all.any(func(canal: Canal) -> bool:
+		var local: Vector3 = canal.to_local(feet)
+		return absf(local.z) < canal.wide * 0.5 and local.x > canal.ends.x and local.x < canal.ends.y and local.y < 0.5 - canal.deep and local.y > -canal.deep - 1.0)
+
+
 func is_full() -> bool:
 	return starts_full != Story.heard(StoryMarks.sluice(canal_id))
 

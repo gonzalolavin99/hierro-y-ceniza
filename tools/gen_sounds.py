@@ -464,6 +464,119 @@ def horn(variant):
     return reverb(fade_out(lowpass(x, 2600), 0.3), 1.2, 0.28)
 
 
+def armor(variant):
+    """Hierro que se mueve con el paso: hebillas y anillas, flojas y desordenadas (quien lleva armadura se oye venir)."""
+    t = t_axis(0.32)
+    x = np.zeros_like(t)
+    for _ in range(int(rng.integers(5, 9))):
+        s = np.clip(t - rng.uniform(0.0, 0.13), 0, None)
+        f = rng.uniform(1900, 4300)
+        x += rng.uniform(0.25, 1.0) * (s > 0) * ring(s, f, [1.0, 1.48, 2.13], [1.0, 0.5, 0.3], [0.022, 0.015, 0.01])
+    return x + 0.5 * noise_burst(t, 500, 2600, 0.05, 1.0)
+
+
+def body_fall(variant):
+    """Alguien cae: rodillas, cuerpo y, al final, lo que llevaba encima."""
+    t = t_axis(1.0)
+    x = np.zeros_like(t)
+    for at, amp in ((0.0, 0.55), (0.17 + 0.03 * variant, 1.0)):
+        s = np.clip(t - at, 0, None)
+        on = s > 0
+        x += on * amp * (thump(s, 120, 48, 0.09, 1.0) + noise_burst(s, 150, 1600, 0.06, 0.7))
+    for k in range(4):
+        s = np.clip(t - 0.3 - rng.uniform(0.0, 0.22), 0, None)
+        x += 0.07 * (s > 0) * ring(s, rng.uniform(1300, 2900), [1.0, 1.53], [1.0, 0.5], [0.05, 0.03])
+    return lowpass(x, 5200)
+
+
+def _blade(t, up, amp):
+    """La hoja contra el cuero de la vaina: un roce largo cuyo brillo sube (sale) o baja (entra)."""
+    n = rng.standard_normal(len(t))
+    out = np.zeros_like(t)
+    length = t[-1]
+    for i in range(0, len(t), 1024):
+        k = min(1.0, t[i] / (length * 0.7))
+        f = 2300 + 3900 * (k if up else 1.0 - k)
+        b, a = signal.iirpeak(f, 5, fs=SR)
+        out[i:i + 1024] = signal.lfilter(b, a, n[i:i + 1024])
+    return amp * out
+
+
+def draw(variant):
+    """Desenvainar: roce que sube y la hoja que queda cantando."""
+    t = t_axis(0.95)
+    x = _blade(t, True, 0.6) * np.clip(t / 0.05, 0, 1) * np.exp(-((t / 0.27) ** 4))
+    s = np.clip(t - 0.24, 0, None)
+    return x + (s > 0) * 0.16 * ring(s, 2350 + 130 * variant, [1.0, 1.59, 2.41], [1.0, 0.6, 0.3], [0.22, 0.14, 0.08])
+
+
+def sheathe(variant):
+    """Envainar: roce que baja y el tope de la guarda contra la boca de la vaina."""
+    t = t_axis(0.6)
+    x = _blade(t, False, 0.5) * np.clip(t / 0.05, 0, 1) * np.exp(-((t / 0.3) ** 4))
+    s = np.clip(t - 0.33, 0, None)
+    return x + (s > 0) * (noise_burst(s, 300, 2400, 0.018, 0.9) + thump(s, 260, 130, 0.03, 0.6))
+
+
+def door(variant):
+    """Una puerta vieja: el gozne se queja y la hoja da contra el marco."""
+    t = t_axis(1.25)
+    length = 0.55 + 0.08 * variant
+    rate = 30 + 26 * np.sin(np.pi * np.clip(t / length, 0, 1)) + 3 * variant
+    creak_ = band((np.sin(2 * np.pi * np.cumsum(rate) / SR) > 0.92) * rng.standard_normal(len(t)), 350, 1900)
+    x = 1.3 * creak_ * np.sin(np.pi * np.clip(t / length, 0, 1))
+    s = np.clip(t - length - 0.04, 0, None)
+    x += (s > 0) * (thump(s, 170, 82, 0.09, 1.0) + noise_burst(s, 200, 1800, 0.045, 0.8))
+    return reverb(x, 0.5, 0.12)
+
+
+def page(variant):
+    """Papel grueso que se desdobla."""
+    t = t_axis(0.75)
+    n = highpass(rng.standard_normal(len(t)), 1700)
+    crackle = (rng.random(len(t)) > 0.9965) * rng.uniform(0.4, 1.0, len(t))
+    crackle = band(np.convolve(crackle, np.exp(-np.arange(200) / 30.0), "same") * rng.standard_normal(len(t)), 1500, 8000)
+    swell = np.exp(-((t - 0.16) / 0.09) ** 2) + 0.8 * np.exp(-((t - 0.44 - 0.03 * variant) / 0.08) ** 2)
+    return (0.16 * n + 1.4 * crackle) * swell
+
+
+def ignite(variant):
+    """La fogata que se aviva: aire que prende y brasas que saltan."""
+    t = t_axis(1.7)
+    x = band(rng.standard_normal(len(t)), 70, 850) * np.clip(t / 0.16, 0, 1) * np.exp(-t / 0.42)
+    for _ in range(16):
+        s = np.clip(t - 0.15 - rng.exponential(0.4), 0, None)
+        x += (s > 0) * noise_burst(s, 1200, 6000, 0.006, rng.uniform(0.2, 0.9))
+    return x
+
+
+def heartbeat(variant):
+    """El corazón de Kael, muy dentro: dos golpes graves."""
+    t = t_axis(0.62)
+    s = np.clip(t - 0.19, 0, None)
+    return lowpass(thump(t, 78, 44, 0.075, 1.0) + (s > 0) * thump(s, 66, 40, 0.06, 0.7), 190)
+
+
+def step_water(variant):
+    """Pisada en agua baja: la bota entra, el agua se abre y gotea."""
+    t = t_axis(0.55)
+    x = noise_burst(t, 350, 3200, 0.075, 1.0) * np.clip(t / 0.008, 0, 1)
+    for _ in range(int(rng.integers(4, 8))):
+        s = np.clip(t - rng.uniform(0.07, 0.34), 0, None)
+        f = rng.uniform(600, 1700)
+        x += (s > 0) * 0.22 * np.sin(2 * np.pi * f * (s + 5 * s ** 2)) * env_exp(s, 0.022)
+    return lowpass(x, 5200)
+
+
+def block_wood(variant):
+    """Hierro contra un escudo de tablas: seco, hueco, con el borde de metal temblando."""
+    t = t_axis(0.55)
+    f = 172 + 16 * variant
+    x = thump(t, f * 1.7, f, 0.07, 1.0) + 0.6 * np.sin(2 * np.pi * f * 2.76 * t) * env_exp(t, 0.035)
+    x += noise_burst(t, 500, 4200, 0.022, 0.9)
+    return x + 0.06 * ring(t, 1450 + 90 * variant, [1.0, 1.5], [1.0, 0.5], [0.12, 0.08])
+
+
 # Las variantes 4 y 5 de los choques quedan entre las tres primeras (que ya gustaron), no más agudas.
 BETWEEN = {4: 1.5, 5: 2.5}
 
@@ -501,6 +614,17 @@ SOUNDS = {
     "creak": (creak, 4),
     "bell": (bell, 1),
     "horn": (horn, 2),
+    # Cuerpo, ropa y cosas (docs/21 §C).
+    "armor": (armor, 5),
+    "body_fall": (body_fall, 3),
+    "draw": (draw, 2),
+    "sheathe": (sheathe, 2),
+    "door": (door, 3),
+    "page": (page, 2),
+    "ignite": (ignite, 1),
+    "heartbeat": (heartbeat, 1),
+    "step_water": (step_water, 5),
+    "block_wood": (block_wood, 4),
 }
 
 if __name__ == "__main__":

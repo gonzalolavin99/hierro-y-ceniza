@@ -101,6 +101,7 @@ func open() -> void:
 	Story.mark_heard(OPENED)
 	_prompt.visible = false
 	Sfx.play(&"block", to_global(Vector3(0.0, 1.5, 3.9)))
+	Sfx.play(&"door", to_global(Vector3(0.0, 1.5, 3.9)), 2.0)
 	opened.emit()
 	SaveGame.save(_player)
 	_narrate(&"story_bram_after", 1.5)

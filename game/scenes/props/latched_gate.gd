@@ -120,6 +120,7 @@ func kael_opens() -> void:
 	_busy = true
 	_prompt.visible = false
 	Sfx.play(&"block", global_transform * Vector3(0.4, 1.1, -SIZE.z * 0.5), -6.0)  # La tranca.
+	Sfx.play(&"door", global_transform * Vector3(0.0, 1.1, 0.0))
 	Story.mark_heard(story_flag())
 	var tween := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_hinge, "rotation:y", deg_to_rad(-100.0), 0.9)
@@ -143,6 +144,7 @@ func frank_opens() -> void:
 	frank.hop_to_ground(inside, global_basis * Vector3.FORWARD, 0.5, 0.3)
 	await get_tree().create_timer(0.9, false).timeout
 	Sfx.play(&"block", global_transform * Vector3(0.4, 1.1, -SIZE.z * 0.5), -6.0)  # El pestillo.
+	Sfx.play(&"door", global_transform * Vector3(0.0, 1.1, 0.0))
 	Story.mark_heard(story_flag())
 	var tween := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_hinge, "rotation:y", deg_to_rad(-100.0), 0.9)

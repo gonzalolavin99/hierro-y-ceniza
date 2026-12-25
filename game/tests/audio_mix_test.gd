@@ -103,6 +103,8 @@ func _ready() -> void:
 		await _wait(2.0)
 		_check("…y calla la música de exploración (la pone el jefe)", ambience.explore.volume_db < -40.0)
 		_check("…y la fortaleza", ambience.fortress.volume_db < -40.0)
+	if ambience:
+		await _places(ambience)
 	Voice.always_speak = false
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
 	get_tree().quit(_failures)
@@ -116,3 +118,31 @@ func _check(label: String, ok: bool) -> void:
 	print("  [%s] %s" % ["OK" if ok else "FALLO", label])
 	if not ok:
 		_failures += 1
+
+
+## Cada zona suena a lo suyo (docs/21 §C).
+func _places(ambience: Ambience) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Player
+	_check("Hay sonidos lejanos para todas las zonas del juego", StylePalette.ZONES.keys().all(func(z: StringName) -> bool: return Ambience.FAR.has(z) and Ambience.ECHO.has(z)))
+	_check("…y todos tienen su archivo", ambience._far_streams.keys().all(func(s: StringName) -> bool: return ambience._far_streams[s].size() >= 3))
+	_check("En el pueblo sano no se oye toser a nadie", not Ambience.FAR[&"refugio"].any(func(e: Array) -> bool: return e[0] == &"cough"))
+	_check("Suena una ráfaga lejos, por el canal Ambiente", ambience.play_far(&"gust", -15.0, Vector2(16, 30)) and ambience.far_heard.get(&"gust", 0) >= 1 and ambience._far_players[0].bus == AudioMix.AMBIENT)
+	_check("Con Orme caído, en la ciudad calla el martillo", not ambience._is_quiet(&"ciudad", &"hammer"))
+	Story.mark_heard(StoryMarks.BOSS_ORME)
+	_check("…y ya no trabaja nadie", ambience._is_quiet(&"ciudad", &"hammer") and not ambience._is_quiet(&"ciudad", &"door"))
+	Story.unmark(StoryMarks.BOSS_ORME)
+	_check("Todos los efectos con volumen tienen archivo", Sfx.VOLUMES.keys().all(func(s: StringName) -> bool: return not Sfx._streams[s].is_empty()))
+	# El corazón: solo con poca vida.
+	var heart: Heartbeat
+	for child in player.get_children():
+		if child is Heartbeat:
+			heart = child
+	player.restore()
+	await _wait(0.3)
+	var calm: int = heart.beats
+	await _wait(1.0)
+	_check("Con la vida llena no se oye el corazón", heart.beats == calm)
+	player.health.current = player.health.max_health * 0.15
+	await _wait(1.4)
+	_check("Con poca vida, late (%d)" % (heart.beats - calm), heart.beats > calm)
+	player.restore()

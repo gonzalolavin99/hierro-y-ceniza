@@ -150,7 +150,7 @@ func _run(i: int, delta: float) -> void:
 	if to.length() < 0.3:
 		_running[i] = false
 		_show(i, false)
-		Sfx.play(&"block", _targets[i] + Vector3.UP, -10.0)  # El portazo.
+		Sfx.play(&"door", _targets[i] + Vector3.UP)  # El portazo.
 		return
 	var next: Vector3 = Relief.to_plan(villager.global_position + to.normalized() * minf(RUN_SPEED * delta, to.length()))
 	next.y = HighMountainLayout.REFUGE_Y  # La calle está en cuesta: los pies, siempre en el suelo.
