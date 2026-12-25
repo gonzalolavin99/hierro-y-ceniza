@@ -155,7 +155,10 @@ static func wear(skeleton: Skeleton3D, kind: StringName, shirt: Color) -> MeshIn
 	for child in skeleton.get_children():
 		if child is MeshInstance3D:
 			(child as MeshInstance3D).visible = false
-	var key: String = "%s %s" % [kind, shirt.to_html()]
+	var sculpted: bool = SculptedBody.has(kind)
+	var key: String = "%s %s%s" % [kind, shirt.to_html(), " esculpido" if sculpted else ""]
+	if sculpted and not _made.has(key):
+		_made[key] = SculptedBody.make(skeleton, kind, SHAPES if kind in ACTORS else ([] as Array[StringName]))
 	if not _made.has(key):
 		var maker := BodyMesh.new()
 		maker._skeleton = skeleton
@@ -170,7 +173,7 @@ static func wear(skeleton: Skeleton3D, kind: StringName, shirt: Color) -> MeshIn
 	var body := MeshInstance3D.new()
 	body.name = "Body"
 	body.mesh = _made[key]
-	body.skin = skeleton.create_skin_from_rest_transforms()
+	body.skin = SculptedBody.skin(skeleton, kind) if sculpted else skeleton.create_skin_from_rest_transforms()
 	body.add_to_group("bodies")
 	skeleton.add_child(body)
 	body.skeleton = NodePath("..")

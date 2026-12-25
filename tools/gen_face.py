@@ -294,7 +294,11 @@ def fill(img, good):
     at = distance_transform_edt(1 - good.astype(np.uint8), return_distances=False, return_indices=True)
     return img[at[0], at[1]]
 solid_in = np.where(tail_mask == 1, cv2.erode(hair, np.ones((3, 3))), cv2.erode(1 - backdrop, np.ones((5, 5))))
-suv = paste(SIDE_R, box, fill(SRC, solid_in))
+side_paint = fill(SRC, solid_in)
+if CFG.get("tidy"):  # La coleta, sin el fondo que asoma entre los mechones.
+    own = cv2.dilate(tail_mask, np.ones((9, 9))) == 1
+    side_paint = side_paint.copy(); side_paint[own] = fill(SRC, cv2.erode(hair, np.ones((3, 3))) & cv2.erode((SRC.max(-1) < 112).astype(np.uint8), np.ones((3, 3))))[own]
+suv = paste(SIDE_R, box, side_paint)
 skin_mid = np.median(SRC[(kind == 1) & (oval_px == 1)], axis=0)
 print("piel", "%02x%02x%02x" % tuple(int(v) for v in skin_mid[::-1]), "ancho", wear if "wear" in globals() else "")
 side_uv = lambda p: suv(np.clip(PZ(p[2]), box[0] + 2, box[0] + box[2] - 2), np.clip(PY(p[1]) + SY, box[1] + 2, box[1] + box[3] - 2))
@@ -483,6 +487,13 @@ if "tail" in CFG:  # Debajo de la coleta también hay pelo.
         l_, r_, d_ = CFG["nape"]
         rgb_back, _ = pull(np.clip(back_x0 - big[..., 0] / k, l_, r_), np.minimum(PY(big[..., 1]) + back_dy, 2 * d_ - PY(big[..., 1]) - back_dy))
         miss = (np.abs(an) > 1.9) & (big[..., 1] > float(Y(CFG["tail"]["under"]))) & (alpha < 0.95) | miss
+    elif CFG.get("tidy"):  # Debajo de la coleta, el pelo de al lado en espejo (no una placa lisa).
+        cx, hw, low = CFG["tidy"]
+        bx_ = back_x0 - big[..., 0] / k; d_ = bx_ - cx
+        bx_ = np.where(np.abs(d_) < hw, cx + np.where(d_ < 0, -1, 1) * (2 * hw - np.abs(d_)), bx_)
+        by_ = PY(big[..., 1]) + back_dy
+        rgb_back, _ = pull(bx_, np.where(by_ > low, 2 * low - by_, by_))
+        miss = under & (alpha < 0.95) | (np.abs(an) > 2.2) & (np.abs(d_) < hw) & (by_ > 690)
     else: rgb_back = np.repeat(np.repeat(np.median(rgb[alpha > 0.9], axis=0)[None, None], rh, 0), rw, 1)
     rgb[miss] = rgb_back[miss]; alpha[miss] = 1
 for w_, v in zip(W, views):  # Donde dos dibujos se cruzan, basta con que uno diga que hay pelo.
@@ -500,10 +511,15 @@ bare = (big[..., 1] > roof(big[..., 0]) - 0.013) & (big[..., 1] > EYE_Y + 0.02) 
 if not STRANDS:  # Las sienes, hasta la oreja: un solo dibujo (el de perfil), sin línea de corte.
     bare |= (np.cos(an) > 0.02) & (big[..., 1] > EYE_Y - 0.012) & (np.abs(big[..., 0]) > wide * 0.93) & (alpha < 1)
 if MANE: bare[:] = False
+if CFG.get("tidy"):  # En la sien se ve la piel de debajo, hasta el pelo: sin escalón a la altura de los ojos.
+    bare &= np.abs(big[..., 0]) < OX.max() * 0.8
 fringe = ~bare & (np.cos(an) > 0) & (big[..., 1] > roof(big[..., 0]) - 0.03) & (alpha < 0.3)
 if not MANE: rgb[fringe & (np.abs(big[..., 0]) < OX.max())] = brow_skin[fringe & (np.abs(big[..., 0]) < OX.max())]  # El borde, del mismo color: sin ribete claro.
 blend = np.clip(alpha, 0, 1)[..., None]
 rgb = np.where(bare[..., None], rgb * blend + brow_skin * (1 - blend), rgb); alpha[bare] = 1
+if CFG.get("tidy"):  # Motas de fondo en la coronilla.
+    spot = ((rgb.min(-1) > 88) & (rgb.max(-1) - rgb.min(-1) < 34) & ~bare).astype(np.uint8)
+    rgb = cv2.inpaint(np.clip(rgb, 0, 255).astype(np.uint8), cv2.dilate(spot, np.ones((7, 7))), 5, cv2.INPAINT_TELEA).astype(float)
 atlas[ry:ry + rh, rx:rx + rw, :3] = np.clip(rgb, 0, 255); atlas[ry:ry + rh, rx:rx + rw, 3] = np.clip(alpha * 255, 0, 255)
 rows = []
 # Los agujeros sueltos y las motas del pelo, fuera.
