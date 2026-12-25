@@ -250,28 +250,6 @@ static func crag_rock(radius: float, tall: float, id: int) -> ArrayMesh:
 	return BlockBatch.merge(parts)
 
 
-# --- Roca y nieve ---------------------------------------------------------------
-
-## Una pared de roca con nieve en las repisas y amontonada al pie, y algún pino asomado en lo alto. La que choca queda dentro.
-static func cliff(l: LevelLayout, from: Vector3, to: Vector3, height: float) -> void:
-	var rng := _rng(from, to)
-	var run: Vector3 = to - from
-	var along: Vector3 = run.normalized()
-	var yaw: float = atan2(-along.z, along.x)
-	var at: float = rng.randf_range(0.2, 0.9)
-	while at < run.length():
-		var wide: float = rng.randf_range(2.4, 4.8)
-		var tall: float = height * (rng.randf_range(0.95, 1.4) if rng.randf() < 0.35 else rng.randf_range(0.5, 0.95))
-		var turn := Basis(Vector3.UP, yaw + rng.randf_range(-0.2, 0.2)) * Basis(Vector3.BACK, rng.randf_range(-0.12, 0.12))
-		var foot: Vector3 = from + along * at + Vector3.DOWN * 1.2
-		var size := Vector3(wide, tall + 1.2, rng.randf_range(1.6, 2.2))
-		l._rock_mesh(foot, size, LevelLayout.CLIFF.lightened(rng.randf_range(0.0, 0.12)), turn, RockMesh.Kind.SLAB)
-		l._snow_on(foot, size, turn, RockMesh.Kind.SLAB)
-		# El ventisquero del pie: un montón redondeado, que la pared no corte la nieve en línea recta.
-		drift(l, from + along * at, Vector3(wide * rng.randf_range(1.2, 1.9), rng.randf_range(0.3, 0.75), size.z + rng.randf_range(1.0, 2.2)), yaw + rng.randf_range(-0.15, 0.15))
-		at += wide * rng.randf_range(0.55, 0.9)
-
-
 ## Montón de nieve a medio enterrar, de `size` a la vista. Solo de adorno: pegado a paredes y rocas, sin pasar del tobillo donde se pisa.
 static func drift(l: LevelLayout, at: Vector3, size: Vector3, yaw: float) -> void:
 	var dome := SphereMesh.new()

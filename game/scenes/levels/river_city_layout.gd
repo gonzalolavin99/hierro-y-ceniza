@@ -96,6 +96,7 @@ static func level_at(z: float) -> float:
 ## El monte de alrededor. Bajo la ciudad queda hundido: ahí el suelo son sus losas y sus canales.
 func _build_terrain() -> void:
 	var t := Terrain.new(41)
+	terrain = t
 	t.relief = relief
 	t.rooms = [Rect2(-12.5, -0.5, 25.0, 37.0), Rect2(-4.5, 36.0, 9.0, 11.0), Rect2(-22.5, 46.0, 45.0, 45.0), Rect2(-4.5, 90.0, 9.0, 10.0), Rect2(-26.5, 99.0, 53.0, 38.0), Rect2(26.0, 125.0, 8.5, 75.0),
 		Rect2(-4.5, 136.0, 9.0, 7.0), Rect2(-22.5, 142.0, 47.0, 46.0), Rect2(-46.5, 159.0, 25.0, 18.0), Rect2(-4.5, 187.0, 9.0, 12.0), Rect2(-5.0, 198.0, 10.0, 39.0), Rect2(5.0, 198.0, 29.5, 8.5),

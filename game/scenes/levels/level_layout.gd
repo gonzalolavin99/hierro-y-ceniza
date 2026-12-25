@@ -36,6 +36,10 @@ const SNOW := Color("878c90")
 
 var world: StaticBody3D
 var _materials: Dictionary = {}
+## El terreno, si lo hay (para saber qué lado de una pared es monte).
+var terrain: Terrain
+var _cliffs: Array[Array] = []
+var _plants: Dictionary = {}
 var _batch := BlockBatch.new()
 var _occluders := Occluders.new()
 var _lamp_mesh: SphereMesh
@@ -65,8 +69,20 @@ func _start_world() -> void:
 	_occluders.relief = relief
 
 
-## Lo último: funde las piezas quietas.
+## Una planta en el plano (Greenery.sow al final): `size` en metros más o menos, `tall` la estira.
+func _plant_one(kind: PlantMesh.Kind, at: Vector3, size: float, color: Color, yaw: float, tall: float = 1.0) -> void:
+	if not _plants.has(kind):
+		_plants[kind] = []
+	_plants[kind].append([Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(size, size * tall, size)), relief.place(at) if relief else at), color])
+
+
+## Lo último: viste las paredes, siembra y funde las piezas quietas.
 func _finish_world() -> void:
+	for wall in _cliffs:
+		_dress_cliff(wall[0], wall[1], wall[2])
+	for kind: PlantMesh.Kind in _plants:
+		Greenery.sow(self, kind, _plants[kind])
+	_plants.clear()
 	_batch.build(self)
 	_occluders.build(self)
 
@@ -284,7 +300,7 @@ func _cliff(from: Vector3, to: Vector3, height: float) -> void:
 			var spot: Vector3 = from + run * ((i + 0.5) / parts) + Vector3.UP * (height * 0.5 - 0.5)
 			_occluders.add(spot + Vector3.DOWN * height * 0.2, Vector3(part.x, height * 0.55, part.z))
 			_solid(Transform3D(Basis(), spot), part, &"stone")
-	_dress_cliff(from, to, height)
+	_cliffs.append([from, to, height])
 
 
 ## Un borde sobre el vacío: rocas bajas que dejan ver el valle y, detrás, lo que choca sin verse. `snowy`: con su nieve.
@@ -305,9 +321,9 @@ func _parapet(from: Vector3, to: Vector3, snowy: bool = false) -> void:
 
 
 ## La nieve que descansa encima de una roca de `_rock_mesh` (los mismos datos).
-func _snow_on(foot: Vector3, size: Vector3, basis: Basis, kind: RockMesh.Kind = RockMesh.Kind.BOULDER) -> void:
+func _snow_on(foot: Vector3, size: Vector3, basis: Basis, kind: RockMesh.Kind = RockMesh.Kind.BOULDER, color: Color = MountainDressing.SNOW_CAP) -> void:
 	var cap := Vector3(size.x * 0.95, size.y, size.z * 0.95)
-	_batch.add(RockMesh.pick(kind, absi(hash(foot))), Transform3D(basis * Basis.from_scale(cap), foot + basis.y * (size.y * 0.5 + minf(size.y * 0.07, 0.22))), MountainDressing.SNOW_CAP)
+	_batch.add(RockMesh.pick(kind, absi(hash(foot))), Transform3D(basis * Basis.from_scale(cap), foot + basis.y * (size.y * 0.5 + minf(size.y * 0.07, 0.22))), color)
 
 
 ## Muro de la fortaleza apoyado en `at` (la base).

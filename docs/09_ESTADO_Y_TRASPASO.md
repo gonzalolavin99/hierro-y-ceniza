@@ -174,6 +174,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.53 cinemáticas (docs/21 §D): prólogo versión 3 (unos 5,5 min), escenas de Varga, Ilse, Orme y Dov ampliadas, escenas nuevas en los dos finales, decorados SceneSet y fuego con shader. En una escena nadie pega a Kael y los cortes de cámara son limpios. Pruebas: prologue_test, endings_test, varga_test.
 - A.54 Acto IV (docs/22): guion escena a escena y diseño inicial (alturas, luz de una sola noche, gente, sonido y 13 pasos). Nada de lo marcado 🔶 está en el juego todavía; espera el OK del jugador.
 - A.55 Escenarios, segunda pasada (1): cielo con nubes que pasan (`sky_dome`), cordilleras lejanas con volumen, bosque abajo y nieve arriba (`far_peaks`, MountainRing), monte de cerca con lomos y barrancas (Terrain) y menos niebla, para que se vea lejos. Cada zona tiene su cielo en `StylePalette.SKIES`.
+- A.56 Escenarios, segunda pasada (2): las paredes de roca van por estratos retranqueados con musgo o nieve en cada repisa, moles detrás y cascajo al pie (`CliffDressing`, sabe qué lado es monte por `terrain`); hay césped, helechos, arbustos, flores, brezo, hiedra y árboles de hoja (`PlantMesh`, sembrados con `LevelLayout._plant_one` y `Greenery.sow`); ramas de pino sueltas y con dientes (`BranchMesh`); cascada con poza en el bosque y cascadas heladas en los barrancos; en la aldea, muretes de piedra seca, almiares, frutales y setos. Peor vista medida: ~460 llamadas de dibujo y ~1,05 M triángulos.
 
 ### Hitos cerrados, en detalle
 

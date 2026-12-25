@@ -88,8 +88,15 @@ func _rock_z(z: float, x0: float, x1: float, y: float, height: float = 7.0) -> v
 	_cliff(Vector3(minf(x0, x1), y, z), Vector3(maxf(x0, x1), y, z), height)
 
 
+## Cascadas heladas de los barrancos: [borde, hacia dónde mira, ancho, alto].
+const ICEFALLS: Array = [
+	[Vector3(-9.0, REFUGE_Y - 0.3, 2.3), Vector3.BACK, 8.0, 15.0], [Vector3(12.0, REFUGE_Y - 0.3, 2.3), Vector3.BACK, 6.0, 12.0],
+	[Vector3(-9.5, HIGH_Y - 0.3, -112.0), Vector3.BACK, 7.0, 16.0], [Vector3(10.0, HIGH_Y - 0.3, -112.0), Vector3.BACK, 5.0, 12.0],
+]
+
+
 func _dress_cliff(from: Vector3, to: Vector3, height: float) -> void:
-	MountainDressing.cliff(self, from, to, height)
+	CliffDressing.dress(self, from, to, height, true)
 
 
 # --- El terreno (docs/21) ------------------------------------------------------------
@@ -121,6 +128,7 @@ static func level_at(x: float, z: float) -> float:
 
 func _build_terrain() -> void:
 	var t := Terrain.new(33)
+	terrain = t
 	t.relief = relief
 	t.rooms = [Rect2(-14.0, 60.0, 28.0, 40.0), Rect2(-4.0, 43.0, 8.0, 18.0), Rect2(-12.0, 22.0, 24.0, 22.0), Rect2(-26.0, -44.0, 60.0, 46.0), Rect2(-4.0, -63.0, 8.0, 20.0),
 		Rect2(-20.0, -92.0, 40.0, 30.0), Rect2(-14.0, -132.0, 30.0, 20.0), Rect2(16.0, -128.0, 17.0, 12.0), Rect2(27.0, -128.0, 6.0, 85.0), Rect2(-20.0, -172.0, 40.0, 40.0), Rect2(-1.6, -188.0, 3.2, 17.0)]
@@ -181,6 +189,25 @@ func _plant(t: Terrain) -> void:
 		var s: float = rng.randf_range(0.6, 1.2)
 		tufts.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), t.spot(x, z)), StylePalette.STRAW.lerp(StylePalette.EARTH, rng.randf_range(0.1, 0.6))])
 	Greenery.grass(self, tufts)
+	# Matorral escarchado y hierba seca que asoma, en corros y al abrigo de las paredes.
+	var clumps := FastNoiseLite.new()
+	clumps.seed = 4
+	clumps.frequency = 0.08
+	for i in 5200:
+		var x: float = rng.randf_range(-26.0, 34.0)
+		var z: float = rng.randf_range(-131.0, 100.0)
+		var d: float = t.outside(x, z)
+		if d > 0.6 or _paint(x, z).r > 0.12 or level_at(x, z) > HIGH_Y - 0.1 and z < -132.0:
+			continue
+		if clumps.get_noise_2d(x, z) + smoothstep(-3.0, 0.0, d) * 0.25 < 0.24:
+			continue
+		var at := Vector3(x, level_at(x, z), z)
+		if rng.randf() < 0.2:
+			_plant_one(PlantMesh.Kind.BUSH, at + Vector3.DOWN * 0.12, rng.randf_range(0.5, 0.95), Color("b9c0c2").lerp(StylePalette.EARTH, rng.randf_range(0.0, 0.45)), rng.randf() * TAU)
+		else:
+			_plant_one(PlantMesh.Kind.TURF, at, rng.randf_range(0.8, 1.4), StylePalette.STRAW.lerp(StylePalette.BONE, rng.randf_range(0.0, 0.5)), rng.randf() * TAU, 1.3)
+	for fall: Array in ICEFALLS:
+		Icefall.hang(self, fall[0], fall[1], fall[2], fall[3])
 	var firs: Array = []
 	for i in 5000:
 		var x: float = rng.randf_range(-140.0, 150.0)

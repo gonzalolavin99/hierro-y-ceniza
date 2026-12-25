@@ -12,6 +12,8 @@ terminado se prueba y pasa a `main`.
 | A2 | Acto I: garganta que serpentea y sube, aldea en bancales, bosque en ladera, fortaleza en lo alto, sendero colgado sobre el valle | ✅ |
 | A3 | Acto II: el Puerto en cuesta, el Mirador colgado, puentes sobre barrancos, el pueblo en bancales y la Atalaya en la cumbre | ✅ |
 | A4 | Acto III: la ciudad baja por la ladera en terrazas, calles en curva, casas colgadas del monte, y la presa entre el embalse y el valle | ✅ |
+| A5 | Segunda pasada: cielo con nubes por zona y cordilleras lejanas con nieve, bosque y barrancas | ✅ |
+| A6 | Segunda pasada: paredes por estratos (`CliffDressing`), plantas de verdad (`PlantMesh`), cascadas (`Waterfall`, `Icefall`), bancales, almiares y frutales | ✅ |
 
 ### Cómo funciona
 

@@ -24,7 +24,19 @@ static func pines(parent: Node3D, spots: Array, snowy: bool) -> void:
 	_spread(parent, spots, _pine[snowy], "SlopePines", 0.0, 60.0)
 
 
-static func _spread(parent: Node3D, spots: Array, mesh: Mesh, title: String, seen: float, cell_size: float = CELL) -> void:
+## Desde qué distancia deja de verse cada clase de planta (0: siempre se ve).
+const SEEN: Dictionary = {
+	PlantMesh.Kind.TURF: 34.0, PlantMesh.Kind.BUSH: 70.0, PlantMesh.Kind.FERN: 34.0, PlantMesh.Kind.FLOWERS: 34.0,
+	PlantMesh.Kind.IVY: 55.0, PlantMesh.Kind.TREE: 0.0, PlantMesh.Kind.HEATHER: 45.0,
+}
+
+
+## Siembra plantas de una clase. Los árboles dan sombra; lo demás, no.
+static func sow(parent: Node3D, kind: PlantMesh.Kind, spots: Array) -> void:
+	_spread(parent, spots, PlantMesh.pick(kind), "Plants%d" % kind, SEEN[kind], CELL, kind == PlantMesh.Kind.TREE)
+
+
+static func _spread(parent: Node3D, spots: Array, mesh: Mesh, title: String, seen: float, cell_size: float = CELL, shadow: bool = false) -> void:
 	var cells: Dictionary[Vector2i, Array] = {}
 	for spot: Array in spots:
 		var at: Vector3 = (spot[0] as Transform3D).origin
@@ -51,7 +63,7 @@ static func _spread(parent: Node3D, spots: Array, mesh: Mesh, title: String, see
 		node.name = "%s_%d_%d" % [title, cell.x, cell.y]
 		node.multimesh = many
 		node.position = center  # La distancia a la que se ve cuenta desde aquí.
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_to_group("greenery")
 		if seen > 0.0:
 			node.visibility_range_end = seen + cell_size * 0.5
@@ -81,15 +93,15 @@ static func _blades() -> ArrayMesh:
 	return tool.commit()
 
 
-## Un abeto a trazos: cuatro faldas y el tronco. Mide 7 m.
+## Un abeto a trazos: cinco faldas y el tronco. Mide 7 m.
 static func _fir(snowy: bool) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const SIDES: int = 7
-	for k in 4:
-		var low: float = 1.1 + k * 1.35
-		var high: float = low + 2.3
-		var wide: float = 1.75 - k * 0.4
+	const SIDES: int = 10
+	for k in 5:
+		var low: float = 0.9 + k * 1.12
+		var high: float = low + 1.75
+		var wide: float = 1.8 - k * 0.33
 		for i in SIDES:
 			var a: float = TAU * (i + k * 0.4) / SIDES
 			var b: float = TAU * (i + 1 + k * 0.4) / SIDES

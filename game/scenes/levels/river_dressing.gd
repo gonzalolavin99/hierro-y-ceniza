@@ -47,7 +47,8 @@ static func wall(l: LevelLayout, at: Vector3, size: Vector3, foot: float) -> voi
 	for side: float in [-1.0, 1.0]:  # Musgo al pie, donde salpica.
 		var u: float = -run * 0.5 + rng.randf_range(0.5, 4.0)
 		while u < run * 0.5 - 0.6:
-			clump(l, at + turn * Vector3(u, foot + 0.02, side * 0.62), Vector3(rng.randf_range(0.5, 1.4), rng.randf_range(0.16, 0.5), 0.24), IVY.darkened(rng.randf_range(0.0, 0.25)), turn)
+			clump(l, at + turn * Vector3(u, foot + 0.02, side * 0.62), Vector3(rng.randf_range(0.5, 1.4), rng.randf_range(0.1, 0.25), 0.24), IVY.darkened(rng.randf_range(0.0, 0.25)), turn)
+			l._plant_one(PlantMesh.Kind.TURF if rng.randf() < 0.7 else PlantMesh.Kind.FERN, at + turn * Vector3(u, foot, side * 0.7), rng.randf_range(0.7, 1.1), IVY.lerp(StylePalette.STRAW, rng.randf_range(0.0, 0.4)).lightened(0.1), rng.randf() * TAU, 1.3)
 			u += rng.randf_range(2.0, 6.0)
 	if run > 7.0:
 		for i in int(run / 13.0) + 1:
@@ -57,14 +58,10 @@ static func wall(l: LevelLayout, at: Vector3, size: Vector3, foot: float) -> voi
 
 ## Hiedra que cuelga desde lo alto de un muro.
 static func ivy(l: LevelLayout, top: Vector3, turn: Basis, long: float, rng: RandomNumberGenerator) -> void:
-	for strand in 4:
-		var x: float = (strand - 1.5) * 0.55 + rng.randf_range(-0.2, 0.2)
-		var reach: float = long * rng.randf_range(0.4, 1.0)
-		var down: float = -0.1
-		while down < reach:
-			var big: float = lerpf(0.42, 0.17, down / long)
-			clump(l, top + turn * Vector3(x + rng.randf_range(-0.12, 0.12), -down, 0.0), Vector3(big * 1.5, big * 1.3, 0.26), IVY.lightened(rng.randf_range(0.0, 0.1)).darkened(rng.randf_range(0.0, 0.18)), turn)
-			down += big * 0.85
+	var out: Vector3 = turn * Vector3.BACK
+	for part: float in [0.0, 0.45]:  # Dos mantos, uno más abajo que el otro, para que no acabe recto.
+		var size: float = rng.randf_range(1.0, 1.45)
+		l._plant_one(PlantMesh.Kind.IVY, top + turn * Vector3(rng.randf_range(-0.6, 0.6), -0.05 - long * part, 0.02) + out * 0.02, size, IVY.lightened(rng.randf_range(0.02, 0.14)), atan2(out.x, out.z), long * 0.75 / size)
 
 
 ## Una mata: bola de pocas caras, aplastada a `size`.
@@ -317,8 +314,8 @@ static func bench(l: LevelLayout, at: Vector3, turn: Basis) -> void:
 static func planter(l: LevelLayout, at: Vector3, size: float = 1.0) -> void:
 	l._box(at + Vector3.UP * 0.26 * size, Vector3(0.8, 0.52, 0.8) * size, LevelLayout.FORT, true)
 	l._box(at + Vector3.UP * 0.54 * size, Vector3(0.92, 0.1, 0.92) * size, TRIM, false)
-	for i in 5:
-		clump(l, at + Vector3(cos(i * 2.4) * 0.2, 0.78 + 0.13 * (i % 3), sin(i * 2.4) * 0.2) * size, Vector3(0.55, 0.5, 0.55) * size, IVY.lightened(0.05 * (i % 3)))
+	l._plant_one(PlantMesh.Kind.BUSH, at + Vector3.UP * 0.5 * size, size * 0.85, IVY.lightened(0.12), at.x + at.z)
+	l._plant_one(PlantMesh.Kind.FLOWERS, at + Vector3.UP * 0.85 * size, size * 0.8, StylePalette.BONE if int(at.z) % 2 == 0 else StylePalette.STEEL.lightened(0.2), at.z)
 
 
 # --- Casas ---------------------------------------------------------------------------------
@@ -521,19 +518,13 @@ static func tree(l: LevelLayout, at: Vector3, size: float = 1.0) -> void:
 	l._cylinder(at + Vector3.UP * 0.22, 1.25, 0.44, LevelLayout.FORT)
 	l._ring(at + Vector3.UP * 0.46, 1.36, 0.08, TRIM)
 	l._ring(at + Vector3.UP * 0.48, 0.95, 0.08, StylePalette.EARTH.darkened(0.2))
-	var bark := StylePalette.WOOD.darkened(0.35)
-	l._batch.add(MountainDressing._cone(0.15 * size, 0.27 * size, 2.6 * size), Transform3D(Basis(), at + Vector3.UP * 1.6 * size), bark)
-	for i in 4:
-		var limb := Basis(Vector3.UP, i * 1.7) * Basis(Vector3.RIGHT, 0.75)
-		l._batch.add(MountainDressing._cone(0.05 * size, 0.11 * size, 1.7 * size), Transform3D(limb, at + Vector3.UP * 2.7 * size + limb * Vector3(0.0, 0.7 * size, 0.0)), bark)
-	for i in 11:
-		var angle: float = i * 2.4
-		var out: float = 0.0 if i == 0 else rng.randf_range(0.8, 1.35)
-		var spot := Vector3(cos(angle) * out, 4.7 if i == 0 else rng.randf_range(3.2, 4.4), sin(angle) * out) * size
-		leaves(l, at + spot, Vector3(1.9, 1.35, 1.9) * size * rng.randf_range(0.75, 1.05), StylePalette.MOSS.lightened(rng.randf_range(0.0, 0.14)).darkened(0.12 if spot.y < 3.6 * size else 0.0), Basis(Vector3.UP, angle))
+	l._plant_one(PlantMesh.Kind.TREE, at + Vector3.UP * 0.4, size * 1.15, StylePalette.MOSS.lerp(Color("8a7a3e"), rng.randf_range(0.0, 0.35)).lightened(0.1), rng.randf() * TAU)
+	for i in 9:  # Hierba y flores en el alcorque.
+		var spot := Vector3(cos(i * 2.4), 0.0, sin(i * 2.4)) * rng.randf_range(0.3, 0.8) + Vector3.UP * 0.5
+		l._plant_one(PlantMesh.Kind.FLOWERS if i % 3 == 0 else PlantMesh.Kind.TURF, at + spot, 0.8, StylePalette.BONE if i % 3 == 0 else IVY.lightened(0.12), i)
 
 
-## Copa de un árbol: una bola facetada con más caras que `clump`.
+## Bola facetada, con más caras que `clump` (piedras del hogar en las escenas).
 static func leaves(l: LevelLayout, at: Vector3, size: Vector3, color: Color, turn: Basis) -> void:
 	var ball := SphereMesh.new()
 	ball.radius = 0.5

@@ -43,6 +43,7 @@ static func village(l: IronPassLayout) -> void:
 	# Huertos secos con su cerca, a los lados.
 	_garden(l, Vector3(-31.0, 0.0, 70.5))
 	_garden(l, Vector3(31.0, 0.0, 66.5))
+	fields(l)
 	# Montones de ropa junto a la hoguera, esperando turno.
 	var fire: Vector3 = IronPassLayout.CLOTH_FIRE_AT
 	for i in 5:
@@ -76,31 +77,6 @@ static func house(l: LevelLayout, at: Vector3, basis: Basis, face: float, quaran
 			for side: float in [-1.0, 1.0]:
 				l._box(hole + basis * Vector3(face * 0.04, 0.0, side * 0.52), Vector3(0.06, 0.95, 0.34), StylePalette.WOOD, false, basis)
 	l._box(at + basis * Vector3(-face * 1.2, 5.0, 1.6), Vector3(0.7, 2.2, 0.7), StylePalette.SLATE, false, basis)
-
-
-# --- Camino y paredes de roca ---------------------------------------------------
-
-## Una pared de roca de `from` a `to` (al pie): losas altas y torcidas, unas delante de otras, y bloques caídos al pie. Solo
-## de vista; sobresalen menos de un metro y la pared que choca queda dentro.
-static func cliff(l: LevelLayout, from: Vector3, to: Vector3, height: float) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(from) ^ hash(to)
-	var run: Vector3 = to - from
-	var along: Vector3 = run.normalized()
-	var across := Vector3(-along.z, 0.0, along.x)
-	var yaw: float = atan2(-along.z, along.x)
-	var at: float = rng.randf_range(0.2, 0.9)
-	while at < run.length():
-		var wide: float = rng.randf_range(2.4, 4.6)
-		var tall: float = height * (rng.randf_range(0.95, 1.35) if rng.randf() < 0.35 else rng.randf_range(0.6, 0.95))
-		var turn := Basis(Vector3.UP, yaw + rng.randf_range(-0.2, 0.2)) * Basis(Vector3.BACK, rng.randf_range(-0.1, 0.1))
-		var color: Color = LevelLayout.CLIFF.lerp(StylePalette.STONE, rng.randf_range(0.0, 0.16)).lightened(rng.randf_range(0.0, 0.1))
-		l._rock_mesh(from + along * at + Vector3.DOWN * 1.2, Vector3(wide, tall + 1.2, rng.randf_range(1.6, 2.2)), color, turn, RockMesh.Kind.SLAB)
-		if rng.randf() < 0.55:  # Un bloque caído, arrimado.
-			var size: float = rng.randf_range(0.5, 1.15)
-			var way: float = 1.0 if rng.randf() < 0.5 else -1.0
-			l._rock_mesh(from + along * (at + wide * 0.4) + across * way * rng.randf_range(0.7, 0.95) + Vector3.DOWN * size * 0.25, Vector3(size * 1.4, size, size * 1.1), color.darkened(0.08), Basis(Vector3.UP, rng.randf() * TAU))
-		at += wide * rng.randf_range(0.55, 0.85)
 
 
 static func road(l: IronPassLayout) -> void:
@@ -145,13 +121,109 @@ static func dirt(l: LevelLayout, area: Rect2, free: float) -> void:
 			l._ring(at + Vector3.UP * 0.005, rng.randf_range(0.7, 2.0), 0.01 + 0.002 * (i % 4), tone, turn.scaled_local(Vector3(1.0, 1.0, rng.randf_range(0.45, 0.85))))
 
 
+## Bancales de piedra seca, almiares, frutales y setos: la aldea, antes de la fiebre, vivía de esto. Pegado a los bordes.
+static func fields(l: IronPassLayout) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 71
+	for run: Array in [[Vector3(-34.5, 0.0, 74.6), Vector3(-26.0, 0.0, 74.6)], [Vector3(-34.6, 0.0, 58.0), Vector3(-30.5, 0.0, 56.0)], [Vector3(-34.5, 0.0, 37.6), Vector3(-28.5, 0.0, 37.0)],
+			[Vector3(24.0, 0.0, 74.8), Vector3(34.5, 0.0, 73.0)], [Vector3(31.0, 0.0, 51.5), Vector3(35.0, 0.0, 52.5)], [Vector3(-14.0, 0.0, 22.6), Vector3(-33.0, 0.0, 23.4)]]:
+		dry_wall(l, run[0], run[1], 0.85)
+	for at: Vector3 in [Vector3(-32.5, 0.0, 61.0), Vector3(-33.4, 0.0, 54.0), Vector3(33.0, 0.0, 70.0), Vector3(-30.5, 0.0, 25.5)]:
+		haystack(l, at, rng.randf_range(0.9, 1.15))
+	for at: Vector3 in [Vector3(-31.0, 0.0, 45.5), Vector3(-19.5, 0.0, 72.5), Vector3(-29.5, 0.0, 33.8), Vector3(20.5, 0.0, 61.5), Vector3(32.5, 0.0, 61.5), Vector3(19.0, 0.0, 24.6), Vector3(-9.6, 0.0, 74.6), Vector3(32.8, 0.0, 33.0)]:
+		fruit_tree(l, at, rng)
+	# Setos y ortigas al pie de las casas.
+	for home: Array in [[Vector3(-24.0, 0.0, 64.0), 0.0], [Vector3(-25.0, 0.0, 50.0), 0.2], [Vector3(-11.0, 0.0, 42.0), -0.1], [Vector3(13.0, 0.0, 66.0), 0.15], [Vector3(25.0, 0.0, 58.0), 0.0], [Vector3(13.0, 0.0, 33.0), -0.2], [Vector3(27.0, 0.0, 27.0), 0.1], [Vector3(-24.0, 0.0, 30.0), 0.0]]:
+		var turn := Basis(Vector3.UP, home[1])
+		var behind: float = 1.0 if home[0].x > 0.0 else -1.0
+		for i in 9:
+			var at: Vector3 = home[0] + turn * Vector3(behind * rng.randf_range(3.35, 3.8), 0.0, rng.randf_range(-3.2, 3.2))
+			if i > 5:
+				at = home[0] + turn * Vector3(rng.randf_range(-2.8, 2.8), 0.0, 3.45 * (1.0 if i % 2 == 0 else -1.0))
+			if rng.randf() < 0.6:
+				l._plant_one(PlantMesh.Kind.BUSH, at, rng.randf_range(0.6, 1.1), StylePalette.MOSS.lerp(StylePalette.STRAW, rng.randf_range(0.0, 0.4)).lightened(0.04), rng.randf() * TAU)
+			else:
+				l._plant_one(PlantMesh.Kind.TURF, at, 1.3, StylePalette.MOSS.lightened(0.05), rng.randf() * TAU, 2.2)
+	# Hiedra por los muros de atrás.
+	for home: Array in [[Vector3(-24.0, 0.0, 64.0), 0.0], [Vector3(-11.0, 0.0, 42.0), -0.1], [Vector3(13.0, 0.0, 66.0), 0.15], [Vector3(13.0, 0.0, 33.0), -0.2]]:
+		var turn := Basis(Vector3.UP, home[1])
+		for z: float in [-2.0, -0.6]:
+			l._plant_one(PlantMesh.Kind.IVY, home[0] + turn * Vector3(z, 2.9, 3.06), 1.35, StylePalette.MOSS.darkened(0.08), home[1], 1.4)
+
+
+## Un murete de piedra seca: hiladas de cantos, sin argamasa, con su musgo.
+static func dry_wall(l: LevelLayout, from: Vector3, to: Vector3, height: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(from)
+	var run: Vector3 = to - from
+	var yaw: float = atan2(-run.z, run.x)
+	var basis := Basis(Vector3.UP, yaw)
+	l._solid(Transform3D(basis, (from + to) * 0.5 + Vector3.UP * height * 0.5), Vector3(run.length(), height, 0.5), &"stone")
+	for row in 3:
+		var at: float = 0.18 * (row % 2)
+		while at < run.length():
+			var long: float = rng.randf_range(0.4, 0.75)
+			var foot: Vector3 = from + run.normalized() * at + Vector3.UP * (row * height / 3.0 - 0.08)
+			l._rock_mesh(foot, Vector3(long * 1.15, height / 3.0 + 0.12, 0.55 - 0.06 * row), LevelLayout.ROCK.lerp(StylePalette.STONE, rng.randf_range(0.2, 0.7)), basis * Basis(Vector3.UP, rng.randf_range(-0.12, 0.12)), RockMesh.Kind.SLAB)
+			at += long
+	for i in int(run.length() / 1.6):
+		l._plant_one(PlantMesh.Kind.TURF, from + run * rng.randf() + basis.z * rng.randf_range(0.3, 0.5) * (1.0 if i % 2 == 0 else -1.0), 1.0, StylePalette.MOSS.lerp(StylePalette.STRAW, 0.3), rng.randf() * TAU, 1.6)
+
+
+## Almiar: heno apilado alrededor de un palo.
+static func haystack(l: LevelLayout, at: Vector3, size: float) -> void:
+	for ring: Array in [[1.0, 0.0, 0.9], [1.08, 0.7, 0.7], [0.86, 1.25, 0.65], [0.5, 1.75, 0.6]]:
+		var cone := CylinderMesh.new()
+		cone.bottom_radius = ring[0] * size
+		cone.top_radius = ring[0] * size * 0.78
+		cone.height = ring[2] * size
+		cone.radial_segments = 11
+		cone.rings = 1
+		l._batch.add(cone, Transform3D(Basis(Vector3.UP, ring[1] * 3.0), at + Vector3.UP * (ring[1] + ring[2] * 0.5 - 0.06) * size), StylePalette.STRAW.darkened(0.05 + 0.05 * ring[1]))
+	l._box(at + Vector3.UP * 1.4 * size, Vector3(0.08, 2.8 * size, 0.08), StylePalette.WOOD, false)
+	l._solid(Transform3D(Basis(), at + Vector3.UP * size), Vector3(1.6, 2.0, 1.6) * size, &"earth")
+	for i in 7:
+		var turn: float = i * TAU / 7.0
+		l._plant_one(PlantMesh.Kind.TURF, at + Vector3(cos(turn), 0.0, sin(turn)) * size, 0.9, StylePalette.STRAW.lightened(0.05), turn)
+
+
+static func fruit_tree(l: LevelLayout, at: Vector3, rng: RandomNumberGenerator) -> void:
+	l._plant_one(PlantMesh.Kind.TREE, at, rng.randf_range(0.72, 0.95), StylePalette.MOSS.lerp(Color("8a7a3e"), rng.randf_range(0.1, 0.8)).lightened(0.08), rng.randf() * TAU)
+	l._solid(Transform3D(Basis(), at + Vector3.UP), Vector3(0.36, 2.0, 0.36), &"wood")
+	for i in 5:  # Hojas caídas.
+		l._plant_one(PlantMesh.Kind.TURF, at + Vector3(rng.randf_range(-1.3, 1.3), 0.0, rng.randf_range(-1.3, 1.3)), 1.1, StylePalette.STRAW.lerp(StylePalette.MOSS, 0.4), rng.randf() * TAU, 0.7)
+
+
+## El agua del deshielo: una cascada en el fondo del bosque, con su poza, y otra lejos, al otro lado del valle.
+static func falls(l: IronPassLayout) -> void:
+	var foot: Vector3 = IronPassLayout.FALLS_AT
+	var near := Waterfall.new().setup(2.2, 8.6, 1.5)
+	near.position = foot + Vector3(-1.3, 8.4, 0.0)
+	near.rotation.y = PI * 0.5
+	l._put(near)
+	var pool := WaterSheet.new().setup(Vector2(5.0, 6.4), 0.5, Canal.CLEAN)
+	pool.position = foot + Vector3(1.5, 0.07, 0.0)
+	l._put(pool)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for i in 17:  # La orilla: cantos con musgo y helechos.
+		var turn: float = PI * (i / 16.0 - 0.5)
+		var spot: Vector3 = foot + Vector3(1.0 + cos(turn) * 3.1, 0.0, sin(turn) * 3.4)
+		var size: float = rng.randf_range(0.5, 0.95)
+		var yaw := Basis(Vector3.UP, rng.randf() * TAU)
+		l._rock_mesh(spot + Vector3.DOWN * 0.22, Vector3(size * 1.5, size * 0.8, size * 1.2), LevelLayout.ROCK, yaw)
+		if i % 2 == 0:
+			l._snow_on(spot + Vector3.DOWN * 0.22, Vector3(size * 1.5, size * 0.8, size * 1.2), yaw, RockMesh.Kind.BOULDER, StylePalette.MOSS)
+		l._plant_one(PlantMesh.Kind.FERN, spot + Vector3(cos(turn), 0.0, sin(turn)) * 0.7, rng.randf_range(1.0, 1.5), StylePalette.MOSS.lightened(0.12), rng.randf() * TAU)
+
+
 # --- Bosque ---------------------------------------------------------------------
 
 static func forest(l: IronPassLayout) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = IronPassLayout.TREE_SEED + 1
 	# Helechos y piedras hasta el tobillo (no esconden a nadie), tocones y troncos caídos.
-	for i in 170:
+	for i in 170:  # Los helechos los siembra IronPassLayout._plant_wild.
 		var at := Vector3(rng.randf_range(-40.0, 29.0), 0.0, rng.randf_range(-50.0, 18.0))
 		var turn := Basis(Vector3.UP, rng.randf() * TAU)
 		if l._distance_to_path(at) < 1.9:
@@ -160,9 +232,6 @@ static func forest(l: IronPassLayout) -> void:
 			var size: float = rng.randf_range(0.25, 0.5)
 			l._rock_mesh(at + Vector3.DOWN * size * 0.15, Vector3(size * 1.7, size, size * 1.2), StylePalette.SLATE, turn)
 			continue
-		for k in 4:
-			var leaf := turn * Basis(Vector3.UP, k * TAU / 4.0) * Basis(Vector3.BACK, 0.55)
-			l._box(at + leaf * Vector3(0.26, 0.03, 0.0), Vector3(0.55, 0.02, 0.16), StylePalette.MOSS.lightened(0.05 * (i % 3)), false, leaf)
 	for at: Vector3 in [Vector3(-14, 0, 10), Vector3(11, 0, 6), Vector3(-34, 0, -22), Vector3(15, 0, -33), Vector3(-19, 0, -45)]:
 		l._cylinder(at + Vector3.UP * 0.22, 0.42, 0.44, StylePalette.WOOD.darkened(0.25))
 		l._ring(at + Vector3.UP * 0.445, 0.36, 0.02, StylePalette.WOOD)
