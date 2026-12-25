@@ -28,6 +28,8 @@ var spacing: float = SPACING
 ## Ancho arriba y abajo.
 var width: Vector2 = Vector2(WIDTH, WIDTH)
 var cape: bool = false
+## Si la capa trae dibujo (PaintedBody.cape), va entero, de broche a bajo.
+var drawn: bool = false
 var _before: PackedVector3Array = PackedVector3Array()
 var _anchor: Node3D
 var _hips: Node3D
@@ -169,6 +171,9 @@ func _draw_cape() -> void:
 			_mesh.surface_set_normal(normal)
 			var ua := Vector2(f * 0.07, 1.4 - i * spacing)  # Metros de tela: para su dibujo (Surface).
 			var uc := Vector2(ua.x + 0.07, ua.y - spacing)
+			if drawn:  # Vista de espaldas, la izquierda del dibujo es la izquierda de quien la lleva.
+				ua = Vector2(1.0 - f / (FOLDS - 1.0), i / (count - 1.0))
+				uc = Vector2(1.0 - (f + 1.0) / (FOLDS - 1.0), (i + 1.0) / (count - 1.0))
 			for point: Array in [[a, ua], [b, Vector2(uc.x, ua.y)], [c, uc], [a, ua], [c, uc], [d, Vector2(ua.x, uc.y)]]:
 				_mesh.surface_set_uv(point[1])
 				_mesh.surface_add_vertex(point[0])

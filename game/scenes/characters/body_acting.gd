@@ -43,6 +43,9 @@ var moving: float = 0.0
 var pace: float = 0.0
 ## Gira sobre el sitio (rad/s): da pasitos.
 var turning: float = 0.0
+## Hacia dónde va a volverse (radianes respecto al cuerpo): la cabeza llega antes, y el pecho a medias.
+var lead: float = 0.0
+var _lead: float = 0.0
 ## Pisadas que lleva dadas (cada una, justo cuando el talón toca el suelo): para el sonido.
 var footfalls: int = 0
 
@@ -330,6 +333,8 @@ func _alive(from: PackedVector3Array) -> PackedVector3Array:
 	var sway: float = sin(_clock * 0.55) * 0.6 + sin(_clock * 0.23 + 1.0) * 0.4
 	p[P.HIPS] += Vector3(sway * 0.012, 0.0, 0.0)
 	p[P.SPINE] += Vector3(sin(_clock * 0.4) * 0.008, sin(_clock * 0.31) * 0.03, -sway * 0.02)
+	p[P.HEAD] += Vector3(0.0, clampf(_lead * 0.6, -0.75, 0.75), 0.0)
+	p[P.SPINE] += Vector3(0.0, clampf(_lead * 0.22, -0.3, 0.3), 0.0)
 	p[P.HEAD] += Vector3(sin(_clock * 0.7) * 0.015, sin(_clock * 0.37 + 2.0) * 0.05, sway * 0.025)
 	if _talk_left > 0.0:
 		var beat: float = sin(_clock * 5.2) * 0.5 + sin(_clock * 3.1 + 0.7) * 0.5
@@ -368,6 +373,7 @@ const SETTLED: Array[StringName] = [&"", &"heavy", &"sit", &"bowl", &"sip", &"pe
 
 
 func _advance_gait(delta: float, strolls: bool) -> void:
+	_lead = lerpf(_lead, lead, 1.0 - exp(-7.0 * delta))
 	var steps: bool = strolls and (absf(pace) > 0.03 or absf(turning) > 0.25)
 	if steps and _gait <= 0.0:
 		_hip_at = Vector3.ZERO
