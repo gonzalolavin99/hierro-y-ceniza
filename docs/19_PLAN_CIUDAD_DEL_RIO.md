@@ -150,8 +150,8 @@ Idea: una ciudad **cuidada**, que funciona. Piedra bien cortada, tejados de piza
 pintadas y agua por todas partes. Tiene que dar pena haberla roto. Lo que solo se ve está en `RiverDressing` y no choca.
 
 1. ✅ Murallas, puertas en arco, la calle de losas y la ciudad de tejados detrás.
-2. El Acueducto: los arcos, su agua y los bordes de los canales.
-3. Los Molinos: casas de verdad y ruedas que giran.
+2. ✅ El Acueducto: los arcos, su agua y los bordes de los canales.
+3. ✅ Los Molinos: casas de verdad y ruedas que giran.
 4. La Plaza de los Pozos: casas, ventanas con luz, árboles, ropa tendida y pozos.
 5. Los Talleres y la oficina de Orme.
 6. La presa: el embalse a un lado, el vacío al otro.
