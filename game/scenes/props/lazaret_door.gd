@@ -112,8 +112,17 @@ func leave_key() -> void:
 	_prompt.visible = false
 	_player.key_items.erase(KEY)
 	Sfx.play(&"pickup", to_global(HATCH_AT))
-	Voice.say(&"villager", &"lazaret_key", to_global(HATCH_AT))
 	SaveGame.save(_player)
+	_answer()
+
+
+## Contestan cuando nadie habla (si no, la respuesta se perdía), y luego el anciano.
+func _answer() -> void:
+	for i in 40:
+		var left: float = Voice.phrase_left(true)
+		if left <= 0.0 and Voice.say(&"villager", &"lazaret_key", to_global(HATCH_AT)):
+			break
+		await get_tree().create_timer(maxf(left, 0.0) + 0.2, false).timeout
 	_narrate(&"story_bram_key", Voice.last_seconds + 1.2)
 
 

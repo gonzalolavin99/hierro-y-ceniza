@@ -49,7 +49,7 @@ const KIT: Dictionary[StringName, Dictionary] = {
 	&"crossbowman": {"gear": [&"flask", &"tools"], "collar": StylePalette.SLATE},
 	&"sapper": {"gear": [&"flask", &"tools"], "knees": StylePalette.LEATHER},
 	&"orme": {"gear": [&"book", &"tools"], "collar": StylePalette.SLATE},
-	&"ilse": {"tails": 0.22, "gear": [&"pouch", &"knife"], "knees": StylePalette.LEATHER},
+	&"ilse": {"skin": Color("b98468"), "tails": 0.22, "gear": [&"pouch", &"knife"], "knees": StylePalette.LEATHER},
 	&"boy": {"gear": [&"rope"]},
 	&"aren": {"skin": Color("a37d69"), "tassets": StylePalette.SLATE_DARK, "gear": [&"pouch", &"book"]},
 	&"deserter": {"gear": [&"flask"], "collar": StylePalette.SLATE_DARK},
@@ -117,6 +117,7 @@ const PAINTED: Dictionary[StringName, Dictionary] = {
 	&"aren": {"skirt": [StylePalette.SLATE, 0.62], "tail": false},
 	&"varga": {"skirt": [StylePalette.SLATE_DARK, 0.4], "sash": null},
 	&"bram": {"skirt": [StylePalette.LEATHER, 0.55]},
+	&"ilse": {"skirt": [StylePalette.LEATHER, 0.34], "tail": false, "tails": 0.0},
 }
 
 static var _made: Dictionary[String, ArrayMesh] = {}
@@ -273,7 +274,7 @@ func _sew() -> ArrayMesh:
 				under += 0.3 * smoothstep(0.0, 0.1, hip - p.y) * smoothstep(-0.12, 0.06, p.y - (hip + 0.08 - float(_look["skirt"][1]))) * (1.0 if Vector2(p.x, p.z).length() < 0.15 else 0.0)
 			under += 0.16 * smoothstep(0.12, 0.0, p.y)
 		if _painted:
-			_colors[i] = Color.WHITE.darkened(clampf(under + (0.3 if _parts[i] == &"skin" else 0.0), 0.0, 0.6))  # El cuello, a la sombra de la barbilla.
+			_colors[i] = Color.WHITE.darkened(clampf(under + (0.17 if _parts[i] == &"skin" else 0.0), 0.0, 0.6))  # El cuello, a la sombra de la barbilla.
 			continue
 		var grain: float = 0.05 * (absf(fmod(_points[i].dot(Vector3(127.1, 311.7, 74.7)) * 43.7, 1.0)) - 0.5)
 		_colors[i] = _colors[i].darkened(under + grain) if under + grain > 0.0 else _colors[i].lightened(-under - grain)

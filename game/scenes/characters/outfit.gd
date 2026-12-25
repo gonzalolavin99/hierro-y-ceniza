@@ -38,7 +38,7 @@ static func dress(body: Mannequin, kind: StringName) -> void:
 		&"varga":
 			_cape(body, StylePalette.RUST, 10, 0.5, 0.86, 0.15)
 		&"ilse":
-			_cape(body, StylePalette.ASH, 6, 0.32, 0.56, 0.125, 0.05)
+			_cape(body, StylePalette.ASH, 6, 0.44, 0.6, 0.13, 0.12)
 		DOV:
 			_cape(body, StylePalette.SLATE, 7, 0.34, 0.58, 0.13, 0.05)
 		&"shield_guard", &"aren":
@@ -52,6 +52,16 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 			&"varga":
 				for side: float in [-1.0, 1.0]:
 					_pauldron(0.1, StylePalette.IRON, side * 0.18, 0.13)
+			&"ilse":  # La aljaba, a la espalda, por encima de la capa.
+				var lean := Vector3(0, 0, 0.5)
+				var axis: Vector3 = Basis.from_euler(lean).y
+				var middle := Vector3(-0.06, 0.02, -0.215)
+				_piece(&"Spine2", _tube(0.056, 0.042, 0.42), StylePalette.LEATHER, middle, lean)
+				_piece(&"Spine2", _tube(0.059, 0.059, 0.028), StylePalette.EARTH, middle + axis * 0.2, lean)
+				for i in 5:
+					var off := Vector3(cos(i * 1.257), 0, sin(i * 1.257)) * 0.028
+					_piece(&"Spine2", _tube(0.004, 0.004, 0.12), StylePalette.WOOD, middle + axis * 0.26 + off, lean)
+					_piece(&"Spine2", _block(Vector3(0.022, 0.055, 0.004)), StylePalette.BONE, middle + axis * (0.29 + 0.01 * (i % 2)) + off, lean + Vector3(0, i * 0.9, 0))
 			&"aren":
 				_pauldron(0.108, StylePalette.IRON, -0.17, 0.13)
 		return

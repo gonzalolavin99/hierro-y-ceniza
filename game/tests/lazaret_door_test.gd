@@ -77,7 +77,7 @@ func _leave() -> void:
 	await _put(LazaretDoor.HATCH_SPOT)
 	_yard.door.leave_key()
 	_check("La llave ya no la tiene Kael", not &"bram_key" in _player.key_items and LazaretDoor.key_left())
-	await _until(func() -> bool: return _spoken.has("narrator/story_bram_key"), 15.0)
+	await _until(func() -> bool: return _spoken.has("narrator/story_bram_key"), 25.0)
 	_check("Contestan desde dentro y el anciano lo cuenta", _spoken.has("villager/lazaret_key") and _spoken.has("narrator/story_bram_key"))
 	Camps.reset_world()
 	_check("No sale nadie, ni hay más telas", not _yard.doors_open() and _yard.people == null and not _cloths().visible)
