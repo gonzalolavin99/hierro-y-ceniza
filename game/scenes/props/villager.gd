@@ -36,6 +36,8 @@ const BROOM_TILT: float = 0.35
 ## Tapar los ojos (#29): hombro y mano en reposo (en local, se multiplican por size; x lleva el signo del lado de la hija).
 const SHOULDER: Vector3 = Vector3(0.2, 1.25, 0.0)
 const HAND_REST: Vector3 = Vector3(0.24, 0.75, 0.08)
+## Largo del brazo, del hombro a la mano.
+const ARM: float = 0.56
 const HAND_SPEED: float = 1.5  # m/s
 ## Sentado: cuánto baja el cuerpo (lo que sobra queda bajo el suelo) y altura de las rodillas.
 const SIT_DROP: float = 0.45
@@ -81,7 +83,12 @@ const SCARE_SPEED: float = 3.0  # fracción de encogido por segundo (≈0,3 s en
 ## Gesto cotidiano: &"sit", &"gaze" o vacío.
 @export var gesture: StringName = &""
 
+## Quién es (VillagerMesh): vacío = se deduce de lo que cuenta, lo que lleva y su tamaño.
+@export var guise: StringName = &""
+
 var _player: Player
+## Para que cada uno tenga siempre la misma cara.
+var _seed: int = 0
 var _head: Node3D
 var _paper: MeshInstance3D
 var _broom: Node3D
@@ -92,6 +99,8 @@ var _legs: Node3D
 var _sit: float = 0.0  # 1 = sentado, 0 = de pie
 var _gaze_time: float = 0.0
 var _arm: Node3D
+var _fore: Node3D
+var _elbow: MeshInstance3D
 var _hand: MeshInstance3D
 var _shoulder: Vector3
 var _hand_rest: Vector3
@@ -177,7 +186,7 @@ func cover_eyes_of(other: Villager) -> void:
 ## El cuerpo en una sola malla: faldón, torso, manto sobre los hombros, cordón y las mangas de `sleeves` (−1 izquierda,
 ## 1 derecha) con las manos juntas delante. La manga que falta es la del brazo que gesticula (_build_arm).
 func _sew(sleeves: Array) -> void:
-	_body.mesh = BodyMesh.robe(robe, scarf, sleeves, size, 0.725)
+	_body.mesh = VillagerMesh.body(guise, robe, scarf, sleeves, size, 0.725, _seed)
 
 
 static func _tube(top: float, bottom: float, height: float) -> CylinderMesh:
@@ -198,13 +207,24 @@ func _build_arm(side: float) -> void:
 	_hand_pos = _hand_rest
 	_arm = Node3D.new()
 	add_child(_arm)
-	_box(_arm, _tube(0.052, 0.062, 1.0), robe, Vector3(0.0, 0.0, -0.5)).rotation.x = -PI * 0.5
+	_box(_arm, _tube(0.05, 0.062, 1.0), robe, Vector3(0.0, 0.0, -0.5)).rotation.x = -PI * 0.5
+	_fore = Node3D.new()
+	add_child(_fore)
+	_box(_fore, _tube(0.044, 0.056, 1.0), robe, Vector3(0.0, 0.0, -0.5)).rotation.x = -PI * 0.5
+	var elbow := SphereMesh.new()
+	elbow.radius = 0.055
+	elbow.height = 0.11
+	elbow.radial_segments = 8
+	elbow.rings = 4
+	_elbow = _box(self, elbow, robe, _hand_pos)
 	var hand := CapsuleMesh.new()
 	hand.radius = 0.042
 	hand.height = 0.12
 	hand.radial_segments = 8
 	hand.rings = 2
-	_hand = _box(self, hand, StylePalette.SKIN, _hand_pos)
+	var skins := RandomNumberGenerator.new()
+	skins.seed = _seed
+	_hand = _box(self, hand, VillagerMesh.SKINS[skins.randi() % VillagerMesh.SKINS.size()], _hand_pos)
 	_place_arm()
 
 
@@ -216,18 +236,30 @@ func _cover_point() -> Vector3:
 	return to_local(at)
 
 
-## Pone la mano en _hand_pos y estira el brazo del hombro a la mano.
+## Pone la mano en _hand_pos y dobla el brazo: el codo sale hacia fuera y abajo lo que sobre de largo.
 func _place_arm() -> void:
 	_hand.position = _hand_pos
-	var dir: Vector3 = _hand_pos - _shoulder
-	var length: float = dir.length()
-	if length < 0.01:
+	var reach: float = _shoulder.distance_to(_hand_pos)
+	if reach < 0.01:
 		return
-	# Si el brazo cuelga casi vertical, looking_at falla con up = UP: se usa otro eje (no se nota, la sección es cuadrada).
-	var up: Vector3 = Vector3.UP if absf(dir.y / length) < 0.95 else Vector3.BACK
-	var b := Basis.looking_at(dir, up)
-	_arm.transform = Transform3D(b.scaled_local(Vector3(1.0, 1.0, length)), _shoulder)
-	_hand.basis = b
+	var half: float = maxf(ARM * size, reach) * 0.5
+	var way: Vector3 = (_hand_pos - _shoulder) / reach
+	var out := Vector3(signf(_shoulder.x) * 0.8, -0.6, 0.0)
+	out = (out - way * out.dot(way)).normalized()
+	var elbow: Vector3 = (_shoulder + _hand_pos) * 0.5 + out * sqrt(maxf(half * half - reach * reach * 0.25, 0.0))
+	_elbow.position = elbow
+	_stretch(_arm, _shoulder, elbow)
+	_hand.basis = _stretch(_fore, elbow, _hand_pos)
+
+
+## Lleva una pieza de un metro (hacia −Z) de `from` a `to`. Devuelve hacia dónde mira.
+static func _stretch(piece: Node3D, from: Vector3, to: Vector3) -> Basis:
+	var dir: Vector3 = to - from
+	var length: float = maxf(dir.length(), 0.01)
+	# Si cuelga casi vertical, looking_at falla con up = UP: se usa otro eje.
+	var b := Basis.looking_at(dir, Vector3.UP if absf(dir.y / length) < 0.95 else Vector3.BACK)
+	piece.transform = Transform3D(b.scaled_local(Vector3(1.0, 1.0, length)), from)
+	return b
 
 
 ## ¿Se aparta de Kael? Solo con la promesa «Acabaré con ellos» (#41; guion: «se apartan a su paso»).
@@ -389,6 +421,9 @@ func _box(parent: Node3D, mesh: PrimitiveMesh, color: Color, at: Vector3) -> Mes
 
 
 func _build() -> void:
+	_seed = absi(hash("%s %s %s %.2f" % [event, robe.to_html(), scarf.to_html(), size])) % 100000
+	if guise == &"":
+		guise = VillagerMesh.guess(event, prop, gesture, size, _seed)
 	_body = MeshInstance3D.new()
 	_body.position.y = 0.725 * size
 	add_child(_body)
@@ -396,13 +431,9 @@ func _build() -> void:
 	_head = Node3D.new()
 	_head.position = Vector3(0.0, 1.6 * size, 0.0)
 	add_child(_head)
-	# Cara sencilla bajo una capucha (guía de estilo: personajes tapados). El anciano sentado, con barba.
-	var look: Dictionary = {"hood": robe.darkened(0.2), "jaw": 0.86, "brow": 0.7}
-	if gesture == &"sit":
-		look.merge({"beard": StylePalette.ASH, "jaw": 1.0, "brow": 1.0}, true)
 	var face := MeshInstance3D.new()
-	face.mesh = BodyMesh.head(look, size)
-	face.position.y = -0.11 * size
+	face.mesh = VillagerMesh.head(guise, robe, scarf, size, _seed)
+	face.position.y = -0.128 * size
 	_head.add_child(face)
 	if gesture == &"sit":
 		_sit = 1.0

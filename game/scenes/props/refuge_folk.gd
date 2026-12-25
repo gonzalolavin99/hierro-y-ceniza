@@ -56,6 +56,7 @@ func _ready() -> void:
 		_targets.append(Relief.to_world(HighMountainLayout.door_of(house[0], house[1], 0.4)))
 		_running.append(false)
 	boy = Villager.new()
+	boy.guise = &"boy"
 	boy.robe = StylePalette.EARTH
 	boy.scarf = StylePalette.WOOD  # La misma que llevaba en el Colladito.
 	boy.size = 0.88
