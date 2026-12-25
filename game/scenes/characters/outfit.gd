@@ -47,6 +47,8 @@ static func dress(body: Mannequin, kind: StringName) -> void:
 
 ## Las piezas de cada uno, apuntadas por hueso.
 static func _cut(body: Mannequin, kind: StringName) -> void:
+	if SculptedBody.has(kind) and kind != &"orme":  # Todo lo suyo va ya en la malla (docs/24).
+		return
 	if PaintedBody.has(kind):  # Su ropa ya está pintada (docs/23); aquí, solo lo que hace bulto.
 		match kind:
 			&"varga":
@@ -214,6 +216,9 @@ static func _cape(body: Mannequin, color: Color, rows: int, top: float, bottom: 
 	var cape := RibbonTail.new()
 	cape.name = "Cape"
 	cape.make_cape(rows, 0.12, top, bottom, body.bone_attachment(Bones.name(&"Hips")))
+	if SculptedBody.has(body.outfit):  # Envuelve la espalda, como en su lámina.
+		cape.wrap = Vector2(0.13, 0.17)
+		cape.back_curve = 0.03
 	cape.drawn = PaintedBody.cape(body.outfit) != null
 	cape.setup(clasp, PaintedBody.cape(body.outfit) if cape.drawn else Surface.painted(color, Surface.Kind.CLOTH, true))
 	body.add_child(cape)
@@ -247,13 +252,18 @@ static func _shield(body: Mannequin) -> void:
 			add.call(_ball(0.018), StylePalette.SLATE, Vector3(x, y, -0.047))
 	add.call(_tube(0.05, 0.12, 0.07), StylePalette.SLATE, Vector3(0, 0, -0.055), Vector3(-PI * 0.5, 0, 0))
 	var board := MeshInstance3D.new()
-	board.mesh = BlockBatch.merge(parts)
-	board.set_meta("colors", colors)
+	var own: bool = body.outfit == &"aren" and SculptedBody.has(&"aren")
+	if own:  # El suyo sale de su lámina (tools/gen_shield.py).
+		board.mesh = SculptedBody.prop("aren_shield")
+	else:
+		board.mesh = BlockBatch.merge(parts)
+		board.set_meta("colors", colors)
 	board.name = "Shield"
 	board.add_to_group("outfit")
 	var holder := ShieldHolder.new()
 	holder.body = body
-	if body.outfit == &"aren":
+	holder.in_hand = own
+	if body.outfit == &"aren" and not own:
 		board.position.z = -0.08  # Que no lo atraviese el delantal.
 	holder.add_child(board)
 	body.add_child(holder)

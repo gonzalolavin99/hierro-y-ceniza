@@ -16,6 +16,7 @@ const TORSO: float = 0.6
 static var enabled: bool = true
 static var _data: Dictionary[StringName, Dictionary] = {}
 static var _paint: Dictionary[StringName, StandardMaterial3D] = {}
+static var _props: Dictionary[StringName, ArrayMesh] = {}
 
 
 static func has(who: StringName) -> bool:
@@ -206,3 +207,25 @@ static func _vectors(flat: Array, by: float) -> PackedVector3Array:
 	for i in out.size():
 		out[i] = Vector3(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]) / by
 	return out
+
+
+## Un objeto suelto sacado de la lámina de su dueño (el escudo de Aren), con su material.
+static func prop(id: StringName) -> ArrayMesh:
+	if not _props.has(id):
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("%s%s.json" % [FOLDER, id]))
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = _vectors(data["points"], 1.0)
+		arrays[Mesh.ARRAY_NORMAL] = _vectors(data["normals"], 1.0)
+		var places := PackedVector2Array()
+		for i in range(0, data["uvs"].size(), 2):
+			places.append(Vector2(data["uvs"][i], data["uvs"][i + 1]))
+		arrays[Mesh.ARRAY_TEX_UV] = places
+		arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(data["triangles"])
+		var tool := SurfaceTool.new()
+		tool.create_from_arrays(arrays)
+		tool.generate_tangents()
+		var made: ArrayMesh = tool.commit()
+		made.surface_set_material(0, material(id))
+		_props[id] = made
+	return _props[id]

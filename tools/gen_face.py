@@ -487,13 +487,13 @@ if "tail" in CFG:  # Debajo de la coleta también hay pelo.
         l_, r_, d_ = CFG["nape"]
         rgb_back, _ = pull(np.clip(back_x0 - big[..., 0] / k, l_, r_), np.minimum(PY(big[..., 1]) + back_dy, 2 * d_ - PY(big[..., 1]) - back_dy))
         miss = (np.abs(an) > 1.9) & (big[..., 1] > float(Y(CFG["tail"]["under"]))) & (alpha < 0.95) | miss
-    elif CFG.get("tidy"):  # Debajo de la coleta, el pelo de al lado en espejo (no una placa lisa).
-        cx, hw, low = CFG["tidy"]
+    elif CFG.get("tidy") or CFG.get("under_mirror"):  # Debajo de la coleta, el pelo de al lado en espejo (no una placa lisa).
+        cx, hw, low, tie, stop = CFG.get("under_mirror") or CFG["tidy"] + [690, 9999]
         bx_ = back_x0 - big[..., 0] / k; d_ = bx_ - cx
-        bx_ = np.where(np.abs(d_) < hw, cx + np.where(d_ < 0, -1, 1) * (2 * hw - np.abs(d_)), bx_)
         by_ = PY(big[..., 1]) + back_dy
+        bx_ = np.where((np.abs(d_) < hw) & (by_ < stop), cx + np.where(d_ < 0, -1, 1) * (2 * hw - np.abs(d_)), bx_)
         rgb_back, _ = pull(bx_, np.where(by_ > low, 2 * low - by_, by_))
-        miss = under & (alpha < 0.95) | (np.abs(an) > 2.2) & (np.abs(d_) < hw) & (by_ > 690)
+        miss = under & (alpha < 0.95) | (np.abs(an) > 2.2) & (np.abs(d_) < hw) & (by_ > tie) & (by_ < stop)
     else: rgb_back = np.repeat(np.repeat(np.median(rgb[alpha > 0.9], axis=0)[None, None], rh, 0), rw, 1)
     rgb[miss] = rgb_back[miss]; alpha[miss] = 1
 for w_, v in zip(W, views):  # Donde dos dibujos se cruzan, basta con que uno diga que hay pelo.
@@ -555,6 +555,10 @@ if "tail" in CFG:
             c0 = (np.mean([verts[i] for i in prev], 0) + np.mean([verts[i] for i in now], 0)) / 2
             for j in range(8): quad(prev[j], prev[j + 1], now[j + 1], now[j], c0)
         prev = now
+    end = np.array(line[-1][:2], float); end += (end - np.array(line[-2][:2], float)) * 0.35  # La punta, cerrada y redonda.
+    tip = add([line[-1][3] if len(line[-1]) > 3 else 0, float(Y(end[1] - SY)), float(SZ(end[0]))], suv(*line[len(line) // 2][:2]))
+    c0 = np.mean([verts[i] for i in prev], 0) * 2 - np.array(verts[tip])
+    for j in range(8): tri(prev[j], prev[j + 1], tip, c0)
 
 V = np.array(verts)
 N = np.zeros_like(V)
