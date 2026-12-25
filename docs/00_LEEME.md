@@ -24,6 +24,8 @@
 | [18_PLAN_MONTANA_ALTA](18_PLAN_MONTANA_ALTA.md) | Plan del Acto II: mapa, cepos, enemigos nuevos, Ilse y Dov |
 | [19_PLAN_CIUDAD_DEL_RIO](19_PLAN_CIUDAD_DEL_RIO.md) | Plan del Acto III: mapa, compuertas, enemigos, Orme y la carta (construido en bloques; falta el arte) |
 | [20_PLAN_LA_FRONTERA](20_PLAN_LA_FRONTERA.md) | Plan del Acto IV: la Frontera, Aren, los dos finales y los créditos (construido en bloques; falta el arte) |
+| [21_PLAN_RELIEVE_Y_DETALLE](21_PLAN_RELIEVE_Y_DETALLE.md) | Relieve de los escenarios, personajes, diálogos, sonido y cinemáticas |
+| [22_ACTO_IV_GUION_Y_DISENO](22_ACTO_IV_GUION_Y_DISENO.md) | Acto IV: guion escena a escena y diseño inicial (propuesta) |
 | [GLOSARIO](GLOSARIO.md) | Términos de desarrollo explicados |
 
 ## Cómo trabajamos
