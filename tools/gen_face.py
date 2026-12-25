@@ -67,6 +67,9 @@ IN_LOW = [78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308]
 front = landmarks(CFG["front"])
 side = landmarks(CFG.get("side_look", CFG["side"]))
 tris, oval = topology()
+for (x, y, w, h), (dx, dy) in CFG.get("clone", []):  # Tapar algo del dibujo (una trenza que solo va a un lado) con otro trozo.
+    soft_ = cv2.GaussianBlur(np.pad(np.ones((h - 16, w - 16)), 8), (0, 0), 4)[..., None]
+    SRC[y:y + h, x:x + w] = SRC[y:y + h, x:x + w] * (1 - soft_) + SRC[dy:dy + h, dx:dx + w] * soft_
 # Fuera los triángulos de más (tres vecinos que no son una cara).
 count = {}
 for t in tris:
@@ -117,6 +120,13 @@ def clean(m, n=3):
 drawn = np.zeros(SRC.shape[:2], np.uint8)
 for poly in CFG["hair_zone"]: cv2.fillPoly(drawn, [np.array(poly, np.int32)], 1)
 hair = clean(is_hair & (drawn == 1))
+# `mane`: melena y barba le rodean la cara. Todo lo que hay en `hair_zone` (calva incluida) va en la cáscara, salvo `face_zone`.
+MANE = "mane" in CFG
+if MANE:
+    whole = clean((backdrop == 0) & (drawn == 1))
+    bare_face = np.zeros_like(drawn)
+    for poly in CFG["mane"]["face_zone"]: cv2.fillPoly(bare_face, [np.array(poly, np.int32)], 1)
+    hair = whole * (1 - bare_face)
 BROWS = ([70, 63, 105, 66, 107, 55, 65, 52, 53, 46], [300, 293, 334, 296, 336, 285, 295, 282, 283, 276])
 keep = np.zeros_like(hair)  # Cejas, ojos y lo de dentro de la cara no son pelo, por oscuros que sean.
 def zone(lm, ids, grow):
@@ -126,7 +136,7 @@ for lm, sides in ((front, (0, 1)), (side, (0,))):
     for n in sides:
         keep |= zone(lm, BROWS[n], CFG.get("brow_grow", 5)) | zone(lm, (R_EYE_UP + R_EYE_LOW, L_EYE_UP + L_EYE_LOW)[n], 9)
     keep |= zone(lm, [50, 280, 61, 291, 172, 397, 152, 148, 377, 58, 288] if lm is front else [50, 61, 172, 152, 148, 0], 5)
-hair &= 1 - keep
+if not MANE: hair &= 1 - keep
 for name in ("front", "side", "back"):  # Solo la mancha grande: ni cejas, ni ojos, ni barba.
     x, y, w_, h_ = CFG[name]
     n, lb, st, _ = cv2.connectedComponentsWithStats(hair[y:y + h_, x:x + w_])
@@ -233,7 +243,9 @@ for up, low, iris in ((R_EYE_UP, R_EYE_LOW, 468), (L_EYE_UP, L_EYE_LOW, 473)):
         if d < 1.6: shapes["blink"][base[i]] = np.array([0, -0.0045, 0.002]) * np.exp(-d * d)
 # La boca: detrás, oscuro.
 lips = np.zeros(3) + P[IN_UP + IN_LOW].mean(0)
-dark = fuv(*front[13, :2])
+mx, my = [int(v) for v in front[13, :2]]
+near_lips = SRC[my - 12:my + 13, mx - 12:mx + 13].astype(int).sum(2)
+dark = fuv(mx - 12 + near_lips.argmin() % 25, my - 12 + near_lips.argmin() // 25)
 ring = IN_UP + IN_LOW[1:-1][::-1]
 gap = [add(P[i] + [0, 0, -0.004], dark) for i in ring]
 core = add(lips - [0, 0, 0.012], dark)
@@ -328,6 +340,10 @@ ys = y_top - (y_top - y_bot) * (np.linspace(0, 1, ROWS) ** 1.35)
 wl, wr, zf, zb = [], [], [], []
 for y in ys:
     f = span(clean(kind != 0), fb, PY(y)); g = span(clean(kind != 0) * (1 - tail_mask), sb, PY(y) + SY)
+    if MANE:
+        f, g, h = span(whole, fb, PY(y)), span(whole, sb, PY(y) + SY), span(whole, bb, PY(y) + CFG["back_dy"])
+        both = [(x0 - q[0], q[1] - x0) for q in (f,) if q] + [(q[1] - CFG["back_x0"], CFG["back_x0"] - q[0]) for q in (h,) if q]
+        if both: f = (x0 - max(q[0] for q in both), x0 + max(q[1] for q in both))
     wl.append(-X(f[0]) if f else np.nan); wr.append(X(f[1]) if f else np.nan)
     zf.append(SZ(g[1]) if g else np.nan); zb.append(SZ(g[0]) if g else np.nan)
 def smooth(v, s=0.8):
@@ -360,13 +376,18 @@ def shell(y, a):
         fz = float(face_z(np.clip(x, -edge * 0.97, edge * 0.97), np.clip(y, bot + 0.004, top - 0.002)))
         if not np.isnan(fz):
             free = max(np.clip((abs(x) / edge - (0.7 if STRANDS else 0.93)) / (0.35 if STRANDS else 0.2), 0, 1), np.clip((y - top + 0.012) / 0.03, 0, 1))
+            if MANE: free = max(free, np.clip((CFG["mane"]["beard_y"] - y) / 0.03, 0, 1))  # La barba, a su aire.
             free = free * free * (3 - 2 * free)
+            fz -= max(y - top, 0) * 1.1  # Por encima de la cara, la frente se va hacia atrás.
             off = 0.0026 + 0.003 * np.clip((roof(x) - y) / 0.02, 0, 1)
             close = max(min(z, fz + off + (0.006 if STRANDS else 0)), fz + off)
             loose = max(z, fz + off) if abs(x) < edge else z
             z = close * (1 - free) + loose * free
             if not STRANDS:  # En la sien, la cáscara sale de donde acaba la cara, no por delante (saldría la ceja dos veces).
                 z = min(z, fz + off + 0.05 * np.clip((y - top + 0.025) / 0.025, 0, 1))
+            if MANE and abs(x) > edge * 0.93:  # De la cara a la oreja, en diagonal: se ve igual de frente que de lado.
+                lean = fz + off - (abs(x) - edge * 0.93) * 0.9
+                z = min(z, lean + 0.16 * np.clip((CFG["mane"]["beard_y"] + 0.03 - y) / 0.11, 0, 1) ** 1.5 + 0.2 * np.clip((y - top + 0.01) / 0.03, 0, 1))
     return np.array([x, y, z])
 
 around = np.linspace(-np.pi, np.pi, 90)
@@ -405,7 +426,12 @@ views = [(pull(PX(big[..., 0]), PY(big[..., 1])), np.clip(np.cos(an), 0, 1)),
          (pull(back_x0 - big[..., 0] / k, PY(big[..., 1]) + back_dy, back_tail), np.clip(-np.cos(an), 0, 1))]
 inside = np.clip((np.abs(big[..., 0]) / abs(P[oval, 0]).max() - 0.72) / 0.26, 0, 1)
 inside = np.where((np.cos(an) > 0) & (big[..., 1] < top + 0.012), inside * inside * (3 - 2 * inside), 1)  # Delante de la cara, solo el dibujo de frente.
-if STRANDS: views[1] = (views[1][0], views[1][1] * inside ** 0.5)
+if MANE:  # La oreja, una sola vez: la del perfil.
+    past = np.clip((np.abs(big[..., 0]) - CFG["mane"]["side_from"]) / 0.006 + 0.5, 0, 1)
+    past = np.where((np.cos(an) > 0) & (big[..., 1] > CFG["mane"]["beard_y"] - 0.02) & (big[..., 1] < top - 0.01), past, -1)
+    views[0] = (views[0][0], np.where(past >= 0, np.maximum(1 - past, 0.001), views[0][1]))
+    views[1] = (views[1][0], np.where(past >= 0, np.maximum(past, 0.001), views[1][1]))
+elif STRANDS: views[1] = (views[1][0], views[1][1] * inside ** 0.5)
 else:
     low_front = (np.cos(an) > 0) & (big[..., 1] < roof(big[..., 0]) - 0.013)
     low_front |= (np.cos(an) > 0) & (np.abs(big[..., 0]) > wide * 0.93) & (big[..., 1] < top - 0.03)
@@ -454,8 +480,9 @@ if not STRANDS:
 bare = (big[..., 1] > roof(big[..., 0]) - 0.013) & (big[..., 1] > EYE_Y + 0.02) & (np.cos(an) > 0) & (alpha < 1)
 if not STRANDS:  # Las sienes, hasta la oreja: un solo dibujo (el de perfil), sin línea de corte.
     bare |= (np.cos(an) > 0.02) & (big[..., 1] > EYE_Y - 0.012) & (np.abs(big[..., 0]) > wide * 0.93) & (alpha < 1)
+if MANE: bare[:] = False
 fringe = ~bare & (np.cos(an) > 0) & (big[..., 1] > roof(big[..., 0]) - 0.03) & (alpha < 0.3)
-rgb[fringe & (np.abs(big[..., 0]) < OX.max())] = brow_skin[fringe & (np.abs(big[..., 0]) < OX.max())]  # El borde, del mismo color: sin ribete claro.
+if not MANE: rgb[fringe & (np.abs(big[..., 0]) < OX.max())] = brow_skin[fringe & (np.abs(big[..., 0]) < OX.max())]  # El borde, del mismo color: sin ribete claro.
 blend = np.clip(alpha, 0, 1)[..., None]
 rgb = np.where(bare[..., None], rgb * blend + brow_skin * (1 - blend), rgb); alpha[bare] = 1
 atlas[ry:ry + rh, rx:rx + rw, :3] = np.clip(rgb, 0, 255); atlas[ry:ry + rh, rx:rx + rw, 3] = np.clip(alpha * 255, 0, 255)
@@ -502,7 +529,7 @@ for a, b_, c in faces:
     for i in (a, b_, c): N[i] += n
 N = np.array([N[g].sum(0) for g in weld]); N /= np.maximum(np.linalg.norm(N, axis=1), 1e-12)[:, None]
 for n in range(ROWS):  # La costura de la nuca.
-    s = N[rows[n][0]] + N[rows[n][-1]]; N[rows[n][0]] = N[rows[n][-1]] = s / np.linalg.norm(s)
+    s = N[rows[n][0]] + N[rows[n][-1]]; N[rows[n][0]] = N[rows[n][-1]] = s / max(np.linalg.norm(s), 1e-9)
 os.makedirs(f"{ROOT}/game/assets/faces", exist_ok=True)
 bleed = atlas.copy()
 cv2.imwrite(f"{ROOT}/game/assets/faces/{WHO}.png", bleed)

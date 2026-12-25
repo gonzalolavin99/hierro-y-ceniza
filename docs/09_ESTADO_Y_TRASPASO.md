@@ -196,6 +196,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.73 **Frank ya no chilla** (aviso del jugador: agudo y molesto): voz nueva, redonda y de pecho, de unos 650 Hz de media en vez de 2.100, a la mitad de volumen y sin nada de agudos (`tools/gen_frank.py`).
 - A.74 **La sospecha llega por pasos**: en el Acto I ya nadie da a entender que Kael está en el bando equivocado; todo lo que se dice es verdad pero se entiende al revés. Las dudas de Frank tras un golpe mortal empiezan en el Acto II. Frank tiene 36 frases nuevas: cinco charlas por el camino con Kael (la cocinera que le guardaba peladuras, y su continuación en la Frontera), celebra varias paradas seguidas, se asusta cuando a Kael le queda muy poca vida y se lo dice al salir vivo. docs/23 reúne los encargos de dibujos para rehacer las caras
 - A.75 **Las caras de las láminas**: Kael, el Regente, Varga y Aren llevan la cara de sus dibujos (docs/23). `tools/gen_face.py` mide la cara en la lámina (frente y perfil), hace la cabeza en 3D (unos 3.500 triángulos: piel, pelo, orejas, coleta), pinta su textura y los gestos (parpadeo, cejas, boca, sonrisa); `PortraitHead` la cose al cuerpo. Dónde está cada cosa en el dibujo va en `tools/faces/<quien>.json`. Los que aún no tienen lámina siguen con la cabeza esculpida.
+- A.76 **La cara de Bram**: calva, melena, barba y trenza de su lámina. `gen_face.py` tiene un modo `mane` para quien lleva el pelo y la barba rodeándole la cara.
 
 ### Hitos cerrados, en detalle
 
