@@ -115,14 +115,14 @@ func _lower() -> void:
 		return
 	_place(kael + Vector3(3.4, 1.0, 0.4), (kael + aren) * 0.5 + Vector3.UP * 0.8)
 	_push(kael + Vector3(2.9, 0.9, 0.6), 9.0)
-	_player.body.play_action(&"kneel", 0.0, 0.8, 0.4)
+	_player.body.acting.settle(&"kneel", 1.4)
 	Sfx.play(&"block", kael, -14.0)
 	if not await _wait(1.8):
 		return
 	_aren.stand()
 	if not await _wait(1.0) or not await _line(&"aren", &"lower", 0.8, _aren.lock_point()):
 		return
-	_player.body.stop_action(0.9)
+	_player.body.acting.stop_moves(1.1)
 	if not await _wait(1.1):
 		return
 	_close_up(_player.body, 1.6, 1.4)
@@ -153,7 +153,7 @@ func _kael(event: StringName) -> bool:
 
 func _end() -> void:
 	super()
-	_player.body.stop_action(0.2)
+	_player.body.acting.stop_moves(0.2)
 	_yard.dov.away = not lowered
 	_yard.dov.settle()
 	answered.emit(lowered)

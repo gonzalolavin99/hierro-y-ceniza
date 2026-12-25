@@ -294,7 +294,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		_moves_time += delta * _moves_speed
 		_showing = _move_at(_moves_time)
 		var w: float = smoothstep(0.0, 1.0, _show)
-		_put(skeleton, _showing, w, w)
+		_put(skeleton, _showing, w, w * (1.0 - smoothstep(0.0, 1.0, _gait)))  # Si anda mientras tanto (empuja una puerta), las piernas andan.
 
 
 func _go(goal: StringName) -> void:
