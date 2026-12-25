@@ -28,6 +28,7 @@ func _build() -> void:
 	_kael.name = "Kael"
 	_aren.at_ease(&"calm")
 	_kael.at_ease(&"calm")
+	_perch_frank(_kael).name = "Frank"  # En este no se va.
 	_regent = _person(HALL_AT + Vector3(0.0, 0.5, -6.0), HALL_AT + Vector3(0.0, 0.5, 2.0), StylePalette.SLATE_DARK, 1.0, false, Mannequin.Weapon.NONE, false, &"regent")
 	_regent.name = "Regent"
 	_regent.at_ease(&"behind")
@@ -43,8 +44,8 @@ func _run() -> void:
 	# 1. Dos hombres a pie, y la frontera detrás.
 	shot = &"road"
 	_daylight(true)
-	_place_camera(ROAD_AT + Vector3(-3.2, 1.5, 13.0), ROAD_AT + Vector3(0.0, 1.3, 0.0))
-	_push_camera(ROAD_AT + Vector3(-3.8, 1.9, 15.0), 12.0, ROAD_AT + Vector3(0.0, 1.3, 2.0))
+	_place_camera(ROAD_AT + Vector3(2.6, 1.5, 11.0), ROAD_AT + Vector3(0.0, 1.3, 0.0))
+	_push_camera(ROAD_AT + Vector3(3.2, 1.9, 14.0), 12.0, ROAD_AT + Vector3(0.0, 1.3, 2.0))
 	_walk(_aren, ROAD_AT + Vector3(-0.6, 0.0, 9.0), 1.0)
 	_walk(_kael, ROAD_AT + Vector3(0.7, 0.0, 8.6), 1.0)
 	await _fade(0.0, 1.8)
@@ -209,7 +210,7 @@ func _build_lazaret() -> void:
 	_washer = _person(LAZARET_AT + Vector3(-0.1, 0.0, -0.1), LAZARET_AT + Vector3(0.1, 0.0, 0.6), StylePalette.STONE, 1.0, false, Mannequin.Weapon.NONE, true, &"washer")
 	_washer.name = "Washer"
 	_washer.at_ease(&"tie")
-	_perch_frank(_washer).name = "Frank"
+	_perch_frank(_washer)
 	_villager(LAZARET_AT + Vector3(-3.0, 0.0, -0.6), LAZARET_AT, StylePalette.MOSS, StylePalette.BONE, &"", &"sit")
 	_villager(LAZARET_AT + Vector3(-2.0, 0.0, -4.0), LAZARET_AT + Vector3(1.0, 0.0, -4.0), StylePalette.SLATE, StylePalette.STRAW)
 	_stump(LAZARET_AT + Vector3(-3.0, 0.0, -0.6), 0.4)

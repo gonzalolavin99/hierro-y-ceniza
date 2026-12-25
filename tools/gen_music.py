@@ -2,7 +2,7 @@
 Ejecutar: python tools/gen_music.py  ->  game/assets/audio/music/varga_duel_1.wav, varga_duel_2.wav,
 prologue_hall.wav (el salón del Regente) y prologue_sting.wav (la nota final que no cuadra), bram_duel_1/2.wav…
 `python tools/gen_music.py bram` genera solo la música de Bram; `… montana`, la de la Montaña Alta (Ilse y exploración);
-`… rio`, la de la Ciudad del Río (Orme y exploración).
+`… rio`, la de la Ciudad del Río (Orme y exploración); `… frontera`, la de la Frontera (Aren, finales y créditos).
 
 Mezcla de Europa y Japón (D3): tambores graves tipo taiko, un bordón grave de fondo y una melodía de
 cuerda pulsada en modo frigio (re, mi bemol, fa, sol, la, si bemol, do), tensa y oscura.
@@ -491,8 +491,125 @@ def write_river():
         print("  %s  %.1f s" % (name, len(data) / SR))
 
 
+# --- Aren y la Frontera ------------------------------------------------------------------------------------
+# 84 ppm, 12 compases. La melodía es la del salón del Regente (HALL_MELODY) en menor: la misma promesa, vista desde el
+# otro lado. Fase 1: medida, casi una marcha lenta. Fase 2: los tambores de los otros cuatro encima. Fase 3: se queda casi
+# solo: un tambor, el bordón y la flauta. Las tres duran lo mismo: se cambia de una a otra sin cortar el compás.
+AREN_BEAT = 60.0 / 84.0
+AREN_BARS = 12
+AREN_LENGTH = int(round(SR * AREN_BEAT * 4 * AREN_BARS))
+AREN_ROOTS = [0, 0, -4, -2, 0, 0, -4, -5, -4, -2, 0, 0]
+MINOR = {4: 3, -1: -2}  # Los grados mayores de la melodía, bajados.
+
+
+def minor_hall(first_bar):
+    """La melodía del salón en menor: (semitono, pulso, compás desde 0)."""
+    return [(MINOR.get(n, n), beat, bar - first_bar) for n, beat, bar in HALL_MELODY]
+
+
+def build_aren(phase):
+    mix = np.zeros(AREN_LENGTH)
+    bar_s = AREN_BEAT * 4
+    put = lambda sound, at, gain: place_in(mix, sound, at, AREN_LENGTH, gain)
+    for bar, root in enumerate(AREN_ROOTS):
+        at = bar * bar_s
+        put(soft_pad([semi(D3 / 2, root), semi(D3 / 2, root + 7), semi(D3, root + 3)], bar_s + 0.9), at, {1: 0.45, 2: 0.4, 3: 0.55}[phase])
+        put(taiko(True), at, 1.0 if phase < 3 else 0.7)
+        if phase == 1:
+            put(taiko(True), at + AREN_BEAT * 2.0, 0.55)
+            put(taiko(False), at + AREN_BEAT * 3.5, 0.4)
+            for k, n in enumerate([root, root + 7, root + 12, root + 7]):
+                put(pluck(semi(D3 / 2, n), 1.6), at + AREN_BEAT * k, 0.5)
+        elif phase == 2:
+            for beat in (1.0, 1.5, 2.0, 3.0):
+                put(taiko(True), at + AREN_BEAT * beat, 0.6)
+            for beat in (0.5, 2.5, 3.25, 3.5, 3.75):
+                put(taiko(False), at + AREN_BEAT * beat, 0.55)
+            put(rim(), at + AREN_BEAT * 1.75, 1.2)
+            for k in range(8):
+                put(pluck(semi(D3, [root, root + 7, root + 3, root + 7][k % 4]), 0.8, 0.99), at + AREN_BEAT * 0.5 * k, 0.4)
+        elif bar % 2 == 1:
+            put(taiko(True), at + AREN_BEAT * 3.0, 0.35)
+    for start in ((4,) if phase == 1 else (0, 4) if phase == 2 else (2,)):
+        for n, beat, bar in minor_hall(8):
+            at = ((start + bar) % AREN_BARS * 4 + beat) * AREN_BEAT
+            if phase == 3:
+                put(flute(semi(D3 * 2, n), AREN_BEAT * 1.9), at, 0.34)
+            else:
+                put(pluck(semi(D3 * 2, n), 1.8), at, 0.6)
+                if phase == 2:
+                    put(pluck(semi(D3, n), 1.4), at + AREN_BEAT * 0.5, 0.35)
+    mix = mix + np.roll(mix, int(SR * 0.29)) * 0.24
+    return mix / np.max(np.abs(mix)) * (0.85 if phase < 3 else 0.75)
+
+
+# Exploración de la Frontera: mismo tempo y duración que las otras. Acordes abiertos que por fin descansan en mayor, y la
+# flauta que pregunta y no se contesta.
+FRONTIER_FLUTE = [(7, 0, 2, 2), (5, 2, 2, 1), (4, 3, 2, 3), (0, 0, 6, 3), (2, 3, 6, 2), (4, 0, 10, 2), (7, 2, 10, 3), (5, 0, 14, 1), (4, 1, 14, 4)]
+
+
+def build_frontier():
+    mix = np.zeros(EXPLORE_LENGTH)
+    bar_s = EXPLORE_BEAT * 4
+    for i, chord in enumerate([[0, 7, 12], [-4, 3, 8], [-2, 5, 10], [0, 7, 16], [0, 7, 12], [-4, 3, 8], [-7, 0, 5], [0, 7, 16]]):
+        at = i * 2 * bar_s
+        place_in(mix, soft_pad([semi(D3 / 2, chord[0]), semi(D3, chord[1] - 12), semi(D3, chord[2] - 12), semi(D3, chord[1])], bar_s * 2 + 0.9), at, EXPLORE_LENGTH, 0.42)
+        for k, n in enumerate(chord):
+            place_in(mix, pluck(semi(D3, n), 2.6, 0.997), at + (3.0 + k) * EXPLORE_BEAT, EXPLORE_LENGTH, 0.17)
+    for n, beat, bar, long in FRONTIER_FLUTE:
+        place_in(mix, flute(semi(D3 * 2, n), EXPLORE_BEAT * long + 0.4), (bar * 4 + beat) * EXPLORE_BEAT, EXPLORE_LENGTH, 0.12)
+    mix = mix + np.roll(mix, int(SR * 0.46)) * 0.32
+    mix = lowpass(mix, 2400.0)
+    return mix / np.max(np.abs(mix)) * 0.55
+
+
+def build_ending(kind):
+    """La melodía del salón, otra vez. legend: solo los acordes y un laúd al que le faltan notas. trial: el laúd solo,
+    despacio. credits: laúd, y luego la flauta con la melodía entera, en mayor."""
+    beat_s = 60.0 / {"legend": 58.0, "trial": 60.0, "credits": 64.0}[kind]
+    bars = 16
+    length = int(SR * beat_s * 4 * bars)
+    mix = np.zeros(length)
+    for bar in range(bars):
+        at = bar * 4 * beat_s
+        chord = HALL_CHORDS[bar]
+        if kind != "trial":
+            place_in(mix, soft_pad([semi(D3, n) for n in chord] + [semi(D3, chord[0] - 12)], 4 * beat_s + 0.9), at, length, 0.5 if kind == "legend" else 0.34)
+        steps = {"legend": (0,), "trial": (0, 2), "credits": (0, 1, 2, 3)}[kind]
+        for k in steps:
+            if kind == "legend" and bar % 4 == 3:
+                continue
+            place_in(mix, pluck(semi(D3, chord[k % 3] - (12 if k == 0 else 0)), 2.8, 0.997), at + k * beat_s, length, 0.3)
+    for rep in ((0, 8) if kind != "legend" else (8,)):
+        for i, (n, beat, bar) in enumerate(HALL_MELODY):
+            at = ((rep + bar - 8) * 4 + beat) * beat_s
+            if kind == "legend":
+                if i % 3 != 2:
+                    place_in(mix, pluck(semi(D3 * 2, n), 2.4, 0.996), at, length, 0.22)
+            elif kind == "trial" or rep == 0:
+                place_in(mix, pluck(semi(D3 * 2, n), 2.8, 0.997), at, length, 0.36)
+            else:
+                place_in(mix, flute(semi(D3 * 2, n), beat_s * 1.8), at, length, 0.2)
+    mix = lowpass(mix + np.roll(mix, int(SR * 0.4)) * 0.3, 2600.0)
+    if kind == "credits":  # No es un bucle: se apaga.
+        fade = int(SR * 6.0)
+        mix[-fade:] *= np.linspace(1.0, 0.0, fade)
+    return mix / np.max(np.abs(mix)) * 0.6
+
+
+def write_frontier():
+    tracks = [("aren_duel_%d" % p, build_aren(p)) for p in (1, 2, 3)]
+    tracks += [("frontier_explore", build_frontier())] + [(k, build_ending(k)) for k in ("legend", "trial", "credits")]
+    for name, data in tracks:
+        wavfile.write(os.path.join(OUT, name + ".wav"), SR, (data * 32767).astype(np.int16))
+        print("  %s  %.1f s" % (name, len(data) / SR))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    if "frontera" in sys.argv[1:]:
+        write_frontier()
+        return
     if "rio" in sys.argv[1:]:
         write_river()
         return
@@ -516,6 +633,7 @@ def main():
     write_bram()
     write_mountain()
     write_river()
+    write_frontier()
 
 
 if __name__ == "__main__":

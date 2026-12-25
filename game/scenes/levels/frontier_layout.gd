@@ -291,7 +291,7 @@ func _build_air() -> void:
 	var ambience := Ambience.new()
 	ambience.name = "Ambience"
 	ambience.fortress_above = false
-	ambience.explore_track = "mountain_explore.wav"
+	ambience.explore_track = "frontier_explore.wav"
 	ambience.murmur_points = PackedVector3Array([Vector3(-13.0, 1.4, 206.0), Vector3(-13.0, 1.4, 226.0), Vector3(14.0, 1.4, 217.0)])
 	add_child(ambience)
 

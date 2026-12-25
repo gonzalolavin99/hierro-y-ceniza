@@ -33,6 +33,8 @@ func _ready() -> void:
 	await _death(aren)
 	await _lowering(aren)
 	SaveGame.erase()
+	for path in ArenYard.MUSIC:
+		_check("Suena %s" % path.get_file(), ResourceLoader.exists(path))
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
 	get_tree().quit(_failures)
 
