@@ -1,11 +1,11 @@
 # 19 · Plan de la Ciudad del Río (Hito 12 · Acto III)
 
-Cómo será el Acto III, en bloques y sin arte. Sale del guion ([11_GUION](11_GUION.md), Acto III) y sigue la misma forma
+Cómo será el Acto III, primero en bloques y luego con su arte (§12). Sale del guion ([11_GUION](11_GUION.md), Acto III) y sigue la misma forma
 que la Montaña Alta ([18](18_PLAN_MONTANA_ALTA.md)). Lo que no estaba en el guion lleva 🔶: es una propuesta hasta que el
 jugador dé el OK.
 
-> **Estado (2026-12-24):** el acto está **completo en bloques** (pasos 1 a 13): ciudad, compuertas, ballestero, zapador,
-> plaza, carta, Orme en dos fases, lo que pasa después, música y sonidos. Falta el **arte**, el OK del jugador a los
+> **Estado (2026-12-25):** el acto está **completo y con su arte** (pasos 1 a 13 y §12): ciudad, compuertas, ballestero, zapador,
+> plaza, carta, Orme en dos fases, lo que pasa después, música y sonidos. Falta el OK del jugador a los
 > textos 🔶 y que él lo juegue con las animaciones de verdad: la dificultad de Orme no está probada con mando.
 > Pruebas: `river`, `sluice`, `crossbow`, `sapper`, `plaza`, `orme_letter`, `orme`, `river_after`.
 
@@ -157,4 +157,4 @@ pintadas y agua por todas partes. Tiene que dar pena haberla roto. Lo que solo s
 6. ✅ La presa: el embalse a un lado, el vacío al otro.
 7. ✅ El Patio de la Máquina.
 8. ✅ La gente del acto, de cerca.
-9. El aire de cada zona, rendimiento, capturas y prueba completa.
+9. ✅ El aire de cada zona, rendimiento, capturas y prueba completa.

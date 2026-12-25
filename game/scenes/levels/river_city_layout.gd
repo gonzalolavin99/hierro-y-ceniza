@@ -406,6 +406,11 @@ func _build_air() -> void:
 	mood.mountains.position = Vector3(0.0, -14.0, 138.0)
 	mood.mountains.scale.y = 0.55  # Río abajo ya no hay cumbres: cerros.
 	add_child(mood.mountains)
+	var air := ZoneAir.new()
+	air.name = "ZoneAir"
+	air.zones = [&"ciudad", &"presa"]
+	air.mood = mood
+	add_child(air)
 	var ambience := Ambience.new()
 	ambience.name = "Ambience"
 	ambience.fortress_above = false

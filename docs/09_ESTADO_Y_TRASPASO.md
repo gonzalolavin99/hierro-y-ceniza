@@ -162,6 +162,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.41 Arte del Acto III, paso 5: talleres con portones, poleas, fragua, grúa, saetas y una máquina a medio hacer; la oficina de Orme por dentro (planos, libros, maqueta, catre).
 - A.42 Arte del Acto III, pasos 6 y 7: la presa con el embalse a un lado y el río muy abajo al otro (compuertas que sueltan agua); el patio de Orme con torres, galería, marcas de tiro y planos.
 - A.43 Arte del Acto III, paso 8: ballestero, zapador y Orme de cerca (madera de verdad en escudo, maza y ballesta; gorra, compás y regla de Orme; el delantal ya no se pincha con la túnica).
+- A.44 Arte del Acto III, paso 9: luz de tarde en la ciudad, aire frío en la presa, hojas y agua en el aire, menos niebla; capturas en docs/estilo/acto3_*.png. Unos 270 dibujos y 440.000 triángulos en lo peor, medido sin tarjeta gráfica: faltan los FPS del PC.
 
 ### Hitos cerrados, en detalle
 
