@@ -12,6 +12,7 @@ const FORGET_AFTER: float = 1.5
 var _player: Player
 var _prompt: Label3D
 var _alone: float = 0.0
+var _thanked: bool = false
 
 
 func _ready() -> void:
@@ -39,6 +40,7 @@ func _physics_process(delta: float) -> void:
 		_prompt.text = InputSetup.label(&"interact") + "  Bajar la espada"
 		if Input.is_action_just_pressed("interact"):
 			_player.lower_sword()
+			_thank(guard)
 			_frank_wonders()
 	if not _player.sword_lowered or _player.state_machine.current.name == &"Scripted":
 		_alone = 0.0
@@ -72,10 +74,22 @@ func _in_a_fight(player: Player) -> bool:
 		return e.alerted and e.has_target() and e.global_position.distance_to(player.global_position) < FORGET_RANGE)
 
 
+## El que dio el alto se lo agradece. Una vez cada visita.
+func _thank(guard: Enemy) -> void:
+	if _thanked or guard == null:
+		return
+	_thanked = true
+	await get_tree().create_timer(0.9, false).timeout
+	if is_instance_valid(guard) and not guard.alerted and not guard.is_dead():
+		Voice.reset()
+		Voice.say(guard.voice, &"thanks", guard.lock_point())
+		guard.body.acting.talk(Voice.last_seconds, &"warm")
+
+
 func _frank_wonders() -> void:
 	var mark: StringName = StoryMarks.hint(&"truce")
 	if Story.heard(mark) or not _player.frank.is_with_kael():
 		return
 	Story.mark_heard(mark)
-	await get_tree().create_timer(2.6, false).timeout
+	await get_tree().create_timer(5.2, false).timeout
 	_player.frank.say(&"truce")

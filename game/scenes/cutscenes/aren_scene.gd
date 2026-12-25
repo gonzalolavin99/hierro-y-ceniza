@@ -2,6 +2,7 @@ class_name ArenScene
 extends AskScene
 ## La conversación con Aren (Acto IV, docs/20 §7). Él habla sentado, con la espada en el suelo. Con cuatro gestos de los seis,
 ## el jugador decide si la levanta o la baja; con menos, Kael la levanta y no hay pregunta. El juego no lo explica.
+## Lo que Kael ha hecho en la Frontera, él lo sabe: si se sentó a comer y si ha tocado a alguno de los suyos.
 ## `lowering`: Kael vuelve a intentarlo y esta vez baja la espada; empieza por ahí.
 ## Planos: wide, aren, kael, wall, choice, answer, kneel, up, hands.
 
@@ -29,7 +30,7 @@ func _begin() -> void:
 	_cast.add(&"kael_scene", _player.body)
 	_cast.add(&"aren", _aren.body, &"calm" if lowering else &"sit")
 	if _yard.dov.is_here():
-		_cast.add(&"dov", _yard.dov.body, &"behind")
+		_cast.add(&"dov", _yard.dov.body, &"sit")
 	_player.global_position = _yard.to_global(ArenYard.SEAT_AT + GUEST)
 	_player.velocity = Vector3.ZERO
 	_player.reset_physics_interpolation()
@@ -46,7 +47,13 @@ func _run() -> void:
 	shot = &"wide"
 	_place(kael + Vector3(1.6, 1.5, -3.6), aren + Vector3.UP * 0.7)
 	_push(kael + Vector3(1.2, 1.4, -2.4), 9.0)
-	if not await _he(&"intro_1") or not await _kael(&"aren_1") or not await _he(&"intro_2", true) or not await _he(&"intro_3"):
+	if not await _he(&"intro_1"):
+		return
+	if Story.heard(StoryMarks.SHELTER_SOUP) and not await _he(&"soup", true):
+		return
+	if not await _kael(&"aren_1") or not await _he(&"intro_2", true) or not await _he(&"intro_3"):
+		return
+	if not await _he(&"fought" if Story.heard(StoryMarks.CORDON_FOUGHT) else &"clean", true):
 		return
 	if not await _kael(&"aren_2") or not await _he(&"intro_4", true):
 		return
@@ -54,7 +61,7 @@ func _run() -> void:
 		return
 	if _yard.dov.is_here():
 		if not _rush:
-			_close_up(_yard.dov.body, 1.6, 1.5)
+			_close_up(_yard.dov.body, _yard.dov_height(), 1.5)
 		if not await _line(&"dov", &"aren_side", 0.6, _yard.dov.global_position + Vector3.UP * 1.6):
 			return
 	# 2. El Abrigo, por la puerta abierta: nada más que gente despierta.
@@ -82,7 +89,9 @@ func _run() -> void:
 	_aren.stand()
 	if _yard.dov.is_here():
 		if not _rush:
-			_close_up(_yard.dov.body, 1.6, 1.5)
+			_close_up(_yard.dov.body, _yard.dov_height(), 1.5)
+		_yard.dov.body.at_ease(&"calm")
+		Potato.take(_yard.dov.body)
 		if not await _line(&"dov", &"aren_leave", 0.4, _yard.dov.global_position + Vector3.UP * 1.6):
 			return
 		_yard.dov.away = true
@@ -146,4 +155,5 @@ func _end() -> void:
 	super()
 	_player.body.stop_action(0.2)
 	_yard.dov.away = not lowered
+	_yard.dov.settle()
 	answered.emit(lowered)

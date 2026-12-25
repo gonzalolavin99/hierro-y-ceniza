@@ -186,6 +186,30 @@ static func pose(name: StringName) -> PackedVector3Array:
 			p[P.ARM_L] = Vector3(0.2, -0.75, 0.62); p[P.FORE_L] = Vector3(-0.42, -0.2, 1.0)
 			p[P.ARM_R] = Vector3(0.2, -0.75, 0.62); p[P.FORE_R] = Vector3(-0.42, -0.2, 1.0)
 			p[P.SPINE] = Vector3(0.34, 0.0, 0.0); p[P.HEAD] = Vector3(0.05, 0.0, 0.0); p[P.TWIST] = Vector3(0.4, 0.4, 0.0)
+		&"bowl":  # Sentado, con un cuenco entre las manos.
+			p = pose(&"sit")
+			p[P.ARM_L] = Vector3(0.16, -0.85, 0.42); p[P.FORE_L] = Vector3(-0.4, 0.22, 1.0)
+			p[P.ARM_R] = Vector3(0.16, -0.85, 0.42); p[P.FORE_R] = Vector3(-0.4, 0.22, 1.0)
+			p[P.SPINE] = Vector3(0.2, 0.0, 0.0); p[P.HEAD] = Vector3(0.26, 0.0, 0.0); p[P.TWIST] = Vector3(0.7, 0.7, 0.0)
+		&"sip":  # …y se lo lleva a la boca.
+			p = pose(&"bowl")
+			p[P.ARM_L] = Vector3(0.3, -0.62, 0.62); p[P.FORE_L] = Vector3(-0.6, 0.72, 0.5)
+			p[P.ARM_R] = Vector3(0.3, -0.62, 0.62); p[P.FORE_R] = Vector3(-0.6, 0.72, 0.5)
+			p[P.HEAD] = Vector3(0.02, 0.0, 0.0)
+		&"peel":  # Pela una patata: las dos manos juntas sobre las rodillas, mirándolas.
+			p = pose(&"sit")
+			p[P.ARM_L] = Vector3(0.18, -0.85, 0.4); p[P.FORE_L] = Vector3(-0.42, -0.05, 1.0)
+			p[P.ARM_R] = Vector3(0.18, -0.85, 0.4); p[P.FORE_R] = Vector3(-0.42, -0.02, 1.0)
+			p[P.SPINE] = Vector3(0.3, 0.0, 0.0); p[P.HEAD] = Vector3(0.34, 0.0, 0.0); p[P.TWIST] = Vector3(0.9, 0.6, 0.0)
+		&"peel_out":
+			p = pose(&"peel")
+			p[P.FORE_R] = Vector3(-0.3, 0.04, 1.0); p[P.TWIST] = Vector3(0.9, 0.25, 0.0)
+		&"push":  # Empuja algo que pesa: el cuerpo echado y una pierna atrás.
+			p[P.ARM_L] = Vector3(0.12, -0.05, 1.0); p[P.FORE_L] = Vector3(0.0, 0.25, 1.0)
+			p[P.ARM_R] = Vector3(0.12, -0.05, 1.0); p[P.FORE_R] = Vector3(0.0, 0.25, 1.0)
+			p[P.THIGH_L] = Vector3(0.08, -1.0, 0.5); p[P.SHIN_L] = Vector3(0.04, -1.0, -0.15)
+			p[P.THIGH_R] = Vector3(0.1, -1.0, -0.35); p[P.SHIN_R] = Vector3(0.05, -1.0, -0.55)
+			p[P.SPINE] = Vector3(0.42, 0.0, 0.0); p[P.HEAD] = Vector3(-0.1, 0.0, 0.0); p[P.HIPS] = Vector3(0.0, -0.08, 0.0)
 		&"horn":  # El corneta: el cuerno en los labios y el pecho lleno.
 			p[P.ARM_R] = Vector3(0.34, -0.5, 0.7); p[P.FORE_R] = Vector3(-0.62, 0.72, 0.22)
 			p[P.SPINE] = Vector3(-0.1, 0.0, 0.0); p[P.HEAD] = Vector3(-0.16, 0.0, 0.0)

@@ -72,7 +72,8 @@ func _build_terrain() -> void:
 	terrain = t
 	t.relief = relief
 	t.rooms = [Rect2(-14.0, -1.0, 28.0, 41.5), Rect2(-4.2, 39.0, 8.4, 15.0), Rect2(-20.0, 53.0, 40.0, 39.5), Rect2(-26.0, 92.0, 52.0, 59.0), Rect2(-52.0, 114.0, 27.0, 24.0),
-		Rect2(-26.0, 150.0, 58.0, 46.5), Rect2(-22.0, 196.0, 44.0, 42.0), Rect2(22.0, 195.0, 10.0, 16.5), Rect2(-YARD_HALF, 237.0, YARD_HALF * 2.0, 36.5)]
+		Rect2(-26.0, 150.0, 58.0, 46.5), Rect2(-22.0, 196.0, 44.0, 42.0), Rect2(22.0, 195.0, 10.0, 16.5), Rect2(-YARD_HALF, 237.0, YARD_HALF * 2.0, 36.5),
+		Rect2(-3.6, 272.0, 7.2, 32.0)]  # El camino al otro lado de la puerta: solo se ve si se abre.
 	t.area = Rect2(-84.0, -30.0, 148.0, 336.0)
 	t.side = _side_at
 	t.paint = _paint
@@ -212,6 +213,9 @@ func _build_road() -> void:
 	dov.position = Vector3(4.6, 0.0, 22.0)
 	dov.rotation.y = PI * 0.25
 	_put(dov)
+	var road := FrontierRoad.new()
+	road.name = "FrontierRoad"
+	add_child(road)
 	_zone(&"story_frontier", Vector3(0.0, 0.0, 14.0), Vector3(27.0, 4.0, 4.0), 4)
 	_cache(&"frontier_road", Vector3(-12.0, 0.0, 36.0), 250)
 	var back := TravelPoint.new()
@@ -229,6 +233,7 @@ func _cordon(enemy: Enemy) -> void:
 	enemy.cordon = true
 	enemy.warns_first = true
 	enemy.voice = &"guard"
+	enemy.died.connect(func() -> void: Story.mark_heard(StoryMarks.CORDON_FOUGHT))  # Aren lo sabrá.
 	if enemy.post_leash <= 0.0:
 		enemy.post_leash = 15.0
 
@@ -243,11 +248,19 @@ func _build_halt() -> void:
 	_fence_gate(74.0, 20.0, 3.0)
 	for at: Vector3 in [Vector3(-9.0, 0.0, 62.0), Vector3(10.0, 0.0, 66.0), Vector3(-12.0, 0.0, 82.0), Vector3(12.0, 0.0, 84.0)]:  # Parapetos.
 		_barricade(at)
-	_enemy(VETERAN, Vector3(0.0, 0.0, 68.0), 0.0, _cordon)
+	FrontierDressing.cook_fire(self, Vector3(-9.5, 0.0, 87.0))
+	var first := _enemy(VETERAN, Vector3(0.0, 0.0, 68.0), 0.0, _cordon)
 	var allowed_a := _enemy(VETERAN, Vector3(3.0, 0.0, 81.0), 0.0, _cordon)
 	var allowed_b := _enemy(SPEARMAN, Vector3(-3.0, 0.0, 82.0), 0.0, _cordon)
 	_chat(&"allowed", allowed_a, allowed_b)
-	_enemy(ARCHER, Vector3(9.0, 0.0, 88.0), 0.0, _cordon)
+	allowed_b.body.wear_ribbon()  # Una cinta azul, como la de Kael. No dice nada.
+	_path_talk(&"ribbon", Vector3(-3.0, 0.0, 83.0), 5.0)
+	var archer := _enemy(ARCHER, Vector3(9.0, 0.0, 88.0), 0.0, _cordon)
+	var halt: Array[Enemy] = [first, allowed_a, allowed_b, archer]
+	for guard in halt:  # El último en caer pide una cosa.
+		guard.died.connect(func() -> void:
+			if halt.all(func(e: Enemy) -> bool: return e.is_dead()):
+				guard.death_line = &"last_down")
 	_zone(&"story_frontier_halt", Vector3(0.0, 0.0, 77.0), Vector3(12.0, 4.0, 2.0))
 
 
@@ -263,8 +276,9 @@ func _build_pinewood() -> void:
 	_rock_z(113.4, -53.0, -26.0)
 	_rock_z(138.6, -53.0, -26.0)
 	_plant_pines()
-	_enemy(BANDIT, Vector3(2.0, 0.0, 108.0), 0.0, _looter)
-	_enemy(BANDIT, Vector3(-4.0, 0.0, 126.0), 0.0, _looter)
+	var kitchen_a := _enemy(BANDIT, Vector3(1.6, 0.0, 121.0), 0.0, _looter)
+	var kitchen_b := _enemy(BANDIT, Vector3(-1.4, 0.0, 122.5), 0.0, _looter)
+	_chat(&"kitchen", kitchen_a, kitchen_b)
 	_enemy(BANDIT, Vector3(-36.0, 0.0, 127.0), 90.0, _looter)
 	var register := CapitalRegister.new()
 	register.name = "CapitalRegister"
@@ -277,6 +291,7 @@ func _build_pinewood() -> void:
 
 func _looter(enemy: Enemy) -> void:
 	enemy.display_name = "Saqueador"
+	enemy.starts_unaware = true
 
 
 ## Los pinos entre los que se anda: los del plano y otros por los bordes. El tronco choca; la copa empieza por encima de Kael.
@@ -309,6 +324,7 @@ static func terrain_room(at: Vector2) -> bool:
 
 func _build_field() -> void:
 	_campfire(LAST_FIRE, "La última fogata", &"story_camp_last")
+	_zone(&"story_frontier_song", Vector3(-5.0, 0.0, 160.0), Vector3(14.0, 4.0, 10.0))
 	_zone(&"story_aren_before", Vector3(0.0, 0.0, 239.0), Vector3(10.0, 4.0, 2.0))
 	_fence_gate(196.0, 27.0, 3.4, FENCE + 1.4)
 	for side: float in [-1.0, 1.0]:  # Las dos torres de la puerta.
@@ -345,6 +361,18 @@ func _build_shelter() -> void:
 	var folk := ShelterFolk.new()
 	folk.name = "ShelterFolk"
 	add_child(folk)
+	var seat := SoupSeat.new()
+	seat.name = "SoupSeat"
+	seat.position = Vector3(5.2, 0.0, 207.6)
+	seat.girl = folk.people.filter(func(v: Villager) -> bool: return v.event == &"shelter_girl")[0]
+	_put(seat)
+	var lights := ShelterLights.new()
+	lights.name = "ShelterLights"
+	add_child(lights)
+	var song := Lullaby.new()
+	song.name = "Lullaby"
+	song.position = Vector3(-13.0, 1.4, 206.0)
+	_put(song)
 	FrontierDressing.shelter(self)
 	_zone(&"story_frontier_shelter", Vector3(0.0, 0.0, 204.0), Vector3(12.0, 4.0, 3.0))
 	var gate := LatchedGate.new()
@@ -383,7 +411,8 @@ func _build_yard() -> void:
 	_fence_gate(north, 22.5, 2.6, FENCE + 1.0)
 	_fence_x(-YARD_HALF - 0.3, north, south, FENCE + 1.0)
 	_parapet(Vector3(YARD_HALF + 0.4, 0.0, north), Vector3(YARD_HALF + 0.4, 0.0, south))  # Por ahí amanece.
-	_fence_z(south + 0.3, -YARD_HALF - 0.6, YARD_HALF + 0.6, FENCE + 1.0)
+	_fence_z(south + 0.3, -YARD_HALF - 0.6, -2.7, FENCE + 1.0)
+	_fence_z(south + 0.3, 2.7, YARD_HALF + 0.6, FENCE + 1.0)
 	var yard := ArenYard.new()
 	yard.name = "ArenYard"
 	yard.position = YARD_AT
@@ -436,6 +465,6 @@ func _mood_now(at: Vector3) -> StringName:
 	var zone: StringName = mood_at(at)
 	if zone == &"patio":
 		var yard := find_child("ArenYard", false, false) as ArenYard
-		if yard and (yard.aren == null or yard.aren.is_dead() or yard.phase() == 3):
+		if yard and yard.is_dawn():
 			return &"amanecer"
 	return zone

@@ -7,6 +7,7 @@ extends Node
 const TEST_PATH: String = "user://save_truce_test.json"
 
 var _failures: int = 0
+var _said: Array[StringName] = []
 var _player: Player
 
 
@@ -17,6 +18,7 @@ func _ready() -> void:
 	add_child(load("res://scenes/levels/frontier.tscn").instantiate())
 	await _wait(0.4)
 	_player = get_tree().get_first_node_in_group("player") as Player
+	Voice.spoken.connect(func(_speaker: StringName, event: StringName, _id: String) -> void: _said.append(event))
 	var truce := find_children("*", "Truce", true, false)[0] as Truce
 	var guards: Array = get_tree().get_nodes_in_group("enemies").filter(func(e: Enemy) -> bool: return e.cordon)
 	guards.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.global_position.z < b.global_position.z)
@@ -36,9 +38,10 @@ func _ready() -> void:
 	_check("Camina, no corre (%.1f m/s)" % speed, speed > 1.0 and speed < 3.2)
 	_put(first.global_position + Vector3(1.2, 0.1, 0))
 	await _wait(7.0)
+	_check("El que dio el alto se lo agradece", _said.has(&"thanks"))
 	_check("Pegado a él, y mucho rato: nadie ataca", guards.all(func(e: Enemy) -> bool: return not e.alerted))
 	for guard: Enemy in guards:
-		_put(guard.global_position + Vector3(1.6, 0.1, -1.5))
+		_put(Relief.to_world(Relief.to_plan(guard.global_position) + Vector3(1.6, 0.15, -1.5)))
 		await _wait(0.5)
 	_check("Se cruza entre todos (%d) sin una pelea" % guards.size(), _player.sword_lowered and guards.all(func(e: Enemy) -> bool: return not e.alerted))
 
@@ -65,7 +68,10 @@ func _ready() -> void:
 	_player.restore()
 	_player.lower_sword()
 	_put(looter.global_position + Vector3(0, 0.1, -5))
-	await _wait(0.5)
+	for i in 12:  # Están hablando de lo que huele; al verlo, atacan.
+		await _wait(0.4)
+		if looter.alerted:
+			break
 	_check("Los saqueadores no entienden de treguas", not looter.cordon and looter.alerted and looter.has_target())
 	SaveGame.erase()
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))

@@ -101,6 +101,10 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `soldier_ally_down_1.wav` | ally_down | No! Get up! Get up! | Subtítulo: ¡No! ¡Levántate! ¡Levántate! |
 | `soldier_ally_down_2.wav` | ally_down | Hold on, I am coming! | Subtítulo: ¡Aguanta, que ya voy! |
 | `soldier_ally_down_3.wav` | ally_down | He had two children... | Subtítulo: Tenía dos hijos… |
+| `soldier_talk_kitchen_1.wav` | talk_kitchen_1 | When the old man falls, the kitchen first. Then the blankets. | Subtítulo: Cuando caiga el viejo, primero la cocina. Luego las mantas. |
+| `soldier_talk_kitchen_2.wav` | talk_kitchen_2 | And the people? | Subtítulo: ¿Y la gente? |
+| `soldier_talk_kitchen_3.wav` | talk_kitchen_3 | What people? | Subtítulo: ¿Qué gente? |
+| `soldier_talk_kitchen_4.wav` | talk_kitchen_4 | ...Right. What people. | Subtítulo: …Ya. Qué gente. |
 
 ## El anciano (`narrator`)
 
@@ -195,6 +199,7 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `narrator_story_orme_cup.wav` | story_orme_cup | A tin cup hung from his belt. Every morning he drank the water first, before anyone. | Subtítulo: Del cinto le colgaba un vaso. Todas las mañanas bebía él primero, antes que nadie. |
 | `narrator_story_legend_houses.wav` | story_legend_houses | In spring they wrote down the empty houses. They fit on one page. | Subtítulo: En primavera apuntaron las casas vacías. Cabían en una página. |
 | `narrator_story_trial_regent.wav` | story_trial_regent | No one shouted at the Regent. They took away his seal, and left him the chair. | Subtítulo: Al Regente nadie le gritó. Le quitaron el sello y le dejaron la silla. |
+| `narrator_story_frontier_song.wav` | story_frontier_song | That night the warrior heard someone singing on the other side of the wall. A lullaby. It was the one Lira used to sing. Everyone sings it. | Subtítulo: Aquella noche el guerrero oyó cantar a alguien al otro lado de la muralla. Una canción de cuna. Era la que cantaba Lira. La canta todo el mundo. |
 
 ## El Regente (`regent`)
 
@@ -225,6 +230,12 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `regent_prologue_watch.wav` | prologue_watch | Four nights, they tell me. Is there no one waiting for you? | Subtítulo: Cuatro noches, me han dicho. ¿No tienes a nadie esperándote? |
 | `regent_prologue_where.wav` | prologue_where | …A fever. Where does she live? | Subtítulo: …Fiebre. ¿Dónde vive? |
 | `regent_prologue_two.wav` | prologue_two | Two more nights, Kael. Then you go to her, and you take my own physician. You have my word. | Subtítulo: Dos noches más, Kael. Luego vas con ella y te llevas a mi médico. Tienes mi palabra. |
+| `regent_road_thin.wav` | road_thin | Kael. You have grown thin. Eat something, please. | Subtítulo: Kael. Has adelgazado. Come algo, por favor. |
+| `regent_road_long.wav` | road_long | One left. How long will you need? | Subtítulo: Queda uno. ¿Cuánto tardarás? |
+| `regent_road_noon.wav` | road_noon | Tomorrow at noon these wagons must be on the other side. | Subtítulo: Mañana al mediodía estos carros tienen que estar al otro lado. |
+| `regent_road_help.wav` | road_help | Help. ...I told you that already, did I not? | Subtítulo: Ayuda. …Ya te lo dije, ¿no? |
+| `regent_road_orme.wav` | road_orme | I offered him a way out. He was a clever man. You are a loyal one. That is better. | Subtítulo: Le ofrecí una salida. Era un hombre listo. Tú eres un hombre leal. Es mejor. |
+| `regent_road_aren.wav` | road_aren | Do not talk to Aren. He talks very well. | Subtítulo: Con Aren no hables. Habla muy bien. |
 
 ## Kael (`kael_scene`)
 
@@ -312,6 +323,14 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `kael_bram_3.wav` | bram_3 | Give me the key. | Subtítulo: Dame la llave. |
 | `kael_after_ilse.wav` | after_ilse | Come on, Frank. | Subtítulo: Vamos, Frank. |
 | `kael_after_orme.wav` | after_orme | One left. | Subtítulo: Queda uno. |
+| `kael_road_1.wav` | road_1 | One left, my lord. | Subtítulo: Queda uno, mi señor. |
+| `kael_road_2.wav` | road_2 | ...I do not know. | Subtítulo: …No lo sé. |
+| `kael_road_3.wav` | road_3 | What are they carrying? | Subtítulo: ¿Qué llevan? |
+| `kael_road_4.wav` | road_4 | You offered Orme gold. | Subtítulo: A Orme le ofrecisteis oro. |
+| `kael_soup_1.wav` | soup_1 | No. | Subtítulo: No. |
+| `kael_soup_2.wav` | soup_2 | My sister. | Subtítulo: Mi hermana. |
+| `kael_path_ribbon_2.wav` | path_ribbon_2 | I saw it. | Subtítulo: Ya la he visto. |
+| `kael_camp_10_b.wav` | camp_10_k2 | We have to go. | Subtítulo: Hay que ir. |
 
 ## Lira (`lira`)
 
@@ -554,6 +573,10 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `aren_far_1.wav` | far | At my age one doesn't chase. One waits. | Subtítulo: A mi edad no se corre detrás de nadie. Se espera. |
 | `aren_far_2.wav` | far | Breathe. In there they are learning to, as well. | Subtítulo: Respira. Ahí dentro también están aprendiendo. |
 | `aren_half_1.wav` | half | Do you hear? They've woken. They want to know who it is. | Subtítulo: ¿Oyes? Se han despertado. Preguntan quién es. |
+| `aren_soup.wav` | soup | They gave you soup. Good. Then you already know what I am guarding. | Subtítulo: Te han dado sopa. Bien. Entonces ya sabes lo que guardo. |
+| `aren_clean.wav` | clean | You did not touch a single one of mine. You see? You do know how. | Subtítulo: No has tocado a ninguno de los míos. ¿Lo ves? Sabes hacerlo. |
+| `aren_fought.wav` | fought | The ones you left on the road had names. I will tell you them, if you like. They are few. | Subtítulo: Los que has dejado en el camino tenían nombre. Te los digo, si quieres. Son pocos. |
+| `aren_peel.wav` | peel | Here. Thin peel. Do not take half the potato with it. | Subtítulo: Toma. La piel, fina. No te lleves media patata. |
 
 ## Hombre de Aren (`guard`)
 
@@ -591,6 +614,9 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `guard_calm_1.wav` | calm | False alarm. Breathe. | Subtítulo: Falsa alarma. Respirad. |
 | `guard_ally_down_1.wav` | ally_down | A stretcher! Bring a stretcher! | Subtítulo: ¡Una camilla! ¡Traed una camilla! |
 | `guard_ally_down_2.wav` | ally_down | Do not leave him on the ground! | Subtítulo: ¡No lo dejéis en el suelo! |
+| `guard_thanks_1.wav` | thanks | Thank you. Keep to the middle. It is muddy. | Subtítulo: Gracias. Siga por el centro. Hay barro. |
+| `guard_last_down_1.wav` | last_down | There are people inside. At least... do not go in running. | Subtítulo: Dentro hay gente. Por lo menos… no entre corriendo. |
+| `guard_horn_quits_1.wav` | horn_quits | All right! All right. I will not blow it again. | Subtítulo: ¡Vale! Vale. Ya no lo toco más. |
 
 ## El niño (`child`)
 
@@ -767,6 +793,11 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `frank_path_carts_4.wav` | path_carts_4 | (chillido: sad) | «…No me gusta contar así.» |
 | `frank_after_varga_1.wav` | after_varga | (chillido: sad) | «¿Y ahora quién les lleva el agua?» |
 | `frank_after_ilse_1.wav` | after_ilse | (chillido: sad) | «Diecinueve. Yo sí me acuerdo.» |
+| `frank_talk_kitchen.wav` | talk_kitchen | (chillido: indignant) | «A esos sí. A esos sí que no los quiero cerca de una cocina.» |
+| `frank_path_ribbon_1.wav` | path_ribbon_1 | (chillido: sad) | «Ese lleva una cinta como la tuya.» |
+| `frank_camp_10.wav` | camp_10 | (chillido: sad) | «¿Y si no vamos?» |
+| `frank_camp_10_b.wav` | camp_10_2 | (chillido: sad) | «¿Quién lo dice?» |
+| `frank_peel.wav` | peel | (chillido: chatter) | «La piel es mía.» |
 
 ## Aldeano (`villager`)
 
@@ -847,3 +878,9 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `villager_prologue_road_1.wav` | prologue_road | Going up to the Pass, soldier? Save yourself the walk. It is closed. | Subtítulo: ¿Subes al Paso, soldado? Ahórratelo. Está cerrado. |
 | `villager_prologue_bread_back_1.wav` | prologue_bread_back | They gave us bread for the way back. And told us not to drink from any well down here. | Subtítulo: Nos dieron pan para la vuelta. Y nos dijeron que no bebiéramos de ningún pozo de aquí abajo. |
 | `villager_prologue_odd_1.wav` | prologue_odd | Strange, isn’t it? Bandits who hand out bread. | Subtítulo: Raro, ¿verdad? Bandidos que dan pan. |
+| `villager_road_carter.wav` | road_carter | That is him. The one who opens the roads. | Subtítulo: Es él. El que abre los caminos. |
+| `villager_soup_sick.wav` | soup_sick | Are you sick too? | Subtítulo: ¿Usted también está malo? |
+| `villager_soup_eat.wav` | soup_eat | Well, you look it. Eat. | Subtítulo: Pues tiene cara. Coma. |
+| `villager_soup_who.wav` | soup_who | Who tied that for you? | Subtítulo: ¿Quién le ató eso? |
+| `villager_soup_where.wav` | soup_where | And where is she? | Subtítulo: ¿Y dónde está? |
+| `villager_soup_mother.wav` | soup_mother | ...I am waiting for my mother too. | Subtítulo: …A mi madre también la espero. |

@@ -204,6 +204,18 @@ const LINES: Dictionary = {
 			{"id": "soldier_ally_down_2", "en": "Hold on, I am coming!", "es": "¡Aguanta, que ya voy!"},
 			{"id": "soldier_ally_down_3", "en": "He had two children...", "es": "Tenía dos hijos…"},
 		]},
+		&"talk_kitchen_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_kitchen_1", "name": "Saqueador", "en": "When the old man falls, the kitchen first. Then the blankets.", "es": "Cuando caiga el viejo, primero la cocina. Luego las mantas."},
+		]},
+		&"talk_kitchen_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_kitchen_2", "name": "Otro saqueador", "en": "And the people?", "es": "¿Y la gente?"},
+		]},
+		&"talk_kitchen_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_kitchen_3", "name": "Saqueador", "en": "What people?", "es": "¿Qué gente?"},
+		]},
+		&"talk_kitchen_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_kitchen_4", "name": "Otro saqueador", "en": "...Right. What people.", "es": "…Ya. Qué gente."},
+		]},
 	},
 	&"narrator": {
 		# Al morir Kael: el anciano se corrige. Una lista por acto (Story.death_event()); envejecen con la historia.
@@ -472,6 +484,9 @@ const LINES: Dictionary = {
 		&"story_trial_regent": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_trial_regent", "en": "No one shouted at the Regent. They took away his seal, and left him the chair.", "es": "Al Regente nadie le gritó. Le quitaron el sello y le dejaron la silla."},
 		]},
+		&"story_frontier_song": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_frontier_song", "en": "That night the warrior heard someone singing on the other side of the wall. A lullaby. It was the one Lira used to sing. Everyone sings it.", "es": "Aquella noche el guerrero oyó cantar a alguien al otro lado de la muralla. Una canción de cuna. Era la que cantaba Lira. La canta todo el mundo."},
+		]},
 	},
 	# El Regente Malcor: solo habla en las escenas (no está en el nivel).
 	# El Regente (prólogo, versión 2): cálido, cercano, nunca dice "curar".
@@ -547,6 +562,24 @@ const LINES: Dictionary = {
 		]},
 		&"prologue_two": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "regent_prologue_two", "en": "Two more nights, Kael. Then you go to her, and you take my own physician. You have my word.", "es": "Dos noches más, Kael. Luego vas con ella y te llevas a mi médico. Tienes mi palabra."},
+		]},
+		&"road_thin": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "regent_road_thin", "en": "Kael. You have grown thin. Eat something, please.", "es": "Kael. Has adelgazado. Come algo, por favor."},
+		]},
+		&"road_long": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "regent_road_long", "en": "One left. How long will you need?", "es": "Queda uno. ¿Cuánto tardarás?"},
+		]},
+		&"road_noon": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "regent_road_noon", "en": "Tomorrow at noon these wagons must be on the other side.", "es": "Mañana al mediodía estos carros tienen que estar al otro lado."},
+		]},
+		&"road_help": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "regent_road_help", "en": "Help. ...I told you that already, did I not?", "es": "Ayuda. …Ya te lo dije, ¿no?"},
+		]},
+		&"road_orme": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "regent_road_orme", "en": "I offered him a way out. He was a clever man. You are a loyal one. That is better.", "es": "Le ofrecí una salida. Era un hombre listo. Tú eres un hombre leal. Es mejor."},
+		]},
+		&"road_aren": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "regent_road_aren", "en": "Do not talk to Aren. He talks very well.", "es": "Con Aren no hables. Habla muy bien."},
 		]},
 	},
 	# Kael en las escenas (voz no posicional, como el narrador).
@@ -797,6 +830,30 @@ const LINES: Dictionary = {
 		]},
 		&"after_orme": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_after_orme", "en": "One left.", "es": "Queda uno."},
+		]},
+		&"road_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_road_1", "en": "One left, my lord.", "es": "Queda uno, mi señor."},
+		]},
+		&"road_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_road_2", "en": "...I do not know.", "es": "…No lo sé."},
+		]},
+		&"road_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_road_3", "en": "What are they carrying?", "es": "¿Qué llevan?"},
+		]},
+		&"road_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_road_4", "en": "You offered Orme gold.", "es": "A Orme le ofrecisteis oro."},
+		]},
+		&"soup_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_soup_1", "en": "No.", "es": "No."},
+		]},
+		&"soup_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_soup_2", "en": "My sister.", "es": "Mi hermana."},
+		]},
+		&"path_ribbon_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_ribbon_2", "en": "I saw it.", "es": "Ya la he visto."},
+		]},
+		&"camp_10_k2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_camp_10_b", "en": "We have to go.", "es": "Hay que ir."},
 		]},
 	},
 	# Lira, la hermana de Kael, de niña (el recuerdo del prólogo).
@@ -1304,6 +1361,18 @@ const LINES: Dictionary = {
 		&"half": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "aren_half_1", "en": "Do you hear? They've woken. They want to know who it is.", "es": "¿Oyes? Se han despertado. Preguntan quién es."},
 		]},
+		&"soup": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_soup", "en": "They gave you soup. Good. Then you already know what I am guarding.", "es": "Te han dado sopa. Bien. Entonces ya sabes lo que guardo."},
+		]},
+		&"clean": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_clean", "en": "You did not touch a single one of mine. You see? You do know how.", "es": "No has tocado a ninguno de los míos. ¿Lo ves? Sabes hacerlo."},
+		]},
+		&"fought": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_fought", "en": "The ones you left on the road had names. I will tell you them, if you like. They are few.", "es": "Los que has dejado en el camino tenían nombre. Te los digo, si quieres. Son pocos."},
+		]},
+		&"peel": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "aren_peel", "en": "Here. Thin peel. Do not take half the potato with it.", "es": "Toma. La piel, fina. No te lleves media patata."},
+		]},
 	},
 	# Los hombres de Aren: dan el alto antes de pelear, y dejan pasar a quien baja la espada (docs/20 §3).
 	&"guard": {
@@ -1381,6 +1450,15 @@ const LINES: Dictionary = {
 		&"ally_down": {"chance": 1.0, "cooldown": 12.0, "lines": [
 			{"id": "guard_ally_down_1", "en": "A stretcher! Bring a stretcher!", "es": "¡Una camilla! ¡Traed una camilla!"},
 			{"id": "guard_ally_down_2", "en": "Do not leave him on the ground!", "es": "¡No lo dejéis en el suelo!"},
+		]},
+		&"thanks": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "guard_thanks_1", "en": "Thank you. Keep to the middle. It is muddy.", "es": "Gracias. Siga por el centro. Hay barro."},
+		]},
+		&"last_down": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "guard_last_down_1", "en": "There are people inside. At least... do not go in running.", "es": "Dentro hay gente. Por lo menos… no entre corriendo."},
+		]},
+		&"horn_quits": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "guard_horn_quits_1", "en": "All right! All right. I will not blow it again.", "es": "¡Vale! Vale. Ya no lo toco más."},
 		]},
 	},
 	# El niño de la fogata: solo se le ve y se le oye en el epílogo.
@@ -1800,6 +1878,21 @@ const LINES: Dictionary = {
 		&"after_ilse": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "frank_after_ilse_1", "chirp": "sad", "es": "«Diecinueve. Yo sí me acuerdo.»"},
 		]},
+		&"talk_kitchen": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_talk_kitchen", "chirp": "indignant", "es": "«A esos sí. A esos sí que no los quiero cerca de una cocina.»"},
+		]},
+		&"path_ribbon_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_ribbon_1", "chirp": "sad", "es": "«Ese lleva una cinta como la tuya.»"},
+		]},
+		&"camp_10": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_camp_10", "chirp": "sad", "es": "«¿Y si no vamos?»"},
+		]},
+		&"camp_10_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_camp_10_b", "chirp": "sad", "es": "«¿Quién lo dice?»"},
+		]},
+		&"peel": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_peel", "chirp": "chatter", "es": "«La piel es mía.»"},
+		]},
 	},
 	# Aldeanos (pasos 4.2 y 4.5): cada uno tiene su frase de antes de Varga (`<x>`) y la de después (`<x>_after`,
 	# solo si Story tiene "boss_varga"). Cada frase se dice una vez por partida (Story "villager_<evento>").
@@ -2028,6 +2121,24 @@ const LINES: Dictionary = {
 		]},
 		&"prologue_odd": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_prologue_odd_1", "name": "Su mujer", "en": "Strange, isn’t it? Bandits who hand out bread.", "es": "Raro, ¿verdad? Bandidos que dan pan."},
+		]},
+		&"road_carter": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_road_carter", "name": "Carretero", "en": "That is him. The one who opens the roads.", "es": "Es él. El que abre los caminos."},
+		]},
+		&"soup_sick": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_soup_sick", "name": "Niña", "en": "Are you sick too?", "es": "¿Usted también está malo?"},
+		]},
+		&"soup_eat": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_soup_eat", "name": "Niña", "en": "Well, you look it. Eat.", "es": "Pues tiene cara. Coma."},
+		]},
+		&"soup_who": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_soup_who", "name": "Niña", "en": "Who tied that for you?", "es": "¿Quién le ató eso?"},
+		]},
+		&"soup_where": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_soup_where", "name": "Niña", "en": "And where is she?", "es": "¿Y dónde está?"},
+		]},
+		&"soup_mother": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_soup_mother", "name": "Niña", "en": "...I am waiting for my mother too.", "es": "…A mi madre también la espero."},
 		]},
 	},
 }

@@ -50,6 +50,7 @@ func _talk_without(aren: Aren) -> void:
 		return _yard.scene == null, 160.0))
 	Engine.time_scale = 1.0
 	_check("Sin los cuatro gestos no hay pregunta: Kael la levanta", not asked[0] and _said.has("kael_scene/aren_raise") and _said.has("kael_scene/aren_silent"))
+	_check("Sabe que no ha tocado a los suyos, y que no ha comido", _said.has("aren/clean") and not _said.has("aren/fought") and not _said.has("aren/soup"))
 	_check("Lo han dicho todo", ["intro_1", "intro_2", "intro_3", "intro_4", "intro_5", "intro_6", "raise"].all(func(e: String) -> bool: return _said.has("aren/" + e)))
 	_check("Empieza el duelo, con escudo y barra", _yard.is_active() and aren.has_shield() and aren.shield and not aren.waiting and _yard._bar.is_showing())
 	_check("Está de pie, en guardia", aren.body.acting.manner == &"")
@@ -81,7 +82,7 @@ func _phases(aren: Aren) -> void:
 	await _wait(0.2)
 	_check("Fase 3: a dos manos", _yard.phase() == 3 and &"aren_two_hand" in aren.moveset and aren.mind.delay_chance() >= 0.4 and _said.has("aren/phase_3"))
 	await _wait(2.0)
-	_check("Ha soltado el escudo, y se queda en el suelo", not aren.has_shield() and _yard._shield.visible and _yard._shield.global_position.y < 0.2)
+	_check("Ha soltado el escudo, y se queda en el suelo", not aren.has_shield() and _yard._shield.visible and _yard._shield.position.y < 0.2)
 	await _until(func() -> bool: return aren.state_name() != &"Rally", 4.0)
 	# Cada ataque suyo hiere a quien se queda quieto.
 	for pattern: StringName in [&"aren_measure", &"aren_varga", &"aren_bram", &"aren_ilse", &"aren_two_hand", &"aren_late", &"aren_feint"]:
@@ -110,6 +111,7 @@ func _death(aren: Aren) -> void:
 	_check("…con el escudo y los valores del principio", aren.shield and not aren.has_shield() and _yard._shield.visible and aren.damage_scale < 1.31 and &"shield_combo" in aren.moveset)
 	_said.clear()
 	_stand(Vector3(0.0, 0.1, -7.0))
+	await _wait(1.0)
 	_check("Al volver, se levanta y no repite la conversación", await _until(func() -> bool: return _said.has("aren/again"), 2.0) and _yard.scene == null and aren.body.acting.manner == &"calm")
 	_check("Sin los gestos no se ofrece bajarla", not _yard.offers_interaction(_player))
 	_check("Al rato empieza él", await _until(func() -> bool: return _yard.is_active(), ArenYard.PATIENCE + 1.0))
@@ -129,8 +131,10 @@ func _lowering(aren: Aren) -> void:
 	_stand(Vector3(0.0, 0.1, -8.0))
 	await _until(func() -> bool: return _yard._noticed, 2.0)
 	_check("Al volver tras morir se puede bajar la espada", _yard.offers_interaction(_player))
-	# La conversación entera, con la pregunta.
+	# La conversación entera, con la pregunta. Esta vez Kael se sentó a comer, y también hizo caer a alguno.
 	_yard.reset_arena()
+	Story.mark_heard(StoryMarks.SHELTER_SOUP)
+	Story.mark_heard(StoryMarks.CORDON_FOUGHT)
 	Story.unmark(StoryMarks.SCENE_AREN)
 	_said.clear()
 	_stand(Vector3(0.0, 0.1, -1.0))
@@ -138,10 +142,16 @@ func _lowering(aren: Aren) -> void:
 	Engine.time_scale = 8.0
 	_check("Con cuatro, llega la pregunta", await _until(func() -> bool: return _yard.scene != null and _yard.scene.shot == &"choice", 160.0))
 	_check("Kael sabe la fecha y Dov habla", _said.has("kael_scene/aren_knows") and _said.has("dov/aren_side"))
+	_check("Sabe las dos cosas", _said.has("aren/soup") and _said.has("aren/fought") and not _said.has("aren/clean"))
 	_yard.scene.box.choose(1)
 	await _until(func() -> bool: return _yard.scene == null, 100.0)
 	Engine.time_scale = 1.0
 	_check("Baja la espada y enseña lo que tiene", _said.has("kael_scene/aren_lower") and _said.has("aren/lower") and _said.has("kael_scene/aren_proof"))
+	_check("Se sienta a su lado", _yard.bridge != null and Potato.has(aren.body) and not _player.sword_lowered)
+	Engine.time_scale = 4.0
+	await _until(func() -> bool: return _yard.bridge == null, 60.0)
+	Engine.time_scale = 1.0
+	_check("Aren le da una patata", _said.has("aren/peel"))
 	_check("No hay pelea: empieza el juicio", _ends == [&"trial"] and not _yard.is_active() and aren.waiting)
 
 

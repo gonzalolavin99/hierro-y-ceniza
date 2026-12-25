@@ -21,6 +21,8 @@ signal danger_warned(kind: int)
 @export var voice: StringName = &"soldier"
 ## Lo que dice al caer (evento de su voz).
 var death_line: StringName = &"death"
+## No se le puede matar: vencido, lo deja y se va (el corneta).
+var yields: bool = false
 ## Experiencia que da al morir.
 @export var xp_reward: int = 40
 @export var walk_speed: float = 3.0
@@ -697,6 +699,15 @@ func receive_deathblow(_attacker: Node3D) -> void:
 	health.current = 0.0
 	health.changed.emit(0.0, health.max_health)
 	state_machine.transition_to(&"Dead")
+
+
+## Vencido, pero vivo: lo que suelta y por dónde se va (solo los que `yields`).
+func give_up() -> void:
+	pass
+
+
+func walk_off(delta: float) -> void:
+	move_horizontal(Vector3.ZERO, 0.0, delta)
 
 
 ## Fase actual (1 = la primera). Sube con cada golpe mortal que no es el último.

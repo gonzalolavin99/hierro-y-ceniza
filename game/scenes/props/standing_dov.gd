@@ -13,7 +13,10 @@ var here_if: StringName = &""
 var gone_if: StringName = &""
 ## Se ha ido un rato (no quiere mirar la pelea).
 var away: bool = false
+## Cómo está: &"behind" (de pie) o &"sit" (en un tocón, pelando patatas al lado de Aren).
+var manner: StringName = &"behind"
 var body: Mannequin
+var stool: Node3D
 var _wall: StaticBody3D
 var _player: Player
 
@@ -25,7 +28,7 @@ func _ready() -> void:
 	body.body_color = Dov.COLOR
 	body.outfit = Outfit.DOV
 	add_child(body)
-	body.at_ease(&"behind")
+	settle()
 	_wall = StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
@@ -37,6 +40,13 @@ func _ready() -> void:
 	add_child(_wall)
 
 
+## A lo suyo (también después de una escena).
+func settle() -> void:
+	body.at_ease(manner)
+	if manner == &"sit":
+		Potato.give(body)
+
+
 func is_here() -> bool:
 	return not away and (here_if == &"" or Story.heard(here_if)) and (gone_if == &"" or not Story.heard(gone_if))
 
@@ -45,6 +55,10 @@ func _sync() -> void:
 	if visible == is_here():
 		return
 	visible = not visible
+	if stool:
+		stool.visible = visible
+	if visible:
+		settle()
 	_wall.collision_layer = 1 if visible else 0
 
 

@@ -315,6 +315,14 @@ func walk_to(at: Vector3, facing: float) -> void:
 	rotation.y = facing
 
 
+## Se inclina un momento, como quien se quita el gorro.
+func salute() -> void:
+	var tween := create_tween().set_trans(Tween.TRANS_SINE)
+	tween.tween_property(self, "rotation:x", 0.2, 0.7)
+	tween.tween_interval(1.6)
+	tween.tween_property(self, "rotation:x", 0.0, 0.9)
+
+
 func set_solid(solid: bool) -> void:
 	_wall.collision_layer = 1 if solid else 0
 

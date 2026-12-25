@@ -183,7 +183,7 @@ La conversación está escrita y en el juego. Se amplía con lo que Kael haya vi
 |---|---|---|---|
 | **1 · El muro** | Escudo y espada. No avanza: espera | El patio en gris, sin música: solo el viento y los pasos 🔶 | *"Sin hacer ruido. Hay gente durmiendo."* |
 | **2 · El maestro** | Los golpes de Varga, de Bram y de Ilse, uno a uno | Entra la música: un trozo del tema de cada uno 🔶 | *"Como se lo enseñé a ellos."* |
-| **3 · Sin escudo** | Dos manos, golpes retrasados y amagos | Sale el sol por encima de la empalizada. La música se calla 🔶 | *"Esto es para ti."* |
+| **3 · Sin escudo** | Dos manos, golpes retrasados y amagos | Sale el sol por encima de la empalizada. La música se calla; al rato queda una flauta sola, muy baja 🔶 | *"Esto es para ti."* |
 
 - **Los golpes de cada uno se ven**: antes del de Bram apoya los pies como él; antes del de Ilse, mira atrás. Quien los
   venció, los reconoce. Es un examen de todo el juego.
@@ -254,6 +254,8 @@ Límites de siempre: menos de 8.000 triángulos por persona y 15.000 para Aren.
 
 ## 7. Pasos (un commit cada uno)
 
+**Estado: los 13 pasos están hechos** (docs/09, A.61 a A.64). Las voces nuevas se generan en el PC del jugador.
+
 | Paso | Qué | Prueba |
 |---|---|---|
 | 1 | Los textos nuevos y sus marcas | `voice_test` |
@@ -263,11 +265,11 @@ Límites de siempre: menos de 8.000 triángulos por persona y 15.000 para Aren.
 | 5 | Arte de C: pinar y niebla | capturas y FPS |
 | 6 | Arte de D y E: rampa, terrazas, tiendas encendidas | capturas y FPS |
 | 7 | Arte de F: el patio | capturas y FPS |
-| 8 | La llegada y la escena del Regente | prueba nueva |
-| 9 | La sopa: sentarse a la mesa | prueba nueva |
+| 8 | La llegada y la escena del Regente | `frontier_story_test` |
+| 9 | La sopa: sentarse a la mesa | `frontier_story_test` |
 | 10 | Aren recuerda lo que Kael ha hecho; las cartas y las marcas | `aren_test` |
 | 11 | La música del duelo por fases y la voz lejana | `aren_test` |
-| 12 | Los dos puentes a los finales | `endings_test` |
+| 12 | Los dos puentes a los finales | `aren_test`, `frontier_story_test` |
 | 13 | Prueba completa y documentos | todas |
 
 ## 8. Lo que decide el jugador 🔶

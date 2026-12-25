@@ -124,6 +124,16 @@ func _wait(seconds: float) -> bool:
 	return not _done
 
 
+## Kael echa a andar hacia `to` (en el mundo). Devuelve lo que tarda; al llegar, se para solo.
+func _walk_kael(to: Vector3, speed: float = 1.5) -> float:
+	var way: Vector3 = (to - _player.global_position) * Vector3(1.0, 0.0, 1.0)
+	var seconds: float = way.length() / speed
+	var legs: State = _player.state_machine.current
+	legs.set("walk_velocity", way.normalized() * speed)
+	get_tree().create_timer(seconds).timeout.connect(func() -> void: legs.set("walk_velocity", Vector3.ZERO))
+	return seconds
+
+
 func _place(at: Vector3, look: Vector3) -> void:
 	if _cam_tween:
 		_cam_tween.kill()

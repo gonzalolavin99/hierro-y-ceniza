@@ -896,6 +896,13 @@ func bone_attachment(bone: String) -> BoneAttachment3D:
 	return follow
 
 
+## Le ata una cinta a quien ya está vestido.
+func wear_ribbon() -> void:
+	if not ribbon:
+		ribbon = true
+		_build_ribbon()
+
+
 ## Cinta de Lira: una vuelta de tela azul descolorida en la muñeca izquierda, con un cabo suelto que se mueve.
 func _build_ribbon() -> void:
 	var wrist := BoneAttachment3D.new()
