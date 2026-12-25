@@ -58,6 +58,8 @@ func _run() -> void:
 		return
 	_frank.shake()
 	_player.body.stop_action(0.4)
+	_cast.add(&"kael_scene", _player.body)  # Envaina: ya no hace falta.
+	_player.body.look_at_point(landing + Vector3.UP * 0.2)
 	if not await _wait(0.8):
 		return
 	# 2. Frank, desde abajo, a la altura del mono: "¡Por fin!"

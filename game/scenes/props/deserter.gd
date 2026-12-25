@@ -72,7 +72,7 @@ func _build() -> void:
 	bucket_mesh.top_radius = 0.17
 	bucket_mesh.bottom_radius = 0.14
 	bucket_mesh.height = 0.3
-	bucket_mesh.material = StylePalette.material(StylePalette.WOOD)
+	bucket_mesh.material = Surface.painted(StylePalette.WOOD, Surface.Kind.WOOD_UP)
 	var bucket := MeshInstance3D.new()
 	bucket.mesh = bucket_mesh
 	bucket.position = Vector3(0.35, 0.15, -0.35)
@@ -107,7 +107,7 @@ func _build() -> void:
 func _box(parent: Node3D, size: Vector3, color: Color, at: Vector3) -> void:
 	var mesh := BoxMesh.new()
 	mesh.size = size
-	mesh.material = StylePalette.material(color)
+	mesh.material = Surface.painted(color, Surface.worn(color))
 	var m := MeshInstance3D.new()
 	m.mesh = mesh
 	m.position = at

@@ -27,7 +27,7 @@ func _ready() -> void:
 		var center: Vector3 = Vector3(5.0, 1.0, 5.0) if i < 24 else Vector3(12.0, 2.0, 5.0)
 		outward = outward and normals[i].dot(points[i] - center) > 0.5 and is_equal_approx(snappedf(normals[i].length(), 0.01), 1.0)
 	_check("Las normales miran hacia fuera (también la estirada)", outward)
-	_check("Cada pieza con su color", colors[0].is_equal_approx(Color.RED) and colors[47].is_equal_approx(Color.BLUE))
+	_check("Cada pieza con su color", Color(colors[0], 1.0).is_equal_approx(Color.RED) and Color(colors[47], 1.0).is_equal_approx(Color.BLUE))
 
 	var cloth := BlockBatch.new()
 	cloth.cloth(Vector3(3.0, 2.0, 3.0), Vector2(1.0, 1.5), Color.GRAY)

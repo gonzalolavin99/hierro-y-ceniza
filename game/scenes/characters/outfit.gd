@@ -146,7 +146,7 @@ static func _cape(body: Mannequin, color: Color, rows: int, top: float, bottom: 
 	var cape := RibbonTail.new()
 	cape.name = "Cape"
 	cape.make_cape(rows, 0.12, top, bottom, body.bone_attachment(Bones.name(&"Hips")))
-	cape.setup(clasp, StylePalette.material(color))
+	cape.setup(clasp, Surface.painted(color, Surface.Kind.CLOTH, true))
 	body.add_child(cape)
 
 
@@ -159,7 +159,7 @@ static func _sew() -> Dictionary:
 		for piece: Array in _pieces[bone]:
 			piece[1] = Transform3D(Basis(), -at) * (piece[1] as Transform3D)
 			colors.append(piece[2])
-		sewn[bone] = [BlockBatch.merge(_pieces[bone]), at, colors]
+		sewn[bone] = [BlockBatch.merge(_pieces[bone], true), at, colors]
 	return sewn
 
 

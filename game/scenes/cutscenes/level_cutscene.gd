@@ -13,6 +13,8 @@ const BAR_HEIGHT: float = 90.0
 const CAMERA_MARGIN: float = 0.3
 
 var _player: Player
+## Quién sale: en `_begin()`, con _cast.add(…).
+var _cast := SceneCast.new()
 var _camera: Camera3D
 var _previous_camera: Camera3D
 var _top: ColorRect
@@ -83,6 +85,7 @@ func _end() -> void:
 func _process(delta: float) -> void:
 	if _done:
 		return
+	_cast.look()
 	if Input.is_action_pressed("ui_accept") or Input.is_action_pressed("jump"):
 		_hold += delta
 		_skip_label.text = "Mantén para saltar la escena  " + "■".repeat(int(_hold / HOLD_TO_SKIP * 10.0))
@@ -98,6 +101,7 @@ func _line(speaker: StringName, event: StringName, pause: float = 0.5, at: Vecto
 	if _done:
 		return false
 	Voice.say(speaker, event, at)
+	_cast.spoke(speaker, event, Voice.last_seconds)
 	await _wait(Voice.last_seconds + pause)
 	return not _done
 
@@ -158,6 +162,7 @@ func _finish() -> void:
 		hud.visible = _hud_was_visible
 	DebugOverlay.visible = _overlay_was_visible
 	_player.state_machine.transition_to(&"Ground")
+	_cast.dismiss()
 	_end()
 	_subtitle.modulate.a = 0.0
 	_skip_label.visible = false

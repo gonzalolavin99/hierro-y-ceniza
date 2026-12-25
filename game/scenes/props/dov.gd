@@ -28,7 +28,16 @@ func _ready() -> void:
 	body.body_color = COLOR
 	body.outfit = Outfit.DOV
 	add_child(body)
-	body.play_action.call_deferred(&"kneel", 0.0, 1.0, 0.0)
+	body.at_ease(&"sit")  # En un tocón, junto al fuego.
+	var stump := MeshInstance3D.new()
+	var trunk := CylinderMesh.new()
+	trunk.top_radius = 0.24
+	trunk.bottom_radius = 0.28
+	trunk.height = 0.4
+	trunk.radial_segments = 10
+	trunk.rings = 1
+	stump.mesh = BlockBatch.merge([[trunk, Transform3D(Basis(), Vector3(0.0, 0.2, 0.04)), StylePalette.WOOD]])
+	add_child(stump)
 	var wall := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()

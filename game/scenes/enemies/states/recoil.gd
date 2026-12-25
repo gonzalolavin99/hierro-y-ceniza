@@ -16,10 +16,20 @@ func enter(msg: Dictionary) -> void:
 	enemy.body.set_blocking(false)
 	if msg.has("stuck"):
 		_duration = msg["stuck"]
-		enemy.body.set_action_speed(0.05)  # Se queda abajo, tirando del arma.
+		if msg.get("moves", &"") != &"":
+			enemy.body.acting.perform(BramMoves.stuck(msg["moves"], _duration), 0.05)
+		else:
+			enemy.body.set_action_speed(0.05)  # Se queda abajo, tirando del arma.
 		return
 	enemy.push -= enemy.get_facing() * 2.0 * enemy.knockback_scale
-	enemy.body.play_action(&"hit", 0.0, 1.3, 0.05)
+	if enemy.body.acting.manner == &"heavy":
+		enemy.body.acting.perform(BramMoves.reel(_duration), 0.05)
+	else:
+		enemy.body.play_action(&"hit", 0.0, 1.3, 0.05)
+
+
+func exit() -> void:
+	enemy.body.acting.stop_moves(0.3)
 
 
 func physics_update(delta: float) -> void:

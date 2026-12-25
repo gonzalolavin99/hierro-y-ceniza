@@ -11,6 +11,7 @@ func _ready() -> void:
 	await get_tree().create_timer(0.5).timeout
 	var yard := find_child("BramYard", true, false) as BramYard
 	_check("Con Bram en pie no sale nadie", yard.people == null)
+	yard._move_doors(BramYard.DOOR_OPEN, 0.0)
 	var group := LazaretPeople.new()
 	yard.add_child(group)
 	Engine.time_scale = 6.0

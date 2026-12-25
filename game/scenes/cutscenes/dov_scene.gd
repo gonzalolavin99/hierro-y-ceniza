@@ -19,6 +19,8 @@ func setup(dov: Dov, player: Player) -> void:
 func _begin() -> void:
 	box = ChoiceBox.new()
 	add_child(box)
+	_cast.add(&"kael_scene", _player.body)
+	_cast.add(&"dov", _dov.body, &"sit")
 	# Uno a cada lado del fuego.
 	_player.global_position = _dov.guest_spot()
 	_player.velocity = Vector3.ZERO
@@ -112,5 +114,6 @@ func _skip() -> void:
 
 func _end() -> void:
 	box.choose(-1)
+	_dov.body.at_ease(&"sit")
 	Story.mark_heard(StoryMarks.SCENE_DOV)
 	SaveGame.save(_player)

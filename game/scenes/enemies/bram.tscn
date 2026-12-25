@@ -17,7 +17,9 @@ size = Vector3(4.0, 2.2, 3.2)
 [node name="Bram" instance=ExtResource("1_base")]
 display_name = "Bram, el Carcelero"
 boss = true
-deathblows = 1
+deathblows = 2
+hits_before_answer = 3
+answer_pattern = &"bram_backhand"
 voice = &"bram"
 xp_reward = 350
 walk_speed = 1.3
@@ -36,7 +38,7 @@ danger_ratio = 0.35
 ranged_patterns = Array[StringName]([&"bram_chain", &"bram_shackle"])
 ranged_range = Vector2(3.2, 6.3)
 ranged_cooldown = 2.5
-idle_wait = Vector2(1.0, 1.8)
+idle_wait = Vector2(0.7, 1.3)
 
 [node name="Collision" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
@@ -59,8 +61,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
 max_health = 360.0
 
 [node name="Posture" parent="."]
-max_posture = 200.0
-regen_rate = 18.0
+max_posture = 220.0
+regen_rate = 22.0
 
 [node name="Hitbox" parent="Model"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -1.9)

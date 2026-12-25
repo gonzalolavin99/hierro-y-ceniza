@@ -57,17 +57,26 @@ const LOOKS: Dictionary[StringName, Dictionary] = {
 	&"dov": {"vest": StylePalette.LEATHER, "mantle": [StylePalette.SLATE, 0.235, 0.2], "cowl": StylePalette.SLATE, "skirt": [StylePalette.LEATHER, 0.24], "legs": StylePalette.SLATE_DARK, "hair": StylePalette.ASH, "beard": StylePalette.ASH, "waist": 1.1, "chest": 1.03},
 }
 
+## Los gestos de la cara y las manos (formas de mezcla de la malla): los usa BodyActing. Solo los llevan los que hablan.
+const SHAPES: Array[StringName] = [&"blink", &"brows_up", &"brows_down", &"brows_sad", &"open", &"smile", &"relax"]
+const ACTORS: Array[StringName] = [&"kael", &"varga", &"ilse", &"dov", &"regent", &"lira", &"young_kael", &"bram", &"boy", &"deserter"]
+
 static var _made: Dictionary[String, ArrayMesh] = {}
 
 var _skeleton: Skeleton3D
 var _look: Dictionary
 var _shirt: Color
+var _acts: bool = false
 var _unit: float
 var _points := PackedVector3Array()
 var _normals := PackedVector3Array()
 var _colors := PackedColorArray()
 var _bones := PackedInt32Array()
 var _weights := PackedFloat32Array()
+## Cuánto mueve cada gesto a cada punto: lo dice `_morph` (punto → {gesto: desplazamiento}) mientras se hace esa parte.
+var _morph: Callable = Callable()
+var _shifts: Array[Dictionary] = []
+var _on_head := PackedByteArray()
 ## Los anillos del tronco, para coser encima lo que lo rodea (_on_torso).
 var _trunk: Array = []
 
@@ -83,6 +92,7 @@ static func wear(skeleton: Skeleton3D, kind: StringName, shirt: Color) -> MeshIn
 		maker._skeleton = skeleton
 		maker._look = COMMON.merged(LOOKS.get(kind, {}), true)
 		maker._shirt = maker._look["shirt"] if maker._look["shirt"] else shirt
+		maker._acts = kind in ACTORS
 		_made[key] = maker._make()
 	var body := MeshInstance3D.new()
 	body.name = "Body"
@@ -182,18 +192,66 @@ func _sew() -> ArrayMesh:
 	surface.resize(Mesh.ARRAY_MAX)
 	surface[Mesh.ARRAY_VERTEX] = _points
 	surface[Mesh.ARRAY_NORMAL] = _normals
+	var places := PackedVector2Array()  # Dónde está en reposo cada punto, visto desde el lado al que mira su cara.
+	places.resize(_points.size())
+	for i in range(0, _points.size(), 3):
+		var out: Vector3 = (_points[i + 1] - _points[i]).cross(_points[i + 2] - _points[i]).abs()
+		for k in range(i, i + 3):
+			var p: Vector3 = _points[k]
+			places[k] = Vector2(p.x, p.z) if out.y > maxf(out.x, out.z) else (Vector2(p.z, p.y) if out.x > out.z else Vector2(p.x, p.y))
+	surface[Mesh.ARRAY_TEX_UV] = places
+	var made_of: Array[Surface.Kind] = []
+	for i in _colors.size():
+		made_of.append(_kind(_colors[i], _on_head[i] == 1))
 	for i in _points.size():  # Sombra pintada: lo que mira al suelo, más oscuro; y un poco de grano, que no parezca plástico.
 		var under: float = clampf(-_normals[i].y, 0.0, 1.0) * 0.3 - maxf(_normals[i].y, 0.0) * 0.05
 		var grain: float = 0.05 * (absf(fmod(_points[i].dot(Vector3(127.1, 311.7, 74.7)) * 43.7, 1.0)) - 0.5)
 		_colors[i] = _colors[i].darkened(under + grain) if under + grain > 0.0 else _colors[i].lightened(-under - grain)
+		_colors[i] = Surface.tag(_colors[i], made_of[i])
 	surface[Mesh.ARRAY_COLOR] = _colors
 	if _skeleton:
 		surface[Mesh.ARRAY_BONES] = _bones
 		surface[Mesh.ARRAY_WEIGHTS] = _weights
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
-	mesh.surface_set_material(0, BlockBatch.paint())
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface, _shapes(mesh) if _acts else [])
+	mesh.surface_set_material(0, Surface.material(true))
 	return mesh
+
+
+## De qué es cada color del cuerpo: la piel y el pelo los dice su `look`; el cuero es pardo oscuro; lo demás, tela.
+func _kind(color: Color, on_head: bool) -> Surface.Kind:
+	var skin: Color = _look.get("skin", StylePalette.SKIN)
+	if color.v > 0.8 or color.v < 0.09:
+		return Surface.Kind.PLAIN  # Los ojos.
+	if absf(color.h - skin.h) < 0.035 and color.s > skin.s * 0.75 and color.v > skin.v * 0.62:
+		return Surface.Kind.SKIN
+	for tone: Variant in [_look.get("hair"), _look.get("beard")]:
+		if on_head and tone != null and _same_paint(color, tone):
+			return Surface.Kind.HAIR
+	return Surface.Kind.LEATHER if Surface.worn(color) == Surface.Kind.LEATHER else Surface.Kind.CLOTH
+
+
+## ¿Es `color` el mismo que `tone`, más claro o más oscuro?
+func _same_paint(color: Color, tone: Color) -> bool:
+	return absf(color.h - tone.h) < 0.012 and absf(color.s - tone.s) < 0.07 and absf(color.v - tone.v) < 0.16
+
+
+## Una copia de los puntos por cada gesto, con los suyos movidos.
+func _shapes(mesh: ArrayMesh) -> Array[Array]:
+	var out: Array[Array] = []
+	mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED
+	for shape: StringName in SHAPES:
+		mesh.add_blend_shape(shape)
+		var points: PackedVector3Array = _points.duplicate()
+		for i in points.size():
+			if _shifts[i].has(shape):
+				points[i] += _shifts[i][shape]
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = points
+		arrays[Mesh.ARRAY_NORMAL] = _normals
+		out.append(arrays)
+	return out
 
 
 # --- Las partes (en la postura de reposo: de pie, brazos en cruz, mirando a +Z) ----------------------
@@ -250,6 +308,9 @@ func _head() -> void:
 	var chin: Callable = func(i: int) -> Color: return beard if beard else skin
 	var cheek: Callable = func(i: int) -> Color: return beard if beard and i != 2 and i != 3 else skin
 	# Puntos de delante: 3, el centro; 2 y 4, los ojos; 1 y 5, los pómulos.
+	_morph = func(p: Vector3) -> Dictionary:  # Al abrir la boca baja la barbilla.
+		var q: Vector3 = (p - at) / _unit
+		return {&"open": _v(0, -0.009, -0.002) * smoothstep(0.036, 0.02, q.y) * smoothstep(-0.01, 0.05, q.z)}
 	var socket := {2: _v(0, 0, -0.011), 4: _v(0, 0, -0.011), 3: _v(0, 0, -0.004)}
 	_loft([
 		_ring(at + _v(0, -0.018, 0.045), 0.024 * jaw, 0.038, 0.03, on, chin),
@@ -264,6 +325,7 @@ func _head() -> void:
 		_ring(at + _v(0, 0.205, -0.004), 0.061, 0.075, 0.084, on, skin),
 		_ring(at + _v(0, 0.232, -0.01), 0.022, 0.026, 0.032, on, skin),
 	], 0.94)
+	_morph = Callable()
 	# La nariz: puente estrecho, punta y aletas.
 	_nose(at, on, skin)
 	var hair: Color = _look["hair"] if _look["hair"] else (beard if beard else StylePalette.LEATHER)
@@ -271,15 +333,19 @@ func _head() -> void:
 		var turn: float = side * 0.3
 		_box(at + _v(side * 0.032, 0.114, 0.0825), Vector3(0.026, 0.0105, 0.008), turn, on, StylePalette.BONE)
 		_box(at + _v(side * 0.031, 0.1135, 0.0845), Vector3(0.0105, 0.0105, 0.008), turn, on, StylePalette.SLATE_DARK.darkened(0.3))
+		_morph = func(p: Vector3) -> Dictionary: return {&"blink": _v(0, -0.0125, 0.001)} if (p - at).y < 0.1205 * _unit else {}
 		_box(at + _v(side * 0.032, 0.1205, 0.085), Vector3(0.031, 0.0045, 0.012), turn, on, shade.darkened(0.25))
+		_morph = Callable()
 		_box(at + _v(side * 0.033, 0.1065, 0.084), Vector3(0.026, 0.003, 0.008), turn, on, shade)
+		_morph = _brow_shift.bind(at)
 		_box(at + _v(side * 0.034, 0.1335, 0.0895), Vector3(0.04, 0.009 * float(_look["brow"]) + 0.002, 0.012), turn, on, hair)
+		_morph = Callable()
 		_loft([  # La oreja.
 			_ring(at + _v(side * 0.076, 0.078, 0.0), 0.004, 0.008, 0.008, on, shade),
 			_ring(at + _v(side * 0.082, 0.1, -0.004), 0.007, 0.014, 0.016, on, skin),
 			_ring(at + _v(side * 0.083, 0.126, -0.008), 0.004, 0.012, 0.014, on, skin),
 		], 1.0, false, 6)
-	_box(at + _v(0, 0.0415, 0.0985), Vector3(0.042, 0.0045, 0.008), 0.0, on, skin.darkened(0.45))
+	_lips(at, on, skin)
 	if beard:  # El bigote, en dos caídas.
 		for side: float in [-1.0, 1.0]:
 			_lock([at + _v(side * 0.002, 0.056, 0.104), at + _v(side * 0.022, 0.05, 0.1), at + _v(side * 0.036, 0.032, 0.088)], 0.009, on, beard)
@@ -287,6 +353,44 @@ func _head() -> void:
 		_hair(at, on, _look["hair"])
 	if _look["hood"]:
 		_hood(at, on, _look["hood"], _look["peak"])
+
+
+## Cejas: arriba, fruncidas (baja la punta de dentro) o de pena (sube).
+func _brow_shift(p: Vector3, at: Vector3) -> Dictionary:
+	var x: float = (p.x - at.x) / _unit
+	var out: float = clampf((absf(x) - 0.014) / 0.04, 0.0, 1.0)
+	return {&"brows_up": _v(0, 0.0065, 0), &"brows_down": _v(-signf(x) * 0.003, lerpf(-0.0075, 0.0015, out), 0.001),
+		&"brows_sad": _v(-signf(x) * 0.001, lerpf(0.0085, -0.004, out), 0)}
+
+
+## La boca: labio de arriba, la raya (oscura: al abrirse es el hueco) y labio de abajo, siguiendo la curva de la cara.
+func _lips(at: Vector3, on: Dictionary, skin: Color) -> void:
+	const HALF: float = 0.0225
+	var lip: Color = skin.darkened(0.16).lerp(StylePalette.RUST, 0.13)
+	var rows: Array = [[0.0485, 0.0], [0.0435, 0.0028], [0.0422, 0.0], [0.0408, 0.0], [0.0392, 0.003], [0.0335, 0.0002]]
+	var tones: Array = [lip, lip.darkened(0.12), skin.darkened(0.7), lip.darkened(0.05), lip.lightened(0.05)]
+	_morph = func(p: Vector3) -> Dictionary:
+		var q: Vector3 = (p - at) / _unit
+		var side: float = clampf(q.x / HALF, -1.0, 1.0)
+		var shift: Dictionary = {&"smile": _v(0.0028 * side, 0.0075 * side * side - 0.0012, -0.0012 * side * side)}
+		if q.y < 0.0415:
+			shift[&"open"] = _v(0, -0.0125 * (1.0 - side * side), -0.0012)
+		return shift
+	var columns: int = 8
+	var grid: Array = []
+	for row: Array in rows:
+		var line := PackedVector3Array()
+		for c in columns + 1:
+			var x: float = lerpf(-HALF, HALF, float(c) / columns)
+			var full: float = 1.0 - pow(absf(x) / HALF, 2.2)
+			line.append(at + _v(x, lerpf(0.0414, row[0], full), 0.1022 - absf(x) * 0.3 + row[1] * full))
+		grid.append(line)
+	var inside: Vector3 = at + _v(0, 0.042, 0.03)
+	for r in rows.size() - 1:
+		for c in columns:
+			_triangle([grid[r][c], grid[r][c + 1], grid[r + 1][c + 1]], [], [on, on, on], tones[r], inside)
+			_triangle([grid[r][c], grid[r + 1][c + 1], grid[r + 1][c]], [], [on, on, on], tones[r], inside)
+	_morph = Callable()
 
 
 func _nose(at: Vector3, on: Dictionary, skin: Color) -> void:
@@ -530,11 +634,15 @@ func _arm(side: StringName) -> void:
 		var root_at: Vector3 = c + out * 0.078 - up * 0.004 + z
 		var bend: Vector3 = root_at + out * 0.043 * long - up * 0.014
 		var last: Vector3 = bend + out * 0.004 - up * 0.036 * long
+		_morph = func(p: Vector3) -> Dictionary:  # Mano suelta: los dedos casi se estiran.
+			var down: float = maxf((bend - p).dot(up.normalized()) - 0.004 * _unit, 0.0)
+			return {&"relax": (up.normalized() * 0.55 + out.normalized() * 0.75) * down}
 		_loft([
 			[root_at, up * thick, front * thick, front * thick, on, glove],
 			[bend, (up + out) * thick * 0.72, front * thick, front * thick, on, glove.darkened(0.08)],
 			[last, out * thick * 0.8, front * thick * 0.8, front * thick * 0.8, on, glove.darkened(0.08)],
 		], 0.9, false, 5)
+	_morph = Callable()
 	_loft([
 		[c + out * 0.018 + front * 0.024 - up * 0.004, up * 0.013, front * 0.013, front * 0.013, on, glove],
 		[c + out * 0.052 + front * 0.05 - up * 0.014, up * 0.012, front * 0.011, front * 0.011, on, glove],
@@ -741,6 +849,8 @@ func _triangle(p: Array, normals: Array, weights: Array, color: Color, inside: V
 		_points.append(p[i])
 		_normals.append(out.normalized() if normals.is_empty() else normals[i])
 		_colors.append(color)
+		_on_head.append(1 if (weights[i] as Dictionary).has(&"Head") else 0)
+		_shifts.append(_morph.call(p[i]) if _morph.is_valid() else {})
 		if _skeleton == null:
 			continue
 		var bones: Array = (weights[i] as Dictionary).keys()

@@ -101,7 +101,8 @@ func _run() -> void:
 		&"frank_met", &"frank_freed", &"frank_rest_first", &"deserter_surrendered", &"deserter_spared", &"deserter_killed",
 		&"scene_dov", &"scene_ilse", &"boss_ilse", &"ilse_listened", &"dov_truth", &"dov_orders",
 		&"boy_surrendered", &"boy_spared", &"boy_killed",
-		&"lazaret_opened", &"lazaret_key_left"]
+		&"lazaret_opened", &"lazaret_key_left",
+		&"scene_orme", &"boss_orme", &"orme_letter", &"orme_letter_left", &"orme_letter_lost"]
 	var renamed: Array[String] = []
 	for mark in expected:
 		if not mark in StoryMarks.FIXED:

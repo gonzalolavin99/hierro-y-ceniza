@@ -12,7 +12,7 @@ const ZONES: Array = [
 	["Bosque", Vector3(-3, 0, -6), 180.0],
 	["Pie de la rampa", Vector3(0, 0, -44), 180.0],
 	["Fortaleza (patio)", Vector3(0, 4, -88), 180.0],
-	["Patio de Varga", Vector3(48, 4, -125), 90.0],
+	["Patio de Varga", Vector3(72, 4, -125), 90.0],
 ]
 const SECONDS: float = 3.0
 

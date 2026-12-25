@@ -7,7 +7,7 @@ extends Node
 
 const TEST_PATH: String = "user://save_iron_pass_test.json"
 const MIN: Vector2 = Vector2(-46.0, -152.0)
-const MAX: Vector2 = Vector2(80.0, 147.0)
+const MAX: Vector2 = Vector2(104.0, 147.0)
 
 var _failures: int = 0
 var _grid: WalkGrid
@@ -38,16 +38,20 @@ func _ready() -> void:
 	_check("En el nivel real solo trae el Torbellino (%s): las demás técnicas se ganan" % str(player.arts.unlocked),
 			player.arts.unlocked == [PlayerArts.STARTING])
 	_check("Hay 17 o más enemigos (son %d)" % enemies.size(), enemies.size() >= 17)
-	_check("Dos campamentos (aldea y bosque)", get_tree().get_nodes_in_group("campfires").size() == 2)
+	_check("Tres campamentos (aldea, bosque y fortaleza)", get_tree().get_nodes_in_group("campfires").size() == 3)
 	var fires: Array[Campfire] = []
 	for node in get_tree().get_nodes_in_group("campfires"):
 		fires.append(node as Campfire)
-	var village_fire: Campfire = fires[0] if fires[0].global_position.z > fires[1].global_position.z else fires[1]
-	var forest_fire: Campfire = fires[1] if village_fire == fires[0] else fires[0]
+	fires.sort_custom(func(a: Campfire, b: Campfire) -> bool: return a.global_position.z > b.global_position.z)
+	var village_fire: Campfire = fires[0]
+	var forest_fire: Campfire = fires[1]
+	var fort_fire: Campfire = fires[2]
 	_check("La fogata 2 está en el campamento de los cazadores (%s)" % forest_fire.global_position.snappedf(0.1),
 			forest_fire.global_position.distance_to(Vector3(-29, 0, -12)) < 6.0)
 	var varga_door := Vector3(IronPassLayout.ARENA_AT.x - 20.0, IronPassLayout.FORT_Y, IronPassLayout.ARENA_AT.z)
-	_check("No hay fogata a la entrada del patio de Varga", fires.all(func(f: Campfire) -> bool: return f.global_position.distance_to(varga_door) > 25.0))
+	_check("Perder contra Varga no obliga a repetir el Paso: hay fogata a %.0f m de su puerta" % fort_fire.global_position.distance_to(varga_door),
+			fort_fire.global_position.distance_to(varga_door) < 26.0)
+	_check("…y nadie la vigila", enemies.all(func(e: Enemy) -> bool: return e.global_position.distance_to(fort_fire.global_position) > 20.0))
 
 	# Tutorial: el bandido ya no está en el camino; el 2.º enemigo solo hace el barrido rojo.
 	var on_road: Array[String] = []
@@ -74,7 +78,7 @@ func _ready() -> void:
 	_check("Fogata del bosque → Varga: %d enemigos obligatorios (≤ 8)" % stretch_b, stretch_b <= 8)
 	_check("La red de Frank está en el camino", get_tree().get_nodes_in_group("frank_snare").size() == 1)
 	_check("La despensa y las dos puertas del atajo", get_tree().get_nodes_in_group("latched_gates").size() == 3)
-	_check("Tres escondites: dos en el bosque y uno en la casa del pozo", get_tree().get_nodes_in_group("hidden_caches").size() == 3)
+	_check("Cuatro escondites: dos en el bosque, la casa del pozo y el lazareto", get_tree().get_nodes_in_group("hidden_caches").size() == 4)
 	_check("Dos duelos de jefe: el patio de Varga y el de Bram", get_tree().get_nodes_in_group("arenas").size() == 2 and VargaArena.of(get_tree()) != null)
 	var bram: Enemy = null
 	for enemy in enemies:
@@ -105,10 +109,11 @@ func _ready() -> void:
 		"el escondite del fondo": Vector3(26, 0, -46), "el pie de la rampa": Vector3(0, 0, -48),
 		"la meseta de la fortaleza": Vector3(0, 4, -90), "lo alto de una torre": Vector3(8, 7.5, -73),
 		"el patio del lazareto": Vector3(-20, 4, -118), "el pasillo de Varga": Vector3(27, 4, -118),
-		"el patio de Varga": Vector3(60, 4, -125),
+		"la fogata de la fortaleza": Vector3(43, 4, -122), "el patio de Varga": IronPassLayout.ARENA_AT,
 	}
 	for label in goals:
 		_check("Se llega a pie a %s" % label, WalkGrid.reached(reach, goals[label]))
+	_check("Al lazareto no se entra mientras está cerrado", not WalkGrid.reached(reach, Vector3(-20, 4, -131)))
 	_check("No se puede salir del mapa por el sur", not WalkGrid.reached(reach, Vector3(0, 0, 150)))
 	_check("Desde la aldea, el sendero del atajo está cerrado (puerta atrancada)", not WalkGrid.reached(reach, Vector3(40, 0, 0)))
 	_check("Farolillos marcan el camino (%d)" % get_tree().get_nodes_in_group("lanterns").size(), get_tree().get_nodes_in_group("lanterns").size() >= 15)

@@ -14,6 +14,8 @@ func setup(player: Player, ilse: Ilse) -> void:
 
 func _begin() -> void:
 	_ilse.state_machine.transition_to(&"Scripted")
+	_cast.add(&"kael_scene", _player.body)
+	_cast.add(&"ilse", _ilse.body)
 	var to: Vector3 = _ilse.global_position - _player.global_position
 	_player.snap_facing(to)
 	_ilse.model.global_rotation.y = atan2(to.x, to.z)
@@ -48,6 +50,7 @@ func _run() -> void:
 		return
 	# 3. Tensa el arco.
 	shot = &"aim"
+	_cast.dismiss()
 	_ilse.body.play_timed(&"bow_draw", 0.0, 1.0, 1.4, 0.2)
 	_close_up(_ilse.body, 1.5, 2.2)
 	if not await _line(&"ilse", &"intro_4", 0.3, _ilse.lock_point()):

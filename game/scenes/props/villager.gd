@@ -371,7 +371,7 @@ func _process(delta: float) -> void:
 
 func _box(parent: Node3D, mesh: PrimitiveMesh, color: Color, at: Vector3) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
-	mesh.material = StylePalette.material(color)
+	mesh.material = Surface.painted(color, Surface.Kind.LEATHER if Surface.worn(color) == Surface.Kind.LEATHER else Surface.Kind.CLOTH)
 	m.mesh = mesh
 	m.position = at
 	parent.add_child(m)

@@ -6,14 +6,12 @@ extends RefCounted
 
 const CELL: float = 32.0
 
-static var _paint: StandardMaterial3D
-
 var pieces: int = 0
 var _cells: Dictionary[Vector2i, Array] = {}
 var _cloths: Dictionary[Vector2i, SurfaceTool] = {}
 
 
-func add(mesh: PrimitiveMesh, where: Transform3D, color: Color) -> void:
+func add(mesh: Mesh, where: Transform3D, color: Color) -> void:
 	var cell := Vector2i(floori(where.origin.x / CELL), floori(where.origin.z / CELL))
 	if not _cells.has(cell):
 		_cells[cell] = []
@@ -68,23 +66,35 @@ func build(parent: Node3D) -> int:
 	return made
 
 
-## Una sola malla con todas las `list` (cada una: [malla, Transform3D, Color]). También sirve para vestir un personaje.
-static func merge(list: Array) -> ArrayMesh:
+## Una sola malla con todas las `list` (cada una: [malla, Transform3D, Color]). También sirve para vestir un personaje
+## (`worn`: es ropa o armas, no escenario). Una cuarta cosa en la pieza dice de qué es (Surface.Kind) sin adivinarlo.
+static func merge(list: Array, worn: bool = false) -> ArrayMesh:
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
 	var indices := PackedInt32Array()
 	for piece: Array in list:
-		var arrays: Array = (piece[0] as PrimitiveMesh).get_mesh_arrays()
+		var arrays: Array = (piece[0] as Mesh).surface_get_arrays(0)
 		var where: Transform3D = piece[1]
 		var turn: Basis = where.basis.inverse().transposed()  # Las normales, bien también si la pieza se estira.
 		var first: int = points.size()
+		var color: Color = piece[2]
+		if piece.size() > 3:
+			color = Surface.tag(color, piece[3])
+		elif worn:
+			color = Surface.tag(color, Surface.worn(color))
+		else:
+			color = Surface.tag(color, Surface.world(color, (where * (piece[0] as Mesh).get_aabb()).size))
 		for index: int in arrays[Mesh.ARRAY_INDEX]:
 			indices.append(first + index)
 		points.append_array(where * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array))
 		for normal: Vector3 in arrays[Mesh.ARRAY_NORMAL]:
 			normals.append((turn * normal).normalized())
-			colors.append(piece[2])
+			colors.append(color)
+		if arrays[Mesh.ARRAY_COLOR] != null:  # La pieza trae sus luces y sombras pintadas.
+			var shades: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+			for i in shades.size():
+				colors[first + i] = Color(color.r * shades[i].r, color.g * shades[i].g, color.b * shades[i].b, color.a)
 	var surface: Array = []
 	surface.resize(Mesh.ARRAY_MAX)
 	surface[Mesh.ARRAY_VERTEX] = points
@@ -97,11 +107,6 @@ static func merge(list: Array) -> ArrayMesh:
 	return mesh
 
 
-## El material de todo lo fundido: el color va en los vértices.
-static func paint() -> StandardMaterial3D:
-	if _paint == null:
-		_paint = StandardMaterial3D.new()
-		_paint.roughness = 1.0
-		_paint.vertex_color_use_as_albedo = true
-		_paint.vertex_color_is_srgb = true
-	return _paint
+## El material de todo lo fundido: el color va en los vértices y su alfa dice de qué es (Surface).
+static func paint() -> ShaderMaterial:
+	return Surface.material()

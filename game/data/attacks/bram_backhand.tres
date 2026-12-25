@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AttackPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/attack_swing.gd" id="2"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("2")
+windup = 0.6
+active = 0.18
+after = 0.6
+track = 0.8
+anim = &""
+moves = &"backhand"
+damage = 22.0
+posture = 30.0
+
+[resource]
+script = ExtResource("1")
+notes = "Manotazo corto: su respuesta cuando Kael le pega varias veces seguidas sin que él esté atacando. Rápido, pero se bloquea y se desvía."
+swings = Array[ExtResource("2")]([SubResource("swing_1")])

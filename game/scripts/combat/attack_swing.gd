@@ -18,6 +18,9 @@ extends Resource
 @export var from: float = 0.0
 @export var impact: float = 0.5
 
+## Serie de posturas por código en lugar de una animación (BramMoves).
+@export var moves: StringName = &""
+
 @export_group("Golpe")
 ## Normal, o peligroso (aviso rojo: no se bloquea ni se desvía): barrido, estocada o agarre.
 @export var danger: HitData.Kind = HitData.Kind.NORMAL

@@ -43,6 +43,10 @@ enum Weapon { SWORD, SPEAR, BOW, NONE }
 
 ## Respiración, mirada e inercia (BodyLife).
 var life: BodyLife
+## Posturas por código: de pie, conversación, golpes de Bram (BodyActing).
+var acting: BodyActing
+var _face: MeshInstance3D
+var _scabbard: Node3D
 var _tree: AnimationTree
 ## Orientación base del modelo de Mixamo (girado 180°), guardada al iniciar.
 var _bot_facing: Basis
@@ -100,6 +104,12 @@ func _ready() -> void:
 	_skeleton.skeleton_updated.connect(_apply_spear_thrust)
 	_bot_facing = _bot.basis
 	_paint()
+	acting = BodyActing.new()
+	acting.name = "Acting"
+	_skeleton.add_child(acting)
+	_skeleton.move_child(acting, 0)  # Antes que el apoyo de pies.
+	acting.face = _face
+	acting.relax_hands(1.0 if weapon == Weapon.NONE else 0.0)
 	life = BodyLife.new()
 	life.name = "Life"
 	_skeleton.add_child(life)
@@ -139,6 +149,8 @@ func _process(delta: float) -> void:
 	_update_shape(delta)
 	_action_time += _action_speed * delta
 	life.action = _action
+	acting.action = _action if _action_target > 0.0 else _action * 0.5
+	acting.moving = _loco_target.length()
 
 
 # --- API -------------------------------------------------------------------------
@@ -195,6 +207,60 @@ func set_spear_thrust(amount: float, direction: Vector3) -> void:
 ## Punta del arma en el mundo (pruebas y estela).
 func weapon_tip() -> Vector3:
 	return _glint.global_position
+
+
+## Fuera de la pelea: de pie con naturalidad (`manner`, ver BodyActing) y la espada envainada en la cadera. Vacío: vuelve
+## a la guardia, con la espada en la mano.
+func at_ease(manner: StringName) -> void:
+	acting.manner = manner
+	sheathe(manner != &"")
+	if manner != &"":
+		set_blocking(false)
+	if weapon == Weapon.SPEAR:  # La lanza, de pie.
+		set_spear_thrust(0.5 if manner != &"" else 0.0, Vector3(0.06, 1.0, 0.0))
+
+
+## Guarda la espada en la cadera izquierda (con su vaina) o la vuelve a la mano. Las lanzas y los arcos no se guardan.
+func sheathe(away: bool) -> void:
+	if weapon != Weapon.SWORD:
+		return
+	if _scabbard == null and away:
+		_build_scabbard()
+	if _scabbard:
+		_scabbard.visible = away
+	_sword.visible = not away
+	acting.relax_hands(1.0 if away else 0.0)
+
+
+func is_sheathed() -> bool:
+	return _scabbard != null and _scabbard.visible
+
+
+func _build_scabbard() -> void:
+	_scabbard = Node3D.new()
+	_scabbard.name = "Scabbard"
+	bone_attachment(Bones.name(&"Hips")).add_child(_scabbard)
+	# Colgada del cinto: la empuñadura delante y arriba, la punta atrás y abajo.
+	_scabbard.position = Vector3(0.185, 0.07, 0.07)
+	var down := Vector3(0.1, -0.72, -0.68).normalized()
+	var side: Vector3 = down.cross(Vector3.RIGHT).normalized()
+	_scabbard.basis = Basis(side.cross(down).normalized(), -down, side).orthonormalized()
+	# Las medidas son en los ejes del cuerpo, no en los del hueso.
+	var hips: Basis = _skeleton.get_bone_global_rest(_skeleton.find_bone(Bones.name(&"Hips"))).basis.orthonormalized()
+	_scabbard.transform = Transform3D(hips.inverse(), Vector3.ZERO) * _scabbard.transform
+	for part: String in ["Handle", "Guard"]:
+		var copy := (_sword.get_node(part) as MeshInstance3D).duplicate() as MeshInstance3D
+		_scabbard.add_child(copy)
+		copy.transform = Transform3D(Basis(Vector3.RIGHT, PI), Vector3(0.0, 0.16 - (_sword.get_node(part) as Node3D).position.y, 0.0))
+	var sheath := MeshInstance3D.new()
+	var tube := CylinderMesh.new()
+	tube.top_radius = 0.03
+	tube.bottom_radius = 0.017
+	tube.height = 0.86
+	tube.radial_segments = 8
+	tube.rings = 1
+	sheath.mesh = BlockBatch.merge([[tube, Transform3D(Basis.from_scale(Vector3(0.6, 1.0, 1.0)), Vector3(0.0, -0.45, 0.0)), StylePalette.LEATHER.darkened(0.25)]])
+	_scabbard.add_child(sheath)
 
 
 func set_crouching(enabled: bool) -> void:
@@ -290,6 +356,8 @@ func stop_action_if(anim: StringName, fade: float = 0.2) -> void:
 
 ## Reproduce una acción corta y vuelve sola a la locomoción/guardia al cabo de `duration`.
 func play_reaction(anim: StringName, duration: float, from: float = 0.0, speed: float = 1.0) -> void:
+	if acting.manner == &"heavy":
+		return  # Bram apenas se inmuta: solo se sacude (flinch).
 	play_action(anim, from, speed, MIN_ACTION_FADE)
 	get_tree().create_timer(duration, false).timeout.connect(stop_action_if.bind(anim, 0.15))
 
@@ -617,7 +685,9 @@ func _anim(anim_name: StringName) -> AnimationNodeAnimation:
 
 
 func _paint() -> void:
-	BodyMesh.wear(_skeleton, outfit, body_color)
+	var body: MeshInstance3D = BodyMesh.wear(_skeleton, outfit, body_color)
+	if (body.mesh as ArrayMesh).get_blend_shape_count() > 0:
+		_face = body
 
 
 # --- Armas ------------------------------------------------------------------------
@@ -797,8 +867,7 @@ func _build_ribbon() -> void:
 
 ## Lanza: asta larga sujeta por un tercio, con la punta de hierro hacia delante.
 func _build_spear(sword: Node3D) -> void:
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.36, 0.25, 0.15)
+	var wood: Material = Surface.painted(Color(0.36, 0.25, 0.15), Surface.Kind.WOOD_UP)
 	var shaft := CylinderMesh.new()
 	shaft.top_radius = 0.018
 	shaft.bottom_radius = 0.022
@@ -831,8 +900,7 @@ func _build_bow(sword: Node3D) -> void:
 	bow.name = "Bow"
 	hand.add_child(bow)
 	bow.transform = BOW_GRIP
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.3, 0.2, 0.12)
+	var wood: Material = Surface.painted(Color(0.3, 0.2, 0.12), Surface.Kind.WOOD_UP)
 	# Palas del arco: segmentos a lo largo de un arco de circunferencia (el centro, en la empuñadura).
 	var segments: int = 8
 	var radius: float = 0.85
