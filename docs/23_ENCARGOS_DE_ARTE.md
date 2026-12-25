@@ -146,6 +146,8 @@ una libreta mojada en el bolsillo, tiza detrás de la oreja.
 EXPRESIONES: (1) entusiasmado explicando algo; (2) asustado pero firme.
 ```
 
+> Recibidas y guardadas en `docs/estilo/referencias/`: Dov, Frank, Lira y Kael anciano. Se aplican cuando el jugador apruebe el piloto de Kael (docs/24).
+
 ## 8. El sargento Dov — `dov.png`
 
 ```
