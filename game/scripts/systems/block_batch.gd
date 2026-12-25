@@ -82,7 +82,7 @@ static func merge(list: Array, worn: bool = false) -> ArrayMesh:
 		if piece.size() > 3:
 			color = Surface.tag(color, piece[3])
 		elif worn:
-			color = Surface.tag(color, Surface.worn(color))
+			color = Surface.tag(color, Surface.worn(color, (where * (piece[0] as Mesh).get_aabb()).size))
 		else:
 			color = Surface.tag(color, Surface.world(color, (where * (piece[0] as Mesh).get_aabb()).size))
 		for index: int in arrays[Mesh.ARRAY_INDEX]:

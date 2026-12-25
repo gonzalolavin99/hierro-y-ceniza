@@ -88,8 +88,8 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 			_pauldron(0.105, StylePalette.SLATE_DARK, -0.17, 0.13)
 			_limbs(body, StylePalette.SLATE_DARK, StylePalette.LEATHER)
 		&"crossbowman":  # Obrero de Orme: cofia acolchada, caja de virotes en la cadera y el gancho de tensar.
-			_piece(&"Head", _dome(0.115), StylePalette.STRAW, Vector3(0, 0.15, -0.012), Vector3(-0.1, 0, 0), Vector3(0.98, 1.05, 1.1))
-			_piece(&"Head", _ring(0.095, 0.122), StylePalette.LEATHER, Vector3(0, 0.152, -0.006), Vector3(-0.1, 0, 0), Vector3(1, 1.2, 1.08))
+			_piece(&"Head", _dome(0.115), StylePalette.STRAW, Vector3(0, 0.158, -0.01), Vector3(-0.1, 0, 0), Vector3(1.05, 1.16, 1.19))
+			_piece(&"Head", _ring(0.1, 0.128), StylePalette.LEATHER, Vector3(0, 0.156, -0.006), Vector3(-0.1, 0, 0), Vector3(1, 1.2, 1.08))
 			_piece(&"Hips", _block(Vector3(0.09, 0.24, 0.16)), StylePalette.WOOD, Vector3(-0.22, -0.08, -0.03), Vector3(0, 0, 0.1))
 			_piece(&"Hips", _block(Vector3(0.05, 0.1, 0.11)), StylePalette.BONE, Vector3(-0.21, 0.07, -0.03), Vector3(0, 0, 0.1))
 			_piece(&"Hips", _block(Vector3(0.025, 0.16, 0.03)), StylePalette.SLATE_DARK, Vector3(0.07, -0.08, 0.17))
@@ -101,8 +101,13 @@ static func _cut(body: Mannequin, kind: StringName) -> void:
 			_piece(&"Hips", _ring(0.075, 0.115), StylePalette.STRAW, Vector3(-0.23, -0.1, 0.0), Vector3(0, 0, PI * 0.5))
 			_limbs(body, StylePalette.SLATE_DARK, StylePalette.LEATHER)
 		&"orme":  # El Ingeniero: gorra plana de paño, bufanda, un compás y un rollo de planos a la espalda.
-			_piece(&"Head", _dome(0.115), StylePalette.EARTH, Vector3(0, 0.165, -0.01), Vector3.ZERO, Vector3(1.08, 0.5, 1.15))
-			_piece(&"Head", _block(Vector3(0.17, 0.014, 0.08)), StylePalette.EARTH, Vector3(0, 0.165, 0.14), Vector3(0.18, 0, 0))
+			_piece(&"Head", _dome(0.115), StylePalette.EARTH, Vector3(0, 0.2, -0.014), Vector3(-0.06, 0, 0), Vector3(1.16, 0.95, 1.22))
+			_piece(&"Head", _tube(0.12, 0.112, 0.045), StylePalette.EARTH.darkened(0.25), Vector3(0, 0.185, -0.004), Vector3.ZERO, Vector3(0.99, 1.0, 1.07))
+			_piece(&"Head", _block(Vector3(0.17, 0.014, 0.08)), StylePalette.EARTH, Vector3(0, 0.172, 0.145), Vector3(0.18, 0, 0))
+			for side: float in [-1.0, 1.0]:  # El compás, en el peto, y la regla plegable en el cinto.
+				_piece(&"Spine2", _block(Vector3(0.012, 0.13, 0.01)), StylePalette.SLATE_DARK, Vector3(-0.055 + side * 0.017, -0.03, 0.19), Vector3(0, 0, side * 0.22))
+			_piece(&"Spine2", _ball(0.014), StylePalette.SLATE, Vector3(-0.055, 0.035, 0.19))
+			_piece(&"Hips", _block(Vector3(0.03, 0.26, 0.05)), StylePalette.STRAW, Vector3(0.2, -0.1, 0.02), Vector3(0, 0, 0.12))
 			_piece(&"LeftForeArm", _block(Vector3(0.05, 0.26, 0.05)), StylePalette.WOOD, Vector3(0, 0.13, 0.075))  # La ballesta de mano.
 			_piece(&"LeftForeArm", _block(Vector3(0.3, 0.025, 0.03)), StylePalette.SLATE_DARK, Vector3(0, 0.24, 0.09))
 			_piece(&"Neck", _ring(0.05, 0.1), StylePalette.BONE, Vector3(0, 0.02, 0.005))

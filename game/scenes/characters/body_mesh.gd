@@ -542,13 +542,14 @@ func _clothes() -> void:
 		var color: Color = _look["apron"][0]
 		var long: float = _look["apron"][1]
 		var hips: Vector3 = _at(&"Hips")
+		var under: float = 0.02 + (0.12 * float(_look["skirt"][1]) if _look["skirt"] else 0.0)  # Por encima del faldón.
 		var rows: Array = []
 		for row: Array in [[up - 0.05 * _unit, 0.5], [lerpf(low, up, 0.45), 0.72], [low, 0.8]]:
 			rows.append([_on_torso(row[0], PI * 0.5 + row[1], 0.02), _on_torso(row[0], PI * 0.5, 0.024), _on_torso(row[0], PI * 0.5 - row[1], 0.02), chest if row[1] < 0.6 else {&"Spine1": 0.6, &"Hips": 0.4}])
 		for k in 3:
 			var t: float = (k + 1) / 3.0
 			var y: Vector3 = hips + _v(0, 0.1 - long * t, 0)
-			rows.append([y + _v(-0.15 - 0.02 * t, 0, 0.12 + 0.05 * t), y + _v(0, -0.02 * t, 0.175 + 0.05 * t), y + _v(0.15 + 0.02 * t, 0, 0.12 + 0.05 * t), {&"Hips": 1.0 - 0.4 * t, &"LeftUpLeg": 0.2 * t, &"RightUpLeg": 0.2 * t}])
+			rows.append([y + _v(-0.15 - 0.02 * t, 0, 0.12 + 0.05 * t + under * minf(t * 2.0, 1.0)), y + _v(0, -0.02 * t, 0.175 + 0.05 * t + under * 0.5), y + _v(0.15 + 0.02 * t, 0, 0.12 + 0.05 * t + under * minf(t * 2.0, 1.0)), {&"Hips": 1.0 - 0.4 * t, &"LeftUpLeg": 0.2 * t, &"RightUpLeg": 0.2 * t}])
 		for r in rows.size() - 1:
 			for side in 2:
 				var a: Array = [rows[r][side], rows[r][side + 1], rows[r + 1][side + 1], rows[r + 1][side]]

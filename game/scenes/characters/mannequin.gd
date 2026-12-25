@@ -919,11 +919,23 @@ func _build_maul(sword: Node3D) -> void:
 		if child != _glint:
 			(child as Node3D).visible = false
 	var parts: Array = []
-	for piece: Array in [[Vector3(0.0, 0.3, 0.0), Vector3(0.045, 1.15, 0.045), StylePalette.WOOD], [Vector3(0.0, 0.9, 0.0), Vector3(0.2, 0.2, 0.36), StylePalette.WOOD],
-			[Vector3(0.0, 0.9, 0.13), Vector3(0.22, 0.22, 0.05), StylePalette.SLATE_DARK], [Vector3(0.0, 0.9, -0.13), Vector3(0.22, 0.22, 0.05), StylePalette.SLATE_DARK]]:
+	var put := func(at: Vector3, size: Vector3, color: Color, turn: Basis = Basis()) -> void:
 		var box := BoxMesh.new()
-		box.size = piece[1]
-		parts.append([box, Transform3D(Basis(), piece[0]), piece[2]])
+		box.size = size
+		parts.append([box, Transform3D(turn, at), color])
+	put.call(Vector3(0.0, 0.32, 0.0), Vector3(0.046, 1.24, 0.046), StylePalette.WOOD.lightened(0.06))
+	for y: float in [-0.12, 0.02, 0.4]:  # Las vueltas de cuero donde van las manos.
+		put.call(Vector3(0.0, y, 0.0), Vector3(0.056, 0.1, 0.056), StylePalette.LEATHER)
+	# La cabeza, un tocón de diez caras: aros de hierro y las bocas gastadas.
+	for ring: Array in [[0.0, 0.112, 0.35, StylePalette.WOOD], [0.0, 0.1, 0.374, StylePalette.WOOD.darkened(0.25)], [0.13, 0.12, 0.045, StylePalette.SLATE_DARK], [-0.13, 0.12, 0.045, StylePalette.SLATE_DARK]]:
+		var drum := CylinderMesh.new()
+		drum.top_radius = ring[1]
+		drum.bottom_radius = ring[1]
+		drum.height = ring[2]
+		drum.radial_segments = 10
+		drum.rings = 1
+		parts.append([drum, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.0, 0.9, ring[0])), ring[3]])
+	put.call(Vector3(0.0, 1.03, 0.0), Vector3(0.05, 0.03, 0.07), StylePalette.SLATE)
 	var maul := MeshInstance3D.new()
 	maul.name = "Maul"
 	maul.mesh = BlockBatch.merge(parts, true)

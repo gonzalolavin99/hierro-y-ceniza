@@ -43,8 +43,11 @@ static func tag(color: Color, kind: Kind) -> Color:
 	return Color(color, kind / 16.0)
 
 
-## Lo que se lleva puesto o en la mano: pardo = cuero, gris azulado = hierro, lo demás = tela.
-static func worn(color: Color) -> Kind:
+## Lo que se lleva puesto o en la mano: pardo = cuero, gris azulado = hierro, lo demás = tela. Con el `size` de la pieza,
+## el pardo vivo (WOOD) es madera: mangos, tablas, cajas.
+static func worn(color: Color, size: Vector3 = Vector3.ZERO) -> Kind:
+	if size != Vector3.ZERO and color.h > 0.04 and color.h < 0.14 and color.s > 0.47 and color.v < 0.5:
+		return Kind.WOOD_UP if size.y > maxf(size.x, size.z) else Kind.WOOD_FLAT
 	if color.s < 0.1 and color.v > 0.5 or color.v > 0.7:
 		return Kind.CLOTH
 	if color.h > 0.5 and color.h < 0.68:

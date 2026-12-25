@@ -29,6 +29,8 @@ func _ready() -> void:
 		parts.append(Canal._piece(Vector3(x, SIZE.y * 0.5 - absf(i - 2) * 0.03, 0.0), Vector3(SIZE.x / 5.0 - 0.012, SIZE.y - absf(i - 2) * 0.06, 0.05), StylePalette.WOOD.darkened(0.12 * (i % 2))))
 	for y: float in [0.3, 0.98]:
 		parts.append(Canal._piece(Vector3(0.0, y, -0.035), Vector3(SIZE.x, 0.09, 0.03), StylePalette.SLATE_DARK))
+		for i in 5:  # Los clavos.
+			parts.append(Canal._piece(Vector3((i - 2) * SIZE.x / 5.0, y, -0.055), Vector3(0.03, 0.03, 0.02), StylePalette.SLATE))
 	parts.append(Canal._piece(Vector3(0.0, 0.42, 0.24), Vector3(0.07, 0.95, 0.07), StylePalette.WOOD))
 	parts[-1][1] = Transform3D(Basis(Vector3.RIGHT, -0.5), Vector3(0.0, 0.42, 0.24))
 	var mesh := MeshInstance3D.new()
