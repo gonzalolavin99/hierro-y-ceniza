@@ -56,6 +56,10 @@ const LOOKS: Dictionary[StringName, Dictionary] = {
 	# Los del prólogo.
 	# El anciano y el niño: bajo la capucha no se les ve la cara (hasta el epílogo).
 	&"by_the_fire": {"mantle": [StylePalette.SLATE_DARK, 0.24, 0.2], "skin": StylePalette.SLATE_DARK, "hood": StylePalette.SLATE_DARK, "brow": 0.0, "skirt": [StylePalette.SLATE_DARK, 0.5]},
+	# El epílogo: aquí sí se les ve la cara. El anciano lleva el pelo atado, como siempre.
+	&"old_kael": {"mantle": [StylePalette.SLATE_DARK, 0.235, 0.2], "vest": StylePalette.LEATHER, "cowl": StylePalette.SLATE, "hair": StylePalette.BONE, "style": &"tied", "beard": StylePalette.ASH, "legs": StylePalette.SLATE_DARK, "skirt": [StylePalette.SLATE_DARK, 0.4], "chest": 0.96, "limbs": 0.95},
+	&"washer": {"apron": [StylePalette.BONE, 0.5], "hair": StylePalette.ASH, "style": &"tied", "beard": StylePalette.ASH, "legs": StylePalette.EARTH, "skirt": [StylePalette.EARTH, 0.2], "limbs": 0.97},
+	&"child": {"vest": StylePalette.MOSS, "cowl": StylePalette.EARTH, "hair": StylePalette.LEATHER, "legs": StylePalette.EARTH, "skirt": [StylePalette.MOSS, 0.3], "chest": 0.86, "waist": 0.88, "hips": 0.88, "limbs": 0.86, "neck": 0.76, "jaw": 0.82, "brow": 0.45},
 	&"young_kael": {"vest": StylePalette.LEATHER, "hair": StylePalette.LEATHER, "chest": 0.9, "waist": 0.88, "limbs": 0.88, "neck": 0.86, "jaw": 0.88, "skirt": [StylePalette.LEATHER, 0.2]},
 	&"regent": {"mantle": [StylePalette.SLATE_DARK, 0.225, 0.16], "vest": StylePalette.SLATE_DARK, "trim": StylePalette.ASH, "fringe": false, "hair": StylePalette.ASH, "beard": StylePalette.ASH, "waist": 1.05, "skirt": [StylePalette.SLATE_DARK, 0.66],
 		"legs": StylePalette.SLATE_DARK},
@@ -66,7 +70,7 @@ const LOOKS: Dictionary[StringName, Dictionary] = {
 
 ## Los gestos de la cara y las manos (formas de mezcla de la malla): los usa BodyActing. Solo los llevan los que hablan.
 const SHAPES: Array[StringName] = [&"blink", &"brows_up", &"brows_down", &"brows_sad", &"open", &"smile", &"relax"]
-const ACTORS: Array[StringName] = [&"kael", &"varga", &"ilse", &"dov", &"regent", &"lira", &"young_kael", &"bram", &"boy", &"deserter", &"aren"]
+const ACTORS: Array[StringName] = [&"kael", &"varga", &"ilse", &"dov", &"regent", &"lira", &"young_kael", &"bram", &"boy", &"deserter", &"aren", &"old_kael", &"washer", &"child"]
 
 static var _made: Dictionary[String, ArrayMesh] = {}
 

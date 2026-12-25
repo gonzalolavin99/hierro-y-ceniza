@@ -42,6 +42,8 @@ var look_target: Variant = null
 ## Hacia dónde señala (pose POINT).
 var point_direction: Vector3 = Vector3.FORWARD
 
+## El tití canoso del epílogo.
+var old: bool = false
 var _player: Player
 var _shoulder: Node3D
 var _neck: Node3D
@@ -115,6 +117,8 @@ func _ready() -> void:
 
 ## Coloca a Frank según la partida: en el hombro si ya lo conoció; si no, oculto (la red lo atrapa).
 func sync_with_story() -> void:
+	if _player == null:  # En una escena con su decorado: lo coloca ella.
+		return
 	if Story.heard(STORY_MET):
 		perch()
 	elif mode == Mode.PERCHED:
@@ -470,18 +474,18 @@ func _build() -> void:
 	_rig.name = "Rig"
 	add_child(_rig)
 	# Cuerpo sentado: cadera, barriga clara, pecho, lomo y hombros, todo fundido.
-	_part(_rig, FrankFur.melt("body", [
-		[Vector3(0.0, 0.055, 0.015), Vector3(0.062, 0.05, 0.06), FUR, 0.013], [Vector3(0.0, 0.115, 0.008), Vector3(0.045, 0.065, 0.044), FUR, 0.014],
-		[Vector3(0.0, 0.1, 0.034), Vector3(0.042, 0.075, 0.034), FUR_DARK, 0.015], [Vector3(0.0, 0.088, -0.028), Vector3(0.036, 0.05, 0.03), FACE, 0.009],
-		[Vector3(0.036, 0.158, -0.004), Vector3(0.026, 0.022, 0.024), FUR, 0.013], [Vector3(-0.036, 0.158, -0.004), Vector3(0.026, 0.022, 0.024), FUR, 0.013],
-		[Vector3(0.0, 0.178, -0.006), Vector3(0.032, 0.026, 0.03), FUR, 0.015]], Vector3(0.0, 0.1, 0.0)))
+	_part(_rig, FrankFur.melt("body" + _age(), [
+		[Vector3(0.0, 0.055, 0.015), Vector3(0.062, 0.05, 0.06), _tone(FUR), 0.013], [Vector3(0.0, 0.115, 0.008), Vector3(0.045, 0.065, 0.044), _tone(FUR), 0.014],
+		[Vector3(0.0, 0.1, 0.034), Vector3(0.042, 0.075, 0.034), _tone(FUR_DARK), 0.015], [Vector3(0.0, 0.088, -0.028), Vector3(0.036, 0.05, 0.03), FACE, 0.009],
+		[Vector3(0.036, 0.158, -0.004), Vector3(0.026, 0.022, 0.024), _tone(FUR), 0.013], [Vector3(-0.036, 0.158, -0.004), Vector3(0.026, 0.022, 0.024), _tone(FUR), 0.013],
+		[Vector3(0.0, 0.178, -0.006), Vector3(0.032, 0.026, 0.03), _tone(FUR), 0.015]], Vector3(0.0, 0.1, 0.0)))
 	# Patas dobladas (sentado): muslo, pantorrilla y pie largo con sus dedos.
 	for side: float in [-1.0, 1.0]:
 		var hip := Node3D.new()
 		hip.position = Vector3(0.04 * side, 0.05, -0.01)
 		_rig.add_child(hip)
-		_part(hip, FrankFur.melt("leg%d" % side, [
-			[Vector3(0.004 * side, -0.018, 0.004), Vector3(0.026, 0.04, 0.028), FUR, 0.011], [Vector3(0.003 * side, -0.05, 0.0), Vector3(0.015, 0.026, 0.016), FUR, 0.007],
+		_part(hip, FrankFur.melt("leg%d" % side + _age(), [
+			[Vector3(0.004 * side, -0.018, 0.004), Vector3(0.026, 0.04, 0.028), _tone(FUR), 0.011], [Vector3(0.003 * side, -0.05, 0.0), Vector3(0.015, 0.026, 0.016), _tone(FUR), 0.007],
 			[Vector3(0.0, -0.074, -0.01), Vector3(0.0125, 0.0085, 0.024), HANDS, 0.0]], Vector3(0.003 * side, -0.035, 0.0), 14, 14, 0.008))
 		_part(hip, _fingers(4, Vector3(0.0, -0.077, -0.03), Vector3(0.0, -0.1, -1.0), 0.0056, 0.0036, 0.017))
 		_legs.append(hip)
@@ -490,8 +494,8 @@ func _build() -> void:
 		var shoulder := Node3D.new()
 		shoulder.position = Vector3(0.05 * side, 0.16, -0.01)
 		_rig.add_child(shoulder)
-		_part(shoulder, FrankFur.melt("arm%d" % side, [
-			[Vector3(0.0, -0.018, 0.0), Vector3(0.017, 0.03, 0.017), FUR, 0.012], [Vector3(0.002 * side, -0.056, 0.002), Vector3(0.0125, 0.033, 0.013), FUR, 0.01],
+		_part(shoulder, FrankFur.melt("arm%d" % side + _age(), [
+			[Vector3(0.0, -0.018, 0.0), Vector3(0.017, 0.03, 0.017), _tone(FUR), 0.012], [Vector3(0.002 * side, -0.056, 0.002), Vector3(0.0125, 0.033, 0.013), _tone(FUR), 0.01],
 			[Vector3(0.0, -0.094, 0.0), Vector3(0.0105, 0.012, 0.0075), HANDS, 0.0]], Vector3(0.0, -0.05, 0.0), 14, 14, 0.008))
 		_part(shoulder, _fingers(4, Vector3(0.0, -0.103, 0.0), Vector3(0.0, -1.0, -0.12), 0.0048, 0.0031, 0.016))
 		_part(shoulder, _fingers(1, Vector3(-0.009 * side, -0.093, -0.003), Vector3(-0.7 * side, -0.7, -0.3), 0.0, 0.0031, 0.011))
@@ -501,17 +505,17 @@ func _build() -> void:
 	_head.name = "Head"
 	_head.position = Vector3(0.0, 0.215, -0.005)
 	_rig.add_child(_head)
-	_part(_head, FrankFur.melt("head", [
-		[Vector3(0.0, 0.006, 0.008), Vector3(0.055, 0.051, 0.052), FUR, 0.013],
-		[Vector3(0.04, -0.022, -0.012), Vector3(0.02, 0.024, 0.024), FUR, 0.016], [Vector3(-0.04, -0.022, -0.012), Vector3(0.02, 0.024, 0.024), FUR, 0.016],
-		[Vector3(0.0, 0.03, -0.034), Vector3(0.036, 0.013, 0.017), FUR_DARK, 0.008],
+	_part(_head, FrankFur.melt("head" + _age(), [
+		[Vector3(0.0, 0.006, 0.008), Vector3(0.055, 0.051, 0.052), _tone(FUR), 0.013],
+		[Vector3(0.04, -0.022, -0.012), Vector3(0.02, 0.024, 0.024), _tone(FUR), 0.016], [Vector3(-0.04, -0.022, -0.012), Vector3(0.02, 0.024, 0.024), _tone(FUR), 0.016],
+		[Vector3(0.0, 0.03, -0.034), Vector3(0.036, 0.013, 0.017), _tone(FUR_DARK), 0.008],
 		[Vector3(0.021, 0.0, -0.041), Vector3(0.022, 0.023, 0.018), FACE, 0.0025], [Vector3(-0.021, 0.0, -0.041), Vector3(0.022, 0.023, 0.018), FACE, 0.0025],
 		[Vector3(0.0, -0.024, -0.052), Vector3(0.0215, 0.0155, 0.021), FACE, 0.0], [Vector3(0.0, -0.008, -0.058), Vector3(0.0085, 0.013, 0.011), FACE.darkened(0.08), 0.0],
 		[Vector3(0.0, -0.038, -0.038), Vector3(0.022, 0.01, 0.018), FACE, 0.005]], Vector3(0.0, 0.0, -0.005), 26, 32, 0.009))
 	for side: float in [-1.0, 1.0]:
-		_part(_head, FrankFur.melt("ear%d" % side, [
+		_part(_head, FrankFur.melt("ear%d" % side + _age(), [
 			[Vector3(0.058 * side, 0.006, 0.006), Vector3(0.007, 0.02, 0.015), FACE.darkened(0.3), 0.003]], Vector3(0.058 * side, 0.006, 0.006), 8, 10))
-		_part(_head, FrankFur.melt("tuft%d" % side, [
+		_part(_head, FrankFur.melt("tuft%d" % side + _age(), [
 			[Vector3(0.062 * side, 0.014, 0.014), Vector3(0.008, 0.016, 0.012), FACE, 0.024]], Vector3(0.062 * side, 0.014, 0.014), 8, 10))
 		_head.add_child(_ball(Vector3(0.0042 * side, -0.0165, -0.0715), Vector3(0.0024, 0.0018, 0.0016), hands))  # Narinas.
 	_head.add_child(_ball(Vector3(0.0, -0.0125, -0.0682), Vector3(0.0072, 0.0045, 0.0042), _material(Color(0.5, 0.33, 0.27))))
@@ -528,7 +532,7 @@ func _build() -> void:
 		var brow := Node3D.new()
 		brow.position = Vector3(0.022 * side, 0.026, -0.058)
 		_head.add_child(brow)
-		brow.add_child(_ball(Vector3.ZERO, Vector3(0.0125, 0.0034, 0.0045), _material(FUR_DARK)))
+		brow.add_child(_ball(Vector3.ZERO, Vector3(0.0125, 0.0034, 0.0045), _material(_tone(FUR_DARK))))
 		_brows.append(brow)
 	_build_curls()
 	# Cola: larga, peluda y a anillos (como la de los titíes); una cadena de articulaciones que nace detrás, abajo.
@@ -543,10 +547,10 @@ func _build() -> void:
 			joint.position = Vector3(0.0, -TAIL_SEGMENT_LENGTH, 0.0)
 		parent.add_child(joint)
 		var dark: bool = i % 2 == 1 or i == TAIL_SEGMENTS - 1
-		var tone: Color = FUR_DARK if dark else FUR.lightened(0.12)
+		var tone: Color = _tone(FUR_DARK) if dark else _tone(FUR).lightened(0.12)
 		var thick: float = lerpf(0.0085, 0.0055, float(i) / TAIL_SEGMENTS)
 		var last: bool = i == TAIL_SEGMENTS - 1
-		_part(joint, FrankFur.tube("tail%d" % i, [Vector3(0, 0.006, 0), Vector3(0, -TAIL_SEGMENT_LENGTH * 0.5, 0), Vector3(0, -TAIL_SEGMENT_LENGTH - (0.0 if last else 0.004), 0)],
+		_part(joint, FrankFur.tube("tail%d" % i + _age(), [Vector3(0, 0.006, 0), Vector3(0, -TAIL_SEGMENT_LENGTH * 0.5, 0), Vector3(0, -TAIL_SEGMENT_LENGTH - (0.0 if last else 0.004), 0)],
 			[thick, thick, 0.001 if last else thick * 0.97], [tone, tone, tone], 0.011))
 		_tail.append(joint)
 		parent = joint
@@ -589,7 +593,7 @@ func _build_curls() -> void:
 			continue  # Deja despejadas la cara y las orejas.
 		var at := Vector3(dir.x * 0.055, dir.y * 0.052 + 0.006, dir.z * 0.053 + 0.008)
 		var way: Vector3 = (dir + Vector3(rng.randf_range(-0.35, 0.35), 0.25, rng.randf_range(-0.25, 0.35))).normalized()
-		spots.append([at, way, rng.randf_range(0.036, 0.05), CURLS.darkened(rng.randf_range(0.05, 0.4))])
+		spots.append([at, way, rng.randf_range(0.036, 0.05), _tone(CURLS).darkened(rng.randf_range(0.05, 0.4))])
 	var hair := MeshInstance3D.new()
 	hair.name = "Curls"
 	hair.mesh = FrankFur.ringlets(spots)
@@ -609,6 +613,16 @@ func _ball(at: Vector3, radii: Vector3, material: Material) -> MeshInstance3D:
 	part.position = at
 	part.scale = radii
 	return part
+
+
+## De viejo, canoso.
+func _tone(color: Color) -> Color:
+	return color.lerp(StylePalette.ASH, 0.68).lightened(0.12) if old else color
+
+
+## Las mallas del viejo se guardan aparte de las del joven.
+func _age() -> String:
+	return "_old" if old else ""
 
 
 static func _material(color: Color) -> StandardMaterial3D:

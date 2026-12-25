@@ -21,6 +21,8 @@ var always_speak: bool = false
 
 var _last_time: Dictionary = {}  # "personaje/evento" -> segundos de juego
 ## Reloj en tiempo de juego (se detiene en pausa y en la pausa de impacto), para medir las pausas entre voces.
+## En una escena con su decorado (StagedScene) todos hablan como el narrador: sin lugar en el mapa y de uno en uno.
+var staged: bool = false
 var _clock: float = 0.0
 var _last_line: Dictionary = {}  # "personaje/evento" -> id
 var _pool: Array[AudioStreamPlayer3D] = []
@@ -125,7 +127,7 @@ func active_count() -> int:
 ## Decide si `speaker` puede hablar ya con esta importancia, callando a quien haga falta.
 func _make_room(speaker: StringName, priority: int) -> bool:
 	_prune()
-	var narrator: bool = speaker in VoiceLines.NARRATORS
+	var narrator: bool = staged or speaker in VoiceLines.NARRATORS
 	if narrator:
 		for other: StringName in _active.keys():
 			_silence(other)
@@ -178,7 +180,7 @@ func _play(speaker: StringName, id: String, at: Vector3) -> Array:
 			break
 	if stream == null:
 		return [0.0, null]
-	if speaker in VoiceLines.NARRATORS:
+	if staged or speaker in VoiceLines.NARRATORS:
 		_narrator.stream = stream
 		_narrator.play()
 		return [stream.get_length(), _narrator]
