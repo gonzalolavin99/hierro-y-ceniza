@@ -60,6 +60,8 @@ func _ready() -> void:
 static func _colors(piece: Node) -> Array:
 	if piece.has_meta("colors"):
 		return piece.get_meta("colors")
+	if (piece as MeshInstance3D).mesh is ArrayMesh:  # Sacado de la lámina: sin colores de la paleta.
+		return []
 	return [(((piece as MeshInstance3D).mesh as PrimitiveMesh).material as StandardMaterial3D).albedo_color]
 
 

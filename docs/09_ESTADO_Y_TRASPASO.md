@@ -205,6 +205,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.82 Revisión de personajes ([docs/24](24_REVISION_DE_PERSONAJES.md)): piloto de Kael con cuerpo esculpido desde las tres vistas de su lámina y cabeza a escala y bien iluminada. **Espera la aprobación del jugador antes de tocar a los demás o pasar a main.** Originales en `docs/personajes_originales/`. Guardadas las láminas de Dov, Frank, Lira y Kael anciano.
 - A.83 Kael aprobado: su acabado es el mínimo para todo el elenco. Pulido final (botas con suela, puño que rodea el mango, bufanda con física, hombros, postura con el peso en una pierna, cinta apagada). Detalle en docs/24. **Mirar en el PC**: la hoja va girada 38° respecto a la mano.
 - A.84 Regente esculpido desde su lámina: hombros estrechos, algo de vientre, esclavina y túnica con caída y ribetes, cadena en 3D, anillo solo en la mano derecha, botas propias. Arreglado de paso un defecto de las caras (triángulos del revés en el carrillo) también en Kael.
+- A.85 Aren esculpido: ancho y cargado de espaldas, gambesón acolchado limpio debajo del delantal, tirantes y lazada en 3D, hombrera propia y escudo sacado de la lámina (el mismo que se apoya en su patio). El escudo llega a la mano y no lo atraviesa el delantal.
 
 ### Hitos cerrados, en detalle
 

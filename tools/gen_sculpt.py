@@ -47,6 +47,27 @@ class Sheet:
             flat[fresh] = (total / np.maximum(many, 1e-6)[..., None])[fresh]
             known = grown
         self.paint = self.whole = flat
+        for d in c.get("wipe", []):  # Quita de la tela lo que va encima en otra pieza (delantal, tirantes, brazos): lo claro y cálido.
+            zone = np.zeros(self.mask.shape, np.uint8)
+            cv2.fillPoly(zone, [np.array(d["in"], np.int32)], 1)
+            for q in d.get("keep", []): cv2.fillPoly(zone, [np.array(q, np.int32)], 0)
+            tone = cv2.GaussianBlur(self.paint.astype(np.float32), (0, 0), 1.5)
+            light, warm = tone.mean(-1), tone[..., 2] - tone[..., 0]
+            bad = ((light > d.get("light", 125)) | (warm > d.get("warm", 24))).astype(np.uint8)
+            bad = cv2.dilate(cv2.morphologyEx(bad, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)), np.ones((13, 13), np.uint8))
+            bad = np.maximum(bad, 1 - self.mask) * zone if d.get("paper", True) else bad * zone
+            good = (1 - cv2.dilate(bad, np.ones((3, 3), np.uint8))) * zone * self.mask
+            dx, dy = d["step"]
+            moves = sorted(((i * dx, j * dy) for i in range(-14, 15) for j in range(-8, 9) if i or j), key=lambda m: abs(m[0]) + 1.5 * abs(m[1]))
+            new, left = self.paint.copy(), bad.astype(bool)
+            for mx, my in moves:
+                ok = left & (np.roll(good, (my, mx), (0, 1)) == 1)
+                new[ok] = np.roll(self.paint, (my, mx), (0, 1))[ok]
+                left &= ~ok
+                if not left.any(): break
+            k = cv2.GaussianBlur((bad.astype(bool) & ~left).astype(np.float32), (0, 0), 1.2)[..., None]
+            self.paint = self.paint * (1 - k) + new * k
+            print("limpiado", int(bad.sum()), "sin tapar", int(left.sum()))
         for region, move in c.get("erase", []):  # Lo que va en 3D (cadenas, broches) se tapa con la tela de al lado: [polígono, [dx, dy]].
             hole = np.zeros(self.mask.shape, np.float32)
             cv2.fillPoly(hole, [np.array(region, np.int32)], 1.0)
@@ -136,6 +157,14 @@ class Part:
             px, pz = px + grow * nx / m, pz + grow * nz / m
         return px, y, pz
 
+    def turn(self, u, t):
+        """De la columna (0..1) al ángulo. Con `arc` la pieza no da la vuelta entera (un delantal): [t, grados desde, hasta]."""
+        if not self.d.get("arc"):
+            return u * 2 * np.pi + np.pi
+        r = np.array(self.d["arc"], np.float64)
+        a0, a1 = np.interp(t, r[:, 0], r[:, 1]), np.interp(t, r[:, 0], r[:, 2])
+        return np.radians(a0 + (a1 - a0) * u)
+
     def metres(self, a, t):
         px, y, pz = self.pixels(a, t)
         S = self.sheet
@@ -160,9 +189,9 @@ def pingpong(x, a, b):
 def bake(part, w, h):
     """El color de la pieza: cada punto, con la vista que lo ve de cara."""
     S, c = part.sheet, part.sheet.c
-    a = (np.arange(w) + 0.5) / w * 2 * np.pi + np.pi
-    t = (np.arange(h) + 0.5) / h
-    A, T = np.meshgrid(a, t)
+    whole = part.d.get("whole", False)
+    A, T = np.meshgrid((np.arange(w) + 0.5) / w, (np.arange(h) + 0.5) / h)
+    U, A = A, part.turn(A, T)
     px, y, pz = part.pixels(A, T)
     N = part.normal(A, T)
     at = part.y0 + (part.y1 - part.y0) * T if part.d.get("by_t") else y
@@ -173,10 +202,21 @@ def bake(part, w, h):
     mirror = c["back_x"] + c["front_x"]
     bx = mirror - fx
     sz = np.clip(pz, F + inset, Q - inset)
+    if part.d.get("clip_front"):  # Hasta dónde llega la pieza en el dibujo, si va sobre otra: [y, x0, x1]
+        r = np.array(part.d["clip_front"], np.float64)
+        x0, x1 = np.interp(y, r[:, 0], r[:, 1]), np.interp(y, r[:, 0], r[:, 2])
+        fx = x0 + (x1 - x0) * U if part.d.get("arc") else np.clip(fx, x0, x1)  # Una pieza abierta se tiende entera, de orilla a orilla.
+    if part.d.get("clip_side"):
+        r = np.array(part.d["clip_side"], np.float64)
+        sz = np.clip(sz, np.interp(y, r[:, 0], r[:, 1]), np.interp(y, r[:, 0], r[:, 2]))
+    if part.d.get("twin"):  # Lo que en el dibujo de frente queda tapado se copia del otro lado, en espejo: [desde x, desde y]
+        fx = np.where((fx > part.d["twin"][0]) & (y > part.d["twin"][1]), 2 * c["front_x"] - fx, fx)
     sharp = part.d.get("sharp", 5)
     wf = np.maximum(N[..., 2], 0) ** sharp
     wb = np.maximum(-N[..., 2], 0) ** sharp
     ws = np.abs(N[..., 0]) ** sharp
+    if part.d.get("arc") and part.d.get("clip_front"):
+        wf, wb, ws = np.ones_like(wf), wb * 0, ws * 0
     out_y = y
     if part.d.get("take"):  # Un trozo liso para toda la pieza: [vista, x0, x1, y0, y1]
         v = part.d["take"]
@@ -194,7 +234,7 @@ def bake(part, w, h):
         pull = smooth(e.get("from", 0.7), e.get("to", 0.96), T)
         ends = part.height(A, np.ones_like(T))
         views = [look_y + (np.interp(q, *np.array(e[k], float).T) - ends) * pull if k in e else look_y for k, q in (("front", fx), ("back", bx), ("side", sz))]
-    front, back, side = S.look(fx, views[0]), S.look(bx, views[1]), S.look(sz, views[2])
+    front, back, side = S.look(fx, views[0], whole), S.look(bx, views[1], whole), S.look(sz, views[2], whole)
     soft = part.d.get("feather", 0)
     def cover(img, q, at_y, rules):  # Tapado en esa vista: [y0, y1, x0, x1, usar_x0, usar_x1]
         for r in rules:
@@ -203,15 +243,22 @@ def bake(part, w, h):
                 k = (k * k * (3 - 2 * k))[..., None]
             else:
                 k = ((y >= r[0]) & (y < r[1]) & (q >= r[2]) & (q < r[3]))[..., None]
-            img = img * (1 - k) + S.look(pingpong(q, r[4], r[5]), at_y) * k
+            img = img * (1 - k) + S.look(pingpong(q, r[4], r[5]), at_y, whole) * k
         return img
     side = cover(side, sz, views[2], part.d.get("hidden", []))
     back = cover(back, bx, views[1], part.d.get("hidden_back", []))
     front = cover(front, fx, views[0], part.d.get("hidden_front", []))
+    if part.d.get("no_back") == "side":
+        wb = wb * 1e-4
+    elif part.d.get("no_back"):  # De espaldas lo tapa otra cosa (una capa): se repite el frente, hasta esa altura.
+        k = (1 - smooth(part.d["no_back"] - 8, part.d["no_back"] + 8, y))[..., None]
+        back = back * (1 - k) + front * k
     for r in part.d.get("no_side", []):  # Aquí el perfil enseña otra cosa: se estira el frente y la espalda
         off = smooth(r[0] - 2, r[0] + 2, y) * (1 - smooth(r[1] - 2, r[1] + 2, y))
         ws = ws * (1 - off)
         wf = np.maximum(wf, off * 1e-3 * (N[..., 2] >= 0)); wb = np.maximum(wb, off * 1e-3 * (N[..., 2] < 0))
+    if part.d.get("no_front"):  # De frente enseña otra cosa: el perfil, y donde no lo hay, la espalda.
+        wf, wb = wf * 0, np.maximum(wb, 1e-6)
     # Las tres vistas, a la misma luz.
     def level(img, ref, w1, w2):
         both = (w1 * w2) > 0.002
@@ -347,6 +394,9 @@ class Builder:
         if kind == "mantle":  # La esclavina: cuelga del tronco y sube con los hombros y los brazos.
             w = self.mix(self.weigh("trunk", p), {side + "Shoulder": 1.0}, float(smooth(0.1, 0.2, abs(p[0]))) * 0.4)
             return self.mix(w, {side + "Arm": 1.0}, float(smooth(0.14, 0.27, abs(p[0]))) * 0.5)
+        if kind.startswith("cap"):  # Hombrera: mitad hombro, mitad brazo.
+            s = "Left" if kind.endswith("l") else "Right"
+            return {s + "Shoulder": 0.5, s + "Arm": 0.5}
         if kind == "neck":
             return self.chain(p, ["Spine2", "Neck", "Head"], [0.03, 0.04])
         if kind == "scarf":
@@ -381,18 +431,22 @@ class Builder:
         cols, rows = d["cols"], d["rows"]
         tmid = np.linspace(0, 1, 9)
         amid = np.linspace(0, 2 * np.pi, 65)
-        around = np.linalg.norm(np.diff(part.metres(*np.meshgrid(amid, tmid)), axis=1), axis=-1).sum(1).max()
-        tall = np.linalg.norm(np.diff(part.metres(*np.meshgrid(amid, np.linspace(0, 1, 30))), axis=0), axis=-1).sum(0).max()
+        def spread(u, t):
+            u, t = np.meshgrid(u, t)
+            return part.metres(part.turn(u, t), t)
+        around = np.linalg.norm(np.diff(spread(amid / (2 * np.pi), tmid), axis=1), axis=-1).sum(1).max()
+        tall = np.linalg.norm(np.diff(spread(amid / (2 * np.pi), np.linspace(0, 1, 30)), axis=0), axis=-1).sum(0).max()
         dense = self.c.get("texels", 850) * d.get("detail", 1.0)
         w, h = int(around * dense) // 4 * 4, max(int(tall * dense) // 4 * 4, 8)
         img, alpha = bake(part, w, h)
-        x, y, w, h = self.put(img, alpha, d.get("stuff", "cloth"), strength=d.get("relief", 1.6))
+        x, y, w, h = self.put(img, alpha, d.get("stuff", "cloth"), strength=d.get("relief", 1.6), wrap=not d.get("arc"))
         angles = np.linspace(0, 1, cols + 1)
         if part.bottom and d.get("steps"):  # Una columna en cada quiebro del bajo: si no, la pintura se arrastra.
             breaks = (np.array([r[0] for r in part.bottom[1:-1]]) / 360.0 + 0.5) % 1.0
             angles = np.array([a for a in angles if np.abs(breaks - a).min() > 0.006 or a in (0, 1)] + list(breaks)); angles.sort()
         levels = np.array(rows) if isinstance(rows, list) else np.linspace(0, 1, rows + 1)
         A, T = np.meshgrid(angles * 2 * np.pi + np.pi, levels)
+        A = part.turn(A / (2 * np.pi) - 0.5, T)
         P, N = part.metres(A, T), part.normal(A, T)
         Tan = np.roll(P, -1, 1) - P; Tan[:, -1] = Tan[:, 0]
         Tan /= np.linalg.norm(Tan, axis=-1, keepdims=True) + 1e-9
@@ -402,6 +456,12 @@ class Builder:
         for r in range(len(levels) - 1):
             for i in range(many - 1):
                 a, b = r * many + i, r * many + i + 1
+                q = d.get("cut")  # Lo que tapa siempre otra pieza no se dibuja: [y0, y1, grados0, grados1] (así no se cruzan al sentarse).
+                if q:
+                    g = (np.degrees(A[r:r + 2, i:i + 2]) + 180) % 360 - 180
+                    if part.ys is not None and g.max() - g.min() < 180 and g.min() > q[2] and g.max() < q[3]:
+                        hs = part.height(A[r:r + 2, i:i + 2], T[r:r + 2, i:i + 2])
+                        if hs.min() > q[0] and hs.max() < q[1]: continue
                 tris += [[a, b, b + many], [a, b + many, a + many]]
         W = [self.weigh(d["weights"], p, float(t), d.get("follow", 0.62)) for p, t in zip(P.reshape(-1, 3), T.ravel())]
         flat = [m.reshape(-1, m.shape[-1]) for m in (P, N, U, Tan)]
@@ -455,7 +515,7 @@ class Builder:
             for j in range(3):
                 a = i * 4 + j
                 tris += [[a, a + 4, a + 5], [a, a + 5, a + 1]] if not behind else [[a, a + 5, a + 4], [a, a + 1, a + 5]]
-        self.add(P, N, U, W, tris, Tan)
+        self.add(P, N, U, W, self.face_out(P, N, tris), Tan)
         self.log[name] = len(tris)
 
     def on(self, part, x, y, behind):
@@ -805,7 +865,7 @@ class Builder:
         w, h = 150, 260
         gx, gy = np.meshgrid(np.linspace(-0.5, 0.5, w), np.linspace(-30 / 195, 1.0, h))
         X = a[0] + d[0] * gy - n[0] * gx * v[4]; Y = a[1] + d[1] * gy - n[1] * gx * v[4]
-        img = self.S.look(X, Y)
+        img = self.S.look(X, Y, True)
         # Lo que no es mano ni venda (la falda de detrás) se cambia por lo que hay a su lado, dentro de la mano.
         lum = img.max(2)
         good = (cv2.GaussianBlur(lum, (0, 0), 2) > v[5]).astype(np.uint8)
@@ -854,6 +914,7 @@ def main(who):
 
 
 def build(who, c, sheet, plan):
+    c = dict(c)
     b = Builder(sheet, c, plan)
     parts = {}
     for name, d in c["parts"].items():
@@ -872,6 +933,14 @@ def build(who, c, sheet, plan):
         b.tail(d, name)
     for name, d in c["boots"].items():
         b.boot(d, name, 1 if name.endswith("l") else -1)
+    if "top" in c["head"]:  # La cabeza, a la altura y al fondo que tiene en la lámina: coronilla, barbilla y nariz, en píxeles.
+        q = np.array(json.load(open(f"{ROOT}/game/assets/faces/{who}.json"))["points"]).reshape(-1, 3)
+        h, chin = c["head"], q[q[:, 2] > 0.05][:, 1].min()
+        unit = (h["chin"] - h["top"]) * sheet.s / (q[:, 1].max() - chin)
+        head = b.joint["Head"]
+        c["head"] = {"tall": round(unit * (q[:, 1].max() - chin), 4), "drop": round(head[1] - ((sheet.ground - h["top"]) * sheet.s - q[:, 1].max() * unit), 4),
+                     "front": round((h["nose"] - c["side_z"]) * sheet.s - q[:, 2].max() * unit - head[2], 4)}
+        print("cabeza", c["head"])
     paint = b.hand_paint(c["hand"])
     for side in ("Left", "Right"):
         b.hand(side, b.hand_paint(c["hand"], c["ring"]) if side == "Left" and c.get("ring") else paint)

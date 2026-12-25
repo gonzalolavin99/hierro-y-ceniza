@@ -310,14 +310,10 @@ func _dress() -> void:
 	_piece(steel, Vector3(0.0, 0.0, 0.02), Vector3(0.2, 0.03, 0.035), StylePalette.SLATE_DARK)
 	_piece(steel, Vector3(0.0, 0.0, 0.14), Vector3(0.032, 0.032, 0.2), StylePalette.LEATHER)
 	steel.build(_sword)
-	_shield = Node3D.new()
+	var board := MeshInstance3D.new()  # El mismo que lleva en el brazo.
+	board.mesh = SculptedBody.prop(&"aren_shield")
+	_shield = board
 	add_child(_shield)
-	var planks := BlockBatch.new()
-	for i in 5:
-		_piece(planks, Vector3((i - 2) * 0.124, 0.0, 0.012 * absf(i - 2.0)), Vector3(0.118, 0.95 - 0.05 * absf(i - 2.0), 0.045), StylePalette.WOOD)
-	for y: float in [-0.3, 0.3]:
-		_piece(planks, Vector3(0.0, y, -0.03), Vector3(0.62, 0.07, 0.03), StylePalette.SLATE_DARK)
-	planks.build(_shield)
 	_props(true)
 
 
