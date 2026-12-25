@@ -67,6 +67,11 @@ func tint(fog: Color, sky: Array = StylePalette.SKIES[&"aldea"], sun: Color = Co
 	_sky.set_shader_parameter("stars", sky[5])
 
 
+## Por dónde está el sol (o la luna), para el resplandor del cielo.
+func sun_way(way: Vector3) -> void:
+	_sky.set_shader_parameter("sun_way", way)
+
+
 ## La cordillera en redondo: crestas afiladas (ruido «de lomos»), cada vez más altas hacia fuera, siempre las mismas.
 static func range_mesh(noise_seed: int, tall_by: float) -> ArrayMesh:
 	var ridges := FastNoiseLite.new()

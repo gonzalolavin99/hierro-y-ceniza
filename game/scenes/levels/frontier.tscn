@@ -41,7 +41,7 @@ directional_shadow_max_distance = 50.0
 script = ExtResource("1_layout")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 4)
 start_facing_degrees = 180.0
 start_with_all_arts = false
 

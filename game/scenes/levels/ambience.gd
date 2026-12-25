@@ -42,6 +42,11 @@ const FAR: Dictionary = {
 	&"ciudad": [[&"drip", Vector2(6, 15), -17.0, Vector2(6, 16)], [&"creak", Vector2(14, 30), -16.0, Vector2(12, 26)], [&"hammer", Vector2(12, 28), -14.0, Vector2(18, 36)], [&"bucket", Vector2(14, 32), -13.0, Vector2(14, 28)], [&"door", Vector2(20, 44), -14.0, Vector2(14, 28)], [&"axe", Vector2(30, 60), -16.0, Vector2(20, 36)]],
 	&"presa": [[&"drip", Vector2(8, 18), -17.0, Vector2(6, 16)], [&"creak", Vector2(16, 34), -13.0, Vector2(16, 32)], [&"gust", Vector2(14, 30), -17.0, Vector2(16, 34)], [&"hammer", Vector2(24, 48), -17.0, Vector2(26, 44)]],
 	&"frontera": [[&"gust", Vector2(10, 22), -15.0, Vector2(14, 34)], [&"flap", Vector2(22, 46), -17.0, Vector2(14, 28)], [&"branch", Vector2(40, 80), -16.0, Vector2(20, 36)]],
+	&"alto": [[&"gust", Vector2(10, 22), -15.0, Vector2(14, 34)], [&"flap", Vector2(18, 40), -17.0, Vector2(12, 26)], [&"creak", Vector2(14, 30), -15.0, Vector2(16, 30)]],
+	&"pinar": [[&"branch", Vector2(14, 32), -13.0, Vector2(16, 34)], [&"trunk", Vector2(12, 28), -15.0, Vector2(12, 28)], [&"leaves", Vector2(8, 18), -19.0, Vector2(8, 24)]],
+	&"vela": [[&"gust", Vector2(12, 26), -17.0, Vector2(16, 34)], [&"flap", Vector2(18, 38), -17.0, Vector2(16, 30)]],
+	&"patio": [[&"gust", Vector2(8, 18), -15.0, Vector2(14, 34)], [&"flap", Vector2(20, 44), -18.0, Vector2(16, 30)]],
+	&"amanecer": [[&"gust", Vector2(10, 22), -17.0, Vector2(14, 34)]],
 	&"abrigo": [[&"spoon", Vector2(7, 17), -14.0, Vector2(7, 16)], [&"flap", Vector2(12, 28), -15.0, Vector2(9, 20)], [&"cough", Vector2(24, 50), -17.0, Vector2(12, 22)], [&"axe", Vector2(28, 60), -17.0, Vector2(18, 30)]],
 }
 ## La tos sale de una casa de la aldea, no del aire: solo cerca de una (y se calla con la alarma, como todos).
@@ -50,7 +55,7 @@ const COUGH_RANGE: float = 22.0
 const COUGH_DB: float = -13.0
 ## Lo que devuelven las paredes de cada zona (0–1): eco corto en el patio, largo en la garganta. Bajo techo, INDOORS.
 const ECHO: Dictionary[StringName, float] = {&"aldea": 0.02, &"bosque": 0.03, &"fortaleza": 0.12, &"montana": 0.09, &"refugio": 0.04, &"atalaya": 0.14,
-	&"ciudad": 0.07, &"presa": 0.1, &"frontera": 0.02, &"abrigo": 0.05}
+	&"ciudad": 0.07, &"presa": 0.1, &"frontera": 0.03, &"alto": 0.06, &"pinar": 0.03, &"vela": 0.04, &"abrigo": 0.05, &"patio": 0.04, &"amanecer": 0.04}
 const INDOORS: float = 0.2
 ## Bajo techo el viento se queda fuera (dB que pierde).
 const INDOORS_DB: float = -9.0

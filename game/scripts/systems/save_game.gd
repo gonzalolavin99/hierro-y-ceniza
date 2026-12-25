@@ -15,7 +15,7 @@ extends Node
 ##   más nueva que el juego no se tocan.
 ## - Cada dato se comprueba antes de usarlo: un dato raro se ignora en vez de romper la carga.
 
-const VERSION: int = 3
+const VERSION: int = 4
 
 var path: String = "user://save.json"
 ## Para las pruebas: guardar/cargar aunque no sea la escena principal.
@@ -170,8 +170,23 @@ func _migrate(data: Dictionary, from_version: int) -> Dictionary:
 		var at: Array = _array(satchel.get("at"))
 		if at.size() == 3 and at.all(_is_number):
 			satchel["at"] = _vec(Relief.arrival(StringName(str(satchel.get("level", data.get("level", "")))), Vector3(at[0], at[1], at[2])))
+	if from_version < 4:
+		# Hasta v3 la Frontera era llana, con el camino de los carros 4 m por encima (docs/22 §4).
+		var spot: Array = _array(data.get("spawn"))
+		if spot.size() == 4 and spot.all(_is_number) and str(data.get("level", "")) == "frontier":
+			data["spawn"] = _vec(_from_flat_frontier(spot, from_version)) + [spot[3]]
+		var bag: Dictionary = _dict(data.get("satchel"))
+		var where: Array = _array(bag.get("at"))
+		if where.size() == 3 and where.all(_is_number) and str(bag.get("level", data.get("level", ""))) == "frontier":
+			bag["at"] = _vec(_from_flat_frontier(where, from_version))
 	data["version"] = VERSION
 	return data
+
+
+static func _from_flat_frontier(at: Array, from_version: int) -> Vector3:
+	var old_floor: float = 4.0 * clampf((53.0 - float(at[2])) / 13.0, 0.0, 1.0)
+	var spot := Vector3(at[0], float(at[1]) - old_floor, at[2])
+	return spot if from_version < 3 else Relief.arrival(&"frontier", spot)  # Las de antes ya las ha subido el paso a v3.
 
 
 ## Al aparecer Kael: si hay partida guardada, la carga.

@@ -42,8 +42,14 @@ const ZONES: Dictionary = {
 	&"atalaya": [Color("868e97"), 0.0095, Color("c5cfd9")],     # Más cerrada y sin sol: el sitio de Ilse.
 	&"ciudad": [Color("a9a08e"), 0.0042, Color("ffe3b8")],      # La Ciudad del Río: tarde clara y húmeda.
 	&"presa": [Color("8b969c"), 0.0048, Color("dcdfdc")],       # La presa: más fría, con el agua a los dos lados.
-	&"frontera": [Color("8d8a86"), 0.0085, Color("dcd2c4")],    # La Frontera: llana, gris y callada; el final del camino.
-	&"abrigo": [Color("a39c90"), 0.0065, Color("f0d9b4")],      # Dentro del fuerte: la luz más cálida del acto.
+	# El Acto IV es una sola noche (docs/22 §2): de la última hora de la tarde al amanecer.
+	&"frontera": [Color("a88a6c"), 0.0050, Color("ffb878")],
+	&"alto": [Color("6e6470"), 0.0060, Color("e8906a")],
+	&"pinar": [Color("333f50"), 0.0150, Color("8fa6c8")],
+	&"vela": [Color("2b3547"), 0.0060, Color("93a9cc")],
+	&"patio": [Color("7d8790"), 0.0065, Color("cdd6de")],
+	&"amanecer": [Color("b79c80"), 0.0045, Color("ffc98a")],
+	&"abrigo": [Color("4b4a55"), 0.0055, Color("a9b4cc")],     # Antes del amanecer: lo que da luz son las tiendas.
 }
 
 ## El cielo de cada zona (MountainRing): [lo alto, nubes al sol, nubes en sombra, cuánto tapan (0–1), aire ante las cumbres (0–1), estrellas (0–1)].
@@ -56,8 +62,26 @@ const SKIES: Dictionary = {
 	&"atalaya": [Color("57667a"), Color("c8d0d8"), Color("67717d"), 0.8, 0.46, 0.0],
 	&"ciudad": [Color("5f86ab"), Color("ffe9c4"), Color("a49a90"), 0.36, 0.36, 0.0],
 	&"presa": [Color("587891"), Color("e2e4e0"), Color("7f8a92"), 0.55, 0.39, 0.0],
-	&"frontera": [Color("66717f"), Color("e0d2bd"), Color("7d7c80"), 0.6, 0.50, 0.0],
-	&"abrigo": [Color("6b7887"), Color("f0dcb8"), Color("8c8680"), 0.45, 0.46, 0.0],
+	&"frontera": [Color("5a6f8f"), Color("ffcf96"), Color("9a7f7c"), 0.42, 0.34, 0.0],
+	&"alto": [Color("3f4a68"), Color("e39a78"), Color("5c5468"), 0.5, 0.42, 0.15],
+	&"pinar": [Color("1c2740"), Color("5c6b88"), Color("2c374b"), 0.55, 0.55, 0.6],
+	&"vela": [Color("141d33"), Color("54627f"), Color("232d42"), 0.3, 0.45, 1.0],
+	&"patio": [Color("66798f"), Color("d9d5d0"), Color("7e858f"), 0.4, 0.42, 0.1],
+	&"amanecer": [Color("6d8cb0"), Color("ffd7a0"), Color("a98d84"), 0.35, 0.3, 0.0],
+	&"abrigo": [Color("25304a"), Color("8a8494"), Color("3d4456"), 0.35, 0.46, 0.5],
+}
+
+
+## La hora de cada zona, donde cambia (ZoneMood): [fuerza del sol o de la luna, lo alto que está (°), hacia dónde alumbra (°),
+## la luz de la sombra, cuánta]. Las demás zonas son siempre de día y se quedan con la luz de su nivel.
+const HOURS: Dictionary = {
+	&"frontera": [1.15, 17.0, 158.0, Color("8f8a94"), 0.62],
+	&"alto": [0.55, 9.0, 150.0, Color("7f7a92"), 0.62],
+	&"pinar": [0.32, 42.0, 60.0, Color("6a7ea6"), 0.55],
+	&"vela": [0.34, 50.0, 40.0, Color("6479a6"), 0.52],
+	&"abrigo": [0.26, 40.0, 30.0, Color("7f86a4"), 0.58],
+	&"patio": [0.35, 14.0, 80.0, Color("98a2b0"), 0.75],
+	&"amanecer": [1.2, 13.0, 80.0, Color("9a93a0"), 0.65],
 }
 
 

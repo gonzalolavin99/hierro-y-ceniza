@@ -33,7 +33,7 @@ func _run() -> void:
 		_check("Continuar vuelve a la Frontera", await _until(func() -> bool: return _in(GameInfo.LEVELS[&"frontier"]), 20.0))
 		await _wait(0.8)
 		var player := get_tree().get_first_node_in_group("player") as Player
-		_check("…junto a la última fogata (%s)" % player.global_position, player.global_position.distance_to(FrontierLayout.LAST_FIRE) < 4.0)
+		_check("…junto a la última fogata (%s)" % player.global_position, player.global_position.distance_to(Relief.arrival(&"frontier", FrontierLayout.LAST_FIRE)) < 4.0)
 		var aren := get_tree().current_scene.find_child("Aren", true, false) as Aren
 		_check("…con Aren sentado, y la conversación por delante", aren != null and aren.waiting and not Story.heard(StoryMarks.SCENE_AREN))
 		_check("…y el final, apuntado", Story.heard(StoryMarks.ENDING_TRIAL if ending == &"trial" else StoryMarks.ENDING_LEGEND))

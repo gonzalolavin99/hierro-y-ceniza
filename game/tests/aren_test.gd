@@ -103,7 +103,7 @@ func _phases(aren: Aren) -> void:
 
 ## Morir: todo vuelve a su sitio.
 func _death(aren: Aren) -> void:
-	_player.global_position = FrontierLayout.LAST_FIRE + Vector3(2.0, 0.1, 0.0)
+	_player.global_position = Relief.to_world(FrontierLayout.LAST_FIRE + Vector3(2.0, 0.1, 0.0))
 	get_tree().call_group("arenas", "reset_arena")
 	await _wait(0.4)
 	_check("Al morir Kael, Aren vuelve a sentarse en su sitio", aren.waiting and aren.body.acting.manner == &"sit" and _yard.phase() == 1 and aren.global_position.distance_to(_yard.to_global(ArenYard.SEAT_AT)) < 0.3)
@@ -113,7 +113,7 @@ func _death(aren: Aren) -> void:
 	_check("Al volver, se levanta y no repite la conversación", await _until(func() -> bool: return _said.has("aren/again"), 2.0) and _yard.scene == null and aren.body.acting.manner == &"calm")
 	_check("Sin los gestos no se ofrece bajarla", not _yard.offers_interaction(_player))
 	_check("Al rato empieza él", await _until(func() -> bool: return _yard.is_active(), ArenYard.PATIENCE + 1.0))
-	_player.global_position = FrontierLayout.LAST_FIRE + Vector3(2.0, 0.1, 0.0)
+	_player.global_position = Relief.to_world(FrontierLayout.LAST_FIRE + Vector3(2.0, 0.1, 0.0))
 	_yard.reset_arena()
 	await _wait(0.3)
 

@@ -179,6 +179,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.58 **Diálogos y sonido, segunda pasada.** Kael y Frank hablan por el camino (`PathTalk`, diez charlas), los cinco jefes comentan el duelo (`BossTalk`), hay cascadas que rugen, crujidos, cencerros, nieve que cae y goteras, y el hierro suena al golpear armaduras. Las frases de Frank ya suenan; las demás van con subtítulo hasta generar sus voces en el PC.
 - A.59 **Cinemáticas, segunda pasada.** El prólogo pasa de cinco a unos nueve minutos con seis momentos nuevos; Bram tiene escena antes de pelear; tras Varga, Ilse y Orme hay un momento de calma; y los dos finales ganan un plano. La tela gris ya no se quema en blanco al sol.
 - A.60 **Las peleas, segunda pasada.** Cada enemigo se mueve a su manera mientras espera (`FightStyle`), cinco ataques nuevos con carácter, ataques que enlazan con otro a veces, frenadas suaves y cámara lenta en el golpe mortal a los jefes. Falta probar la dificultad jugando.
+- A.61 **La Frontera es un puerto de montaña (Acto IV).** Se sube 15 m, del camino de los carros al patio: curvas con la caída al lado, hondonada del Pinar, fuerte en tres terrazas. Empalizada tronco a tronco, torres, carros cubiertos del Regente, tiendas que brillan por dentro, mesa y olla, marcas de tiza, vendas (y el estandarte de Aren hecho tiras). El acto pasa en una sola noche: siete luces, de la tarde al amanecer (`StylePalette.HOURS`). Las partidas guardadas en la Frontera antigua se recolocan solas.
 
 ### Hitos cerrados, en detalle
 

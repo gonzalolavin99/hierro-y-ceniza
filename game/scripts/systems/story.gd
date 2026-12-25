@@ -82,7 +82,7 @@ func _on_ending_finished(ending: StringName) -> void:
 	unmark(StoryMarks.SCENE_AREN)
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player:
-		player.set_spawn(FrontierLayout.LAST_FIRE + Vector3(2.2, 0.1, 0.0), 180.0)
+		player.set_spawn(Relief.arrival(&"frontier", FrontierLayout.LAST_FIRE + Vector3(2.2, 0.1, 0.0)), 180.0)
 		SaveGame.save(player)
 
 
