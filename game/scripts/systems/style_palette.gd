@@ -42,6 +42,8 @@ const ZONES: Dictionary = {
 	&"atalaya": [Color("868e97"), 0.019, Color("c5cfd9")],     # Más cerrada y sin sol: el sitio de Ilse.
 	&"ciudad": [Color("a9a08e"), 0.0062, Color("ffe3b8")],      # La Ciudad del Río: tarde clara y húmeda.
 	&"presa": [Color("8b969c"), 0.0075, Color("dcdfdc")],       # La presa: más fría, con el agua a los dos lados.
+	&"frontera": [Color("8d8a86"), 0.0085, Color("dcd2c4")],    # La Frontera: llana, gris y callada; el final del camino.
+	&"abrigo": [Color("a39c90"), 0.0065, Color("f0d9b4")],      # Dentro del fuerte: la luz más cálida del acto.
 }
 
 

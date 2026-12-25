@@ -34,7 +34,7 @@ func _ready() -> void:
 	var back := get_tree().root.find_child("ToHighMountain", true, false) as TravelPoint
 	_check("Se puede volver a la montaña", back.is_unlocked() and back.to_level == &"high_mountain")
 	var road := get_tree().root.find_child("ToFrontier", true, false) as TravelPoint
-	_check("El camino de la frontera está atrancado hasta vencer a Orme", not road._is_open())
+	_check("El camino de la frontera está atrancado hasta vencer a Orme", not road.is_unlocked() and road.to_level == &"frontier" and GameInfo.LEVELS.has(road.to_level))
 	for zone: StringName in [RiverCityLayout.mood_at(RiverCityLayout.START), RiverCityLayout.mood_at(RiverCityLayout.YARD_AT)]:
 		_check("Tiene su aire: %s" % zone, StylePalette.ZONES.has(zone))
 

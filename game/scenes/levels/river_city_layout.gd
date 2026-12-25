@@ -389,7 +389,10 @@ func _build_yard() -> void:
 	road.name = "ToFrontier"
 	road.needs = StoryMarks.BOSS_ORME
 	road.locked_text = "Atrancado. Es el camino de la frontera"
-	road.coming_text = "El camino sigue hasta la frontera. Continuará en el Acto IV"
+	road.action_text = "Seguir hasta la frontera"
+	road.to_level = &"frontier"
+	road.arrival = FrontierLayout.START
+	road.arrival_facing = FrontierLayout.START_FACING
 	road.position = Vector3(0.0, y, south - 0.4)
 	road.rotation.y = PI
 	add_child(road)

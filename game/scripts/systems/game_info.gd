@@ -13,6 +13,7 @@ const LEVELS: Dictionary[StringName, String] = {
 	&"iron_pass": GAME_SCENE,
 	&"high_mountain": "res://scenes/levels/high_mountain.tscn",
 	&"river_city": "res://scenes/levels/river_city.tscn",
+	&"frontier": "res://scenes/levels/frontier.tscn",
 }
 const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
 
