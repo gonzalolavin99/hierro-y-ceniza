@@ -49,17 +49,17 @@ func _ready() -> void:
 		villager.scarf = SCARVES[i]
 		villager.size = person[3]
 		villager.prop = person[4]
-		villager.position = person[0]
+		villager.position = Relief.to_world(person[0])
 		add_child(villager)
 		people.append(villager)
 		var house: Array = HighMountainLayout.HOUSES[person[1]]
-		_targets.append(HighMountainLayout.door_of(house[0], house[1], 0.4))
+		_targets.append(Relief.to_world(HighMountainLayout.door_of(house[0], house[1], 0.4)))
 		_running.append(false)
 	boy = Villager.new()
 	boy.robe = StylePalette.EARTH
 	boy.scarf = StylePalette.WOOD  # La misma que llevaba en el Colladito.
 	boy.size = 0.88
-	boy.position = BOY_AT
+	boy.position = Relief.to_world(BOY_AT)
 	add_child(boy)
 	_show_boy(false)
 	add_to_group("world_changers")
@@ -151,7 +151,9 @@ func _run(i: int, delta: float) -> void:
 		_show(i, false)
 		Sfx.play(&"block", _targets[i] + Vector3.UP, -10.0)  # El portazo.
 		return
-	villager.walk_to(villager.global_position + to.normalized() * minf(RUN_SPEED * delta, to.length()), atan2(to.x, to.z))
+	var next: Vector3 = Relief.to_plan(villager.global_position + to.normalized() * minf(RUN_SPEED * delta, to.length()))
+	next.y = HighMountainLayout.REFUGE_Y  # La calle está en cuesta: los pies, siempre en el suelo.
+	villager.walk_to(Relief.to_world(next), atan2(to.x, to.z))
 
 
 func _show(i: int, on: bool) -> void:
@@ -175,7 +177,7 @@ func _talk_through_doors() -> void:
 		if Story.heard(StoryMarks.villager(event)):
 			continue
 		var house: Array = HighMountainLayout.HOUSES[i]
-		var door: Vector3 = HighMountainLayout.door_of(house[0], house[1])
+		var door: Vector3 = Relief.to_world(HighMountainLayout.door_of(house[0], house[1]))
 		if door.distance_to(_player.global_position) < DOOR_RANGE and Voice.say(&"villager", event, door + Vector3.UP * 1.4):
 			Story.mark_heard(StoryMarks.villager(event))
 			SaveGame.save(_player)

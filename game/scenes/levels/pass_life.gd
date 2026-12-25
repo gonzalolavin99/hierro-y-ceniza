@@ -139,8 +139,6 @@ static func ramp(l: IronPassLayout) -> void:
 			var x: float = rng.randf_range(1.6, 4.6) * (1.0 if rng.randf() > 0.5 else -1.0)
 			var size: float = rng.randf_range(0.1, 0.26)
 			l._rock_mesh(at + slope * Vector3(x, -size * 0.2, rng.randf_range(-0.6, 0.6)), Vector3(size * 1.4, size * 0.9, size), LevelLayout.ROCK, slope * Basis(Vector3.UP, rng.randf() * TAU))
-		for side: float in [-1.0, 1.0]:  # La tierra se come los bordes.
-			l._box(at + slope * Vector3(side * 4.75, 0.03, 0.0), Vector3(rng.randf_range(0.6, 1.7), 0.02, 1.5), LevelLayout.DIRT, false, slope * Basis(Vector3.UP, rng.randf_range(-0.4, 0.4)))
 
 
 # --- La maleza del bosque -----------------------------------------------------------------------

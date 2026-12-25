@@ -163,7 +163,7 @@ func _build_aqueduct() -> void:
 	back.name = "ToHighMountain"
 	back.action_text = "Volver a la Montaña Alta"
 	back.to_level = &"high_mountain"
-	back.arrival = HighMountainLayout.CRAG_AT + Vector3(0.0, 0.0, 3.0 - HighMountainLayout.CRAG_HALF)
+	back.arrival = Relief.arrival(&"high_mountain", HighMountainLayout.CRAG_AT + Vector3(0.0, 0.0, 3.0 - HighMountainLayout.CRAG_HALF))
 	back.arrival_facing = 180.0
 	back.position = Vector3(0.0, y, 0.4)
 	add_child(back)

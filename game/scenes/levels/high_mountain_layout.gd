@@ -12,9 +12,9 @@ const START_FACING: float = 0.0
 ## Alturas: el Puerto está a 0; el Mirador y el pueblo, a REFUGE_Y; el Colladito, el rellano y la Atalaya, a HIGH_Y.
 const REFUGE_Y: float = 5.0
 const HIGH_Y: float = 11.0
-## Fondo de los barrancos, y a qué altura se da por perdido a Kael.
+## Hondo de los barrancos, y a qué altura (en el mundo) se da por perdido a Kael.
 const DEEP: float = -28.0
-const FALL_Y: float = -9.0
+const FALL_Y: float = -3.6
 ## Fogata 2, junto a la que espera Dov.
 const REFUGE_FIRE: Vector3 = Vector3(-8.0, REFUGE_Y, -37.0)
 ## Centro de la Atalaya, el sitio de Ilse, y medio lado.
@@ -46,8 +46,8 @@ var _paths := PackedVector3Array()
 
 
 func _ready() -> void:
+	relief = make_relief()
 	_start_world()
-	_box(Vector3(0.0, DEEP - 0.5, -30.0), Vector3(420.0, 1.0, 420.0), StylePalette.SLATE_DARK)
 	var fall := FallZone.new()
 	fall.size = Vector3(420.0, 4.0, 420.0)
 	fall.position = Vector3(0.0, FALL_Y, -30.0)
@@ -69,51 +69,136 @@ func _ready() -> void:
 	MountainDressing.high_pass(self, HIGH_Y)
 	MountainDressing.landing(self, HIGH_Y)
 	MountainDressing.crag(self, HIGH_Y)
-	_dress_ground()
+	_build_terrain()
 	_finish_world()
 	_build_air()
 
 
-## Camino pisado en la nieve, y apuntado para que nada de adorno caiga encima.
-func _trail(a: Vector3, b: Vector3, width: float) -> void:
-	_strip(a, b, width, SNOW_PATH)
-	MountainDressing.trail(self, a, b, width)
+## Camino pisado en la nieve: lo pinta el terreno, y nada de adorno cae encima.
+func _trail(a: Vector3, b: Vector3, _width: float) -> void:
 	_paths.append_array([a, b])
-
-
-## El suelo de una zona, entre sus paredes; y los bordes que dan a un barranco. Al final, con los caminos ya puestos.
-func _dress_ground() -> void:
-	for zone: Array in [[-13.0, 13.0, 61.0, 99.0, 0.0], [-11.5, 11.5, 23.0, 43.0, REFUGE_Y], [-25.0, 33.0, -43.0, 0.5, REFUGE_Y],
-			[-19.0, 19.0, -90.5, -63.0, HIGH_Y], [-13.0, 15.0, -131.0, -113.5, HIGH_Y], [-18.5, 18.5, -170.5, -134.0, HIGH_Y]]:
-		MountainDressing.ground(self, Rect2(zone[0], zone[2], zone[1] - zone[0], zone[3] - zone[2]), zone[4], _paths)
-	for edge: Array in [[-12.0, 12.0, 22.0, REFUGE_Y, -1.0], [-26.0, 34.0, 2.0, REFUGE_Y, 1.0], [-20.0, 20.0, -92.0, HIGH_Y, -1.0], [-14.0, 16.0, -112.0, HIGH_Y, 1.0]]:
-		MountainDressing.brink(self, Vector3(edge[0], edge[3], edge[2]), Vector3(edge[1], edge[3], edge[2]), Vector3(0.0, 0.0, edge[4]))
-
-
-## Bloque macizo de roca con la nieve encima, desde el fondo del barranco hasta `top`.
-func _mesa(x0: float, x1: float, z0: float, z1: float, top: float) -> void:
-	var size := Vector3(x1 - x0, 1.0, absf(z1 - z0))
-	var middle := Vector3((x0 + x1) * 0.5, top - 0.5, (z0 + z1) * 0.5)
-	_box(middle, size, SNOW)
-	var deep: float = top - 1.0 - DEEP
-	_box(Vector3(middle.x, DEEP + deep * 0.5, middle.z), Vector3(size.x, deep, size.z), CLIFF)
 
 
 ## Pared de roca apoyada en `y` (las de LevelLayout salen del suelo 0).
 func _rock_x(x: float, z0: float, z1: float, y: float, height: float = 7.0) -> void:
-	_box(Vector3(x, y + height * 0.5, (z0 + z1) * 0.5), Vector3(1.0, height, absf(z1 - z0)), CLIFF)
-	MountainDressing.cliff(self, Vector3(x, y, minf(z0, z1)), Vector3(x, y, maxf(z0, z1)), height)
+	_cliff(Vector3(x, y, minf(z0, z1)), Vector3(x, y, maxf(z0, z1)), height)
 
 
 func _rock_z(z: float, x0: float, x1: float, y: float, height: float = 7.0) -> void:
-	_box(Vector3((x0 + x1) * 0.5, y + height * 0.5, z), Vector3(absf(x1 - x0), height, 1.0), CLIFF)
-	MountainDressing.cliff(self, Vector3(minf(x0, x1), y, z), Vector3(maxf(x0, x1), y, z), height)
+	_cliff(Vector3(minf(x0, x1), y, z), Vector3(maxf(x0, x1), y, z), height)
+
+
+func _dress_cliff(from: Vector3, to: Vector3, height: float) -> void:
+	MountainDressing.cliff(self, from, to, height)
+
+
+# --- El terreno (docs/21) ------------------------------------------------------------
+
+## Se sube de verdad: el Puerto en cuesta y en curva, el Mirador colgado, los puentes con su comba, el pueblo en bancales y
+## la Atalaya en la cumbre. El patio de Ilse es llano.
+static func make_relief() -> Relief:
+	var r := Relief.new(5)
+	r.climbs = [[96.0, 0.0], [80.0, 1.4], [66.0, 3.2], [58.0, 3.6], [44.0, 6.0], [22.8, 7.4], [12.0, 6.7], [1.6, 7.9], [-14.0, 8.7], [-30.0, 11.0], [-42.0, 11.4],
+		[-62.0, 13.4], [-74.0, 14.2], [-91.6, 16.4], [-102.0, 15.7], [-112.6, 17.0], [-129.0, 19.6]]
+	r.bends = [[95.0, 0.0], [79.0, 3.5], [62.0, -3.0], [45.0, 0.0], [-43.0, 0.0], [-58.0, 4.0], [-76.0, -3.0], [-91.0, 0.0], [-112.5, 0.0], [-121.5, 1.6], [-130.0, 0.0]]
+	r.rough = [[94.0, 0.0], [84.0, 0.7], [62.0, 0.5], [40.0, 0.6], [24.0, 0.0], [0.0, 0.0], [-8.0, 0.5], [-40.0, 0.5], [-62.0, 0.4], [-70.0, 1.5], [-86.0, 1.2], [-91.5, 0.0], [-112.5, 0.0], [-120.0, 0.6], [-129.0, 0.0]]
+	r.tilts = [[92.0, 0.0], [76.0, 0.06], [62.0, 0.0], [0.0, 0.0], [-12.0, 0.055], [-36.0, 0.055], [-44.0, 0.0], [-64.0, 0.0], [-76.0, 0.06], [-90.0, 0.0]]
+	r.tilt_span = Vector2(-26.0, 26.0)
+	r.pads = [[-8.0, 91.0, 3.0], [-4.4, -5.0, 3.5], [3.6, -17.0, 2.5], [-8.0, -37.0, 3.5], [18.0, -122.0, 2.5], [-13.0, 95.0, 2.0], [9.4, -18.4, 1.8]]
+	for house: Array in HOUSES:
+		r.pads.append([house[0].x, house[0].z, 5.0])
+	return r
+
+
+## Altura del plano: tres alturas y las cuestas que las unen; por el este baja el atajo.
+static func level_at(x: float, z: float) -> float:
+	if x > 25.0 and z < -44.0 and z > -118.0:
+		return lerpf(REFUGE_Y, HIGH_Y, clampf((-59.0 - z) / 57.6, 0.0, 1.0))
+	if z > 20.0:
+		return REFUGE_Y * clampf((61.0 - z) / 17.6, 0.0, 1.0)
+	return lerpf(REFUGE_Y, HIGH_Y, clampf((-43.0 - z) / 19.6, 0.0, 1.0))
+
+
+func _build_terrain() -> void:
+	var t := Terrain.new(33)
+	t.relief = relief
+	t.rooms = [Rect2(-14.0, 60.0, 28.0, 40.0), Rect2(-4.0, 43.0, 8.0, 18.0), Rect2(-12.0, 22.0, 24.0, 22.0), Rect2(-26.0, -44.0, 60.0, 46.0), Rect2(-4.0, -63.0, 8.0, 20.0),
+		Rect2(-20.0, -92.0, 40.0, 30.0), Rect2(-14.0, -132.0, 30.0, 20.0), Rect2(16.0, -128.0, 17.0, 12.0), Rect2(27.0, -128.0, 6.0, 85.0), Rect2(-20.0, -172.0, 40.0, 40.0), Rect2(-1.6, -188.0, 3.2, 17.0)]
+	t.area = Rect2(-60.0, -206.0, 128.0, 326.0)
+	t.base = level_at
+	t.side = _side_at
+	t.paint = _paint
+	t.surface = &"snow"
+	t.wall = 7.5
+	t.climb = 1.15
+	t.abyss = -DEEP + 14.0
+	t.plunge = 2.6
+	t.colors = {"ground": Color("5a4f45"), "path": SNOW_PATH, "grass": Color("5f5f48"), "rock": Color("474c52"), "snow": Color("9aa0a5")}
+	t.build(self, world)
+	_plant(t)
+
+
+## Monte a los lados; barranco bajo los puentes, al oeste del Mirador y a los dos lados de la Atalaya.
+static func _side_at(x: float, z: float) -> float:
+	var gorge: float = maxf(smoothstep(24.5, 21.0, z) * smoothstep(-0.5, 3.0, z), smoothstep(-90.5, -93.5, z) * smoothstep(-113.5, -110.5, z) * smoothstep(27.0, 23.0, x))
+	gorge = maxf(gorge, smoothstep(-11.5, -14.5, x) * smoothstep(47.0, 42.0, z) * smoothstep(0.0, 4.0, z))
+	gorge = maxf(gorge, smoothstep(19.5, 22.0, absf(x)) * smoothstep(-132.0, -137.0, z) * smoothstep(-176.0, -171.0, z))
+	return 1.0 - 2.0 * gorge
+
+
+func _paint(x: float, z: float) -> Color:
+	var way: float = INF
+	var p := Vector2(x, z)
+	for i in range(0, _paths.size(), 2):
+		way = minf(way, Geometry2D.get_closest_point_to_segment(p, Vector2(_paths[i].x, _paths[i].z), Vector2(_paths[i + 1].x, _paths[i + 1].z)).distance_to(p))
+	way += 0.5 * sin(z * 0.37 + x * 0.2)
+	var trail: float = 1.0 - smoothstep(0.7, 2.6, way)
+	# En el pueblo, donde se vive, la nieve está más comida.
+	var lived: float = smoothstep(-46.0, -40.0, z) * smoothstep(3.0, -4.0, z) if x > -27.0 and x < 35.0 else 0.0
+	return Color(trail, 0.5 * lived, 1.0 - 0.42 * lived - 0.25 * trail, 0.0)
+
+
+## Matas secas en la nieve, piedras que asoman y abetos por las laderas.
+func _plant(t: Terrain) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var tufts: Array = []
+	for i in 2600:
+		var x: float = rng.randf_range(-26.0, 34.0)
+		var z: float = rng.randf_range(-131.0, 100.0)
+		if t.outside(x, z) > 0.8:
+			continue
+		var here: Color = _paint(x, z)
+		if here.r > 0.15 or rng.randf() > 0.35 + here.g:
+			continue
+		if rng.randf() < 0.16:
+			var size: float = rng.randf_range(0.3, 0.8)
+			var foot := Vector3(x, level_at(x, z) - size * 0.3, z)
+			var turn := Basis(Vector3.UP, rng.randf() * TAU)
+			_rock_mesh(foot, Vector3(size * 1.5, size, size * 1.1), ROCK, turn)
+			_snow_on(foot, Vector3(size * 1.5, size, size * 1.1), turn)
+			continue
+		var s: float = rng.randf_range(0.6, 1.2)
+		tufts.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), t.spot(x, z)), StylePalette.STRAW.lerp(StylePalette.EARTH, rng.randf_range(0.1, 0.6))])
+	Greenery.grass(self, tufts)
+	var firs: Array = []
+	for i in 5000:
+		var x: float = rng.randf_range(-140.0, 150.0)
+		var z: float = rng.randf_range(-280.0, 190.0)
+		var d: float = t.outside(x, z)
+		if d < 2.6 or d > 70.0 or rng.randf() < d / 85.0 or _side_at(x, z) < 0.6:
+			continue
+		if absf(t.height(x + 1.5, z) - t.height(x - 1.5, z)) + absf(t.height(x, z + 1.5) - t.height(x, z - 1.5)) > 5.0:
+			continue
+		var s: float = rng.randf_range(0.6, 1.25)
+		firs.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.25), s)), t.spot(x, z)), Color(0.62, 0.66, 0.68).darkened(rng.randf_range(0.0, 0.25))])
+	Greenery.pines(self, firs, true)
 
 
 ## Peñasco suelto: sirve para cubrirse de las flechas.
 func _boulder(at: Vector3, size: Vector3, yaw: float) -> void:
-	_box(at + Vector3.UP * size.y * 0.5, size, ROCK, true, Basis(Vector3.UP, yaw))
-	MountainDressing.boulder(self, at, size, yaw)
+	_crag(at, size, yaw, true)
+	MountainDressing.drift(self, at, Vector3(size.x + 1.6, 0.4, size.z + 1.8), yaw)
 
 
 ## Cepos a la vista, apoyados en el suelo.
@@ -122,13 +207,12 @@ func _snares(places: PackedVector3Array) -> void:
 		var snare := Snare.new()
 		snare.position = at
 		snare.rotation.y = at.x * 1.7
-		add_child(snare)
+		_put(snare)
 
 
 # --- A. El Puerto ----------------------------------------------------------------
 
 func _build_port() -> void:
-	_mesa(-14.0, 14.0, 60.0, 100.0, 0.0)
 	_rock_x(-14.5, 60.0, 101.0, 0.0)
 	_rock_x(14.5, 60.0, 101.0, 0.0)
 	_rock_z(100.5, -14.0, 14.0, 0.0)
@@ -145,7 +229,7 @@ func _build_port() -> void:
 	back.arrival_facing = 180.0
 	back.position = Vector3(0.0, 0.0, 99.6)
 	back.rotation.y = PI
-	add_child(back)
+	_put(back)
 	_zone(&"story_mountain_start", Vector3(0.0, 0.0, 84.0), Vector3(28.0, 4.0, 4.0), 2)
 	# Un estrechamiento: aquí se ven los primeros cepos.
 	_boulder(Vector3(-9.0, 0.0, 78.0), Vector3(10.0, 3.2, 3.0), 0.05)
@@ -153,8 +237,7 @@ func _build_port() -> void:
 	_snares([Vector3(-1.6, 0.0, 78.4), Vector3(0.4, 0.0, 77.4), Vector3(2.6, 0.0, 78.2),
 		Vector3(-0.8, 0.0, 70.0), Vector3(1.8, 0.0, 67.0)])
 	_enemy(TRAPPER, Vector3(1.0, 0.0, 65.0), 180.0)
-	# La rampa al Mirador.
-	_ramp(Vector3(0.0, 0.0, 61.0), Vector3(0.0, REFUGE_Y, 43.4), 8.0, SNOW_PATH)
+	# La cuesta al Mirador (la hace el terreno).
 	MountainDressing.slope(self, Vector3(0.0, 0.0, 61.0), Vector3(0.0, REFUGE_Y, 43.4), 8.0)
 	_rock_x(-4.5, 44.0, 60.0, 0.0, 13.0)
 	_rock_x(4.5, 44.0, 60.0, 0.0, 13.0)
@@ -163,8 +246,7 @@ func _build_port() -> void:
 # --- B. El Mirador ----------------------------------------------------------------
 
 func _build_lookout() -> void:
-	_mesa(-12.0, 12.0, 22.0, 44.0, REFUGE_Y)
-	_rock_x(-12.5, 21.0, 45.0, REFUGE_Y)
+	_parapet(Vector3(-12.5, REFUGE_Y, 22.0), Vector3(-12.5, REFUGE_Y, 45.0), true)  # De ahí el nombre: se ve todo lo subido.
 	_rock_x(12.5, 21.0, 45.0, REFUGE_Y)
 	_rock_z(44.5, -12.0, -4.0, REFUGE_Y)
 	_rock_z(44.5, 4.0, 12.0, REFUGE_Y)
@@ -196,7 +278,6 @@ func _build_bridge(from: Vector3, length: float) -> void:
 
 func _build_refuge() -> void:
 	var y: float = REFUGE_Y
-	_mesa(-26.0, 34.0, -44.0, 2.0, y)
 	_rock_x(-26.5, -45.0, 3.0, y)
 	_rock_x(34.5, -45.0, 3.0, y)
 	_rock_z(-44.5, -26.0, -4.0, y)
@@ -218,15 +299,15 @@ func _build_refuge() -> void:
 	var wagons := RegentWagons.new()
 	wagons.name = "RegentWagons"
 	wagons.position = Vector3(-4.4, y, -5.0)
-	add_child(wagons)
+	_put(wagons)
 	var folk := RefugeFolk.new()
 	folk.name = "RefugeFolk"
 	add_child(folk)
 	var dov := Dov.new()
 	dov.name = "Dov"
-	dov.fire = REFUGE_FIRE
+	dov.fire = relief.place(REFUGE_FIRE)
 	dov.position = REFUGE_FIRE + Vector3(0.3, 0.0, 1.9)
-	add_child(dov)
+	_put(dov)
 	_zone(&"story_mountain", Vector3(0.0, y, -5.0), Vector3(14.0, 4.0, 4.0))
 	_zone(&"story_mountain_healthy", Vector3(0.0, y, -30.0), Vector3(12.0, 4.0, 3.0))
 	_cache(&"mountain_refuge", Vector3(-22.6, y, -16.0), 120, &"refuge_count")
@@ -251,12 +332,10 @@ static func door_of(at: Vector3, yaw: float, out: float = 0.03) -> Vector3:
 
 func _build_pass() -> void:
 	var y: float = HIGH_Y
-	_ramp(Vector3(0.0, REFUGE_Y, -43.0), Vector3(0.0, y, -62.6), 8.0, SNOW_PATH)
 	MountainDressing.slope(self, Vector3(0.0, REFUGE_Y, -43.0), Vector3(0.0, y, -62.6), 8.0)
 	_zone(&"story_vow", Vector3(0.0, REFUGE_Y, -54.0), Vector3(8.0, 9.0, 6.0)).by_vow = true
 	_rock_x(-4.5, -62.0, -44.0, REFUGE_Y, 14.0)
 	_rock_x(4.5, -62.0, -44.0, REFUGE_Y, 14.0)
-	_mesa(-20.0, 20.0, -92.0, -62.0, y)
 	_rock_x(-20.5, -93.0, -61.0, y)
 	_rock_x(20.5, -93.0, -61.0, y)
 	_rock_z(-61.5, -20.0, -4.0, y)
@@ -279,7 +358,6 @@ func _build_pass() -> void:
 
 func _build_landing() -> void:
 	var y: float = HIGH_Y
-	_mesa(-14.0, 16.0, -132.0, -112.0, y)
 	_rock_x(-14.5, -132.0, -111.0, y)
 	_rock_x(16.5, -132.0, -123.8, y)
 	_rock_x(16.5, -120.2, -111.0, y)
@@ -298,14 +376,11 @@ func _build_shortcut() -> void:
 	gate.needs_frank = false
 	gate.position = SHORTCUT_AT
 	gate.rotation.y = PI * 0.5  # Se abre desde el rellano (oeste).
-	add_child(gate)
+	_put(gate)
 	# Una repisa por el este, y la bajada larga hasta el pueblo.
-	_mesa(16.0, 34.0, -128.0, -116.0, HIGH_Y)
 	_rock_z(-128.5, 16.0, 34.0, HIGH_Y)
 	_rock_z(-115.5, 16.0, 26.5, HIGH_Y)
-	_ramp(Vector3(30.0, REFUGE_Y, -59.0), Vector3(30.0, HIGH_Y, -116.6), 6.0, SNOW_PATH)
 	MountainDressing.slope(self, Vector3(30.0, REFUGE_Y, -59.0), Vector3(30.0, HIGH_Y, -116.6), 6.0)
-	_mesa(26.0, 34.0, -60.0, -43.9, REFUGE_Y)
 	_rock_x(26.5, -116.0, -44.0, REFUGE_Y, 13.0)
 	_rock_x(33.5, -128.0, -44.0, REFUGE_Y, 13.0)
 
@@ -316,13 +391,11 @@ func _build_crag() -> void:
 	var y: float = HIGH_Y
 	var north: float = CRAG_AT.z - CRAG_HALF
 	var south: float = CRAG_AT.z + CRAG_HALF
-	_mesa(-CRAG_HALF, CRAG_HALF, north, south, y)
-	_rock_x(-CRAG_HALF - 0.5, north, south, y, 9.0)
-	_rock_x(CRAG_HALF + 0.5, north, south, y, 9.0)
+	for side: float in [-1.0, 1.0]:  # La cumbre: a los dos lados, el vacío.
+		_parapet(Vector3(side * (CRAG_HALF + 0.5), y, north), Vector3(side * (CRAG_HALF + 0.5), y, south), true)
 	_rock_z(north - 0.5, -CRAG_HALF, -GATE_HALF, y, 9.0)
 	_rock_z(north - 0.5, GATE_HALF, CRAG_HALF, y, 9.0)
 	# El camino que ella cerraba: un portón y la garganta que baja hacia el río (Acto III).
-	_mesa(-GATE_HALF - 1.0, GATE_HALF + 1.0, north - 16.0, north, y)
 	_rock_x(-GATE_HALF - 0.5, north - 16.0, north - 1.0, y, 9.0)
 	_rock_x(GATE_HALF + 0.5, north - 16.0, north - 1.0, y, 9.0)
 	var gate := TravelPoint.new()
@@ -334,13 +407,13 @@ func _build_crag() -> void:
 	gate.arrival = RiverCityLayout.START
 	gate.arrival_facing = RiverCityLayout.START_FACING
 	gate.position = Vector3(0.0, y, north - 0.4)
-	add_child(gate)
+	_put(gate)
 	_rock_z(south + 0.5, -CRAG_HALF, -2.5, y, 9.0)
 	_rock_z(south + 0.5, 2.5, CRAG_HALF, y, 9.0)
 	var arena := IlseArena.new()
 	arena.name = "IlseArena"
 	arena.position = CRAG_AT
-	add_child(arena)
+	_put(arena)
 
 
 # --- Aire ---------------------------------------------------------------------------------------
@@ -363,19 +436,19 @@ func _build_air() -> void:
 	ambience.fortress_above = false
 	ambience.explore_track = "mountain_explore.wav"
 	for house: Array in HOUSES:
-		ambience.murmur_points.append((house[0] as Vector3) + Vector3.UP * 1.4)
+		ambience.murmur_points.append(relief.place((house[0] as Vector3) + Vector3.UP * 1.4))
 	add_child(ambience)
 	# Hay gente en todas las casas: humo en la chimenea y una vela en las dos ventanas de la puerta.
 	for house: Array in HOUSES:
 		var smoke := SmokeColumn.new().setup(7.0, 20)
 		smoke.position = MountainDressing.chimney_of(house[0], house[1])
-		add_child(smoke)
+		_put(smoke)
 		var turn := Basis(Vector3.UP, house[1])
 		var at: Vector3 = house[0]
 		for z: float in [-1.9, 1.9]:
 			var window := LitWindow.new().setup(Vector3(0.03, 0.84, 0.64), ambience)
 			window.transform = Transform3D(turn, at + turn * Vector3((-1.0 if at.x > 0.0 else 1.0) * 3.055, 1.8, z))
-			add_child(window)
+			_put(window)
 
 
 static func mood_at(at: Vector3) -> StringName:

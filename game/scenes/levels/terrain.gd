@@ -28,7 +28,9 @@ var paint: Callable = Callable()
 var colors: Dictionary = {}
 ## A qué suena al pisarlo.
 var surface: StringName = &"earth"
+## Hondo de los barrancos, y lo a pico que caen.
 var abyss: float = 40.0
+var plunge: float = 1.0
 
 var _crags := FastNoiseLite.new()
 var _broad := FastNoiseLite.new()
@@ -69,7 +71,7 @@ func height(x: float, z: float, out: float = -1.0, fine: float = 1.0) -> float:
 	var crag: float = _crags.get_noise_2d(x, z) * fine
 	var broad: float = _broad.get_noise_2d(x, z)
 	if way < 0.0:
-		var drop: float = smoothstep(0.0, 6.0, d) * 9.0 + maxf(d - 3.0, 0.0) * 0.9 + crag * minf(d, 6.0)
+		var drop: float = (smoothstep(0.0, 6.0, d) * 9.0 + maxf(d - 3.0, 0.0) * 0.9) * plunge + crag * minf(d, 6.0)
 		h -= minf(drop, abyss) * -way
 		h += minf(maxf(d - 62.0, 0.0), 90.0) * 0.8 * (1.0 + broad) + absf(broad) * minf(maxf(d - 55.0, 0.0), 60.0) + crag * minf(maxf(d - 55.0, 0.0) * 0.4, 14.0)  # Al otro lado del valle, otra vez monte.
 		return h

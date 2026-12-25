@@ -235,47 +235,41 @@ static func crag(l: LevelLayout, y: float) -> void:
 		pine(l, at, 0.95)
 
 
-## Peñasco de siete caras (los del duelo): se le ponen lascas y nieve sin salirse casi de su tamaño.
+## Los peñascos del duelo: roca tallada con nieve encima, sin salirse casi de su tamaño (lo que choca es un cilindro).
 static func crag_rock(radius: float, tall: float, id: int) -> ArrayMesh:
-	var rng := _rng(Vector3(id, tall, radius), Vector3.ZERO)
-	var parts: Array = [[_cone(radius * 0.6, radius * 0.98, tall), Transform3D(), LevelLayout.ROCK]]
-	for i in 7:
-		var turn := Basis(Vector3.UP, i * TAU / 7.0 + rng.randf_range(-0.2, 0.2))
-		var high: float = tall * rng.randf_range(0.5, 1.02)
-		var lean := turn * Basis(Vector3.BACK, 0.16)
-		parts.append([_slab(Vector3(radius * 0.7, high, radius * rng.randf_range(0.8, 1.05))), Transform3D(lean, turn * Vector3(radius * 0.56, (high - tall) * 0.5, 0.0)), LevelLayout.ROCK.darkened(rng.randf_range(0.0, 0.2))])
-		parts.append([_slab(Vector3(radius * 0.62, 0.14, radius * 0.8)), Transform3D(lean, turn * Vector3(radius * 0.56, high - tall * 0.5, 0.0) - lean.x * high * 0.07), SNOW_CAP])
-	parts.append([_cone(radius * 0.4, radius * 0.62, 0.3), Transform3D(Basis(), Vector3.UP * tall * 0.52), SNOW_CAP])
+	var stone: ArrayMesh = RockMesh.pick(RockMesh.Kind.SLAB, id)
+	var turn := Basis(Vector3.UP, id * 1.3)
+	var size := Vector3(radius * 2.15, tall * 1.06 + 0.4, radius * 2.15)
+	var parts: Array = [[stone, Transform3D(turn * Basis.from_scale(size), Vector3.DOWN * 0.2), LevelLayout.ROCK]]
+	parts.append([stone, Transform3D(turn * Basis.from_scale(size * Vector3(0.95, 1.0, 0.95)), Vector3.UP * 0.0), SNOW_CAP])
+	for i in 3:
+		var side := Basis(Vector3.UP, id + i * 2.2)
+		var low: float = tall * (0.3 + 0.13 * i)
+		parts.append([RockMesh.pick(RockMesh.Kind.BOULDER, id + i), Transform3D(side * Basis.from_scale(Vector3(radius * 0.9, low, radius * 0.7)), side * Vector3(radius * 0.72, (low - tall) * 0.5 - 0.1, 0.0)), LevelLayout.ROCK.darkened(0.1)])
 	parts.append([_cone(radius * 0.9, radius * 1.3, 0.3), Transform3D(Basis(), Vector3.DOWN * (tall * 0.5 - 0.08)), LevelLayout.SNOW])
 	return BlockBatch.merge(parts)
 
 
 # --- Roca y nieve ---------------------------------------------------------------
 
-## Peñascos a lo largo de una pared, con nieve en lo alto y amontonada al pie. Sobresalen menos de medio metro.
+## Una pared de roca con nieve en las repisas y amontonada al pie, y algún pino asomado en lo alto. La que choca queda dentro.
 static func cliff(l: LevelLayout, from: Vector3, to: Vector3, height: float) -> void:
 	var rng := _rng(from, to)
 	var run: Vector3 = to - from
 	var along: Vector3 = run.normalized()
 	var yaw: float = atan2(-along.z, along.x)
-	l._box((from + to) * 0.5 + Vector3.UP * (height + 0.1), Vector3(run.length(), 0.24, 1.3), SNOW_CAP, false, Basis(Vector3.UP, yaw))
-	var at: float = rng.randf_range(0.4, 1.4)
-	while at < run.length() - 0.4:
-		var wide: float = rng.randf_range(2.0, 3.8)
-		var tall: float = height * (rng.randf_range(1.05, 1.3) if rng.randf() < 0.3 else rng.randf_range(0.3, 0.95))
-		var deep: float = rng.randf_range(1.2, 1.7)
-		var turn := Basis(Vector3.UP, yaw + rng.randf_range(-0.12, 0.12)) * Basis(Vector3.BACK, rng.randf_range(-0.15, 0.15))
-		var foot: Vector3 = from + along * at
-		l._box(foot + Vector3.UP * (tall * 0.5 - 0.1), Vector3(wide, tall, deep), LevelLayout.CLIFF.lightened(rng.randf_range(0.0, 0.12)), false, turn)
-		l._box(foot + turn * Vector3(0.0, tall - 0.06, 0.0), Vector3(wide * 0.94, 0.2, deep * 0.96), SNOW_CAP, false, turn)
+	var at: float = rng.randf_range(0.2, 0.9)
+	while at < run.length():
+		var wide: float = rng.randf_range(2.4, 4.8)
+		var tall: float = height * (rng.randf_range(0.95, 1.4) if rng.randf() < 0.35 else rng.randf_range(0.5, 0.95))
+		var turn := Basis(Vector3.UP, yaw + rng.randf_range(-0.2, 0.2)) * Basis(Vector3.BACK, rng.randf_range(-0.12, 0.12))
+		var foot: Vector3 = from + along * at + Vector3.DOWN * 1.2
+		var size := Vector3(wide, tall + 1.2, rng.randf_range(1.6, 2.2))
+		l._rock_mesh(foot, size, LevelLayout.CLIFF.lightened(rng.randf_range(0.0, 0.12)), turn, RockMesh.Kind.SLAB)
+		l._snow_on(foot, size, turn, RockMesh.Kind.SLAB)
 		# El ventisquero del pie: un montón redondeado, que la pared no corte la nieve en línea recta.
-		drift(l, foot, Vector3(wide * rng.randf_range(1.2, 1.9), rng.randf_range(0.3, 0.75), deep + rng.randf_range(1.0, 2.2)), yaw + rng.randf_range(-0.15, 0.15))
-		at += wide * rng.randf_range(0.75, 1.3)
-	# Pinos asomados en lo alto: rompen la línea del borde contra el cielo.
-	at = rng.randf_range(1.5, 6.0)
-	while at < run.length() - 1.0:
-		pine(l, from + along * at + Vector3.UP * (height - 0.1), rng.randf_range(0.8, 1.45))
-		at += rng.randf_range(1.6, 2.6) if rng.randf() < 0.4 else rng.randf_range(5.0, 11.0)
+		drift(l, from + along * at, Vector3(wide * rng.randf_range(1.2, 1.9), rng.randf_range(0.3, 0.75), size.z + rng.randf_range(1.0, 2.2)), yaw + rng.randf_range(-0.15, 0.15))
+		at += wide * rng.randf_range(0.55, 0.9)
 
 
 ## Montón de nieve a medio enterrar, de `size` a la vista. Solo de adorno: pegado a paredes y rocas, sin pasar del tobillo donde se pisa.
@@ -288,95 +282,22 @@ static func drift(l: LevelLayout, at: Vector3, size: Vector3, yaw: float) -> voi
 	l._batch.add(dome, Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(size.x, size.y * 2.0, size.z)), at), LevelLayout.SNOW)
 
 
-## Una rampa entre paredes: la nieve se come los lados, con piedras, huellas y varas que marcan la subida.
+## Una cuesta entre paredes: piedras que asoman en la nieve y varas que marcan la subida.
 static func slope(l: LevelLayout, from: Vector3, to: Vector3, width: float) -> void:
 	var rng := _rng(from, to)
 	var run: Vector3 = to - from
 	var side: Vector3 = run.normalized().cross(Vector3.UP).normalized()
-	var basis := Basis(side, side.cross(run.normalized()), -run.normalized())
 	var at: float = 0.6
 	while at < run.length() - 0.6:
-		var spot: Vector3 = from + run.normalized() * at
-		for s: float in [-1.0, 1.0]:
-			var wide: float = rng.randf_range(1.0, 2.5)
-			l._box(spot + side * s * (width * 0.5 - wide * 0.4) + basis.y * 0.02, Vector3(wide, 0.02, rng.randf_range(1.4, 2.6)), LevelLayout.SNOW, false, basis * Basis(Vector3.UP, rng.randf_range(-0.5, 0.5)))
-		if rng.randf() < 0.5:
-			var size: float = rng.randf_range(0.15, 0.45)
-			var stone: Vector3 = spot + side * (width * 0.5 - rng.randf_range(0.5, 1.2)) * (1.0 if rng.randf() < 0.5 else -1.0)
-			l._box(stone + Vector3.UP * size * 0.2, Vector3(size * 1.5, size * 0.8, size), LevelLayout.ROCK, false, Basis(Vector3.UP, rng.randf() * TAU))
-		l._box(spot + side * (0.17 * (1.0 if int(at * 10.0) % 2 == 0 else -1.0) + 0.6 * sin(at * 0.25)) + basis.y * 0.03, Vector3(0.12, 0.01, 0.3), LevelLayout.SNOW_PATH.darkened(0.22), false, basis)
-		at += rng.randf_range(0.8, 1.4)
+		var size: float = rng.randf_range(0.2, 0.6)
+		var way: float = 1.0 if rng.randf() < 0.5 else -1.0
+		var foot: Vector3 = from + run.normalized() * at + side * way * (width * 0.5 - rng.randf_range(0.4, 1.3)) + Vector3.DOWN * size * 0.3
+		var turn := Basis(Vector3.UP, rng.randf() * TAU)
+		l._rock_mesh(foot, Vector3(size * 1.5, size, size * 1.1), LevelLayout.ROCK, turn)
+		l._snow_on(foot, Vector3(size * 1.5, size, size * 1.1), turn)
+		at += rng.randf_range(1.2, 2.6)
 	for i in int(run.length() / 7.0):
 		_snow_pole(l, from + run.normalized() * (3.0 + i * 7.0) + side * (width * 0.5 - 0.7) * (1.0 if i % 2 == 0 else -1.0))
-
-
-## El borde de un barranco visto desde fuera: rocas que bajan y una cornisa de nieve. `out` mira hacia el vacío.
-static func brink(l: LevelLayout, from: Vector3, to: Vector3, out: Vector3) -> void:
-	var rng := _rng(from, to)
-	var run: Vector3 = to - from
-	var along: Vector3 = run.normalized()
-	var yaw: float = atan2(-along.z, along.x)
-	var at: float = 0.0
-	while at < run.length():
-		var wide: float = rng.randf_range(2.2, 4.4)
-		var tall: float = rng.randf_range(5.0, 17.0)
-		var turn := Basis(Vector3.UP, yaw + rng.randf_range(-0.2, 0.2))
-		var drop: float = rng.randf_range(0.4, 3.0)
-		l._box(from + along * at + out * 0.2 + Vector3.DOWN * (drop + tall * 0.5), Vector3(wide, tall, rng.randf_range(1.0, 2.2)), LevelLayout.CLIFF.lightened(rng.randf_range(0.0, 0.1)), false, turn)
-		l._box(from + along * at + out * 0.2 + Vector3.DOWN * (drop - 0.06), Vector3(wide * 0.95, 0.2, 1.6), SNOW_CAP, false, turn)
-		at += wide * rng.randf_range(0.7, 1.1)
-
-
-## Un peñasco suelto: la caja que choca se queda dentro; por fuera, lascas torcidas y una capa de nieve.
-static func boulder(l: LevelLayout, at: Vector3, size: Vector3, yaw: float) -> void:
-	var rng := _rng(at, size)
-	var basis := Basis(Vector3.UP, yaw)
-	for i in 5:
-		var part := Vector3(size.x * rng.randf_range(0.35, 0.6), size.y * rng.randf_range(0.55, 0.96), size.z * rng.randf_range(0.8, 1.04))
-		var x: float = lerpf(-0.5, 0.5, (i + 0.5) / 5.0) * (size.x - part.x * 0.7)
-		var turn := basis * Basis(Vector3.UP, rng.randf_range(-0.16, 0.16)) * Basis(Vector3.BACK, rng.randf_range(-0.1, 0.1))
-		l._box(at + basis * Vector3(x, part.y * 0.5 - 0.05, 0.0), part, LevelLayout.ROCK.darkened(rng.randf_range(0.0, 0.2)), false, turn)
-	for i in 3:
-		var cap := Vector3(size.x * rng.randf_range(0.4, 0.55), 0.2, size.z * rng.randf_range(0.8, 0.98))
-		l._box(at + basis * Vector3((i - 1) * size.x * 0.28, size.y + 0.04 + 0.02 * i, 0.0), cap, SNOW_CAP, false, basis * Basis(Vector3.UP, rng.randf_range(-0.15, 0.15)))
-	l._box(at + Vector3.UP * 0.02, Vector3(size.x + 0.7, 0.34, size.z + 0.7), LevelLayout.SNOW, false, basis * Basis(Vector3.UP, 0.1))
-
-
-## El suelo nevado: manchas de nieve más clara o más hundida, piedras que asoman y matas secas. `clear`: caminos (pares de
-## puntos) donde no se pone nada.
-static func ground(l: LevelLayout, area: Rect2, y: float, clear: PackedVector3Array) -> void:
-	var rng := _rng(Vector3(area.position.x, y, area.position.y), Vector3.ONE)
-	for i in int(area.get_area() / 16.0):
-		var at := Vector3(rng.randf_range(area.position.x, area.end.x), y, rng.randf_range(area.position.y, area.end.y))
-		var turn := Basis(Vector3.UP, rng.randf() * TAU)
-		if _to_paths(at, clear) < 2.6:
-			continue
-		if i % 6 == 0:  # Una piedra a medio enterrar.
-			var size: float = rng.randf_range(0.25, 0.6)
-			l._box(at + Vector3.UP * size * 0.2, Vector3(size * 1.5, size * 0.8, size), LevelLayout.ROCK, false, turn * Basis(Vector3.BACK, 0.15))
-			l._box(at + Vector3.UP * size * 0.62, Vector3(size * 1.2, 0.07, size * 0.8), SNOW_CAP, false, turn * Basis(Vector3.BACK, 0.15))
-		elif i % 6 == 1:  # Hierba seca.
-			for k in 5:
-				l._box(at + Vector3(0.1 * (k - 2), 0.17, 0.06 * (k % 2)), Vector3(0.025, 0.42, 0.025), StylePalette.EARTH, false, turn * Basis(Vector3.BACK, 0.3 * (k - 2)))
-		else:
-			var wide: float = rng.randf_range(1.2, 3.4)
-			var tone: Color = SNOW_CAP if i % 2 == 0 else SNOW_SHADE
-			l._ring(at + Vector3.UP * 0.004, wide * 0.5, 0.012 + 0.002 * (i % 5), LevelLayout.SNOW.lerp(tone, 0.35), turn.scaled_local(Vector3(1.0, 1.0, rng.randf_range(0.45, 0.8))))
-
-
-## La nieve se come los bordes del camino, y se ven las huellas de quien ha pasado.
-static func trail(l: LevelLayout, a: Vector3, b: Vector3, width: float) -> void:
-	var rng := _rng(a, b)
-	var run: Vector3 = b - a
-	var basis := Basis(Vector3.UP, atan2(run.x, run.z))
-	var at: float = 1.4
-	while at < run.length() - 1.4:
-		var spot: Vector3 = a + run.normalized() * at
-		for side: float in [-1.0, 1.0]:
-			var size := Vector3(rng.randf_range(0.5, 1.3), 0.012, rng.randf_range(0.9, 2.2))
-			l._box(spot + basis * Vector3(side * width * 0.5, 0.024, rng.randf_range(-0.5, 0.5)), size, LevelLayout.SNOW, false, basis * Basis(Vector3.UP, rng.randf_range(-0.5, 0.5)))
-		l._box(spot + basis * Vector3((0.16 if int(at * 10.0) % 2 == 0 else -0.16) + 0.5 * sin(at * 0.3), 0.029, 0.0), Vector3(0.12, 0.01, 0.3), LevelLayout.SNOW_PATH.darkened(0.22), false, basis)
-		at += rng.randf_range(1.0, 1.7)
 
 
 # --- Piezas ---------------------------------------------------------------------
@@ -466,12 +387,6 @@ static func _target(l: LevelLayout, at: Vector3) -> void:
 	l._ring(at + Vector3(-0.105, 1.2, 0.0), 0.2, 0.01, StylePalette.LEATHER, face)
 	for i in 2:
 		l._box(at + Vector3(-0.45, 1.16 + 0.12 * i, 0.08 - 0.2 * i), Vector3(0.7, 0.025, 0.025), StylePalette.WOOD, false)
-
-
-static func _slab(size: Vector3) -> BoxMesh:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	return mesh
 
 
 static func _cone(top: float, bottom: float, height: float) -> CylinderMesh:

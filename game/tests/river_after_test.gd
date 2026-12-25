@@ -48,7 +48,7 @@ func _ready() -> void:
 	Story.mark_heard(StoryMarks.villager(&"mountain_flee"))
 	await _wait(0.2)
 	var house: Array = HighMountainLayout.HOUSES[0]
-	await _go(HighMountainLayout.door_of(house[0], house[1], 1.4) + Vector3.UP * 0.1, "villager/river_ask_mountain")
+	await _go(Relief.to_world(HighMountainLayout.door_of(house[0], house[1], 1.4) + Vector3.UP * 0.1), "villager/river_ask_mountain")
 	_check("En Alto Refugio preguntan por el agua", _spoken.has("villager/river_ask_mountain"))
 
 	await _load("res://scenes/levels/iron_pass.tscn")
