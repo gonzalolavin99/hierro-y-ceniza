@@ -1212,8 +1212,8 @@ const LINES: Dictionary = {
 		&"shelter_scribe": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_shelter_scribe", "name": "Escribano", "en": "I took a book from the capital. I lost it in the pinewood, with the cart. Only names. But all of the names.", "es": "Saqué un libro de la capital. Lo perdí en el pinar, con el carro. Solo eran nombres. Pero eran todos los nombres."},
 		]},
-		&"shelter_scribe_found": {"chance": 1.0, "cooldown": 0.0, "lines": [
-			{"id": "villager_shelter_scribe_found", "name": "Escribano", "en": "You read it? ...I am sorry. I looked for someone in it, too.", "es": "¿Lo ha leído? …Lo siento. Yo también busqué a alguien."},
+		&"shelter_scribe_after": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_shelter_scribe_after", "name": "Escribano", "en": "You read it? ...I am sorry. I looked for someone in it, too.", "es": "¿Lo ha leído? …Lo siento. Yo también busqué a alguien."},
 		]},
 		&"legend_notary": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_legend_notary", "name": "Notario", "en": "Kael... how is that written?", "es": "Kael… ¿cómo se escribe?"},

@@ -72,6 +72,8 @@ const SCARE_SPEED: float = 3.0  # fracción de encogido por segundo (≈0,3 s en
 @export var after: StringName = VargaArena.DEFEATED_FLAG
 ## Se aparta de Kael siempre, sea cual sea la promesa del prólogo (la gente de la Ciudad del Río).
 @export var shy: bool = false
+## No se aparta nunca, haya prometido lo que haya prometido (el Abrigo de Aren).
+@export var bold: bool = false
 ## Lo que pregunta cuando cae Orme y el agua baja turbia (Acto III), en lugar de lo demás. Vacío = nada.
 @export var asks: StringName = &""
 ## Objeto que lleva: &"broom", &"drawing", &"bucket", &"ledger" o vacío.
@@ -278,7 +280,7 @@ func set_solid(solid: bool) -> void:
 
 ## Hacia dónde apartarse ahora. Entre DODGE_RANGE y RETURN_RANGE se queda donde iba (sin temblar en el borde).
 func _dodge_target() -> Vector3:
-	if not (shy or wants_dodge()) or _player == null or not is_instance_valid(_player) or _player.is_dead():
+	if bold or not (shy or wants_dodge()) or _player == null or not is_instance_valid(_player) or _player.is_dead():
 		return Vector3.ZERO
 	var d: Vector3 = _player.global_position - global_position
 	var flat := Vector2(d.x, d.z)
