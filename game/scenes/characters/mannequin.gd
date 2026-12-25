@@ -851,6 +851,8 @@ func _setup_weapon() -> void:
 ## Tras posar el esqueleto: si hay estocada, la lanza deja de seguir el giro de la muñeca y apunta al
 ## frente, estirándose al golpear (la mano sigue siendo el punto de agarre).
 func _apply_spear_thrust() -> void:
+	if not is_inside_tree():  # Al cerrar la zona, el esqueleto avisa una última vez.
+		return
 	if weapon == Weapon.MAUL:
 		_aim_maul()
 		return

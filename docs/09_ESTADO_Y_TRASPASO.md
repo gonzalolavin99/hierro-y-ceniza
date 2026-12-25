@@ -25,7 +25,9 @@ https://github.com/gonzalolavin99/hierro-y-ceniza
 | 7 · Historia | ✅ **OK del jugador: Hito 7 cerrado** (detalle abajo) |
 | 8 · Primer jefe | ✅ **OK del jugador: Hito 8 cerrado** (detalle abajo) |
 | 9 · Vertical slice | 🔨 En curso: ver «Hito 9, paso a paso» justo debajo de la tabla |
-| 11 · Acto II, la Montaña Alta | 🔨 Jugable entero y con su primera capa de arte; falta la prueba del jugador: ver «Hito 11, paso a paso» y «Arte de los actos I y II, paso a paso» |
+| 11 · Acto II, la Montaña Alta | 🔨 Entero y con arte; falta la prueba del jugador: ver «Hito 11, paso a paso» y «Arte de los actos I y II, paso a paso» |
+| 12 · Acto III, la Ciudad del Río | 🔨 Entero y con arte; falta la prueba del jugador |
+| 13 · Acto IV y los finales | 🔨 Entero y con arte; falta la prueba del jugador |
 | Extra · Frank | **Frank completo** para el juego actual (detalle abajo) |
 
 ### Hito 9, paso a paso
@@ -183,6 +185,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.62 **Acto IV, la llegada y el Regente** (docs/22 §3.0–3.4): dos cinemáticas nuevas (la caravana y la empalizada; el Regente con su manta, junto al carro). El humo de las cocinas ya se ve. Un hombre del Alto lleva una cinta azul, el que da el alto da las gracias si Kael baja la espada, y el último en caer pide una cosa. Pisar un escalón ya no saca la espada.
 - A.63 **Acto IV, el Abrigo**: Kael puede sentarse a comer (una vez; no da nada). Si suena el cuerno, las tiendas se apagan una a una. Al corneta, que tiene 17 años, no se le puede matar: suelta el cuerno y se va. Desde la última fogata se oye a alguien tararear la nana de Lira.
 - A.64 **Acto IV, el Patio y los finales**: Aren y Dov pelan patatas (mandil, cuchillo y cubo). Aren sabe si Kael comió y si tocó a los suyos. El duelo empieza sin música; la fase 2 cita a Varga, Bram e Ilse; en la 3 se calla y queda una flauta. Dos puentes nuevos: la puerta de la frontera que Kael abre solo (la leyenda) y la patata que Aren le da (el juicio). Prueba nueva: `frontier_story_test`.
+- A.65 **El viaje entero, comprobado**: prueba nueva `journey_test`, que recorre los cuatro niveles de verdad (cae el jefe, se abre el portón, se cruza, «Continuar» abre donde quedó, y al volver atrás el jefe no reaparece). Quitado un aviso de error al cerrar una zona. Falta que una persona lo juegue: dificultad, FPS, animaciones y voces.
 
 ### Hitos cerrados, en detalle
 
