@@ -106,7 +106,7 @@ const ACTORS: Array[StringName] = [&"kael", &"varga", &"ilse", &"dov", &"regent"
 ## Lo alto que es cada uno (1: la medida del esqueleto). Solo cambia lo que se ve: los golpes se miden igual.
 const TALL: Dictionary[StringName, float] = {
 	&"bram": 1.08, &"spearman": 1.05, &"shield_guard": 1.03, &"archer": 1.03, &"varga": 1.02, &"aren": 1.03, &"regent": 1.04, &"hornblower": 0.95,
-	&"bandit": 0.98, &"sapper": 0.96, &"orme": 0.95, &"crossbowman": 0.98, &"ilse": 0.95, &"trapper": 1.01, &"dov": 0.98, &"washer": 0.94,
+	&"bandit": 0.98, &"sapper": 0.96, &"orme": 0.95, &"crossbowman": 0.98, &"ilse": 0.95, &"trapper": 1.01, &"dov": 0.98, &"washer": 0.94, &"lira": 0.94, &"old_kael": 0.98,
 }
 
 ## Los que van pintados con su lámina (PaintedBody): sin los detalles que ya están dibujados, y con el largo que tienen allí.
