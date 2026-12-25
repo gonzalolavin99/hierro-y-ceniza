@@ -51,6 +51,8 @@ var _gift: Node3D
 ## Quién habla con quién, en el recuerdo (en el salón, _cast).
 var _memory_cast := SceneCast.new()
 var _tokens: Array[MeshInstance3D] = []
+## Los que pasean por la capital: [cuerpo, a dónde, a cuánto].
+var _passers: Array = []
 var _token_labels: Array[Label3D] = []
 var _sting: AudioStreamPlayer
 var _watch_kael: Mannequin
@@ -282,6 +284,17 @@ func _build_city() -> void:
 	_villager(CITY_AT + Vector3(-2.7, 0.0, -3.6), CITY_AT + Vector3(-4.6, 0.0, -4.5), StylePalette.MOSS, StylePalette.BONE, &"", &"", &"woman")
 	_villager(CITY_AT + Vector3(-5.6, 0.0, -2.5), CITY_AT + Vector3(-4.6, 0.0, -4.5), StylePalette.EARTH, StylePalette.STRAW, &"", &"", &"man")
 	_villager(CITY_AT + Vector3(-1.9, 0.0, -1.9), CITY_AT + Vector3(-2.4, 0.0, 6.0), StylePalette.SLATE, StylePalette.STRAW, &"", &"", &"woman")
+	# Y los que van de paso: una mujer con prisa, un viejo, dos críos y un soldado que baja de guardia.
+	for one: Array in [[&"washer", StylePalette.EARTH, 1.0, Vector3(-1.4, 0.0, 12.0), Vector3(-0.5, 0.0, -12.0), 1.2],
+			[&"old_kael", StylePalette.STONE, 1.0, Vector3(-3.0, 0.0, 1.0), Vector3(-2.9, 0.0, 20.0), 0.8],
+			[&"child", StylePalette.MOSS, 0.62, Vector3(-2.0, 0.0, 15.5), Vector3(-1.4, 0.0, 3.0), 1.25],
+			[&"lira", StylePalette.STEEL, 0.6, Vector3(-2.5, 0.0, 16.0), Vector3(-1.9, 0.0, 3.4), 1.25],
+			[&"soldier", Color(0.4, 0.42, 0.45), 1.0, Vector3(1.6, 0.0, -1.0), Vector3(1.2, 0.0, 26.0), 1.15]]:
+		var body := _person(CITY_AT + one[3], CITY_AT + one[4], one[1], one[2], false, Mannequin.Weapon.SWORD if one[0] == &"soldier" else Mannequin.Weapon.NONE, false, one[0])
+		body.name = "Passer" + String(one[0]).capitalize()
+		body.at_ease(&"calm")
+		_passers.append([body, one[4], one[5]])
+		_crowd.append(body)
 	_build_watch()
 
 

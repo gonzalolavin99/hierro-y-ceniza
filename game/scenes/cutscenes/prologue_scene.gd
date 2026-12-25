@@ -154,7 +154,8 @@ func _through_the_city() -> bool:
 			_start_music()
 			_place_camera(CITY_AT + Vector3(-1.9, 7.5, 27.0), CITY_AT + Vector3(0.4, 5.6, -20.0))
 			_push_camera(CITY_AT + Vector3(-1.5, 3.4, 23.5), 11.0, CITY_AT + Vector3(0.6, 3.6, -20.0))
-			_walk(_city_kael, CITY_AT + Vector3(-0.8, 0.0, 9.2), 1.2), 0.9, 1.4):
+			_walk(_city_kael, CITY_AT + Vector3(-0.8, 0.0, 9.2), 1.2)
+			_send_passers(), 0.9, 1.4):
 		return false
 	_sound("ambient/bird_2", -16.0)
 	if not await _line(&"narrator", &"story_prologue_city", 0.8):
@@ -193,6 +194,12 @@ func _through_the_city() -> bool:
 	return await _line(&"narrator", &"story_prologue_cloth", 1.2)
 
 
+## La gente de la calle, cada uno a lo suyo.
+func _send_passers() -> void:
+	for passer: Array in _passers:
+		_walk(passer[0], CITY_AT + passer[1], passer[2])
+
+
 ## 3. El salón: Kael entra y se arrodilla; el Regente no espera a que suba. Primero, Lira.
 func _before_the_regent() -> bool:
 	if not await _cut_to(&"hall", func() -> void:
@@ -215,7 +222,7 @@ func _before_the_regent() -> bool:
 		await get_tree().process_frame
 	if _done:
 		return false
-	_kael.play_action(&"kneel", 0.0, 1.0, 0.35)
+	_kael.acting.settle(&"kneel", 1.3)
 	await _wait(1.6)
 	if _done:
 		return false
@@ -230,7 +237,7 @@ func _before_the_regent() -> bool:
 	_face(_regent, _kael.global_position)
 	if not await _line(&"regent", &"prologue_rise"):
 		return false
-	_kael.stop_action(0.8)  # Se levanta.
+	_kael.acting.stop_moves(1.1)  # Se levanta.
 	await _wait(1.0)
 	_follow(null)
 	_close_up(_regent, 1.6, 1.3)
@@ -592,6 +599,7 @@ func _the_last_night() -> bool:
 		return false
 	if not await _line(&"narrator", &"story_prologue_candle", 1.6):
 		return false
+	_kael_grief.visible = false  # De cerca, la manga taparía la mesilla.
 	_place_camera(BED_AT + Vector3(-0.35, 0.95, -0.55), BED_AT + Vector3(-0.86, 0.7, -1.45))
 	_push_camera(BED_AT + Vector3(-0.5, 0.88, -0.8), 9.0, BED_AT + Vector3(-0.86, 0.71, -1.45))
 	return await _line(&"narrator", &"story_prologue_leave", 1.6)

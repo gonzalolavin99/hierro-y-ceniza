@@ -80,7 +80,7 @@ func _child_face() -> void:
 
 func _portrait(body: Mannequin, eyes: float, distance: float) -> void:
 	var head: Vector3 = body.global_position + Vector3.UP * eyes
-	var front: Vector3 = (-body.global_basis.z).normalized()
+	var front: Vector3 = _front(body)
 	var side: Vector3 = front.cross(Vector3.UP) * (1.0 if body == _child else -1.0)
 	_place_camera(head + front * distance * 0.8 + side * distance * 0.6 + Vector3.UP * 0.08, head)
 	_push_camera(head + front * distance * 0.68 + side * distance * 0.52 + Vector3.UP * 0.05, 9.0, head)

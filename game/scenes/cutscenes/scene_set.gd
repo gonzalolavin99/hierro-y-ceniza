@@ -207,11 +207,11 @@ static func home(l: SceneSet) -> void:
 	var boards := BEAM.lightened(0.04)
 	for i in 24:
 		l._box(Vector3(1.4, -0.04, -5.8 + i * 0.5), Vector3(9.6, 0.08, 0.48), boards.darkened(0.05 * ((i * 3) % 4)), false)
-	l._box(Vector3(0.0, 1.5, -2.0), Vector3(3.9, 3.0, 0.2), PLASTER.darkened(0.3), false)
-	l._box(Vector3(-2.0, 1.5, 0.6), Vector3(0.2, 3.0, 5.4), PLASTER.darkened(0.32), false)
+	l._box(Vector3(-0.75, 1.5, -2.0), Vector3(5.4, 3.0, 0.2), PLASTER.darkened(0.3), false)
+	l._box(Vector3(-3.4, 1.5, 0.6), Vector3(0.2, 3.0, 5.4), PLASTER.darkened(0.32), false)
 	for z: float in [-0.9, 1.1]:  # Los pies derechos de la pared.
-		l._box(Vector3(-1.87, 1.5, z), Vector3(0.1, 3.0, 0.16), BEAM, false)
-	l._box(Vector3(-1.87, 2.86, 0.6), Vector3(0.12, 0.2, 5.4), BEAM, false)
+		l._box(Vector3(-3.27, 1.5, z), Vector3(0.1, 3.0, 0.16), BEAM, false)
+	l._box(Vector3(-3.27, 2.86, 0.6), Vector3(0.12, 0.2, 5.4), BEAM, false)
 	l._box(Vector3(4.5, 1.5, -3.4), Vector3(5.0, 3.0, 0.2), PLASTER.darkened(0.35), false)
 	for part: Array in [[-2.4, 5.6], [3.8, 4.4]]:  # La pared del cuarto, con el hueco de la puerta.
 		l._box(Vector3(2.0, 1.5, part[0]), Vector3(0.2, 3.0, part[1]), PLASTER.darkened(0.3), false)

@@ -37,8 +37,14 @@ const GESTURE_FADE: float = 0.55
 var manner: StringName = &""
 ## Peso de la acción de las animaciones (golpe, arrodillarse…): mientras dura, la postura se aparta.
 var action: float = 0.0
-## Se mueve (m/s): las piernas son de la animación de caminar.
+## Se mueve (en el espacio de mezcla): sin postura, las piernas son de la animación de caminar.
 var moving: float = 0.0
+## A cuánto anda de verdad, en m/s (negativo: hacia atrás). Con postura, anda con el paso de aquí (ver «Andar»).
+var pace: float = 0.0
+## Gira sobre el sitio (rad/s): da pasitos.
+var turning: float = 0.0
+## Pisadas que lleva dadas (cada una, justo cuando el talón toca el suelo): para el sonido.
+var footfalls: int = 0
 
 var _weight: float = 0.0
 var _legs: float = 0.0
@@ -59,6 +65,7 @@ var _moves_time: float = 0.0
 var _moves_speed: float = 1.0
 var _show: float = 0.0
 var _show_goal: float = 0.0
+var _gentle: bool = false  # Lo que hace no es un golpe: las manos, abiertas.
 var _show_fade: float = 0.12
 var _showing: PackedVector3Array = _pose
 var _show_from: PackedVector3Array = _pose
@@ -71,6 +78,14 @@ var _blink: float = 0.0
 var _bones: Dictionary[StringName, int] = {}
 var _rest: Dictionary[StringName, Transform3D] = {}
 var _unit: float = 1.0
+# Andar: dónde va del ciclo (0 = talón izquierdo al suelo; 0,5 = el derecho), cuánto pesa y la zancada de ahora.
+var _cycle: float = 0.3
+var _gait: float = 0.0
+var _stride: float = 0.0
+var _foot_pitch := Vector2.ZERO
+var _toe_pitch := Vector2.ZERO
+var _hip_at: Vector3
+var _toes := PackedInt32Array([-1, -1])
 
 
 func _ready() -> void:
@@ -80,6 +95,8 @@ func _ready() -> void:
 		_bones[bone] = index
 		if index >= 0:
 			_rest[bone] = skeleton.get_bone_global_rest(index)
+	for side: int in 2:
+		_toes[side] = skeleton.find_bone(Bones.name(StringName(("Left" if side == 0 else "Right") + "ToeBase")))
 	_unit = (_rest[&"Head"].origin.y - _rest[&"Hips"].origin.y) / BodyMesh.TORSO
 
 
@@ -110,12 +127,19 @@ func is_talking() -> bool:
 ## Hace una serie de posturas con su tiempo ([[segundo, postura, ritmo]…]; ritmo 1 = parejo, 2 o más = arranca lento y
 ## acaba de golpe, menos de 1 = al revés). Tapa cualquier animación hasta stop_moves(). `speed` lo acelera.
 func perform(moves: Array, fade: float = 0.12) -> void:
+	_gentle = false
 	_show_from = _showing if _show > 0.05 else _pose
 	_moves = moves
 	_moves_time = 0.0
 	_moves_speed = 1.0
 	_show_goal = 1.0
 	_show_fade = fade
+
+
+## Toma una postura con calma y se queda en ella hasta stop_moves(): arrodillarse, por ejemplo.
+func settle(name: StringName, seconds: float) -> void:
+	perform([[maxf(seconds, 0.01), pose(name)]], maxf(seconds * 0.6, 0.01))
+	_gentle = true
 
 
 func stop_moves(fade: float = 0.35) -> void:
@@ -210,6 +234,17 @@ static func pose(name: StringName) -> PackedVector3Array:
 			p[P.THIGH_L] = Vector3(0.08, -1.0, 0.5); p[P.SHIN_L] = Vector3(0.04, -1.0, -0.15)
 			p[P.THIGH_R] = Vector3(0.1, -1.0, -0.35); p[P.SHIN_R] = Vector3(0.05, -1.0, -0.55)
 			p[P.SPINE] = Vector3(0.42, 0.0, 0.0); p[P.HEAD] = Vector3(-0.1, 0.0, 0.0); p[P.HIPS] = Vector3(0.0, -0.08, 0.0)
+		&"kneel":  # Rodilla en tierra, la mano en la otra rodilla y la cabeza baja.
+			p[P.THIGH_L] = Vector3(0.14, 0.07, 1.0); p[P.SHIN_L] = Vector3(0.03, -1.0, -0.08)
+			p[P.THIGH_R] = Vector3(0.1, -1.0, 0.06); p[P.SHIN_R] = Vector3(0.02, 0.16, -1.0)
+			p[P.ARM_L] = Vector3(0.16, -0.85, 0.5); p[P.FORE_L] = Vector3(-0.12, -0.28, 1.0)
+			p[P.ARM_R] = Vector3(0.2, -1.0, 0.04); p[P.FORE_R] = Vector3(0.02, -1.0, 0.3)
+			p[P.SPINE] = Vector3(0.16, 0.0, 0.0); p[P.HEAD] = Vector3(0.42, 0.0, 0.0); p[P.TWIST] = Vector3(0.1, 0.2, 0.0)
+		&"grieve":  # De rodillas, junto a la cama: las manos sobre la manta.
+			p = pose(&"kneel")
+			p[P.ARM_L] = Vector3(0.1, -0.8, 0.62); p[P.FORE_L] = Vector3(-0.14, -0.05, 1.0)
+			p[P.ARM_R] = Vector3(0.1, -0.8, 0.62); p[P.FORE_R] = Vector3(-0.14, -0.05, 1.0)
+			p[P.SPINE] = Vector3(0.3, 0.0, 0.0); p[P.HEAD] = Vector3(0.45, 0.0, 0.0)
 		&"horn":  # El corneta: el cuerno en los labios y el pecho lleno.
 			p[P.ARM_R] = Vector3(0.34, -0.5, 0.7); p[P.FORE_R] = Vector3(-0.62, 0.72, 0.22)
 			p[P.SPINE] = Vector3(-0.1, 0.0, 0.0); p[P.HEAD] = Vector3(-0.16, 0.0, 0.0)
@@ -240,7 +275,9 @@ func _process_modification_with_delta(delta: float) -> void:
 	_show = move_toward(_show, _show_goal, delta / maxf(_show_fade, 0.01))
 	var wanted: float = 0.0 if manner == &"" else 1.0 - action
 	_weight = move_toward(_weight, wanted, delta * 5.0)
-	_legs = move_toward(_legs, 1.0 if moving < 0.05 else 0.0, delta * 4.0)
+	var strolls: bool = not manner in SETTLED and absf(pace) < STROLL_TOP
+	_legs = move_toward(_legs, 1.0 if moving < 0.05 or strolls else 0.0, delta * 4.0)
+	_advance_gait(delta, strolls)
 	if _weight <= 0.001 and _show <= 0.001:
 		return
 	var skeleton: Skeleton3D = get_skeleton()
@@ -250,7 +287,9 @@ func _process_modification_with_delta(delta: float) -> void:
 		_update_gestures(delta)
 		var base: PackedVector3Array = _alive(_pose)
 		_swing_arms(skeleton, base)
-		_put(skeleton, base, smoothstep(0.0, 1.0, _weight), smoothstep(0.0, 1.0, _weight * _legs))
+		if _gait > 0.001:
+			_walk_pose(base)
+		_put(skeleton, base, smoothstep(0.0, 1.0, _weight), smoothstep(0.0, 1.0, _weight * _legs), smoothstep(0.0, 1.0, _gait))
 	if _show > 0.001:
 		_moves_time += delta * _moves_speed
 		_showing = _move_at(_moves_time)
@@ -314,6 +353,125 @@ func _swing_arms(skeleton: Skeleton3D, p: PackedVector3Array) -> void:
 		p[P.FORE_L + side * 2] += Vector3(0.0, 0.0, (maxf(step, 0.0) * 0.8 + 0.06) * free)
 
 
+# --- Andar ------------------------------------------------------------------------------------------------
+# Las animaciones de caminar son de esgrima (y no van en el repositorio). Fuera de la pelea se anda con este paso,
+# calculado: el talón entra primero, el pie se queda clavado en el suelo mientras el cuerpo pasa por encima, el talón
+# despega con los dedos aún apoyados y la rodilla se dobla para pasar la pierna. La cadera sube, baja y gira con cada
+# paso, el pecho gira al revés y los brazos van con la pierna contraria.
+
+## Más deprisa que esto (m/s) ya se corre: manda la animación.
+const STROLL_TOP: float = 2.3
+## Parte del ciclo que cada pie pasa en el suelo (más de la mitad: hay un momento con los dos).
+const STANCE: float = 0.62
+## Con estas posturas no se anda con este paso: sin postura (la pelea), Bram o sentado.
+const SETTLED: Array[StringName] = [&"", &"heavy", &"sit", &"bowl", &"sip", &"peel", &"peel_out"]
+
+
+func _advance_gait(delta: float, strolls: bool) -> void:
+	var steps: bool = strolls and (absf(pace) > 0.03 or absf(turning) > 0.25)
+	if steps and _gait <= 0.0:
+		_hip_at = Vector3.ZERO
+		_cycle = 0.3 if randf() < 0.5 else 0.8  # Arranca con una pierna, la que toque.
+	_gait = move_toward(_gait, 1.0 if steps else 0.0, delta * (4.5 if steps else 3.0))
+	if _gait <= 0.0:
+		return
+	var leg: float = _leg_length()
+	var speed: float = pace / maxf(get_skeleton().global_basis.get_scale().y, 0.001)
+	var fast: float = absf(speed) / leg  # En piernas por segundo: a un niño le toca dar más pasos.
+	_stride = leg * clampf(minf(0.6 + 0.65 * fast, 0.35 + 1.2 * fast), 0.0, 1.95)
+	var before: float = _cycle
+	if steps:
+		var rate: float = speed / _stride if absf(pace) > 0.03 else 0.0
+		if absf(turning) > 0.25:
+			rate = signf(rate + 0.0001) * maxf(absf(rate), 0.95)
+			if absf(pace) <= 0.03:
+				_stride = 0.0
+		_cycle += rate * delta
+	if floori(before * 2.0) != floori(_cycle * 2.0):
+		footfalls += 1
+	_cycle = fposmod(_cycle, 1.0)
+
+
+func _leg_length() -> float:
+	return _rest[&"LeftUpLeg"].origin.distance_to(_rest[&"LeftLeg"].origin) + _rest[&"LeftLeg"].origin.distance_to(_rest[&"LeftFoot"].origin)
+
+
+## Un pie, respecto a donde se apoya de pie: [adelante (+Z) y altura del tobillo, giro del pie, giro de los dedos].
+func _foot_at(u: float, reach: float) -> Array:
+	var ankle: float = _rest[&"LeftFoot"].origin.y
+	var ball := Vector2(0.115 * _unit, -ankle)  # (adelante, arriba) desde el tobillo.
+	var heel := Vector2(-0.05 * _unit, -ankle)
+	var force: float = clampf(reach / (0.4 * _unit), 0.0, 1.0)
+	if u < STANCE:
+		var t: float = u / STANCE
+		var flat := Vector2(lerpf(reach, -reach, t), 0.0)
+		var land: float = -0.34 * force * (1.0 - smoothstep(0.0, 0.17, t))
+		if land < 0.0:
+			return [flat + heel - heel.rotated(-land), land, 0.0]
+		var push: float = 0.85 * force * pow(smoothstep(0.5, 1.05, t), 1.4)
+		return [flat + ball - ball.rotated(-push), push, -push * 0.9]
+	var w: float = (u - STANCE) / (1.0 - STANCE)
+	var off: Array = _foot_at(STANCE - 0.0001, reach)
+	var on: Array = _foot_at(0.0, reach)
+	var at: Vector2 = (off[0] as Vector2).lerp(on[0], smoothstep(-0.12, 1.0, w) * 1.0)
+	at.y += (0.045 + 0.05 * force) * _unit * sin(PI * pow(w, 0.8))
+	var pitch: float = lerpf(off[1], -0.12 * force, smoothstep(0.0, 0.55, w)) if w < 0.55 else lerpf(-0.12 * force, on[1], smoothstep(0.55, 1.0, w))
+	return [at, pitch, float(off[2]) * (1.0 - smoothstep(0.0, 0.35, w))]
+
+
+## Pone en `p` el momento del paso en que va.
+func _walk_pose(p: PackedVector3Array) -> void:
+	var g: float = smoothstep(0.0, 1.0, _gait)
+	var reach: float = _stride * STANCE * 0.5
+	var force: float = clampf(reach / (0.4 * _unit), 0.0, 1.15)
+	var beat: float = cos(TAU * _cycle)  # 1 = la izquierda delante; -1 = la derecha.
+	var over: float = sin(TAU * (_cycle + 0.02))  # 1 = el peso, en la izquierda.
+	p[P.HIPS_TURN] = p[P.HIPS_TURN].lerp(Vector3(0.03 * force, -0.1 * beat * force, 0.045 * over), g)
+	p[P.SPINE] += Vector3(0.025 * force, 0.19 * beat * force, -0.06 * over) * g
+	p[P.HEAD] += Vector3(-0.03 * force, 0.1 * beat * force * 0.5, 0.0) * g
+	var turn := Basis.from_euler(p[P.HIPS_TURN])
+	var center: Vector3 = _rest[&"Hips"].origin + Vector3(0.022 * over * _unit, 0.0, 0.01 * _unit)
+	# La cadera, a la altura que dejan las piernas apoyadas: sube al pasar por encima del pie y baja a medio paso.
+	var feet: Array[Vector3] = []
+	var high: float = _rest[&"Hips"].origin.y - 0.012 * _unit
+	for side: int in 2:
+		var name: String = "Left" if side == 0 else "Right"
+		var foot: Array = _foot_at(fposmod(_cycle + side * 0.5, 1.0), reach)
+		_foot_pitch[side] = foot[1]
+		_toe_pitch[side] = foot[2]
+		var at: Vector2 = foot[0]
+		var ankle: Vector3 = _rest[StringName(name + "Foot")].origin
+		feet.append(Vector3(ankle.x * lerpf(1.0, 0.72, force), ankle.y + at.y, _rest[StringName(name + "UpLeg")].origin.z + at.x))
+		var hip: Vector3 = center + turn * (_rest[StringName(name + "UpLeg")].origin - _rest[&"Hips"].origin)
+		var wide: float = Vector2(feet[side].x - hip.x, feet[side].z - hip.z).length()
+		var long: float = _leg_length() * 0.988
+		if fposmod(_cycle + side * 0.5, 1.0) < STANCE:
+			high = minf(high, feet[side].y + sqrt(maxf(long * long - wide * wide, 0.01)) - (hip.y - center.y))
+	center.y = high if _hip_at == Vector3.ZERO else lerpf(_hip_at.y, high, 0.5)
+	_hip_at = center
+	for side: int in 2:
+		var name: String = "Left" if side == 0 else "Right"
+		var out := Vector3(1.0 if side == 0 else -1.0, 1.0, 1.0)
+		var hip: Vector3 = center + turn * (_rest[StringName(name + "UpLeg")].origin - _rest[&"Hips"].origin)
+		var thigh: float = _rest[StringName(name + "UpLeg")].origin.distance_to(_rest[StringName(name + "Leg")].origin)
+		var shin: float = _rest[StringName(name + "Leg")].origin.distance_to(_rest[StringName(name + "Foot")].origin)
+		var way: Vector3 = feet[side] - hip
+		var far: float = clampf(way.length(), absf(thigh - shin) + 0.01, (thigh + shin) * 0.999)
+		way = way.normalized()
+		var bend: float = acos(clampf((thigh * thigh + far * far - shin * shin) / (2.0 * thigh * far), -1.0, 1.0))
+		var ahead := Vector3(0.1 * out.x, 0.0, 1.0)
+		ahead = (ahead - way * ahead.dot(way)).normalized()
+		var upper: Vector3 = way * cos(bend) + ahead * sin(bend)
+		var lower: Vector3 = (way * far - upper * thigh).normalized()
+		p[P.THIGH_L + side * 2] = p[P.THIGH_L + side * 2].normalized().lerp(upper * out, g)
+		p[P.SHIN_L + side * 2] = p[P.SHIN_L + side * 2].normalized().lerp(lower * out, g)
+		# El brazo: atrás cuando su pierna va delante. Solo el que cuelga.
+		var free: float = clampf(-p[P.FORE_L + side * 2].normalized().y, 0.0, 1.0) * g
+		var swing: float = -cos(TAU * (_cycle + side * 0.5) - 0.25) * force
+		p[P.ARM_L + side * 2] += Vector3(0.02, 0.0, swing * 0.36 - 0.05) * free
+		p[P.FORE_L + side * 2] += Vector3(-0.05 * maxf(swing, 0.0), 0.0, 0.1 + swing * 0.36 + maxf(swing, 0.0) * 0.22) * free
+
+
 func _move_at(time: float) -> PackedVector3Array:
 	var before: PackedVector3Array = _show_from
 	var start: float = 0.0
@@ -330,7 +488,7 @@ func _move_at(time: float) -> PackedVector3Array:
 
 # --- Colocar los huesos ------------------------------------------------------------------------------
 
-func _put(skeleton: Skeleton3D, p: PackedVector3Array, upper: float, legs: float) -> void:
+func _put(skeleton: Skeleton3D, p: PackedVector3Array, upper: float, legs: float, gait: float = 0.0) -> void:
 	var turn := Basis.from_euler(p[P.HIPS_TURN])
 	# La cadera queda a la altura justa para que el pie más bajo toque el suelo.
 	if legs > 0.001:
@@ -343,6 +501,8 @@ func _put(skeleton: Skeleton3D, p: PackedVector3Array, upper: float, legs: float
 			var hip: Vector3 = turn * (_rest[StringName(name + "UpLeg")].origin - _rest[&"Hips"].origin)
 			var leg: Vector3 = p[P.THIGH_L + side * 2].normalized() * thigh + p[P.SHIN_L + side * 2].normalized() * shin
 			low = minf(low, hip.y + leg.y)
+			var knee: float = hip.y + p[P.THIGH_L + side * 2].normalized().y * thigh  # De rodillas, lo que toca es la rodilla.
+			low = minf(low, knee + _rest[&"LeftFoot"].origin.y - 0.065 * _unit)
 			feet += Vector3(leg.x * (1.0 if side == 0 else -1.0), 0.0, leg.z) * 0.5
 		var at: Vector3 = _rest[&"Hips"].origin
 		if manner == &"heavy":
@@ -350,6 +510,7 @@ func _put(skeleton: Skeleton3D, p: PackedVector3Array, upper: float, legs: float
 		else:
 			at += Vector3(p[P.HIPS].x, 0.0, p[P.HIPS].z) * _unit
 		at.y = _rest[&"LeftFoot"].origin.y - low + p[P.HIPS].y * _unit
+		at = at.lerp(_hip_at, gait)
 		_turn_to(skeleton, &"Hips", turn, legs)
 		var hips: int = _bones[&"Hips"]
 		var now: Transform3D = skeleton.get_bone_global_pose(hips)
@@ -379,7 +540,15 @@ func _put(skeleton: Skeleton3D, p: PackedVector3Array, upper: float, legs: float
 			var shin: Basis = _aim(StringName(name + "Leg"), StringName(name + "Foot"), thigh, p[P.SHIN_L + side * 2] * out)
 			_turn_to(skeleton, StringName(name + "UpLeg"), thigh, legs)
 			_turn_to(skeleton, StringName(name + "Leg"), shin, legs)
-			_turn_to(skeleton, StringName(name + "Foot"), Basis(Vector3.UP, 0.16 * out.x), legs)
+			# Con la espinilla en el suelo (de rodillas), el pie se apoya en los dedos.
+			var tucked: float = 1.2 * smoothstep(0.75, 0.97, -p[P.SHIN_L + side * 2].normalized().z) * (1.0 - gait)
+			_turn_to(skeleton, StringName(name + "Foot"), Basis(Vector3.UP, 0.16 * out.x) * Basis(Vector3.RIGHT, _foot_pitch[side] * gait + tucked), legs)
+			if gait > 0.001 and _toes[side] >= 0:  # Al despegar el talón, los dedos siguen en el suelo.
+				var toe: int = _toes[side]
+				var bent := Quaternion(Vector3.RIGHT, _toe_pitch[side] * gait * legs)
+				var still: Quaternion = skeleton.get_bone_rest(toe).basis.get_rotation_quaternion()
+				var axis: Quaternion = (skeleton.get_bone_global_rest(skeleton.get_bone_parent(toe)).basis.orthonormalized()).get_rotation_quaternion()
+				skeleton.set_bone_pose_rotation(toe, axis.inverse() * bent * axis * still)
 
 
 ## Giro (sobre el reposo) que lleva el hueso hacia `way`, partiendo del que ya trae su padre: así no se retuerce.
@@ -414,7 +583,7 @@ func _update_face(delta: float) -> void:
 		var goal: float = want.get(shape, 0.0)
 		match shape:
 			&"relax":  # Las manos: abiertas si no empuñan nada.
-				goal = _hands * (1.0 - _show)  # Al pegar, puños.
+				goal = _hands * (1.0 if _gentle else 1.0 - _show)  # Al pegar, puños.
 			&"blink":
 				goal = sin(minf(_blink, 1.0) * PI)
 			&"open":

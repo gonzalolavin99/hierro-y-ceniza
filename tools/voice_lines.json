@@ -100,7 +100,7 @@
       "event": "attack",
       "id": "aren_attack_2",
       "phrase": false,
-      "text": "Hm!"
+      "text": "Hup!"
     },
     {
       "event": "danger",
@@ -118,7 +118,7 @@
       "event": "hurt",
       "id": "aren_hurt_2",
       "phrase": false,
-      "text": "Hng!"
+      "text": "Unh!"
     },
     {
       "event": "broken",
@@ -260,13 +260,13 @@
       "event": "attack",
       "id": "bram_attack_1",
       "phrase": false,
-      "text": "Hrrgh!"
+      "text": "Urgh!"
     },
     {
       "event": "attack",
       "id": "bram_attack_2",
       "phrase": false,
-      "text": "Hnnh!"
+      "text": "Huh!"
     },
     {
       "event": "danger",
@@ -1942,7 +1942,7 @@
       "event": "attack",
       "id": "ilse_attack_1",
       "phrase": false,
-      "text": "Hsst!"
+      "text": "Hup!"
     },
     {
       "event": "attack",
@@ -1960,7 +1960,7 @@
       "event": "hurt",
       "id": "ilse_hurt_1",
       "phrase": false,
-      "text": "Ngh!"
+      "text": "Unh!"
     },
     {
       "event": "hurt",
@@ -3314,7 +3314,7 @@
       "event": "attack",
       "id": "orme_attack_1",
       "phrase": false,
-      "text": "Hnn!"
+      "text": "Huh!"
     },
     {
       "event": "attack",
