@@ -3,7 +3,8 @@
 Pedido del jugador: revisar todo el sistema (forma, anatomía, proporciones, texturas y animaciones), **corregir solo a Kael**,
 enseñar el antes y el después y esperar su visto bueno. Los demás personajes **no se han tocado**.
 
-Estado: **piloto de Kael hecho; falta la aprobación del jugador.**
+Estado: **Kael aprobado por el jugador. Su resultado es el mínimo de calidad para todo el elenco.** Los demás van uno a uno, sin
+parar a pedir permiso, cada uno con las proporciones de su propia lámina.
 
 ## Qué se encontró, por orden de importancia
 
@@ -51,11 +52,25 @@ Los huesos son los mismos para todos (hombro a hombro 0,360; codo a muñeca 0,27
 Coste: unos 6.700 triángulos más, solo en Kael. Supera el límite de 8.000 que teníamos para personajes y queda bajo el de 15.000
 de los jefes. Falta medir los FPS en el PC del jugador.
 
+## El pulido de Kael (después de su aprobación)
+
+| Punto | Qué se hizo |
+|---|---|
+| Pies y botas | Pie más estrecho y corto, con eje curvo; suela aparte que asoma, con tacón, puente y punta levantada; la caña baja hasta el talón |
+| Manos y agarre | Palma, nudillos y dedos que se afinan. El puño se calcula **alrededor del mango**: la espada cruza la palma y los dedos la rodean |
+| Cabos de la bufanda | Dejan de ir pegados al cuerpo: cuelgan con física (`RibbonTail`), con grosor, dos caras y pliegue; reaccionan al andar y al agacharse |
+| Hombros | Manga con cabeza redonda, sin el corte plano; espalda del chaleco limpia debajo de los cabos |
+| Reposo | El peso va a una pierna, la cadera sube de ese lado, los hombros compensan y la otra rodilla afloja (`BodyActing._stand`, con un carácter por personaje en `BEARINGS`) |
+| Cinta | Azul de lino lavado, apagado, con tres vueltas y nudo |
+
+**Por comprobar en el PC del jugador:** para que la mano agarre de verdad, la hoja va girada 38° respecto a la mano (antes salía
+recta, como una prolongación de los dedos). Con las animaciones de Mixamo hay que mirar que los tajos sigan viéndose bien. El
+ángulo está en `SculptedBody.grip` y en `GRIP` de `tools/gen_sculpt.py`. El daño no depende de la hoja, así que los golpes aciertan igual.
+
 ## Lo que todavía no es perfecto
 
 - El corte del pelo sobre la sien y algún mechón de la frente se ven recortados muy de cerca.
 - Al doblar mucho la rodilla, la caña de la bota se separa un poco de la pierna.
-- Los cabos de la bufanda siguen al cuerpo; no ondean con el viento.
 - El paso, la guardia y la rodilla en tierra se han probado en poses fijas. Las animaciones reales de Mixamo hay que verlas en el PC.
 
 ## Qué se haría con cada uno, si se aprueba

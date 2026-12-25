@@ -112,15 +112,20 @@ static func make(skeleton: Skeleton3D, who: StringName, names: Array[StringName]
 	var shapes: Array[Array] = []
 	for shape in names:
 		var moved: PackedVector3Array = points
+		var facing: PackedVector3Array = normals
 		if shape == &"relax":  # La mano suelta: los dedos casi se estiran.
 			moved = points.duplicate()
 			var shift := _vectors(data["relax"]["move"], 10000.0)
 			for n in shift.size():
 				moved[int(data["relax"]["at"][n])] += shift[n]
+			facing = normals.duplicate()
+			var turned := _vectors(data["relax"]["turn"], 1000.0)
+			for n in turned.size():
+				facing[int(data["relax"]["at"][n])] = turned[n]
 		var made: Array = []
 		made.resize(Mesh.ARRAY_MAX)
 		made[Mesh.ARRAY_VERTEX] = moved
-		made[Mesh.ARRAY_NORMAL] = normals
+		made[Mesh.ARRAY_NORMAL] = facing
 		made[Mesh.ARRAY_TANGENT] = tangents
 		shapes.append(made)
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, shapes)
@@ -130,6 +135,36 @@ static func make(skeleton: Skeleton3D, who: StringName, names: Array[StringName]
 		var unit: float = float(data["head"]["tall"]) / PortraitHead.tall(who)
 		PortraitHead.sew(mesh, who, _point(data["joints"]["Head"]) + Vector3(0, -float(data["head"]["drop"]), float(data["head"].get("front", 0.0))), unit, head, names, true)
 	return mesh
+
+
+## Los cabos de tela que cuelgan sueltos (la bufanda): cada uno, un RibbonTail con su dibujo.
+static func hang(body: Mannequin, who: StringName) -> void:
+	var skeleton := body.get_node("YBot/Skeleton3D") as Skeleton3D
+	for tail: Dictionary in _load(who).get("tails", []):
+		var from := Node3D.new()
+		from.position = _point(tail["at"]) - _point(_load(who)["joints"][tail["bone"]])
+		body.bone_attachment(Bones.name(StringName(tail["bone"]))).add_child(from)
+		var cloth := RibbonTail.new()
+		cloth.name = "Tail"
+		cloth.make_tail(Rect2(tail["uv"][0], tail["uv"][1], tail["uv"][2], tail["uv"][3]), tail["wide"], tail["long"], body.bone_attachment(Bones.name(&"Hips")), tail["hip"], tail["curve"])
+		cloth.setup(from, material(who))
+		body.add_child(cloth)
+
+
+## Cómo se empuña: el arma respecto al hueso de la mano derecha, cruzando la palma en diagonal y con el filo en el plano de los
+## nudillos. `along`: a qué altura del mango va la mano. Los números, los de GRIP en tools/gen_sculpt.py.
+static func grip(skeleton: Skeleton3D, who: StringName, along: float) -> Transform3D:
+	var hand: Transform3D = _rest(skeleton, "RightHand")
+	var inside: Basis = hand.basis.orthonormalized().inverse()
+	var out: Vector3 = inside * (hand.origin - _rest(skeleton, "RightForeArm").origin).normalized()
+	var front: Vector3 = inside * Vector3.BACK
+	front = (front - out * front.dot(out)).normalized()
+	var up: Vector3 = inside * Vector3.UP
+	up = (up - out * up.dot(out) - front * up.dot(front)).normalized()
+	var y: Vector3 = out * cos(deg_to_rad(38.0)) + front * sin(deg_to_rad(38.0))
+	var x: Vector3 = up
+	var size: float = float(_load(who).get("hand_size", 1.0)) * (_rest(skeleton, "Head").origin.y - _rest(skeleton, "Hips").origin.y) / TORSO
+	return Transform3D(Basis(x, y, x.cross(y)), (out * 0.064 - up * 0.0345) * size - y * along)
 
 
 static func material(who: StringName) -> StandardMaterial3D:

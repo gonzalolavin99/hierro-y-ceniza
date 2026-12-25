@@ -17,6 +17,8 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIZE = 2048
 PAD = 6
+## Por dónde pasa el mango por la mano (m: hacia los dedos, hacia el pulgar, hacia la palma) y su ángulo con el antebrazo. Lo mismo en SculptedBody.grip.
+GRIP = {"at": [0.064, 0.0, 0.0345], "turn": np.radians(38), "radius": 0.0165}
 
 
 def smooth(a, b, x):
@@ -205,7 +207,7 @@ def bake(part, w, h):
         q = part.d["patch"]
         lay = S.look(pingpong(q[0] + pz - 700, q[0], q[1]), pingpong(q[2] + (y - part.y0) + np.abs(px - c["front_x"]) * smooth(0.3, 0.8, N[..., 1]), q[2], q[3]))
         k = np.maximum(smooth(0.3, 0.65, N[..., 1]), smooth(0.6, 0.85, np.abs(N[..., 0])) * (1 - smooth(q[4] - 8, q[4], y)))[..., None]
-        img = img * (1 - k) + lay * k
+        img = img * (1 - k) + lay * k * (q[5] if len(q) > 5 else 1.0)
     return img, np.ones((h, w), np.float32)
 
 
@@ -244,6 +246,7 @@ class Builder:
         self.S, self.c, self.plan, self.sizes = sheet, c, plan, []
         self.P, self.N, self.U, self.T, self.W, self.Tan = [], [], [], [], [], []
         self.relax = {}
+        self.tails = []
         self.atlas = np.zeros((SIZE, SIZE, 3), np.float32)
         self.alpha = np.ones((SIZE, SIZE), np.float32)
         self.bump = np.zeros((SIZE, SIZE, 3), np.float32); self.bump[..., 2] = 1
@@ -489,7 +492,7 @@ class Builder:
         return out
 
     def tail(self, d, name):
-        """Cabo de tela con su bajo deshilachado: se recorta con la silueta del dibujo de espaldas."""
+        """Cabo de tela con su bajo deshilachado: se recorta con la silueta del dibujo de espaldas. z: de dónde sale, en el perfil."""
         S = self.S
         y0, y1, rows = d["y"][0], d["y"][1], d.get("rows", 10)
         x0, x1 = d["x"]
@@ -501,43 +504,29 @@ class Builder:
         soft = cv2.erode(keep, np.ones((5, 5), np.uint8))
         img = cv2.inpaint(np.clip(img, 0, 255).astype(np.uint8), 1 - soft, 4, cv2.INPAINT_TELEA).astype(np.float32)
         x, y, w, h = self.put(img, keep.astype(np.float32), "cloth", wrap=False)
-        depth = np.array(d["depth"], np.float64)
-        P, N, U, W, tris = [], [], [], [], []
-        for r in range(rows + 1):
-            yy = y0 + (y1 - y0) * r / rows
-            z = np.interp(yy, depth[:, 0], depth[:, 1])
-            for i in range(4):
-                q = i / 3
-                xx = x0 + (x1 - x0) * q
-                X = -(xx - self.c["back_x"]) * S.s
-                bulge = 2.4 * np.sin(np.pi * q) + 1.3 * np.sin(yy / 15 + q * 4) * min(1, r / 3)
-                P.append([X, (S.ground - yy) * S.s, (z - bulge - self.c["side_z"]) * S.s])
-                n = np.array([-(q - 0.5) * 0.7, 0.05, -1.0]); N.append(n / np.linalg.norm(n))
-                U.append([(x + q * w) / SIZE, (y + r / rows * h) / SIZE])
-                W.append(self.weigh("tail", np.array([X, (S.ground - yy) * S.s, 0])))
-        for r in range(rows):
-            for i in range(3):
-                a = r * 4 + i
-                tris += [[a, a + 1, a + 5], [a, a + 5, a + 4]]
-        self.add(P, N, U, W, self.face_out(P, N, tris), np.tile([-1.0, 0, 0], (len(P), 1)))
-        P2, N2 = [np.array(p) - np.array(n) * 0.0015 for p, n in zip(P, N)], [-n for n in N]
-        self.add(P2, N2, U, W, self.face_out(P2, N2, tris), np.tile([-1.0, 0, 0], (len(P), 1)))
-        self.log[name] = len(tris)
+        # Cuelga suelto (RibbonTail): aquí solo queda su dibujo, de dónde sale y cuánto mide.
+        x_top = np.mean([q[0] for q in d["outline"] if q[1] < y0 + 14] or [(x0 + x1) / 2])
+        self.tails.append({"uv": [round(v / SIZE, 5) for v in (x, y, w, h)], "at": [round(float(v), 4) for v in self.place([self.c["front_x"] - ((x0 + x1) / 2 - self.c["back_x"]), y0 + d.get("drop", 5), d["z"]])],
+                           "wide": round((x1 - x0) * S.s, 4), "long": round((y1 - y0) * S.s, 4), "bone": d.get("bone", "Spine2"), "hip": d.get("hip", 0.17), "curve": d.get("curve", 0.015)})
 
     def boot(self, d, name, way):
-        """El pie: cortes del talón a la punta. d: filas [z del perfil, y de arriba, medio ancho en px]; centro x en talón y punta."""
+        """El pie: cortes del talón a la punta. d: filas [z del perfil, y de arriba, medio ancho en px]; centre: el eje, [z, x]."""
         S = self.S
         rows = np.array(d["rows"], np.float64)
         cols = 14
+        line = np.array(d["centre"], np.float64)  # [z, x] del eje del pie, del talón a la punta: el pie no es recto.
+        middle = lambda z: np.interp(z, line[:, 0], line[:, 1])
         P, N, U, W, tris = [], [], [], [], []
         k = 3
+        unit = 0.003175 / S.s  # Píxeles por cada píxel de la lámina de Kael.
+        ball = rows[0, 0] + (rows[-1, 0] - rows[0, 0]) * 0.72
         run = np.concatenate([[0], np.cumsum(np.sqrt(np.diff(rows[:, 0]) ** 2 + np.diff(rows[:, 1]) ** 2 * 0.6 + np.diff(rows[:, 2]) ** 2))])
         zs = np.interp(np.linspace(0, run[-1], int(run[-1] * k)), run, rows[:, 0])
         # Pintura: alrededor del corte (suela, costado, empeine, costado).
         h, w = len(zs), 168
         def point(z, a):
             top, half = np.interp(z, rows[:, 0], rows[:, 1]), np.interp(z, rows[:, 0], rows[:, 2])
-            xc = np.interp(z, [rows[0, 0], rows[-1, 0]], d["centre"])
+            xc = middle(z)
             low = d["sole"]
             mid, tall = (top + low) / 2, (low - top) / 2
             s, c = np.sin(a), np.cos(a)
@@ -550,18 +539,19 @@ class Builder:
         deep = np.clip(Z, rows[0, 0] + 4, rows[-1, 0] - 9)
         side = S.look(deep, np.clip(Y, np.interp(deep, rows[:, 0], rows[:, 1]) + 3, d["sole"] - 3))
         top_w = smooth(0.55, 0.95, np.cos(A))
-        x_mid = np.interp(Z, [rows[0, 0], rows[-1, 0]], d["centre"])
+        x_mid = middle(Z)
         up_y = np.interp(Z, d["top_view"][0], d["top_view"][1])
         front = S.look(x_mid + (X - x_mid) * 0.8, up_y)
         img = side * (1 - top_w[..., None]) + front * top_w[..., None]
-        heel = 1 - smooth(715, 731, Z)  # El talón, con el dibujo de espaldas.
-        behind = S.look(self.c["back_x"] + self.c["front_x"] - (x_mid + (X - x_mid) * 0.85), np.clip(Y, 540, d["sole"] - 6))
+        heel = 1 - smooth(rows[0, 0] + 2 * unit, rows[0, 0] + 18 * unit, Z)  # El talón, con el dibujo de espaldas.
+        behind = S.look(self.c["back_x"] + self.c["front_x"] - (x_mid + (X - x_mid) * 0.85), np.clip(Y, d["sole"] - 31 * unit, d["sole"] - 6 * unit))
         img = img * (1 - heel[..., None]) + behind * heel[..., None]
         under = smooth(-0.75, -0.95, np.cos(A))[..., None]
         img = img * (1 - under * 0.55)
         x, y, w, h = self.put(img, np.ones((h, w), np.float32), "leather")
         many = len(rows)
         s = way
+        low = d["sole"]
         name_foot = ("Left" if s > 0 else "Right") + "Foot"
         toe = ("Left" if s > 0 else "Right") + "ToeBase"
         shin = ("Left" if s > 0 else "Right") + "Leg"
@@ -578,13 +568,13 @@ class Builder:
                 n /= np.linalg.norm(n) + 1e-9
                 P.append(p); N.append(n)
                 U.append([(x + i / cols * w) / SIZE, (y + run[r] / run[-1] * h) / SIZE])
-                t = float(smooth(782, 794, rows[r, 0]))
-                g = float(smooth(552, 532, float(qy))) * 0.45
+                t = float(smooth(ball - 6, ball + 6, rows[r, 0]))
+                g = float(smooth(low - 19 * unit, low - 39 * unit, float(qy))) * 0.45
                 w0 = {name_foot: 1 - t, toe: t}
                 W.append(self.mix(w0, {shin: 1.0}, g))
         for i, p in enumerate(P):  # Hacia fuera, medido desde el centro de su propio corte.
             z, top = rows[i // (cols + 1), :2]
-            heart = self.place([np.interp(z, [rows[0, 0], rows[-1, 0]], d["centre"]), (top + d["sole"]) / 2, z])
+            heart = self.place([float(middle(z)), (top + d["sole"]) / 2, z])
             if np.dot(N[i], p - heart) < 0:
                 N[i] = -N[i]
         for r in range(many - 1):
@@ -608,27 +598,74 @@ class Builder:
                 tris.append([c0, a + 1, a] if f > 0 else [c0, a, a + 1])
         self.add(P, N, U, W, tris)
         self.log[name] = len(tris)
+        self.sole(d, name, rows, middle, unit, ball, name_foot, toe)
+
+    def sole(self, d, name, rows, middle, unit, ball, foot, toe):
+        """La suela: sigue el contorno del pie y asoma un poco; el tacón pisa, el puente no, y la punta sube."""
+        S, low = self.S, d["sole"]
+        thick, out = d.get("thick", 5.5) * unit, d.get("welt", 1.5) * unit
+        a, b = rows[0, 0] - out * 0.6, rows[-1, 0] + out
+        wide = lambda z: np.interp(z, rows[:, 0], rows[:, 2]) + out
+        q = (1 - np.cos(np.linspace(0, np.pi, 13))) / 2
+        zs = a + (b - a) * q
+        half = np.array([wide(z) for z in zs]) * np.clip(np.sin(np.pi * np.clip(q, 0.02, 0.98)) * 2.6, 0, 1) ** 0.5
+        ring = [(middle(z) - h, z) for z, h in zip(zs, half)] + [(middle(z) + h, z) for z, h in list(zip(zs, half))[::-1]]
+        long = np.concatenate([[0], np.cumsum([np.hypot(ring[i + 1][0] - ring[i][0], ring[i + 1][1] - ring[i][1]) for i in range(len(ring) - 1)])])
+        w, h = int(long[-1] * 2.4), 20
+        zz = np.interp(np.linspace(0, long[-1], w), long, [r[1] for r in ring])
+        gx, gy = np.meshgrid(np.clip(zz, a + 5 * unit, b - 9 * unit), np.linspace(low - thick * 0.9, low - 1.4 * unit, h))
+        img = S.look(gx, gy) * np.linspace(0.85, 0.5, h)[:, None, None]
+        x, y, w, h = self.put(img.astype(np.float32), np.ones((h, w), np.float32), "leather", wrap=False)
+        def under(z):
+            t = (z - a) / (b - a)
+            arch = float(smooth(0.27, 0.32, t) * (1 - smooth(0.42, 0.62, t))) * 2.0 * unit
+            return low - arch - float(smooth(0.86, 1.0, t)) * 1.6 * unit
+        P, N, U, W, tris = [], [], [], [], []
+        many = len(ring)
+        for i, (rx, rz) in enumerate(ring):
+            p0, p1 = ring[(i - 1) % many], ring[(i + 1) % many]
+            n = np.array([-(p1[1] - p0[1]), 0.0, p1[0] - p0[0]]); n /= np.linalg.norm(n) + 1e-9
+            if np.dot(n, [rx - middle(rz), 0, rz - (a + b) / 2]) < 0: n = -n
+            t = float(smooth(ball - 6, ball + 6, rz))
+            for k, yy in enumerate((low - thick, under(rz))):
+                P.append(self.place([rx - n[0] * (0.7 * unit if k == 0 else 0), yy, rz])); N.append((n + [0, 0.35 if k == 0 else -0.1, 0]) / np.linalg.norm(n + [0, 0.35 if k == 0 else -0.1, 0]))
+                U.append([(x + long[i] / long[-1] * w) / SIZE, (y + (0.05 + 0.9 * k) * h) / SIZE]); W.append({foot: 1 - t, toe: t})
+        for i in range(many):
+            a0, b0 = i * 2, ((i + 1) % many) * 2
+            tris += [[a0, a0 + 1, b0 + 1], [a0, b0 + 1, b0]]
+        c = len(P)
+        for i in range(many):
+            P.append(P[i * 2 + 1]); N.append(np.array([0, -1.0, 0])); W.append(W[i * 2 + 1])
+            U.append([(x + long[i] / long[-1] * w) / SIZE, (y + 0.97 * h) / SIZE])
+        for i in range(len(zs) - 1):
+            l0, l1, r0, r1 = c + i, c + i + 1, c + many - 1 - i, c + many - 2 - i
+            tris += [[l0, l1, r1], [l0, r1, r0]]
+        self.add(P, N, U, W, self.face_out(P, N, tris))
+        self.log[name + " suela"] = len(tris)
 
     def hand(self, side, paint):
-        """La mano, medio cerrada: palma de cinco cortes, cuatro dedos de tres falanges y el pulgar. `relax` la abre."""
+        """La mano cerrada sobre un mango (GRIP: por dónde pasa y hacia dónde va) y, en `relax`, suelta."""
         s = 1.0 if side == "Left" else -1.0
         c, tip = self.joint[side + "Hand"], self.joint[side + "Tip"]
+        big, bony = self.c.get("hand_size", 1.0), self.c.get("hand_thick", 1.0)
         out = (tip - c) / np.linalg.norm(tip - c)
         front = np.array([0, 0, 1.0]); front -= out * front.dot(out); front /= np.linalg.norm(front)
         up = np.cross(front, out) * s  # Hacia el dorso (fuera)
         if up[0] * s < 0: up = -up
         x, y, w, h = paint
         on = {side + "Hand": 1.0}
-        many0 = len(self.P)
-        tris_total = 0
+        many = 0
+        at = lambda a, f, u: c + (out * a + front * f + up * u) * big
+        along = out * np.cos(GRIP["turn"]) + front * np.sin(GRIP["turn"])  # El mango, del pomo a la guarda.
+        ahead = out - along * out.dot(along); ahead /= np.linalg.norm(ahead)
+        middle = at(GRIP["at"][0], GRIP["at"][1], -GRIP["at"][2])
+        wheel = lambda t, a, r: middle + along * t + ahead * r * np.cos(a) + up * r * np.sin(a)
         def uv(p):
-            q = p - c
-            along, across = q.dot(out), q.dot(front)
-            return [(x + np.clip(0.5 + across / 0.13, 0.02, 0.98) * w) / SIZE, (y + np.clip((along + 0.03) / 0.225, 0.01, 0.99) * h) / SIZE]
-        def tube(path, wide, thick, ref, sides, long_uv=None, cap=True):
-            nonlocal tris_total
-            P, N, U, W, T = [], [], [], [], []
+            q = (p - c) / big
+            return [(x + np.clip(0.5 + q.dot(front) / 0.13, 0.02, 0.98) * w) / SIZE, (y + np.clip((q.dot(out) + 0.03) / 0.225, 0.01, 0.99) * h) / SIZE]
+        def rings(path, wide, thick, ref, sides):
             path = [np.array(p) for p in path]
+            P, N = [], []
             for r, p in enumerate(path):
                 d = path[min(r + 1, len(path) - 1)] - path[max(r - 1, 0)]
                 d /= np.linalg.norm(d)
@@ -636,53 +673,65 @@ class Builder:
                 f = np.cross(b, d); f /= np.linalg.norm(f)      # a lo ancho
                 for i in range(sides):
                     a = 2 * np.pi * (i + 0.5) / sides
-                    m = f * np.cos(a) * wide[r] + b * np.sin(a) * thick[r]
-                    q = p + m
-                    n = f * np.cos(a) / max(wide[r], 1e-4) + b * np.sin(a) / max(thick[r], 1e-4)
-                    n /= np.linalg.norm(n)
-                    P.append(q); N.append(n)
-                    U.append(uv(q if long_uv is None else long_uv(r, q)))
-                    W.append(on)
+                    P.append(p + (f * np.cos(a) * wide[r] + b * np.sin(a) * thick[r]) * big)
+                    n = f * np.cos(a) / wide[r] + b * np.sin(a) / thick[r]
+                    N.append(n / np.linalg.norm(n))
+            d = path[-1] - path[-2]; d /= np.linalg.norm(d)
+            P.append(path[-1] + d * thick[-1] * 0.75 * big); N.append(d)
+            return P, N
+        def tube(path, wide, thick, ref, sides, flat, easy=None, easy_ref=None):
+            nonlocal many
+            wide, thick = [v * bony for v in wide], [v * bony for v in thick]
+            P, N = rings(path, wide, thick, ref, sides)
+            Q, M = rings(easy, wide, thick, easy_ref if easy_ref is not None else ref, sides) if easy is not None else (P, N)
+            R, _ = rings(flat, wide, thick, front, sides) if flat is not None else (P, N)
+            T = []
             for r in range(len(path) - 1):
                 for i in range(sides):
-                    a, b2 = r * sides + i, r * sides + (i + 1) % sides
-                    T += [[a, b2, b2 + sides], [a, b2 + sides, a + sides]]
-            if cap:
-                e = len(P); d = path[-1] - path[-2]; d /= np.linalg.norm(d)
-                P.append(path[-1] + d * thick[-1] * 0.7); N.append(d); W.append(on)
-                U.append(uv(P[-1] if long_uv is None else long_uv(len(path) - 1, P[-1])))
-                k = (len(path) - 1) * sides
-                T += [[e, k + i, k + (i + 1) % sides] for i in range(sides)]
-            base = self.add(P, N, U, W, self.face_out(P, N, T))
-            tris_total += len(T)
-            return base, len(P)
-        at = lambda a, f, u: c + out * a + front * f + up * u
-        tube([at(-0.012, 0.0, 0.0), at(0.012, 0.001, 0.001), at(0.04, 0.003, 0.002), at(0.066, 0.001, 0.0), at(0.09, -0.001, -0.003)],
-             [0.0265, 0.031, 0.040, 0.042, 0.039], [0.0215, 0.0205, 0.0205, 0.018, 0.0135], front, 10)
-        for f in range(4):
+                    a, b = r * sides + i, r * sides + (i + 1) % sides
+                    T += [[a, b, b + sides], [a, b + sides, a + sides]]
+            e, k = len(P) - 1, (len(path) - 1) * sides
+            T += [[e, k + i, k + (i + 1) % sides] for i in range(sides)]
+            base = self.add(P, N, [uv(q) for q in R], [on] * len(P), self.face_out(P, N, T))
+            for i, (p, q) in enumerate(zip(P, Q)):
+                if easy is not None:
+                    self.relax[base + i] = np.concatenate([q - p, M[i]])
+            many += len(T)
+        tube([at(-0.014, 0.0, 0.0), at(0.010, 0.001, 0.001), at(0.034, 0.003, 0.0025), at(0.060, 0.002, 0.002), at(0.080, 0.0, -0.001), at(0.090, -0.001, -0.004)],
+             [0.0262, 0.0300, 0.0385, 0.0415, 0.0410, 0.0375], [0.0215, 0.0200, 0.0205, 0.0185, 0.0160, 0.0120], front, 10, None)
+        for f in range(4):  # Índice, corazón, anular y meñique
             q = 0.0305 - 0.0203 * f
-            long, thick = [0.93, 1.0, 0.95, 0.78][f], [0.0098, 0.0102, 0.0098, 0.0086][f]
+            long, thick = [0.93, 1.0, 0.95, 0.76][f], [0.0097, 0.0101, 0.0097, 0.0085][f]
+            bones = [0.043 * long * big, 0.026 * long * big, 0.020 * long * big]
             root = at(0.082 - 0.004 * abs(f - 1), q, -0.003)
-            b1 = root + (out * 0.042 - up * 0.012) * long
-            b2 = b1 + (out * 0.012 - up * 0.024) * long
-            b3 = b2 + (-out * 0.004 - up * 0.017) * long
-            flat = [root, root + out * 0.043 * long, root + out * 0.069 * long, root + out * 0.088 * long]
-            mid = root + (b1 - root) * 0.5
-            path = [root, mid, b1, (b1 + b2) / 2, b2, b3]
-            straight = [flat[0], (flat[0] + flat[1]) / 2, flat[1], (flat[1] + flat[2]) / 2, flat[2], flat[3]]
-            base, n = tube(path, [thick * v for v in (1.02, .98, 1.04, .95, .98, .72)], [thick * v for v in (1.02, .95, 1.03, .92, .95, .66)], front, 6,
-                           long_uv=lambda r, p, S=straight, H=path: p + (S[r] - H[r]))
-            easy = [root, root + (out * 0.0215 - up * 0.002) * long, root + (out * 0.043 - up * 0.005) * long,
-                    root + (out * 0.056 - up * 0.010) * long, root + (out * 0.068 - up * 0.016) * long, root + (out * 0.084 - up * 0.027) * long]
-            for i in range(n):
-                r = min(i // 6, 5)
-                move = easy[r] - path[r]
-                if np.linalg.norm(move) > 1e-4:
-                    self.relax[base + i] = move
-        path = [at(0.012, 0.016, -0.004), at(0.034, 0.036, -0.011), at(0.057, 0.047, -0.02), at(0.078, 0.049, -0.032), at(0.092, 0.047, -0.042)]
-        tube(path, [0.013, 0.0145, 0.0118, 0.0108, 0.0078], [0.014, 0.014, 0.0112, 0.0098, 0.0068], up, 7,
-             long_uv=lambda r, p: at((p - c).dot(out), min((p - c).dot(front), 0.052), 0))
-        self.log["mano " + side] = tris_total
+            rel = root - middle
+            t = rel.dot(along)
+            a0, r0 = np.arctan2(rel.dot(up), rel.dot(ahead)), np.hypot(rel.dot(up), rel.dot(ahead))
+            r1 = (GRIP["radius"] + thick * bony * 0.92 * big)
+            turns, radii = [0.0], [r0]
+            for b, cut in zip(bones, (0.5, 0.5, 1.0)):
+                for _ in range(2 if cut < 1 else 1):
+                    radii.append(r1 + (r0 - r1) * max(0.0, 1 - sum((1,) * len(turns)) / 2.0))
+                    turns.append(turns[-1] + b * cut / ((radii[-1] + radii[-2]) / 2))
+            path = [wheel(t, a0 - v, r) for v, r in zip(turns, radii)]
+            curl = [0.10, 0.16, 0.22, 0.28][f]  # Suelta, cada dedo se dobla un poco más que el anterior.
+            easy, p, bend = [root], root, curl * 0.6
+            fan = (1.2 - f) * 0.05
+            for b, more in zip(bones, (0.0, curl * 1.5, curl * 1.3)):
+                bend += more
+                d = out * np.cos(bend) - up * np.sin(bend) + front * fan
+                for _ in range(2 if more != curl * 1.3 else 1):
+                    p = p + d / np.linalg.norm(d) * b * (0.5 if more != curl * 1.3 else 1.0)
+                    easy.append(p)
+            span = [0.0, 0.5, 1.0, 1.0, 1.0, 1.0]
+            flat = [root + out * v for v in np.cumsum([0, bones[0] / 2, bones[0] / 2, bones[1] / 2, bones[1] / 2, bones[2]])]
+            tube(path, [thick * v for v in (1.04, .97, 1.06, .94, .99, .72)], [thick * v for v in (1.05, .95, 1.05, .91, .95, .66)], along, 7, flat, easy, front)
+        t1 = (at(0.078, 0.0305, -0.003) - middle).dot(along)
+        path = [at(0.008, 0.014, -0.004), at(0.030, 0.034, -0.012), wheel(t1 + 0.012 * big, np.radians(158), 0.034 * big), wheel(t1 + 0.013 * big, np.radians(200), 0.031 * big), wheel(t1 + 0.008 * big, np.radians(246), 0.031 * big)]
+        easy = [at(0.008, 0.014, -0.004), at(0.032, 0.033, -0.010), at(0.056, 0.043, -0.016), at(0.077, 0.045, -0.024), at(0.094, 0.043, -0.030)]
+        flat = [at(0.008, 0.014, 0), at(0.032, 0.033, 0), at(0.056, 0.043, 0), at(0.077, 0.045, 0), at(0.094, 0.043, 0)]
+        tube(path, [0.0135, 0.0155, 0.0122, 0.0112, 0.0082], [0.0145, 0.0150, 0.0114, 0.0100, 0.0070], up, 8, flat, easy, up)
+        self.log["mano " + side] = many
 
     def hand_paint(self, v):
         """El dorso de la mano, visto en el perfil: v = [muñeca x, y, punta x, y, ancho en px]."""
@@ -721,7 +770,8 @@ class Builder:
         r = lambda a, k: [int(v) for v in np.round(np.asarray(a).ravel() * k)]
         data = {"points": r(P, 10000), "normals": r(N, 1000), "tangents": r(Tan, 1000), "uvs": r(U, 10000), "triangles": [i for t in self.T for i in t],
                 "names": names, "bones": bones, "weights": weights, "joints": {k: [round(float(q), 4) for q in v] for k, v in self.joint.items()},
-                "relax": {"at": list(self.relax), "move": r(list(self.relax.values()), 10000)}, "head": self.c["head"]}
+                "relax": {"at": list(self.relax), "move": r([v[:3] for v in self.relax.values()], 10000), "turn": r([v[3:] for v in self.relax.values()], 1000)}, "tails": self.tails,
+                "hand_size": self.c.get("hand_size", 1.0), "head": self.c["head"]}
         json.dump(data, open(f"{folder}/{who}.json", "w"), separators=(",", ":"))
         img = np.dstack([np.clip(self.atlas, 0, 255), self.alpha * 255]).astype(np.uint8)
         cv2.imwrite(f"{folder}/{who}.png", img, [cv2.IMWRITE_PNG_COMPRESSION, 9])

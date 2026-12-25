@@ -117,6 +117,7 @@ func _ready() -> void:
 	_skeleton.add_child(acting)
 	_skeleton.move_child(acting, 0)  # Antes que el apoyo de pies.
 	acting.face = _face
+	acting.bearing = BodyActing.BEARINGS.get(outfit, {"weight": 0.6 if get_index() % 2 == 0 else -0.6})
 	acting.relax_hands(1.0 if weapon == Weapon.NONE else 0.0)
 	life = BodyLife.new()
 	life.name = "Life"
@@ -845,6 +846,11 @@ func _setup_weapon() -> void:
 	if ribbon:
 		_build_ribbon()
 	Outfit.dress(self, outfit)
+	if SculptedBody.has(outfit):
+		SculptedBody.hang(self, outfit)
+		if weapon == Weapon.SWORD:  # El mango cruza la palma y los dedos lo rodean.
+			_sword_rest = SculptedBody.grip(_skeleton, outfit, 0.085)
+			sword.transform = _sword_rest
 	if stance != &"":
 		at_ease(stance)
 
@@ -906,6 +912,48 @@ func wear_ribbon() -> void:
 		_build_ribbon()
 
 
+## Azul de lino lavado muchas veces, como en la lámina de Kael.
+const RIBBON_BLUE := Color(0.235, 0.315, 0.4)
+static var _ribbon: ArrayMesh
+
+
+## La tela atada: tres vueltas algo torcidas, que no son un aro perfecto, y el nudo.
+static func ribbon_mesh() -> ArrayMesh:
+	if _ribbon:
+		return _ribbon
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const AROUND: int = 14
+	const PROFILE: Array[Vector2] = [Vector2(-0.0095, 0.0), Vector2(-0.006, 0.0036), Vector2(0.0, 0.0028), Vector2(0.006, 0.004), Vector2(0.0095, 0.0)]
+	var at: int = 0
+	for turn in 3:
+		for i in AROUND + 1:
+			var a: float = TAU * i / AROUND
+			var tilt: float = [0.16, -0.1, 0.05][turn]
+			for p: Vector2 in PROFILE:
+				var r: float = 0.0372 + p.y + 0.0012 * sin(a * 3.0 + turn * 2.0) + 0.001 * turn
+				tool.add_vertex(Vector3(sin(a) * r * 0.97, (turn - 1) * 0.0135 + p.x + sin(a + turn) * tilt * 0.037, cos(a) * r * 1.08))
+		for i in AROUND:
+			for k in PROFILE.size() - 1:
+				var q: int = at + i * PROFILE.size() + k
+				for n: int in [0, 1, PROFILE.size() + 1, 0, PROFILE.size() + 1, PROFILE.size()]:
+					tool.add_index(q + n)
+		at += (AROUND + 1) * PROFILE.size()
+	const LOOPS: int = 6
+	for i in LOOPS + 1:  # El nudo.
+		for k in 7:
+			var a: float = TAU * k / 6.0
+			var r: float = 0.0105 * sin(PI * clampf(i / float(LOOPS), 0.04, 0.96))
+			tool.add_vertex(Vector3(cos(a) * r * 1.25, -0.013 + 0.026 * i / LOOPS + 0.002 * sin(a * 2.0), 0.043 + sin(a) * r * 0.8))
+	for i in LOOPS:
+		for k in 6:
+			for n: int in [0, 8, 1, 0, 7, 8]:
+				tool.add_index(at + i * 7 + k + n)
+	tool.generate_normals()
+	_ribbon = tool.commit()
+	return _ribbon
+
+
 ## Cinta de Lira: una vuelta de tela azul descolorida en la muñeca izquierda, con un cabo suelto que se mueve.
 func _build_ribbon() -> void:
 	var wrist := BoneAttachment3D.new()
@@ -913,30 +961,18 @@ func _build_ribbon() -> void:
 	wrist.bone_name = Bones.name(&"LeftHand")
 	_skeleton.add_child(wrist)
 	var cloth := StandardMaterial3D.new()
-	cloth.albedo_color = Color(0.32, 0.47, 0.68)
-	cloth.roughness = 0.9
+	cloth.albedo_color = RIBBON_BLUE
+	cloth.roughness = 0.95
+	cloth.metallic_specular = 0.2
 	var band := MeshInstance3D.new()
 	band.name = "Ribbon"
-	var ring := CylinderMesh.new()
-	ring.top_radius = 0.042
-	ring.bottom_radius = 0.045
-	ring.height = 0.035
-	ring.material = cloth
-	band.mesh = ring
-	band.position = Vector3(0.0, -0.035, 0.0)
+	band.mesh = ribbon_mesh()
+	band.material_override = cloth
+	band.position = Vector3(0.0, -0.012, 0.0)
 	wrist.add_child(band)
 	var knot := Node3D.new()
 	knot.position = Vector3(0.0, 0.0, 0.043)
 	band.add_child(knot)
-	var tie := MeshInstance3D.new()
-	var lump := SphereMesh.new()
-	lump.radius = 0.014
-	lump.height = 0.024
-	lump.radial_segments = 8
-	lump.rings = 4
-	lump.material = cloth
-	tie.mesh = lump
-	knot.add_child(tie)
 	var tail := RibbonTail.new()
 	tail.name = "RibbonTail"
 	tail.setup(knot, cloth)
