@@ -579,3 +579,255 @@ static func plaza(l: LevelLayout, y: float) -> void:
 	for at: Vector3 in [Vector3(-25.4, y, 121.6), Vector3(-24.6, y, 121.2), Vector3(24.6, y, 125.0)]:
 		PassDressing.barrel(l, at)
 	PassDressing.cart(l, Vector3(22.4, y, 131.0), 0.9)
+
+
+# --- D. Los Talleres --------------------------------------------------------------------------------
+
+## Taller: nave de piedra y vigas con portón doble (cerrado: no se entra), tragaluz y tejado de pizarra.
+static func workshop(l: LevelLayout, at: Vector3, size: Vector3, id: int) -> void:
+	var face: float = 1.0 if at.x < 0.0 else -1.0
+	var paint: Color = PAINTS[id % PAINTS.size()]
+	house(l, at, Basis(), size, face, paint, false)
+	var front := Basis(Vector3.UP, face * PI * 0.5)
+	var sill: Vector3 = at + Vector3(face * (size.x * 0.5 + 0.12), 0.0, 0.0)
+	l._box(sill + Vector3.UP * 1.36, Vector3(4.0, 2.72, 0.14), BEAM, false, front)
+	for side: float in [-1.0, 1.0]:
+		var leaf: Vector3 = sill + front * Vector3(side * 0.93, 0.0, 0.06)
+		for i in 5:
+			l._box(leaf + front * Vector3((i - 2) * 0.36, 1.28, 0.03), Vector3(0.34, 2.5, 0.12), StylePalette.WOOD.darkened(0.12 * ((i + id) % 3)), false, front)
+		for y: float in [0.5, 2.05]:
+			l._box(leaf + front * Vector3(0.0, y, 0.11), Vector3(1.78, 0.17, 0.07), StylePalette.SLATE_DARK, false, front)
+		l._box(leaf + front * Vector3(0.0, 1.28, 0.1), Vector3(0.15, 2.2, 0.06), BEAM, false, front * Basis(Vector3.BACK, side * 0.85))
+	l._box(sill + front * Vector3(0.0, 1.28, 0.2), Vector3(1.1, 0.12, 0.08), StylePalette.SLATE_DARK, false, front)
+	# La viga con su polea, encima del portón.
+	l._box(sill + front * Vector3(0.0, size.y + 0.5, 0.8), Vector3(0.22, 0.24, 2.4), BEAM, false, front)
+	l._box(sill + front * Vector3(0.0, size.y - 0.4, 1.7), Vector3(0.04, 1.8, 0.04), StylePalette.STRAW.darkened(0.3), false, front)
+	l._box(sill + front * Vector3(0.0, size.y - 1.35, 1.7), Vector3(0.16, 0.2, 0.08), StylePalette.SLATE_DARK, false, front)
+
+
+## Vigas apiladas (choca como un bloque de 4 × 1 × 1,4).
+static func beams(l: LevelLayout, at: Vector3) -> void:
+	var rng := MountainDressing._rng(at, Vector3.ONE)
+	l._box(at + Vector3.UP * 0.48, Vector3(3.7, 0.94, 1.3), BEAM)
+	for row in 3:
+		for i in 4:
+			l._box(at + Vector3(rng.randf_range(-0.15, 0.15), 0.18 + row * 0.33, -0.54 + i * 0.36), Vector3(rng.randf_range(3.9, 4.3), 0.31, 0.33), StylePalette.WOOD.lightened(rng.randf_range(0.0, 0.16)).darkened(rng.randf_range(0.0, 0.12)), false)
+	for x: float in [-1.3, 1.3]:
+		l._box(at + Vector3(x, 0.52, 0.0), Vector3(0.07, 1.06, 1.52), StylePalette.STRAW.darkened(0.35), false)
+
+
+## Banco de trabajo contra una pared (el +Z mira hacia fuera), con sus herramientas colgadas y planos.
+static func workbench(l: LevelLayout, at: Vector3, turn: Basis) -> void:
+	l._box(at + Vector3.UP * 0.84, Vector3(3.0, 0.12, 0.8), StylePalette.WOOD, true, turn)
+	for x: float in [-1.3, 1.3]:
+		l._box(at + turn * Vector3(x, 0.4, 0.0), Vector3(0.14, 0.8, 0.7), BEAM, true, turn)
+	l._box(at + Vector3.UP * 0.25, Vector3(2.6, 0.06, 0.6), StylePalette.WOOD.darkened(0.2), false, turn)
+	l._box(at + turn * Vector3(0.0, 1.75, -0.36), Vector3(2.6, 0.9, 0.06), BEAM, false, turn)
+	for i in 6:  # Sierras, mazos y escuadras.
+		var x: float = -1.05 + i * 0.42
+		l._box(at + turn * Vector3(x, 1.72, -0.3), Vector3(0.05, 0.6, 0.05), StylePalette.WOOD, false, turn)
+		l._box(at + turn * Vector3(x, 1.48 if i % 2 == 0 else 1.98, -0.29), Vector3(0.24 if i % 3 else 0.12, 0.14, 0.07), StylePalette.SLATE if i % 2 == 0 else StylePalette.WOOD.lightened(0.1), false, turn)
+	scroll(l, at + turn * Vector3(-0.6, 0.91, 0.05), turn * Basis(Vector3.UP, 0.15), 0.8)
+	for i in 3:
+		l._box(at + turn * Vector3(0.7 + i * 0.2, 0.94, 0.1), Vector3(0.1, 0.08, 0.5 - i * 0.1), StylePalette.WOOD.lightened(0.1), false, turn * Basis(Vector3.UP, 0.3 * i))
+	bucket(l, at + turn * Vector3(0.4, 0.28, 0.0))
+
+
+## Un plano desenrollado: la hoja, su borde enrollado y unas líneas de tinta.
+static func scroll(l: LevelLayout, at: Vector3, turn: Basis, wide: float) -> void:
+	l._box(at, Vector3(wide, 0.012, wide * 0.68), StylePalette.BONE, false, turn)
+	l._box(at + turn * Vector3(wide * 0.5, 0.02, 0.0), Vector3(0.05, 0.05, wide * 0.7), StylePalette.BONE.darkened(0.12), false, turn)
+	for i in 3:
+		l._box(at + turn * Vector3(-wide * 0.05, 0.009, (i - 1) * wide * 0.18), Vector3(wide * (0.7 - 0.15 * i), 0.004, 0.012), StylePalette.SLATE_DARK, false, turn)
+	l._box(at + turn * Vector3(-wide * 0.2, 0.009, 0.0), Vector3(0.012, 0.004, wide * 0.5), StylePalette.SLATE_DARK, false, turn)
+	l._box(at + turn * Vector3(wide * 0.12, 0.009, 0.0), Vector3(0.012, 0.004, wide * 0.5), StylePalette.SLATE_DARK, false, turn * Basis(Vector3.UP, 0.7))
+
+
+## Astillero con saetas de asedio: astas largas, punta de hierro y plumas de madera.
+static func bolt_rack(l: LevelLayout, at: Vector3, turn: Basis, count: int) -> void:
+	for x: float in [-1.0, 1.0]:
+		for z: float in [-0.4, 0.4]:
+			l._box(at + turn * Vector3(x, 0.65, z), Vector3(0.12, 1.3, 0.12), BEAM, false, turn)
+		for y: float in [0.35, 0.85]:
+			l._box(at + turn * Vector3(x, y, 0.0), Vector3(0.1, 0.1, 0.9), BEAM, false, turn)
+	l._box(at + turn * Vector3(0.0, 0.6, 0.0), Vector3(2.2, 1.1, 0.7), StylePalette.WOOD.darkened(0.3), true, turn)
+	for i in count:
+		var spot: Vector3 = at + turn * Vector3(0.03 * sin(i * 2.0), 0.45 + 0.5 * int(i / 4) + 0.06, -0.3 + 0.2 * (i % 4))
+		if i / 4 > 0:
+			spot += Vector3.UP * 0.22
+		l._box(spot, Vector3(3.0, 0.08, 0.08), StylePalette.WOOD.lightened(0.12), false, turn)
+		l._box(spot + turn * Vector3(1.6, 0.0, 0.0), Vector3(0.3, 0.13, 0.13), StylePalette.SLATE_DARK, false, turn * Basis(Vector3.RIGHT, PI * 0.25))
+		l._box(spot + turn * Vector3(-1.3, 0.0, 0.0), Vector3(0.45, 0.26, 0.02), StylePalette.LEATHER.lightened(0.15), false, turn)
+
+
+## Grúa de madera: mástil, brazo, tirante y una piedra colgada. Solo choca el pie.
+static func crane(l: LevelLayout, at: Vector3, yaw: float, high: float = 7.0) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	l._box(at + Vector3.UP * 0.2, Vector3(2.2, 0.4, 2.2), BEAM, true, turn)
+	l._box(at + Vector3.UP * high * 0.5, Vector3(0.42, high, 0.42), StylePalette.WOOD, true, turn)
+	for i in 4:
+		var side := turn * Basis(Vector3.UP, i * PI * 0.5)
+		l._box(at + side * Vector3(0.0, 1.15, 0.55), Vector3(0.16, 2.0, 0.16), BEAM, false, side * Basis(Vector3.RIGHT, -0.5))
+	l._box(at + turn * Vector3(0.0, high - 0.2, 1.7), Vector3(0.32, 0.34, 6.0), StylePalette.WOOD, false, turn)
+	l._box(at + turn * Vector3(0.0, high - 1.15, 1.0), Vector3(0.2, 2.6, 0.2), BEAM, false, turn * Basis(Vector3.RIGHT, 0.85))
+	l._box(at + turn * Vector3(0.0, high + 0.35, 0.0), Vector3(0.36, 0.9, 0.36), BEAM, false, turn)
+	l._ring(at + turn * Vector3(0.0, high - 0.2, 4.5), 0.34, 0.3, StylePalette.SLATE_DARK, turn * Basis(Vector3.BACK, PI * 0.5))
+	l._ring(at + turn * Vector3(0.0, 1.5, 0.36), 0.32, 0.9, StylePalette.STRAW.darkened(0.3), turn * Basis(Vector3.BACK, PI * 0.5))
+	l._box(at + turn * Vector3(0.0, (high + 2.6) * 0.5 - 0.2, 4.5), Vector3(0.05, high - 2.6, 0.05), StylePalette.STRAW.darkened(0.3), false, turn)
+	l._box(at + turn * Vector3(0.0, 2.05, 4.5), Vector3(1.2, 0.8, 0.8), TRIM, false, turn * Basis(Vector3.UP, 0.25))
+	for x: float in [-0.35, 0.35]:
+		l._box(at + turn * Vector3(x, 2.05, 4.5), Vector3(0.06, 0.86, 0.86), StylePalette.STRAW.darkened(0.35), false, turn * Basis(Vector3.UP, 0.25))
+
+
+## Una máquina a medio hacer: el bastidor, dos ruedas puestas, dos en el suelo y las palas del arco sin cuerda.
+static func half_machine(l: LevelLayout, at: Vector3, yaw: float) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	for x: float in [-0.9, 0.9]:
+		l._box(at + turn * Vector3(x, 0.85, 0.0), Vector3(0.28, 0.3, 4.6), StylePalette.WOOD, true, turn)
+		for z: float in [-1.6, 1.6]:
+			l._box(at + turn * Vector3(x, 0.35, z), Vector3(0.5, 0.7, 0.4), BEAM, false, turn)
+	for z: float in [-1.9, 0.0, 1.9]:
+		l._box(at + turn * Vector3(0.0, 0.85, z), Vector3(2.0, 0.24, 0.24), BEAM, false, turn)
+	for side: float in [-1.0, 1.0]:
+		l._box(at + turn * Vector3(side * 0.7, 1.7, 1.5), Vector3(0.2, 1.6, 0.24), StylePalette.WOOD, false, turn)
+		l._box(at + turn * Vector3(side * 1.35, 2.35, 1.5), Vector3(1.6, 0.18, 0.2), StylePalette.WOOD.lightened(0.1), false, turn * Basis(Vector3.UP, side * 0.35))
+	l._box(at + turn * Vector3(0.0, 2.35, 1.5), Vector3(1.6, 0.26, 0.3), BEAM, false, turn)
+	cartwheel(l, at + turn * Vector3(1.2, 0.72, -1.6), turn * Basis(Vector3.UP, PI * 0.5))
+	cartwheel(l, at + turn * Vector3(-1.2, 0.72, -1.6), turn * Basis(Vector3.UP, PI * 0.5))
+	cartwheel(l, at + turn * Vector3(-2.6, 0.14, 1.0), turn * Basis(Vector3.RIGHT, PI * 0.5))
+	cartwheel(l, at + turn * Vector3(-2.4, 0.3, 1.3), turn * Basis(Vector3.RIGHT, PI * 0.5 - 0.15))
+
+
+## Rueda de carro de 0,7 m; el eje va a lo largo del Z de `turn`.
+static func cartwheel(l: LevelLayout, at: Vector3, turn: Basis) -> void:
+	for i in 10:
+		var spin := turn * Basis(Vector3.BACK, TAU * i / 10.0)
+		l._box(at + spin * Vector3(0.0, 0.64, 0.0), Vector3(0.43, 0.13, 0.14), BEAM, false, spin)
+		if i % 2 == 0:
+			l._box(at + spin * Vector3(0.0, 0.32, 0.0), Vector3(0.07, 0.6, 0.07), StylePalette.WOOD, false, spin)
+	l._box(at, Vector3(0.22, 0.22, 0.3), StylePalette.SLATE_DARK, false, turn)
+
+
+## Fragua contra una pared: hogar de piedra con brasas, campana y yunque.
+static func forge(l: LevelLayout, at: Vector3, turn: Basis) -> void:
+	l._box(at + Vector3.UP * 0.45, Vector3(1.9, 0.9, 1.1), LevelLayout.FORT, true, turn)
+	l._box(at + Vector3.UP * 0.92, Vector3(2.04, 0.1, 1.22), TRIM, false, turn)
+	for x: float in [-0.85, 0.85]:
+		l._box(at + turn * Vector3(x, 1.5, -0.3), Vector3(0.22, 1.1, 0.4), LevelLayout.FORT, false, turn)
+	l._box(at + turn * Vector3(0.0, 2.15, -0.15), Vector3(2.1, 0.36, 1.0), LevelLayout.FORT.darkened(0.1), false, turn)
+	l._box(at + turn * Vector3(0.0, 3.1, -0.3), Vector3(0.9, 1.7, 0.6), LevelLayout.FORT.darkened(0.1), false, turn)
+	var coals := LitWindow.new().setup(Vector3(1.2, 0.08, 0.6), null)
+	coals.transform = Transform3D(turn, at + Vector3.UP * 0.99)
+	l.add_child(coals)
+	var stump: Vector3 = at + turn * Vector3(1.9, 0.0, 0.5)
+	l._ring(stump + Vector3.UP * 0.28, 0.27, 0.56, BEAM)
+	l._box(stump + Vector3.UP * 0.66, Vector3(0.3, 0.2, 0.2), StylePalette.SLATE_DARK, false, turn)
+	l._box(stump + Vector3.UP * 0.79, Vector3(0.62, 0.12, 0.24), StylePalette.SLATE, false, turn)
+
+
+static func shavings(l: LevelLayout, at: Vector3, count: int, spread: float) -> void:
+	for i in count:
+		var out: float = spread * sqrt(float(i + 1) / count)
+		l._box(at + Vector3(cos(i * 2.4) * out, 0.012, sin(i * 2.4) * out), Vector3(0.24, 0.016, 0.06), StylePalette.STRAW.lightened(0.05 * (i % 3)), false, Basis(Vector3.UP, i * 1.9))
+
+
+static func workshops(l: LevelLayout, y: float) -> void:
+	var from_west := Basis(Vector3.UP, PI * 0.5)
+	var from_east := Basis(Vector3.UP, -PI * 0.5)
+	workbench(l, Vector3(8.45, y, 179.6), from_east)
+	workbench(l, Vector3(-21.4, y, 151.0), from_west)
+	forge(l, Vector3(8.3, y, 149.8), from_east)
+	bolt_rack(l, Vector3(13.6, y, 143.7), Basis(), 8)
+	bolt_rack(l, Vector3(-11.0, y, 186.4), Basis(), 7)
+	crane(l, Vector3(20.6, y, 164.0), -PI * 0.5)
+	half_machine(l, Vector3(-18.0, y, 182.0), 0.2)
+	# Un tronco a medio aserrar sobre sus caballetes.
+	var saw := Vector3(-16.6, y, 158.2)
+	l._batch.add(MountainDressing._cone(0.3, 0.34, 4.4), Transform3D(Basis(Vector3.BACK, PI * 0.5), saw + Vector3.UP * 1.05), BEAM.lightened(0.08))
+	for x: float in [-1.4, 1.4]:
+		for z: float in [-0.35, 0.35]:
+			l._box(saw + Vector3(x, 0.42, z), Vector3(0.12, 0.95, 0.12), StylePalette.WOOD, false, Basis(Vector3.RIGHT, -z * 0.8))
+	l._box(saw + Vector3.UP * 0.75, Vector3(3.0, 0.1, 0.12), StylePalette.WOOD, false)
+	l._box(saw + Vector3(0.3, 1.45, 0.0), Vector3(0.03, 0.2, 1.5), StylePalette.SLATE, false, Basis(Vector3.RIGHT, 0.12))
+	shavings(l, saw + Vector3(0.3, 0.0, 0.0), 22, 1.4)
+	shavings(l, Vector3(6.4, y, 179.4), 16, 1.1)
+	shavings(l, Vector3(-16.0, y, 180.0), 18, 2.2)
+	cartwheel(l, Vector3(8.72, y + 0.7, 156.6), from_east * Basis(Vector3.RIGHT, -0.18))
+	cartwheel(l, Vector3(8.62, y + 0.7, 172.2), from_east * Basis(Vector3.RIGHT, -0.18))
+	for at: Vector3 in [Vector3(-8.2, y, 147.2), Vector3(-8.4, y, 148.0), Vector3(23.6, y, 159.6), Vector3(23.4, y, 169.0)]:
+		PassDressing.barrel(l, at)
+	PassDressing.crate(l, Vector3(22.8, y, 185.6), 0.2, 1.0)
+	PassDressing.crate(l, Vector3(21.4, y, 185.9), -0.1, 0.8)
+	PassDressing.crate(l, Vector3(22.6, y + 1.0, 185.6), 0.5, 0.7)
+
+
+## El cuarto de Orme, por fuera y por dentro: es ingeniero y tasador; todo está medido, doblado y en su sitio.
+static func office(l: LevelLayout, at: Vector3) -> void:
+	roof(l, at + Vector3.UP * 3.5, Basis(Vector3.UP, PI * 0.5), 9.0, 8.6, 2.4, 6)
+	for side: float in [-1.0, 1.0]:
+		l._box(at + Vector3(0.0, 0.25, side * 4.0), Vector3(8.4, 0.5, 0.46), FOOT, false)
+		l._box(at + Vector3(0.0, 3.05, side * 4.0), Vector3(8.4, 0.24, 0.44), BEAM, false)
+		for x: float in [-4.0, 4.0]:
+			l._box(at + Vector3(x, 1.6, side * 4.0), Vector3(0.44, 3.2, 0.44), BEAM, false)
+		# El marco de la puerta.
+		l._box(at + Vector3(4.0, 1.3, side * 1.06), Vector3(0.44, 2.6, 0.2), BEAM, false)
+	l._box(at + Vector3(4.0, 2.72, 0.0), Vector3(0.44, 0.26, 2.3), BEAM, false)
+	l._box(at + Vector3(4.0, 3.02, 0.0), Vector3(0.3, 0.36, 2.0), LevelLayout.HOUSE, false)
+	for z: float in [-2.5, 2.5]:
+		window(l, at + Vector3(4.16, 1.7, z), Basis(Vector3.UP, PI * 0.5), 0.8, 1.1, PAINTS[3], z > 0.0)
+	# Suelo de tablas y vigas del techo.
+	for i in 16:
+		l._box(at + Vector3(0.0, 0.012, -3.6 + i * 0.48), Vector3(7.7, 0.024, 0.45), StylePalette.WOOD.darkened(0.08 + 0.07 * ((i * 5) % 3)), false)
+	for x: float in [-2.4, 0.0, 2.4]:
+		l._box(at + Vector3(x, 3.08, 0.0), Vector3(0.24, 0.24, 7.7), BEAM, false)
+	# La estantería: libros de cuentas, iguales y en fila, y rollos de planos.
+	var shelf: Vector3 = at + Vector3(-1.0, 0.0, -3.22)
+	for y: float in [0.1, 0.72, 1.34, 1.98]:
+		l._box(shelf + Vector3(0.0, y, 0.12), Vector3(3.1, 0.06, 0.34), StylePalette.WOOD.lightened(0.05), false)
+	for x: float in [-1.55, 1.55]:
+		l._box(shelf + Vector3(x, 1.02, 0.12), Vector3(0.08, 2.04, 0.36), BEAM, false)
+	for row in 3:
+		for i in 17:
+			if (i * 7 + row * 5) % 9 == 0:
+				continue
+			var tall: float = 0.36 + 0.05 * ((i * 3 + row) % 3)
+			var spot: Vector3 = shelf + Vector3(-1.4 + i * 0.174, 0.14 + row * 0.62 + tall * 0.5, 0.14)
+			if row == 2 and i > 9:
+				l._box(spot + Vector3.UP * (0.02 - tall * 0.3), Vector3(0.1, 0.1, 0.32), StylePalette.BONE.darkened(0.06 * (i % 3)), false)
+			else:
+				l._box(spot, Vector3(0.13, tall, 0.26), [StylePalette.LEATHER, PAINTS[3], StylePalette.EARTH][(i / 4 + row) % 3], false)
+	# La mesa: la hoja con sus pestañas, tintero, vela y un montón de cuentas. La carta queda despejada.
+	var desk: Vector3 = at + Vector3(-2.6, 0.0, 0.0)
+	l._box(desk + Vector3.UP * 0.88, Vector3(1.34, 0.05, 2.54), StylePalette.WOOD.lightened(0.08), false)
+	for z: float in [-0.75, 0.75]:
+		l._box(desk + Vector3(0.62, 0.45, z), Vector3(0.02, 0.6, 0.8), BEAM, false)
+		l._box(desk + Vector3(0.64, 0.45, z), Vector3(0.03, 0.06, 0.16), StylePalette.SLATE_DARK, false)
+	for i in 4:
+		l._box(desk + Vector3(-0.2, 0.93 + i * 0.05, -0.85), Vector3(0.34, 0.045, 0.26), [StylePalette.LEATHER, PAINTS[3], StylePalette.EARTH, StylePalette.LEATHER][i], false, Basis(Vector3.UP, 0.1 * i))
+	l._ring(desk + Vector3(0.2, 0.95, -0.42), 0.05, 0.08, StylePalette.SLATE_DARK)
+	l._box(desk + Vector3(0.2, 1.08, -0.42), Vector3(0.015, 0.24, 0.03), StylePalette.BONE, false, Basis(Vector3.RIGHT, 0.4))
+	l._box(desk + Vector3(-1.0, 0.45, 0.0), Vector3(0.45, 0.07, 0.5), StylePalette.WOOD, false)
+	l._box(desk + Vector3(-1.2, 0.8, 0.0), Vector3(0.07, 0.8, 0.5), StylePalette.WOOD, false)
+	# Los planos clavados en la pared del fondo: la presa, la máquina y el río.
+	var wall := Basis(Vector3.UP, PI * 0.5) * Basis(Vector3.RIGHT, PI * 0.5)
+	for i in 3:
+		scroll(l, at + Vector3(-3.82, 1.95, -2.2 + i * 2.2), wall, 1.5 - 0.15 * (i % 2))
+	# La maqueta de la máquina, sobre su mesa, al sur.
+	var model: Vector3 = at + Vector3(0.6, 0.0, 3.2)
+	l._box(model + Vector3.UP * 0.4, Vector3(1.8, 0.8, 0.9), StylePalette.WOOD.darkened(0.15), true)
+	l._box(model + Vector3.UP * 0.83, Vector3(1.94, 0.06, 1.04), StylePalette.WOOD, false)
+	l._box(model + Vector3.UP * 1.02, Vector3(0.7, 0.16, 0.34), StylePalette.WOOD.lightened(0.15), false)
+	l._box(model + Vector3(0.3, 1.2, 0.0), Vector3(0.06, 0.06, 0.8), BEAM, false)
+	l._box(model + Vector3(0.0, 1.2, 0.0), Vector3(0.9, 0.05, 0.08), StylePalette.WOOD, false)
+	for x: float in [-0.25, 0.25]:
+		for z: float in [-0.22, 0.22]:
+			l._ring(model + Vector3(x, 0.96, z), 0.1, 0.05, BEAM, Basis(Vector3.RIGHT, PI * 0.5))
+	# El catre, hecho.
+	var cot: Vector3 = at + Vector3(2.5, 0.0, -3.1)
+	l._box(cot + Vector3.UP * 0.25, Vector3(2.2, 0.5, 1.0), BEAM, true)
+	l._box(cot + Vector3.UP * 0.55, Vector3(2.1, 0.14, 0.94), PLASTER, false)
+	l._box(cot + Vector3(-0.25, 0.6, 0.0), Vector3(1.62, 0.12, 1.0), PAINTS[3], false)
+	l._box(cot + Vector3(0.85, 0.67, 0.0), Vector3(0.36, 0.13, 0.6), StylePalette.BONE, false)
+	# Fuera: un barril, leña de encofrar y una maceta.
+	PassDressing.barrel(l, at + Vector3(4.8, 0.0, 4.6))
+	planter(l, at + Vector3(4.9, 0.0, -4.2), 0.85)
