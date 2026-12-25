@@ -120,7 +120,7 @@ func _build_terrain() -> void:
 	t.area = Rect2(-66.0, -170.0, 192.0, 336.0)
 	t.base = func(x: float, z: float) -> float:
 		var up: float = clampf((-50.0 - z) / 18.0, 0.0, 1.0) if x < 31.0 else clampf((-57.0 - z) / 24.0, 0.0, 1.0)
-		return up * FORT_Y - 0.35 * minf(up * 6.0, 1.0)
+		return up * FORT_Y - 0.35 * smoothstep(-69.0 if x < 31.0 else -82.0, -70.0 if x < 31.0 else -84.0, z)  # Bajo las losas, hundido.
 	# Al este del sendero, el valle: por ahí se ve de dónde se viene y cuánto se ha subido.
 	t.side = func(x: float, z: float) -> float:
 		var open: float = smoothstep(43.0, 46.0, x) * smoothstep(60.0, 40.0, z) * smoothstep(-96.0, -82.0, z)
@@ -146,6 +146,8 @@ func _paint(x: float, z: float) -> Color:
 		way = minf(way, Geometry2D.get_closest_point_to_segment(p, Vector2(0.0, 58.0), Vector2(-20.0, 60.0)).distance_to(p) - 0.2)
 	elif x < 31.0:
 		way = _distance_to_path(Vector3(x, 0.0, z)) - 0.7
+		if z < -50.0:
+			way = absf(x + 0.5 * sin(z * 0.4)) - 2.6
 		way = minf(way, Geometry2D.get_closest_point_to_segment(p, Vector2(-3.0, -8.0), Vector2(-27.0, -13.0)).distance_to(p) + 0.1)
 	if x >= 31.5 and z < 46.0:
 		way = absf(x - 38.0 - 0.8 * sin(z * 0.13)) - 1.1
@@ -220,8 +222,8 @@ func _build_road() -> void:
 	_tip(Vector3(2.8, 2.0, 129.5), "SALTAR  {jump}")
 	_tip(Vector3(-2.8, 2.2, 120.0), "ESQUIVAR  {dodge} (tocar)\nCORRER  {dodge} (mantener)")
 	# Un desnivel: subir por los bloques y bajar del otro lado.
-	_box(Vector3(-2.5, 0.5, 114.0), Vector3(4.0, 1.0, 2.0), ROCK)
-	_box(Vector3(2.5, 0.9, 114.0), Vector3(4.0, 1.8, 2.0), ROCK)
+	_crag(Vector3(-2.5, 0.0, 114.0), Vector3(4.0, 1.0, 2.0), 0.0)
+	_crag(Vector3(2.5, 0.0, 114.0), Vector3(4.0, 1.8, 2.0), 0.0)
 	_tip(Vector3(2.8, 2.4, 109.0), "ATACAR  {attack}      FIJAR  {lock_on}\nCUBRIRSE  {block} (mantener)\nDESVIAR  {block} justo antes del golpe")
 	# Tutorial (revisión del estudio): una idea por tramo y un enemigo por idea. El soldado de práctica solo
 	# da golpes normales y a ritmo fijo (para aprender a desviar); el siguiente solo hace el barrido rojo.
@@ -368,8 +370,7 @@ func _build_forest() -> void:
 	for at in [Vector3(-8, 0, 6), Vector3(6, 0, -2), Vector3(-18, 0, -8), Vector3(14, 0, -18),
 			Vector3(-3, 0, -24), Vector3(-26, 0, -26), Vector3(20, 0, -36), Vector3(-12, 0, -40),
 			Vector3(4, 0, -42), Vector3(24, 0, 4)]:
-		_box(at + Vector3(0.0, 0.65, 0.0), Vector3(2.6, 1.3, 1.8), ROCK)
-		PassDressing.rock(self, at, Vector3(2.6, 1.3, 1.8), true)
+		_crag(at, Vector3(2.6, 1.3, 1.8), 0.0)
 	_plant_trees()
 	# El campamento de los cazadores (oeste): la despensa de la nota.
 	var store := LatchedGate.new()
@@ -473,10 +474,9 @@ func _pine_crown() -> ArrayMesh:
 # --- D. Fortaleza (exterior) ---------------------------------------------------
 
 func _build_fortress() -> void:
-	# La rampa entre paredes de roca, del bosque a la meseta.
+	# La cuesta entre paredes de roca, del bosque a la meseta (la hace el terreno).
 	_cliff_x(-5.5, -68.0, -52.0, 8.0)
 	_cliff_x(5.5, -68.0, -52.0, 8.0)
-	_ramp(Vector3(0.0, 0.0, -50.0), Vector3(0.0, FORT_Y, -68.0), 10.0, PATH)
 	# La meseta (un bloque macizo) y sus muros.
 	# Empieza donde la rampa llega arriba (z -68), solapada 0,1 m: ni grieta ni bordillo.
 	_box(Vector3(0.0, FORT_Y * 0.5, -108.95), Vector3(62.0, FORT_Y, 82.1), FORT.darkened(0.42))
@@ -543,27 +543,18 @@ func _build_shortcut() -> void:
 	gate.position = SHORTCUT_AT
 	gate.rotation.y = PI * 0.5  # Puerta hacia el oeste (el patio de la fortaleza).
 	_put(gate)
-	# Rellano al otro lado del portón, a la altura de la meseta, y rampa que baja hacia el sur.
+	# Rellano al otro lado del portón, a la altura de la meseta, y la cuesta que baja hacia el sur (del terreno).
 	_box(Vector3(37.0, FORT_Y * 0.5, -85.95), Vector3(12.0, FORT_Y, 10.1), FORT.darkened(0.25))
-	_ramp(Vector3(40.0, FORT_Y, -81.0), Vector3(40.0, 0.0, -57.0), 7.0, PATH)
 	_cliff_x(31.5, -81.0, 20.0, 9.0)
 	_cliff_x(44.0, -91.0, -80.0, 9.0)
 	_cliff_x(44.0, 38.0, 44.0, 9.0)
 	# Hacia el este el sendero va colgado sobre el valle: un pretil de rocas bajas, y lo que choca detrás, sin verse.
-	for i in 40:
-		var z: float = -78.5 + i * 2.95
-		_solid(Transform3D(Basis(), Vector3(44.0, 4.0 + _lane_base(z), z)), Vector3(1.0, 10.0, 2.96), &"stone")
-		var size: float = 0.75 + 0.5 * absf(sin(z * 1.7))
-		_rock_mesh(Vector3(44.0 + 0.25 * sin(z * 0.9), _lane_base(z) - 0.35, z), Vector3(1.5, size + 0.3, 2.2 + 0.8 * sin(z)), CLIFF.lerp(StylePalette.STONE, 0.15), Basis(Vector3.UP, 0.2 * sin(z * 2.0)))
+	_parapet(Vector3(44.0, FORT_Y, -80.0), Vector3(44.0, 0.0, -57.0))
+	_parapet(Vector3(44.0, 0.0, -57.0), Vector3(44.0, 0.0, 38.0))
 	_cliff_z(-91.0, 31.0, 44.0, 9.0)
 	_cliff_z(44.0, 36.0, 44.0)
 	# El arroyo que baja junto al sendero (solo de vista; su rumor lo pone Ambience).
 	_box(Vector3(42.9, 0.025, -6.0), Vector3(1.0, 0.02, 94.0), Color("46525a"), false)
-
-
-## Altura del sendero del atajo en `z` (la rampa que baja de la fortaleza).
-func _lane_base(z: float) -> float:
-	return clampf((-57.0 - z) / 24.0, 0.0, 1.0) * FORT_Y
 
 
 # --- E. Patio de Varga ---------------------------------------------------------

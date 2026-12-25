@@ -142,6 +142,25 @@ func _solid(where: Transform3D, size: Vector3, surface: StringName) -> void:
 	world.add_child(shape)
 
 
+## Peñasco que choca: la caja que para no se ve; por fuera es una roca tallada que la llena, con otras dos arrimadas.
+func _crag(at: Vector3, size: Vector3, yaw: float, snowy: bool = false) -> void:
+	var basis := Basis(Vector3.UP, yaw)
+	_occluders.add(at + Vector3.UP * size.y * 0.45, size * 0.8, basis)
+	_solid(Transform3D(basis, at + Vector3.UP * size.y * 0.5), size, &"stone")
+	var tone: Color = ROCK.lerp(StylePalette.STONE, 0.25 + 0.2 * sin(at.x * 3.0))
+	var long: bool = size.x > size.z * 2.0 or size.z > size.x * 2.0
+	for i in 3 if long else 1:
+		var share := Vector3(size.x * 0.52 if long and size.x > size.z else size.x * 1.14, size.y * (1.04 - 0.08 * i), size.z * 0.52 if long and size.z > size.x else size.z * 1.2)
+		var step := Vector3(size.x * 0.31 * (i - 1) if size.x > size.z else 0.0, -0.3, 0.0 if size.x > size.z else size.z * 0.31 * (i - 1)) if long else Vector3.DOWN * 0.3
+		var turn := basis * Basis(Vector3.UP, 0.12 * sin(at.z + i * 2.0))
+		_rock_mesh(at + basis * step, share + Vector3.UP * 0.3, tone, turn, RockMesh.Kind.SLAB)
+		if snowy:
+			_snow_on(at + basis * step, share + Vector3.UP * 0.3, turn, RockMesh.Kind.SLAB)
+	for side: float in [-1.0, 1.0]:
+		var small := Vector3(size.x * 0.4, size.y * 0.5, size.z * 0.55)
+		_rock_mesh(at + basis * Vector3(side * size.x * 0.42, -0.2, side * size.z * 0.35), small, tone.darkened(0.08), basis * Basis(Vector3.UP, side), RockMesh.Kind.BOULDER)
+
+
 ## Una roca tallada (solo de vista) que llena la caja `size`, de pie en `foot`.
 func _rock_mesh(foot: Vector3, size: Vector3, color: Color, basis: Basis = Basis(), kind: RockMesh.Kind = RockMesh.Kind.BOULDER) -> void:
 	_batch.add(RockMesh.pick(kind, absi(hash(foot))), Transform3D(basis * Basis.from_scale(size), foot + basis.y * size.y * 0.5), color)
@@ -220,6 +239,29 @@ func _cliff(from: Vector3, to: Vector3, height: float) -> void:
 			_occluders.add(spot + Vector3.DOWN * height * 0.2, Vector3(part.x, height * 0.55, part.z))
 			_solid(Transform3D(Basis(), spot), part, &"stone")
 	_dress_cliff(from, to, height)
+
+
+## Un borde sobre el vacío: rocas bajas que dejan ver el valle y, detrás, lo que choca sin verse. `snowy`: con su nieve.
+func _parapet(from: Vector3, to: Vector3, snowy: bool = false) -> void:
+	var run: Vector3 = to - from
+	var parts: int = maxi(ceili(run.length() / PIECE), 1)
+	var yaw: float = atan2(run.x, run.z)
+	for i in parts:
+		var foot: Vector3 = from + run * ((i + 0.5) / parts)
+		_solid(Transform3D(Basis(Vector3.UP, yaw), foot + Vector3.UP * 4.0), Vector3(1.0, 10.0, run.length() / parts + 0.02), &"stone")
+		var way: float = foot.x + foot.z
+		var size := Vector3(1.5, 1.05 + 0.5 * absf(sin(way * 1.7)), run.length() / parts * (0.75 + 0.35 * absf(sin(way * 0.7))))
+		var turn := Basis(Vector3.UP, yaw + 0.2 * sin(way * 2.0))
+		var spot: Vector3 = foot + turn.x * 0.25 * sin(way * 0.9) + Vector3.DOWN * 0.35
+		_rock_mesh(spot, size, CLIFF.lerp(StylePalette.STONE, 0.15), turn)
+		if snowy:
+			_snow_on(spot, size, turn)
+
+
+## La nieve que descansa encima de una roca de `_rock_mesh` (los mismos datos).
+func _snow_on(foot: Vector3, size: Vector3, basis: Basis, kind: RockMesh.Kind = RockMesh.Kind.BOULDER) -> void:
+	var cap := Vector3(size.x * 0.95, size.y, size.z * 0.95)
+	_batch.add(RockMesh.pick(kind, absi(hash(foot))), Transform3D(basis * Basis.from_scale(cap), foot + basis.y * (size.y * 0.5 + minf(size.y * 0.07, 0.22))), MountainDressing.SNOW_CAP)
 
 
 ## Muro de la fortaleza apoyado en `at` (la base).

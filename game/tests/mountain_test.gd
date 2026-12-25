@@ -86,7 +86,7 @@ func _ready() -> void:
 	# Las luces, junto al camino.
 	var lit: int = 0
 	for node in get_tree().get_nodes_in_group("lanterns"):
-		var spot: Vector3 = (node as Node3D).global_position - Vector3.UP * 2.35
+		var spot: Vector3 = Relief.to_plan((node as Node3D).global_position) - Vector3.UP * 2.35
 		if WalkGrid.reached(reach, spot) or WalkGrid.reached(reach, spot + Vector3(1.5, 0, 0)) or WalkGrid.reached(reach, spot - Vector3(1.5, 0, 0)):
 			lit += 1
 	_check("Los farolillos (%d) están junto al camino" % lit, lit == get_tree().get_nodes_in_group("lanterns").size() and lit >= 12)
@@ -99,7 +99,7 @@ func _ready() -> void:
 
 func _fall(player: Player) -> void:
 	player.xp = 50
-	player.global_position = Vector3(0.0, HighMountainLayout.REFUGE_Y + 0.1, 12.0)
+	player.global_position = Relief.to_world(Vector3(0.0, HighMountainLayout.REFUGE_Y + 0.1, 12.0))
 	player.reset_physics_interpolation()
 	await get_tree().create_timer(0.4).timeout
 	_check("El puente aguanta a Kael", player.is_on_floor())
@@ -107,7 +107,7 @@ func _fall(player: Player) -> void:
 	await get_tree().create_timer(2.2).timeout
 	_check("Caerse del puente mata", player.is_dead())
 	var bag := get_tree().get_first_node_in_group("xp_satchels") as XpSatchel
-	_check("…y el morral queda arriba, en el puente", bag != null and bag.global_position.distance_to(Vector3(0.0, HighMountainLayout.REFUGE_Y, 12.0)) < 2.6)
+	_check("…y el morral queda arriba, en el puente", bag != null and Relief.to_plan(bag.global_position).distance_to(Vector3(0.0, HighMountainLayout.REFUGE_Y, 12.0)) < 2.6)
 	await get_tree().create_timer(2.5).timeout
 	_check("…y Kael vuelve al Puerto", not player.is_dead() and player.global_position.distance_to(HighMountainLayout.START) < 1.5)
 

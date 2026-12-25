@@ -65,9 +65,9 @@ func _vow() -> void:
 		if promise[0] != &"":
 			Story.mark_heard(promise[0])
 		Voice.reset()
-		await _put(Vector3(0.0, HighMountainLayout.REFUGE_Y + 0.1, -46.0))
+		await _put(Relief.to_world(Vector3(0.0, HighMountainLayout.REFUGE_Y + 0.1, -46.0)))
 		Voice.say(&"narrator", &"story_mountain_healthy")  # Ocupado: la frase de la promesa tiene que esperar.
-		await _put(Vector3(0.0, HighMountainLayout.REFUGE_Y + 3.6, -53.0))
+		await _put(Relief.to_world(Vector3(0.0, HighMountainLayout.REFUGE_Y + 3.6, -53.0)))
 		if promise[0] == &"":
 			await _until(func() -> bool: return false, 9.0)
 			_check("Sin promesa guardada, el anciano no la nombra", not _spoken.any(func(s: String) -> bool: return s.begins_with("narrator/story_vow")))
@@ -102,7 +102,7 @@ func _fresh(marks: Array) -> void:
 
 func _mother() -> void:
 	var house: Array = HighMountainLayout.HOUSES[RefugeFolk.MOTHER_HOUSE]
-	var door: Vector3 = HighMountainLayout.door_of(house[0], house[1], 1.5) + Vector3.UP * 0.1
+	var door: Vector3 = Relief.to_world(HighMountainLayout.door_of(house[0], house[1], 1.5) + Vector3.UP * 0.1)
 	for fate: Array in [[[], "villager/mountain_mother"], [[StoryMarks.BOY_SURRENDERED, StoryMarks.BOY_SPARED], "villager/mountain_mother_spared"],
 			[[StoryMarks.BOY_SURRENDERED, StoryMarks.BOY_KILLED], "villager/mountain_mother_killed"]]:
 		await _fresh(fate[0])
@@ -111,7 +111,7 @@ func _mother() -> void:
 		_check("La madre del muchacho: «%s»" % fate[1], _spoken.count(fate[1]) == 1
 			and _spoken.filter(func(s: String) -> bool: return s.begins_with("villager/mountain_mother")).size() == 1)
 	await _fresh([StoryMarks.BOY_SPARED, StoryMarks.BOSS_ILSE])
-	await _put(RefugeFolk.BOY_AT + Vector3(0.0, 0.1, 2.0))
+	await _put(Relief.to_world(RefugeFolk.BOY_AT + Vector3(0.0, 0.1, 2.0)))
 	await _until(func() -> bool: return _spoken.has("boy/home_after"), 12.0)
 	_check("El muchacho perdonado habla de Ilse cuando ya no está", _spoken.count("boy/home_after") == 1)
 

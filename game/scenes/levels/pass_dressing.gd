@@ -104,8 +104,6 @@ static func cliff(l: LevelLayout, from: Vector3, to: Vector3, height: float) -> 
 
 
 static func road(l: IronPassLayout) -> void:
-	rock(l, Vector3(-2.5, 0.0, 114.0), Vector3(4.0, 1.0, 2.0), false)
-	rock(l, Vector3(2.5, 0.0, 114.0), Vector3(4.0, 1.8, 2.0), false)
 	# Restos de quien huyó por aquí (las rodadas las pinta el terreno).
 	cart(l, Vector3(3.6, 0.0, 133.0), -0.5)
 	l._box(Vector3(2.0, 0.14, 131.5), Vector3(0.7, 0.28, 0.5), StylePalette.BONE.darkened(0.2), false, Basis(Vector3.UP, 0.6))
@@ -145,19 +143,6 @@ static func dirt(l: LevelLayout, area: Rect2, free: float) -> void:
 		elif l.relief == null:  # Con relieve, las manchas las pinta el terreno.
 			var tone: Color = StylePalette.EARTH.darkened(0.16) if i % 2 == 0 else StylePalette.EARTH.lerp(StylePalette.ASH, 0.22)
 			l._ring(at + Vector3.UP * 0.005, rng.randf_range(0.7, 2.0), 0.01 + 0.002 * (i % 4), tone, turn.scaled_local(Vector3(1.0, 1.0, rng.randf_range(0.45, 0.85))))
-
-
-## Lascas y musgo sobre una roca que ya choca (caja de `size` apoyada en `at`): deja de parecer un cubo. No sube más que ella.
-static func rock(l: LevelLayout, at: Vector3, size: Vector3, moss: bool) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(at)
-	for i in 3:
-		var part := Vector3(size.x * rng.randf_range(0.55, 0.75), size.y * rng.randf_range(0.8, 1.05), size.z * rng.randf_range(0.95, 1.2))
-		var x: float = lerpf(-0.5, 0.5, (i + 0.5) / 3.0) * (size.x - part.x * 0.5)
-		l._rock_mesh(at + Vector3(x, -0.08 - 0.02 * i, 0.0), part, LevelLayout.ROCK.lerp(StylePalette.STONE, rng.randf_range(0.0, 0.4)).darkened(rng.randf_range(0.0, 0.12)), Basis(Vector3.UP, rng.randf_range(-0.3, 0.3)), RockMesh.Kind.SLAB)
-	if moss:
-		for i in 3:
-			l._rock_mesh(at + Vector3((i - 1) * size.x * 0.27, size.y - 0.14, 0.06 * i), Vector3(size.x * 0.42, 0.2, size.z * rng.randf_range(0.5, 0.85)), StylePalette.MOSS, Basis(Vector3.UP, rng.randf_range(-0.3, 0.3)))
 
 
 # --- Bosque ---------------------------------------------------------------------
