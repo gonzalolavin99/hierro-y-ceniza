@@ -5,7 +5,7 @@ extends RefCounted
 ## lancero guarda la punta, Varga ronda. No cambia cuándo atacan ni cuánto pegan.
 ##
 ## gap: a qué distancia le gusta esperar (m) · side: m/s de lado · drift: m/s para corregir la distancia · beat: cuánto dura
-## cada paso (s) · rest: probabilidad de que el siguiente paso sea quedarse quieto · bob: entra y sale (m).
+## cada paso (s) · rest: probabilidad de que el siguiente paso sea quedarse quieto (nunca dos seguidos) · bob: entra y sale (m).
 
 const STYLES: Dictionary[StringName, Dictionary] = {
 	&"soldier": {"gap": 2.0, "side": 0.6, "drift": 1.1, "beat": Vector2(0.5, 1.0), "rest": 0.25, "bob": 0.0},  # Pasos de instrucción.
@@ -28,6 +28,7 @@ const SLACK: float = 0.2
 const EASE: float = 9.0
 
 var _side: float = 0.0
+var _resting: bool = false
 var _left: float = 0.0
 var _clock: float = 0.0
 
@@ -41,7 +42,9 @@ func step(style: StringName, away: Vector3, distance: float, reach: float, delta
 	_left -= delta
 	if _left <= 0.0:
 		_left = randf_range(s["beat"].x, s["beat"].y)
-		if randf() < s["rest"]:
+		var rested: bool = _resting
+		_resting = not rested and randf() < s["rest"]  # Nunca dos descansos seguidos: parecería que se ha quedado clavado.
+		if _resting:
 			_side = 0.0
 		else:  # Casi siempre cambia de lado: ir y venir, no dar vueltas.
 			_side = (-signf(_side) if _side != 0.0 and randf() < 0.7 else (1.0 if randf() < 0.5 else -1.0))
