@@ -118,7 +118,7 @@ Los dos terminan en la fogata, donde se ve **por primera vez** al anciano y al n
 
 1. ✅ Este plan.
 2. ✅ Los textos del acto (🔶) y sus marcas de historia.
-3. La zona en bloques, la puerta desde la presa y la prueba de "se llega a pie".
+3. ✅ La zona en bloques, la puerta desde la presa y la prueba de "se llega a pie".
 4. Bajar la espada.
 5. El veterano del cordón y el corneta.
 6. El Abrigo y su gente. Dov.
