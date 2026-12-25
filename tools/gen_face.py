@@ -369,6 +369,8 @@ def smooth(v, s=0.8):
     v = np.interp(np.arange(len(v)), np.nonzero(ok)[0], v[ok])
     return gaussian_filter1d(v, s, mode="nearest")
 wl, wr, zf, zb = map(smooth, (wl, wr, zf, zb))
+if "puff" in CFG:  # Rizos con cuerpo: lo que abulta el dibujo a cada altura, igual a los dos lados, y un poco más.
+    wl = wr = np.maximum(wl, wr) * CFG["puff"]; zb = zb * CFG["puff"]
 dome = np.sqrt(1 - (1 - np.clip((y_top - ys) / 0.022, 0, 1)) ** 2)  # La coronilla se cierra redonda.
 mz = (zf + zb) / 2; zf, zb = mz + (zf - mz) * dome, mz + (zb - mz) * dome
 low = CFG.get("hair_low", {})
@@ -520,6 +522,16 @@ rgb = np.where(bare[..., None], rgb * blend + brow_skin * (1 - blend), rgb); alp
 if CFG.get("tidy"):  # Motas de fondo en la coronilla.
     spot = ((rgb.min(-1) > 88) & (rgb.max(-1) - rgb.min(-1) < 34) & ~bare).astype(np.uint8)
     rgb = cv2.inpaint(np.clip(rgb, 0, 255).astype(np.uint8), cv2.dilate(spot, np.ones((7, 7))), 5, cv2.INPAINT_TELEA).astype(float)
+if CFG.get("crown"):  # Papel que asoma en la coronilla: ahí se repite, en espejo, el pelo de más abajo; y las motas sueltas se tapan.
+    crown_skin = fringe & (big[..., 1] > top + 0.012)
+    pale = crown_skin | (rgb.min(-1) > CFG["crown"]) & (rgb.max(-1) - rgb.min(-1) < 30) & (big[..., 1] > EYE_Y + 0.045)
+    high = pale & (big[..., 1] > y_top - 0.04)
+    deep = np.array([np.nonzero(high[:, q])[0].max(initial=0) for q in range(rw)])
+    deep = cv2.blur(cv2.dilate(deep[None].astype(np.float32), np.ones((1, 61))), (41, 1))[0].astype(int) + 6
+    g_, h_ = np.meshgrid(np.arange(rw), np.arange(rh))
+    from_ = np.where(h_ < deep[None], np.clip(2 * deep[None] - h_, 0, rh - 1), h_)
+    rgb = rgb[from_, g_]; pale = pale[from_, g_]
+    rgb = cv2.inpaint(np.clip(rgb, 0, 255).astype(np.uint8), cv2.dilate(pale.astype(np.uint8), np.ones((9, 9))), 7, cv2.INPAINT_TELEA).astype(float)
 atlas[ry:ry + rh, rx:rx + rw, :3] = np.clip(rgb, 0, 255); atlas[ry:ry + rh, rx:rx + rw, 3] = np.clip(alpha * 255, 0, 255)
 rows = []
 # Los agujeros sueltos y las motas del pelo, fuera.

@@ -210,6 +210,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.87 Bram esculpido: ancho, de brazos largos y manos grandes; calva, melena y barba son piezas propias con pelo de su lámina (la cabeza vieja se deformaba); mandil, tirantes cruzados, llave en relieve y grillete roto. La cara se cuadra ahora por los ojos y la boca.
 - A.88 Ilse esculpida: esclavina con cuello de piel, bufanda, jubón, faldón, polainas cruzadas, trenza por delante y aljaba con flechas en la malla; la capa corta, de paño limpio. Las capas ya no pueden darse la vuelta por encima de la cabeza (`RibbonTail.MIN_DROP`).
 - A.89 Orme esculpido: camisa arremangada, peto con libreta y herramientas en relieve, mandil abierto por detrás, jarro colgado y ballesta de mano de madera y acero en la malla. `gen_sculpt.py` sabe hacer tubos (`rods`).
+- A.90 Dov esculpido: cabeza nueva desde su lámina (rizos con volumen, sienes canas, barba con dos mechas), chaleco, esclavina, capa larga y guantes remendados.
 
 ### Hitos cerrados, en detalle
 
