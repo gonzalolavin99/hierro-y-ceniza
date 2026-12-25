@@ -44,6 +44,8 @@ var bram: Enemy:
 var door: LazaretDoor
 ## Los que salen al abrirse la puerta (solo en ese momento).
 var people: LazaretPeople
+## La escena de antes de pelear, mientras dura.
+var intro: BramIntro
 var _phase: int = 1
 var _doors: Array[Node3D] = []
 var _door_tween: Tween
@@ -181,6 +183,22 @@ func _move_doors(angle: float, seconds: float) -> void:
 func _start_fight() -> void:
 	if _active or bram == null or bram.is_dead():
 		return
+	if intro:
+		return
+	if not Story.heard(StoryMarks.SCENE_BRAM) and _player and _player.state_machine.current.name == &"Ground":
+		Story.mark_heard(StoryMarks.SCENE_BRAM)
+		intro = BramIntro.new()
+		intro.setup(self, _player)
+		intro.finished.connect(_begin_duel)
+		add_child(intro)
+	else:
+		_begin_duel()
+
+
+func _begin_duel() -> void:
+	if intro:
+		bram.has_spoken_to_target = true  # Ya habló en la escena.
+	intro = null
 	_active = true
 	bram.aggro_range = FIGHT_RANGE
 	_bar.show_boss(bram)
@@ -217,6 +235,8 @@ func _physics_process(_delta: float) -> void:
 	if _active:
 		if bram.state_name() == &"Scripted":
 			bram.state_machine.transition_to(&"Idle")
+	elif intro:
+		pass
 	elif bram.state_name() == &"Scripted":
 		_walk_home()
 	elif not CALM_STATES.has(bram.state_name()):

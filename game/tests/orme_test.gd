@@ -174,7 +174,7 @@ func _fall(orme: Orme) -> void:
 	orme.receive_deathblow(_player)
 	await _wait(0.5)
 	_check("Vencido: queda guardado y Kael tiene sus cuadernos", Story.heard(StoryMarks.BOSS_ORME) and OrmeYard.KEY_ITEM in _player.key_items)
-	_check("Con la carta guardada, el anciano se corrige", await _until(func() -> bool: return Story.heard(&"story_orme_after"), 12.0))
+	_check("Con la carta guardada, el anciano se corrige", await _until(func() -> bool: return Story.heard(&"story_orme_after"), 40.0))
 
 
 ## Pone la máquina (en el patio) mirando al norte, tranquila.

@@ -427,6 +427,18 @@ static func _cabin(l: SceneSet, at: Vector3, yaw: float) -> void:
 	PassDressing.house(l, at, turn, 1.0, false)
 
 
+## Cuatro casas cerradas en un llano, cada una con su tela gris en la puerta. Nadie.
+static func empty_houses(l: SceneSet) -> void:
+	_valley(l, 35, 1.4, Rect2(-14.0, -16.0, 26.0, 12.0))
+	for i in 4:
+		var at := Vector3(-11.0 + i * 7.6, 0.0, -11.5 - 1.6 * (i % 2))
+		_cabin(l, at, -PI * 0.5 + 0.08 * (i - 1.5))
+		l._batch.cloth(at + Vector3(0.75, 2.3, 3.16), Vector2(0.3, 1.3), CLOTH, Basis(), 0.12)
+	PassDressing.fence(l, Vector3(-9.0, 0.0, -4.0), Vector3(-9.0, 0.0, 6.0))
+	PassDressing.cart(l, Vector3(-4.8, 0.0, -5.6), 1.1)
+	PassDressing.barrel(l, Vector3(4.6, 0.0, -7.6))
+
+
 ## El patio del lazareto: las casas, el tendedero, el caldero en el fuego, leña y un banco.
 static func lazaret(l: SceneSet) -> void:
 	_valley(l, 33, 1.0, Rect2(-9.0, -9.0, 14.0, 13.0))

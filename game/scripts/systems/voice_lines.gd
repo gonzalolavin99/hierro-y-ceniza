@@ -457,6 +457,21 @@ const LINES: Dictionary = {
 		&"story_prologue_stone": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_prologue_stone", "en": "The warrior found it strange. He put it away, the way you put a pebble in your pocket.", "es": "Al guerrero le pareció raro. Se lo guardó, como se guarda una piedra en el bolsillo."},
 		]},
+		&"story_varga_ribbon": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_varga_ribbon", "en": "On her wrist she wore a blue ribbon, an old one. The same as his. The warrior saw it. He said nothing.", "es": "En la muñeca llevaba una cinta azul, vieja. Igual que la de él. El guerrero la vio. No dijo nada."},
+		]},
+		&"story_ilse_count": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_ilse_count", "en": "That night, no one counted the children.", "es": "Aquella noche nadie contó a los niños."},
+		]},
+		&"story_orme_cup": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_orme_cup", "en": "A tin cup hung from his belt. Every morning he drank the water first, before anyone.", "es": "Del cinto le colgaba un vaso. Todas las mañanas bebía él primero, antes que nadie."},
+		]},
+		&"story_legend_houses": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_legend_houses", "en": "In spring they wrote down the empty houses. They fit on one page.", "es": "En primavera apuntaron las casas vacías. Cabían en una página."},
+		]},
+		&"story_trial_regent": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_trial_regent", "en": "No one shouted at the Regent. They took away his seal, and left him the chair.", "es": "Al Regente nadie le gritó. Le quitaron el sello y le dejaron la silla."},
+		]},
 	},
 	# El Regente Malcor: solo habla en las escenas (no está en el nivel).
 	# El Regente (prólogo, versión 2): cálido, cercano, nunca dice "curar".
@@ -768,6 +783,21 @@ const LINES: Dictionary = {
 		&"prologue_sent": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_scene_prologue_sent", "en": "Did they throw you out?", "es": "¿Os echaron?"},
 		]},
+		&"bram_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_bram_1", "en": "Open that door.", "es": "Abre esa puerta."},
+		]},
+		&"bram_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_bram_2", "en": "You have them locked in.", "es": "Los tienes encerrados."},
+		]},
+		&"bram_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_bram_3", "en": "Give me the key.", "es": "Dame la llave."},
+		]},
+		&"after_ilse": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_after_ilse", "en": "Come on, Frank.", "es": "Vamos, Frank."},
+		]},
+		&"after_orme": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_after_orme", "en": "One left.", "es": "Queda uno."},
+		]},
 	},
 	# Lira, la hermana de Kael, de niña (el recuerdo del prólogo).
 	&"lira": {
@@ -905,6 +935,18 @@ const LINES: Dictionary = {
 		]},
 		&"half": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "bram_half_1", "en": "One more song and they'll be asleep. Go before it ends.", "es": "Una canción más y se duermen. Vete antes de que acabe."},
+		]},
+		&"intro_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "bram_intro_1", "en": "Shh. They have only just fallen asleep.", "es": "Chsss. Se acaban de dormir."},
+		]},
+		&"intro_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "bram_intro_2", "en": "And where would they go? With you?", "es": "¿Y adónde van a ir? ¿Contigo?"},
+		]},
+		&"intro_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "bram_intro_3", "en": "I sleep out here. On this side. Someone has to hear them if they call.", "es": "Yo duermo aquí fuera. De este lado. Alguien tiene que oírlos si llaman."},
+		]},
+		&"intro_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "bram_intro_4", "en": "Go home, lad. Don’t make me make noise.", "es": "Vete a casa, muchacho. No me hagas hacer ruido."},
 		]},
 	},
 	# Ilse, la Cazadora (jefa de la Montaña Alta). Seca, paciente, acostumbrada a estar sola.
@@ -1751,6 +1793,12 @@ const LINES: Dictionary = {
 		]},
 		&"path_carts_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "frank_path_carts_4", "chirp": "sad", "es": "«…No me gusta contar así.»"},
+		]},
+		&"after_varga": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_after_varga_1", "chirp": "sad", "es": "«¿Y ahora quién les lleva el agua?»"},
+		]},
+		&"after_ilse": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_after_ilse_1", "chirp": "sad", "es": "«Diecinueve. Yo sí me acuerdo.»"},
 		]},
 	},
 	# Aldeanos (pasos 4.2 y 4.5): cada uno tiene su frase de antes de Varga (`<x>`) y la de después (`<x>_after`,

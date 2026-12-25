@@ -70,6 +70,9 @@ terminado se prueba y pasa a `main`.
 | D3 | **Varga, Ilse, Orme y Dov**: un plano de apertura y una conversación más honda cada uno | ✅ |
 | D4 | **Los dos finales**: escenas nuevas (la medalla en la cama; la otra punta de la manta) y decorados nuevos | ✅ |
 | D5 | **Fuego de verdad** (`flame.gdshader`): fogatas, braseros y las hogueras de ropa ya no son conos | ✅ |
+| D6 | **Prólogo, versión 4**: el pozo, la guardia en la nieve, la pregunta del niño, las cinco siluetas, la última noche y los que vuelven del Paso. La cámara respira; hay nieve y polvo en la luz | ✅ |
+| D7 | **Bram habla antes de pelear** y, tras Varga, Ilse y Orme, **un momento de calma** (`AfterScene`) | ✅ |
+| D8 | **Finales**: las casas vacías (La leyenda) y la silla del Regente (El juicio) | ✅ |
 
 - Fallos corregidos de paso: en los cortes de las escenas de los jefes la cámara se deslizaba un instante en vez de cortar,
   y un enemigo que persiguiera a Kael podía pegarle mientras hablaba. Ahora esperan quietos.

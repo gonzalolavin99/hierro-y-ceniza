@@ -3,9 +3,10 @@ extends EndingScene
 ## Final "La leyenda" (docs/20 §8): Kael ha hecho lo que le pidieron. El Regente entra por la puerta que él abrió, con sus
 ## carros; a él le cuelgan una medalla en un salón vacío, y Frank se va. En la fogata, el niño pregunta por la gente del
 ## fuerte, el anciano dice quién fue, y el niño se levanta y se marcha.
-## Planos: road, medal, notary, empty, home, fire, child, elder, alone.
+## Planos: road, medal, notary, empty, houses, home, fire, child, elder, alone.
 
 const HOME_AT: Vector3 = Vector3(600.0, 0.0, 0.0)
+const HOUSES_AT: Vector3 = Vector3(900.0, 0.0, 0.0)
 const WAGONS: int = 4
 const KAEL_Z: float = -2.2
 
@@ -28,6 +29,8 @@ func _build() -> void:
 		_escort.append(guard)
 	_build_wagons()
 	_build_home(HOME_AT)
+	_place_set(SceneSet.empty_houses, HOUSES_AT)
+	_villager(HOUSES_AT + Vector3(1.6, 0.0, -4.4), HOUSES_AT + Vector3(-1.5, 0.0, -10.0), StylePalette.SLATE, StylePalette.ASH, &"ledger")
 	_kael = _person(HALL_AT + Vector3(0.0, 0.0, KAEL_Z), HALL_AT + Vector3(0.0, 0.0, -9.0), KAEL_COLOR, 1.0, false, Mannequin.Weapon.SWORD, true, Outfit.KAEL)
 	_kael.name = "Kael"
 	_kael.at_ease(&"calm")
@@ -89,13 +92,18 @@ func _run() -> void:
 	create_tween().tween_property(_frank, "global_position", HALL_AT + Vector3(-0.6, 0.0, 9.5), 9.0)
 	if not await _line(&"narrator", &"story_legend_2", 2.0):
 		return
-	# 4. A casa. La cama sigue hecha.
+	# 4. Las casas de los que no volvieron, con su tela gris; el notario las cuenta.
+	if not await _cut_to(&"houses", _at_the_houses, 1.0, 1.2):
+		return
+	if not await _line(&"narrator", &"story_legend_houses", 2.2):
+		return
+	# 5. A casa. La cama sigue hecha.
 	if not await _cut_to(&"home", _at_home, 1.2, 1.4):
 		return
 	await _wait(1.6)
 	if not await _line(&"narrator", &"story_legend_home", 2.4):
 		return
-	# 5. La fogata.
+	# 6. La fogata.
 	if not await _to_the_fire() or not await _line(&"narrator", &"story_legend_fire", 1.0):
 		return
 	_cast.add(&"narrator", _elder, &"sit")
@@ -124,7 +132,14 @@ func _run() -> void:
 	_finish()
 
 
+func _at_the_houses() -> void:
+	_daylight(true, 0.02)
+	_place_camera(HOUSES_AT + Vector3(4.6, 1.9, 3.6), HOUSES_AT + Vector3(-1.5, 1.6, -9.0))
+	_push_camera(HOUSES_AT + Vector3(3.2, 1.7, 0.6), 9.0, HOUSES_AT + Vector3(-1.5, 1.7, -9.0))
+
+
 func _at_home() -> void:
+	_daylight(false)
 	_env.ambient_light_energy = 0.45
 	(_kael.find_child("Medal", true, false) as Node3D).reparent(_world)
 	var medal := _world.get_node("Medal") as Node3D

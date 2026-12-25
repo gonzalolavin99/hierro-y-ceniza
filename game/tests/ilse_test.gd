@@ -107,6 +107,12 @@ func _run() -> void:
 	_check("Muere igual, con otra frase", _spoken.has("ilse/death_heard") and not _spoken.has("ilse/death"))
 	_check("El segundo la vence", ilse.is_dead() and not _arena.is_active())
 	_check("Queda guardado", Story.heard(StoryMarks.BOSS_ILSE) and "boss_ilse" in SaveGame.read().get("story", {}).get("heard", []))
+	await _until(func() -> bool: return get_tree().get_node_count_in_group("cutscene") > 0, 6.0)
+	var calm := get_tree().get_first_node_in_group("cutscene") as AfterScene
+	_check("Después, un momento de calma", calm != null)
+	if calm:
+		calm._finish()
+	await _wait(0.2)
 	_check("Deja la bolsa de los mensajeros y ninguna técnica", &"messenger_bag" in _player.key_items and _arena.find_children("*", "RewardNotice", true, false).size() == 1)
 	await _until(func() -> bool: return Story.heard(&"story_ilse_after"), 6.0)
 	_check("El anciano cierra el capítulo", Story.heard(&"story_ilse_after"))
