@@ -559,6 +559,31 @@ if "tail" in CFG:
 V = np.array(verts)
 N = np.zeros_like(V)
 weld = cKDTree(V).query_ball_point(V, 1e-6)
+def same_way(faces):
+    """Todos los triángulos de cada trozo cosido miran al mismo lado (el de la mayoría): alguno del carrillo salía del revés."""
+    one = [min(g) for g in weld]
+    edges = {}
+    for i, f in enumerate(faces):
+        q = [one[v] for v in f]
+        for a, b_ in ((q[0], q[1]), (q[1], q[2]), (q[2], q[0])): edges.setdefault((min(a, b_), max(a, b_)), []).append((i, a < b_))
+    near = [[] for _ in faces]
+    for l in edges.values():
+        if len(l) == 2 and l[0][0] != l[1][0]:
+            near[l[0][0]].append((l[1][0], l[0][1] == l[1][1])); near[l[1][0]].append((l[0][0], l[0][1] == l[1][1]))
+    turn, changed, out = [None] * len(faces), 0, list(faces)
+    size = [np.linalg.norm(np.cross(V[b_] - V[a], V[c] - V[a])) for a, b_, c in faces]
+    for i in range(len(faces)):
+        if turn[i] is not None: continue
+        turn[i] = False; group = [i]
+        for j in group:
+            for m, differ in near[j]:
+                if turn[m] is None: turn[m] = turn[j] ^ differ; group.append(m)
+        most = sum(size[j] for j in group if turn[j]) > sum(size[j] for j in group if not turn[j])
+        for j in group:
+            if turn[j] ^ most: a, b_, c = faces[j]; out[j] = (a, c, b_); changed += 1
+    print("triángulos del revés, corregidos:", changed)
+    return out
+faces = same_way(faces)
 for a, b_, c in faces:
     n = np.cross(V[b_] - V[a], V[c] - V[a])
     for i in (a, b_, c): N[i] += n

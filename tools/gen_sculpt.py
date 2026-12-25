@@ -46,10 +46,17 @@ class Sheet:
             fresh = (grown == 1) & (known == 0)
             flat[fresh] = (total / np.maximum(many, 1e-6)[..., None])[fresh]
             known = grown
-        self.paint = flat
+        self.paint = self.whole = flat
+        for region, move in c.get("erase", []):  # Lo que va en 3D (cadenas, broches) se tapa con la tela de al lado: [polígono, [dx, dy]].
+            hole = np.zeros(self.mask.shape, np.float32)
+            cv2.fillPoly(hole, [np.array(region, np.int32)], 1.0)
+            hole = cv2.GaussianBlur(cv2.dilate(hole, np.ones((3, 3), np.uint8)), (0, 0), 1.5)[..., None]
+            moved = np.roll(self.paint, (-move[1], -move[0]), (0, 1))
+            self.paint = self.paint * (1 - hole) + moved * hole
 
-    def snap(self, y, x, way, reach=4):
+    def snap(self, y, x, way):
         """El borde de la silueta más cercano a x (way: hacia dónde queda el fondo), o x si no hay."""
+        reach = round(4 * 0.003175 / self.s)
         row = self.mask[int(round(np.clip(y, 0, self.mask.shape[0] - 1)))]
         best = None
         for d in range(-reach, reach + 1):
@@ -58,8 +65,8 @@ class Sheet:
                 best = p
         return x if best is None else best + way * 0.5
 
-    def look(self, x, y):
-        return cv2.remap(self.paint, np.float32(x), np.float32(y), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    def look(self, x, y, whole=False):
+        return cv2.remap(self.whole if whole else self.paint, np.float32(x), np.float32(y), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 
 
 def table(rows, y, col):
@@ -170,9 +177,6 @@ def bake(part, w, h):
     wf = np.maximum(N[..., 2], 0) ** sharp
     wb = np.maximum(-N[..., 2], 0) ** sharp
     ws = np.abs(N[..., 0]) ** sharp
-    for r in part.d.get("hidden", []):  # Tapado en el perfil: [y0, y1, z0, z1, usar_z0, usar_z1]
-        inside = (y >= r[0]) & (y < r[1]) & (sz >= r[2]) & (sz < r[3])
-        sz = np.where(inside, pingpong(sz, r[4], r[5]), sz)
     out_y = y
     if part.d.get("take"):  # Un trozo liso para toda la pieza: [vista, x0, x1, y0, y1]
         v = part.d["take"]
@@ -184,10 +188,26 @@ def bake(part, w, h):
     look_y = y
     if part.d.get("rim"):  # El borde de arriba, un poco más abajo en el dibujo: que no coja lo de detrás.
         look_y = y + part.d["rim"] * (1 - smooth(0.0, 0.3, T))
-    front, back, side = S.look(fx, look_y), S.look(bx, look_y), S.look(sz, look_y)
-    for r in part.d.get("hidden_back", []):  # Lo mismo en la espalda, en píxeles de esa vista
-        inside = (y >= r[0]) & (y < r[1]) & (bx >= r[2]) & (bx < r[3])
-        back = np.where(inside[..., None], S.look(pingpong(bx, r[4], r[5]), y), back)
+    views = [look_y, look_y, look_y]
+    if part.d.get("edge"):  # Dónde queda el borde de abajo en cada vista (la cámara lo ve combado): que el ribete caiga en su sitio.
+        e = part.d["edge"]
+        pull = smooth(e.get("from", 0.7), e.get("to", 0.96), T)
+        ends = part.height(A, np.ones_like(T))
+        views = [look_y + (np.interp(q, *np.array(e[k], float).T) - ends) * pull if k in e else look_y for k, q in (("front", fx), ("back", bx), ("side", sz))]
+    front, back, side = S.look(fx, views[0]), S.look(bx, views[1]), S.look(sz, views[2])
+    soft = part.d.get("feather", 0)
+    def cover(img, q, at_y, rules):  # Tapado en esa vista: [y0, y1, x0, x1, usar_x0, usar_x1]
+        for r in rules:
+            if soft:
+                k = np.clip(1 - np.maximum.reduce([r[0] - y, y - r[1], r[2] - q, q - r[3], np.zeros_like(y)]) / soft, 0, 1)
+                k = (k * k * (3 - 2 * k))[..., None]
+            else:
+                k = ((y >= r[0]) & (y < r[1]) & (q >= r[2]) & (q < r[3]))[..., None]
+            img = img * (1 - k) + S.look(pingpong(q, r[4], r[5]), at_y) * k
+        return img
+    side = cover(side, sz, views[2], part.d.get("hidden", []))
+    back = cover(back, bx, views[1], part.d.get("hidden_back", []))
+    front = cover(front, fx, views[0], part.d.get("hidden_front", []))
     for r in part.d.get("no_side", []):  # Aquí el perfil enseña otra cosa: se estira el frente y la espalda
         off = smooth(r[0] - 2, r[0] + 2, y) * (1 - smooth(r[1] - 2, r[1] + 2, y))
         ws = ws * (1 - off)
@@ -315,7 +335,7 @@ class Builder:
                 w[names[k]] = w.get(names[k], 0) + t
         return w
 
-    def weigh(self, kind, p, t=0.0):
+    def weigh(self, kind, p, t=0.0, follow=0.62):
         side = "Left" if p[0] > 0 else "Right"
         if kind == "trunk":
             w = self.chain(p, ["Hips", "Spine", "Spine1", "Spine2"], [0.06, 0.07, 0.07])
@@ -324,6 +344,9 @@ class Builder:
         if kind == "vest":  # Donde acaba el chaleco sobre el hombro, acompaña al brazo.
             w = self.weigh("trunk", p)
             return self.mix(w, {side + "Arm": 1.0}, float(smooth(0.145, 0.2, abs(p[0])) * smooth(1.33, 1.45, p[1])) * 0.4)
+        if kind == "mantle":  # La esclavina: cuelga del tronco y sube con los hombros y los brazos.
+            w = self.mix(self.weigh("trunk", p), {side + "Shoulder": 1.0}, float(smooth(0.1, 0.2, abs(p[0]))) * 0.4)
+            return self.mix(w, {side + "Arm": 1.0}, float(smooth(0.14, 0.27, abs(p[0]))) * 0.5)
         if kind == "neck":
             return self.chain(p, ["Spine2", "Neck", "Head"], [0.03, 0.04])
         if kind == "scarf":
@@ -336,7 +359,7 @@ class Builder:
             s = "Left" if kind.endswith("l") else "Right"
             return self.chain(p, ["Hips", s + "UpLeg", s + "Leg", s + "Foot"], [0.09, 0.06, 0.035])
         if kind == "skirt":
-            legs = 0.62 * float(smooth(0.05, 0.9, t))
+            legs = follow * float(smooth(0.05, 0.9, t))
             left = float(smooth(-0.11, 0.11, p[0]))
             return {"Hips": 1 - legs, "LeftUpLeg": legs * left, "RightUpLeg": legs * (1 - left)}
         if kind == "hips":
@@ -380,7 +403,7 @@ class Builder:
             for i in range(many - 1):
                 a, b = r * many + i, r * many + i + 1
                 tris += [[a, b, b + many], [a, b + many, a + many]]
-        W = [self.weigh(d["weights"], p, float(t)) for p, t in zip(P.reshape(-1, 3), T.ravel())]
+        W = [self.weigh(d["weights"], p, float(t), d.get("follow", 0.62)) for p, t in zip(P.reshape(-1, 3), T.ravel())]
         flat = [m.reshape(-1, m.shape[-1]) for m in (P, N, U, Tan)]
         self.add(flat[0], flat[1], flat[2], W, tris, flat[3])
         self.log[part.name] = len(tris)
@@ -416,7 +439,7 @@ class Builder:
         def lerp(v, q):
             return np.interp(q, range(steps + 1), v)
         X = lerp(cx, g) + lerp(across[:, 0], g) * k; Y = lerp(cy, g) + lerp(across[:, 1], g) * k
-        x, y, w, h = self.put(S.look(X, Y), np.ones((h, w), np.float32), d.get("stuff", "leather"), wrap=False)
+        x, y, w, h = self.put(S.look(X, Y, True), np.ones((h, w), np.float32), d.get("stuff", "leather"), wrap=False)
         P, N, U, W, Tan = [], [], [], [], []
         for i in range(steps + 1):
             for j, (off, lift) in enumerate(cross):
@@ -480,6 +503,47 @@ class Builder:
                 tris += [[a, b, e2], [a, e2, c]]
         self.add(P, N, U, W, self.face_out(P, N, tris))
         self.log[name] = len(tris)
+
+    def links(self, part, d, name):
+        """Cadena de placas alrededor de una pieza: path [[grados, y]], cada placa con su bisel, y un alambre que las une."""
+        S = self.S
+        path = np.array(d["path"], np.float64)
+        many, half, thick = d["count"], np.array(d["plate"][:2]) / 2 * S.s, d["plate"][2] * S.s
+        def spot(deg, yy):
+            a, lo, hi = np.radians(deg), 0.0, 1.0
+            for _ in range(24):
+                m = (lo + hi) / 2
+                if part.height(np.array(a), np.array(m)) < yy: lo = m
+                else: hi = m
+            return part.metres(np.array(a), np.array(lo)), part.normal(np.array(a), np.array(lo))
+        fine = np.linspace(path[0, 0], path[-1, 0], 400)
+        trail = np.array([spot(g, np.interp(g, path[:, 0], path[:, 1]))[0] for g in fine])
+        run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(trail, axis=0), axis=1))])
+        metal = np.tile(np.array(d["metal"], np.float32), (24, 24, 1)) * np.linspace(1.12, 0.72, 24)[:, None, None].astype(np.float32)
+        x, y, w, h = self.put(metal, np.ones((24, 24), np.float32), "metal", wrap=False, strength=0.0)
+        def box(p, ahead, n, hw, hh, tk, face):
+            side = np.cross(n, ahead)
+            base = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+            P, N, U = [], [], []
+            for k, (grow, lift) in enumerate(((1.0, 0.0), (0.78, 1.0))):
+                for u, v in base:
+                    P.append(p + ahead * u * hw * grow + side * v * hh * grow + n * tk * lift)
+                    m = n * (0.35 + lift) + (ahead * u + side * v) * 0.6
+                    N.append(m / np.linalg.norm(m)); U.append([(x + 12) / SIZE, (y + (4 if lift else 18)) / SIZE])
+            T = [[4, 5, 6], [4, 6, 7]] + [q for i in range(4) for q in ([i, (i + 1) % 4, 4 + (i + 1) % 4], [i, 4 + (i + 1) % 4, 4 + i])]
+            W = [self.weigh(d.get("weights", "trunk"), p)] * 8
+            self.add(P, N, U, W, self.face_out(P, N, T))
+            self.log[name] = self.log.get(name, 0) + len(T)
+        for i in range(many):
+            for wire in (False, True):
+                r = run[-1] * (i + (0.5 if wire else 0.0)) / (many - (0 if d.get("closed", True) else 1))
+                if r > run[-1]: continue
+                g = np.interp(r, run, fine)
+                if any(abs((g - q[0] + 180) % 360 - 180) < q[1] for q in d.get("skip", [])): continue
+                p, n = spot(g, np.interp(g, path[:, 0], path[:, 1])); q, _ = spot(g + 1, np.interp(g + 1, path[:, 0], path[:, 1]))
+                ahead = q - p; ahead -= n * ahead.dot(n); ahead /= np.linalg.norm(ahead)
+                gap = run[-1] / many / 2
+                box(p + n * thick * (0.25 if wire else 0.1), ahead, n, gap if wire else half[0], half[1] * 0.28 if wire else half[1], thick * (0.45 if wire else 1.0), not wire)
 
     @staticmethod
     def face_out(P, N, tris):
@@ -613,7 +677,7 @@ class Builder:
         long = np.concatenate([[0], np.cumsum([np.hypot(ring[i + 1][0] - ring[i][0], ring[i + 1][1] - ring[i][1]) for i in range(len(ring) - 1)])])
         w, h = int(long[-1] * 2.4), 20
         zz = np.interp(np.linspace(0, long[-1], w), long, [r[1] for r in ring])
-        gx, gy = np.meshgrid(np.clip(zz, a + 5 * unit, b - 9 * unit), np.linspace(low - thick * 0.9, low - 1.4 * unit, h))
+        gx, gy = np.meshgrid(np.clip(zz, a + 5 * unit, b - 9 * unit), np.linspace(*d.get("sole_look", [low - thick * 0.9, low - 1.4 * unit]), h))
         img = S.look(gx, gy) * np.linspace(0.85, 0.5, h)[:, None, None]
         x, y, w, h = self.put(img.astype(np.float32), np.ones((h, w), np.float32), "leather", wrap=False)
         def under(z):
@@ -733,7 +797,7 @@ class Builder:
         tube(path, [0.0135, 0.0155, 0.0122, 0.0112, 0.0082], [0.0145, 0.0150, 0.0114, 0.0100, 0.0070], up, 8, flat, easy, up)
         self.log["mano " + side] = many
 
-    def hand_paint(self, v):
+    def hand_paint(self, v, clear=None):
         """El dorso de la mano, visto en el perfil: v = [muñeca x, y, punta x, y, ancho en px]."""
         a, b = np.array(v[:2], float), np.array(v[2:4], float)
         d = b - a
@@ -746,6 +810,8 @@ class Builder:
         lum = img.max(2)
         good = (cv2.GaussianBlur(lum, (0, 0), 2) > v[5]).astype(np.uint8)
         good = cv2.erode(good, np.ones((5, 5), np.uint8))
+        if clear:  # El anillo, solo en una mano: [x0, y0, x1, y1]
+            good[(X > clear[0]) & (X < clear[2]) & (Y > clear[1]) & (Y < clear[3])] = 0
         bad = (1 - good).astype(np.uint8)
         fixed = cv2.inpaint(np.clip(img, 0, 255).astype(np.uint8), bad, 5, cv2.INPAINT_TELEA).astype(np.float32)
         return self.put(fixed, np.ones((h, w), np.float32), "skin", wrap=False)
@@ -800,13 +866,15 @@ def build(who, c, sheet, plan):
         b.strap(parts[d["on"]], d, name)
     for name, d in c.get("buckles", {}).items():
         b.buckle(parts[d["on"]], d, name)
+    for name, d in c.get("links", {}).items():
+        b.links(parts[d["on"]], d, name)
     for name, d in c.get("tails", {}).items():
         b.tail(d, name)
     for name, d in c["boots"].items():
         b.boot(d, name, 1 if name.endswith("l") else -1)
     paint = b.hand_paint(c["hand"])
     for side in ("Left", "Right"):
-        b.hand(side, paint)
+        b.hand(side, b.hand_paint(c["hand"], c["ring"]) if side == "Left" and c.get("ring") else paint)
     return b
 
 

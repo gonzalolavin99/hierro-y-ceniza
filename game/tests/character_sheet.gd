@@ -80,6 +80,9 @@ func _detail(who: String) -> void:
 			_camera.size = 0.75
 			for shot: Array in [["frente", Vector3(0, 0.2, 4)], ["tres", Vector3(-2.6, 0.8, 3)], ["perfil", Vector3(-4, 0.2, 0)], ["atras", Vector3(2.4, 0.9, -3)]]:
 				await _aim(Vector3(0, 1.36, 0) + shot[1], Vector3(0, 1.36, 0), "%s_d_hombros_%s" % [who, shot[0]])
+			_camera.size = 0.42
+			for shot: Array in [["izquierda", Vector3(-4, 0, 0)], ["cuarto", Vector3(-3, 0.3, 3)], ["nuca", Vector3(-2.5, 0.2, -3)]]:
+				await _aim(Vector3(0, 1.68, 0) + shot[1], Vector3(0, 1.66, 0.02), "%s_d_cabeza_%s" % [who, shot[0]])
 		body.queue_free()
 	_camera.size = TALL
 
