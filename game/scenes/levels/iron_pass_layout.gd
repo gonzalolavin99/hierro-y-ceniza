@@ -46,6 +46,8 @@ const LANTERNS: PackedVector3Array = [
 ]
 ## La puerta atrancada del atajo en la aldea: se abre desde el sendero (Kael quita la tranca).
 const VILLAGE_DOOR_AT: Vector3 = Vector3(34.2, 0.0, 39.0)
+## El pie de la cascada, en la pared del fondo del bosque.
+const FALLS_AT: Vector3 = Vector3(-39.6, 0.0, -30.0)
 ## La hoguera de la ropa de la aldea (humo visible desde el arco; crepita en el canal Ambiente, #33).
 const CLOTH_FIRE_AT: Vector3 = Vector3(5.0, 0.0, 50.0)
 const CLOTH_FIRE_DB: float = -12.0
@@ -69,6 +71,7 @@ func _ready() -> void:
 	PassDressing.forest(self)
 	PassDressing.fortress(self)
 	PassLife.dress(self)
+	PassDressing.falls(self)
 	for at in LANTERNS:
 		_lantern(at)
 	_finish_world()
@@ -85,7 +88,7 @@ func _ready() -> void:
 	air.name = "ZoneAir"
 	air.mood = mood
 	add_child(air)
-	ambience.river_points = PackedVector3Array([Relief.to_world(Vector3(43.0, 0.5, 30.0)), Relief.to_world(Vector3(43.0, 0.5, -5.0)), Relief.to_world(Vector3(43.0, 0.5, -40.0))])
+	ambience.river_points = PackedVector3Array([Relief.to_world(Vector3(43.0, 0.5, 30.0)), Relief.to_world(Vector3(43.0, 0.5, -5.0)), Relief.to_world(Vector3(43.0, 0.5, -40.0)), Relief.to_world(FALLS_AT + Vector3(0.0, 1.5, 0.0))])
 	# Casas habitadas: se oye hablar bajo dentro (paso 4).
 	ambience.murmur_points = PackedVector3Array([Relief.to_world(Vector3(-11.0, 1.4, 42.0)), Relief.to_world(Vector3(13.0, 1.4, 66.0)), Relief.to_world(Vector3(13.0, 1.4, 33.0))])
 	add_child(ambience)
@@ -114,6 +117,7 @@ static func make_relief() -> Relief:
 
 func _build_terrain() -> void:
 	var t := Terrain.new(21)
+	terrain = t
 	t.relief = relief
 	t.rooms = [Rect2(-5.0, 80.0, 10.0, 66.0), Rect2(-13.5, 94.5, 9.0, 13.0), Rect2(4.0, 82.5, 9.5, 21.0), Rect2(-35.5, 20.5, 71.0, 57.0), Rect2(-5.5, 77.0, 11.0, 4.0),
 		Rect2(-41.5, -51.5, 72.0, 71.0), Rect2(-5.5, 19.0, 11.0, 3.0), Rect2(32.0, -90.5, 11.5, 134.0), Rect2(-31.0, -151.0, 62.0, 100.0), Rect2(30.0, -142.0, 72.0, 34.0)]
@@ -169,19 +173,25 @@ func _plant_slopes(t: Terrain) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = TREE_SEED + 5
 	var tufts: Array = []
-	for i in 16000:
+	var patches: Array = []
+	for i in 42000:
 		var x: float = rng.randf_range(-42.0, 43.0)
 		var z: float = rng.randf_range(-52.0, 146.0)
-		var d: float = t.outside(x, z)
-		if d > 1.0:
+		if t.outside(x, z) > 1.0:
 			continue
 		var here: Color = _paint(x, z)
-		if rng.randf() > (here.g - 0.25) * 1.5 or here.r > 0.3:
+		if rng.randf() > (here.g - 0.2) * 1.6 or here.r > 0.35:
 			continue
-		var s: float = rng.randf_range(0.75, 1.5)
-		var tone: Color = StylePalette.MOSS.lerp(StylePalette.STRAW, rng.randf_range(0.0, 0.3) if z < 20.0 else rng.randf_range(0.35, 0.75)).darkened(rng.randf_range(0.0, 0.2))
-		tufts.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.7, 1.1), s)), t.spot(x, z)), tone])
+		var woods: bool = z < 20.0 and x < 32.0
+		var tone: Color = StylePalette.MOSS.lerp(StylePalette.STRAW, rng.randf_range(0.0, 0.25) if woods else rng.randf_range(0.2, 0.7)).lightened(rng.randf_range(0.0, 0.1))
+		var s: float = rng.randf_range(0.8, 1.35)
+		if i % 9 == 0:
+			tufts.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.7, 1.1), s)), t.spot(x, z)), tone.darkened(0.1)])
+		else:
+			patches.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.7, 1.3), s)), t.spot(x, z)), tone])
 	Greenery.grass(self, tufts)
+	Greenery.sow(self, PlantMesh.Kind.TURF, patches)
+	_plant_wild(rng, t)
 	var firs: Array = []
 	for i in 5200:
 		var x: float = rng.randf_range(-150.0, 180.0)
@@ -195,6 +205,37 @@ func _plant_slopes(t: Terrain) -> void:
 		var s: float = rng.randf_range(0.7, 1.35)
 		firs.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.25), s)), foot), StylePalette.MOSS.darkened(rng.randf_range(0.05, 0.4))])
 	Greenery.pines(self, firs, false)
+
+
+## Helechos, brezo, flores y matorral, en corros: cada cosa donde se cría.
+func _plant_wild(rng: RandomNumberGenerator, t: Terrain) -> void:
+	var clumps := FastNoiseLite.new()
+	clumps.seed = 8
+	clumps.frequency = 0.07
+	for i in 5200:
+		var x: float = rng.randf_range(-42.0, 43.0)
+		var z: float = rng.randf_range(-52.0, 146.0)
+		var d: float = t.outside(x, z)
+		if d > 1.0:
+			continue
+		var here: Color = _paint(x, z)
+		if here.r > 0.12 or here.g < 0.12:
+			continue
+		var at := Vector3(x, 0.0, z)
+		var woods: bool = z < 19.0 and x < 31.0
+		var patch: float = clumps.get_noise_2d(x, z)
+		var yaw: float = rng.randf() * TAU
+		if z < -50.0 and x < 31.0:
+			continue
+		if woods:
+			if patch > 0.12 and rng.randf() < 0.75:
+				_plant_one(PlantMesh.Kind.FERN, at, rng.randf_range(0.9, 1.5), StylePalette.MOSS.lerp(Color("6f7a45"), rng.randf()).lightened(0.08), yaw)
+			elif patch < -0.3 and rng.randf() < 0.5:
+				_plant_one(PlantMesh.Kind.FLOWERS, at, rng.randf_range(0.9, 1.3), StylePalette.BONE if patch < -0.4 else StylePalette.STEEL.lightened(0.15), yaw)
+		elif patch > 0.2 and rng.randf() < 0.45:
+			_plant_one(PlantMesh.Kind.HEATHER, at, rng.randf_range(0.8, 1.3), Color("6a5560").lerp(StylePalette.MOSS, rng.randf_range(0.0, 0.5)), yaw)
+		elif patch < -0.25 and rng.randf() < 0.3:
+			_plant_one(PlantMesh.Kind.FLOWERS, at, rng.randf_range(0.9, 1.3), StylePalette.STRAW.lightened(0.25), yaw)
 
 
 # --- A. Camino del Paso (tutorial) -------------------------------------------
@@ -414,6 +455,8 @@ func _plant_trees() -> void:
 			continue  # La entrada desde la aldea, despejada.
 		if absf(at.x) < 4.5 and at.z < -38.0:
 			continue  # La salida a la rampa.
+		if at.distance_to(FALLS_AT) < 6.5:
+			continue  # La poza de la cascada.
 		if at.distance_to(Vector3(-31.0, 0.0, -11.0)) < 6.0:
 			continue  # El campamento de los cazadores.
 		if _distance_to_path(at) < 2.8:
@@ -666,4 +709,4 @@ func _villager(at: Vector3, facing_degrees: float, event: StringName, robe: Colo
 
 ## Las rocas del Paso, vestidas.
 func _dress_cliff(from: Vector3, to: Vector3, height: float) -> void:
-	PassDressing.cliff(self, from, to, height)
+	CliffDressing.dress(self, from, to, height, false)
