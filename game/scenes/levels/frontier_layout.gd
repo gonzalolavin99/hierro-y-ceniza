@@ -101,6 +101,13 @@ func _build_road() -> void:
 		PassDressing.cart(self, Vector3(8.2, y, 9.0 + i * 5.6), 0.08 * (i % 3 - 1))
 		PassDressing.crate(self, Vector3(5.9, y, 10.4 + i * 5.6), 0.4 * i, 0.7)
 	_campfire(Vector3(-7.0, y, 10.0), "El Camino de los Carros")
+	var dov := StandingDov.new()
+	dov.name = "RoadDov"
+	dov.event = &"front_orders"
+	dov.gone_if = StoryMarks.DOV_TRUTH
+	dov.position = Vector3(4.6, y, 22.0)
+	dov.rotation.y = PI * 0.25
+	add_child(dov)
 	_zone(&"story_frontier", Vector3(0.0, y, 14.0), Vector3(27.0, 4.0, 4.0), 4)
 	_cache(&"frontier_road", Vector3(-12.0, y, 36.0), 250)
 	var back := TravelPoint.new()
@@ -159,6 +166,10 @@ func _build_pinewood() -> void:
 	_enemy(BANDIT, Vector3(-4.0, 0.0, 126.0), 0.0, _looter)
 	_enemy(BANDIT, Vector3(-36.0, 0.0, 127.0), 90.0, _looter)
 	_strip(Vector3(-3.0, 0.0, 125.0), Vector3(REGISTER_AT.x + 4.0, 0.0, 126.0), 1.6, DIRT.darkened(0.1))
+	var register := CapitalRegister.new()
+	register.name = "CapitalRegister"
+	register.position = REGISTER_AT
+	add_child(register)
 	PassDressing.crate(self, REGISTER_AT + Vector3(3.2, 0.0, 2.2), 0.5, 0.7)
 	PassDressing.crate(self, REGISTER_AT + Vector3(1.8, 0.0, -2.8), 1.1, 0.6)
 	_cache(&"frontier_pines", Vector3(24.0, 0.0, 134.0), 250)
@@ -213,6 +224,14 @@ func _build_shelter() -> void:
 		_tent(at[0], at[1])
 	_box(Vector3(6.0, 0.4, 209.0), Vector3(2.8, 0.8, 1.2), TIMBER)  # La mesa del caldo.
 	_cylinder(Vector3(6.0, 1.05, 209.0), 0.4, 0.5, StylePalette.SLATE_DARK)
+	var folk := ShelterFolk.new()
+	folk.name = "ShelterFolk"
+	add_child(folk)
+	for i in 4:  # Las mantas lavadas, al sol.
+		_box(Vector3(-4.2 - i * 2.0, 1.0, 231.6), Vector3(0.1, 2.0, 0.1), TIMBER, false)
+		if i < 3:
+			_batch.cloth(Vector3(-5.2 - i * 2.0, 1.95, 231.6), Vector2(1.6, 1.3), [StylePalette.BONE, StylePalette.STRAW, StylePalette.STEEL][i], Basis(), 0.1)
+	_box(Vector3(-7.2, 1.95, 231.6), Vector3(6.2, 0.04, 0.04), StylePalette.STRAW, false)
 	_zone(&"story_frontier_shelter", Vector3(0.0, 0.0, 204.0), Vector3(12.0, 4.0, 3.0))
 	var gate := LatchedGate.new()
 	gate.name = "ShortcutGate"

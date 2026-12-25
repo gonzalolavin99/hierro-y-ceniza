@@ -2689,8 +2689,8 @@
       "text": "I took a book from the capital. I lost it in the pinewood, with the cart. Only names. But all of the names."
     },
     {
-      "event": "shelter_scribe_found",
-      "id": "villager_shelter_scribe_found",
+      "event": "shelter_scribe_after",
+      "id": "villager_shelter_scribe_after",
       "name": "Escribano",
       "phrase": true,
       "text": "You read it? ...I am sorry. I looked for someone in it, too."
