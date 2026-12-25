@@ -4,7 +4,7 @@ extends Node
 ## Ejecutar: Godot --headless --path game res://tests/outfit_test.tscn
 
 const SCENES: Dictionary = {&"soldier": "training_soldier", &"spearman": "spearman", &"archer": "archer",
-	&"bandit": "bandit", &"varga": "varga", &"bram": "bram", &"trapper": "trapper", &"shield_guard": "shield_guard", &"ilse": "ilse", &"boy": "mountain_boy", &"crossbowman": "crossbowman", &"sapper": "sapper", &"orme": "orme"}
+	&"bandit": "bandit", &"varga": "varga", &"bram": "bram", &"trapper": "trapper", &"shield_guard": "shield_guard", &"ilse": "ilse", &"boy": "mountain_boy", &"crossbowman": "crossbowman", &"sapper": "sapper", &"orme": "orme", &"hornblower": "corneta"}
 
 var _failures: int = 0
 

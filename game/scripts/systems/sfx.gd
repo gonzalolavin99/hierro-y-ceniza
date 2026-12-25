@@ -38,6 +38,7 @@ const VOLUMES: Dictionary[StringName, float] = {
 	&"chain": -3.0,
 	&"creak": -7.0,
 	&"bell": -4.0,
+	&"horn": 0.0,
 }
 
 var _streams: Dictionary[StringName, Array] = {}

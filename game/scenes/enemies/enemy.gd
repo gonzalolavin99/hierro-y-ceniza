@@ -97,6 +97,8 @@ var death_line: StringName = &"death"
 @export var warns_first: bool = false
 ## Hombre de Aren (Acto IV): da el alto, y a quien baja la espada (Truce) lo deja pasar. Va con `warns_first`.
 @export var cordon: bool = false
+## Guarda su sitio: a más metros que estos de su puesto, deja de perseguir y vuelve (0 = persigue siempre).
+@export var post_leash: float = 0.0
 ## Puntos de su ronda (posiciones en el mundo). Vacío = vigila quieto en su puesto.
 @export var patrol_points: PackedVector3Array = PackedVector3Array()
 @export var patrol_speed: float = 1.1
@@ -189,6 +191,10 @@ var last_known: Vector3 = Vector3.ZERO
 ## Hacia dónde mira en su puesto (se toma al empezar; las pruebas pueden cambiarlo).
 var post_direction: Vector3 = Vector3.FORWARD
 var _calm_timer: float = 0.0
+## Vuelve a su puesto (post_leash) y no se para a mirar a Kael hasta llegar.
+var returning: bool = false
+## Hasta cuándo (reloj de Squad) responde al cuerno: mientras, no hay puesto que guardar.
+var called_until: float = -1.0
 var _lost_time: float = 0.0
 var _alarm_in: float = -1.0
 var _mark: Label3D
@@ -283,7 +289,7 @@ func _physics_process(delta: float) -> void:
 		global_position = _spawn.origin
 		velocity = Vector3.ZERO
 		reset_physics_interpolation()
-	root_motion_velocity = body.consume_root_motion() / maxf(delta, 0.0001)
+	root_motion_velocity = Mannequin.step_velocity(body.consume_root_motion(), delta)
 	state_machine.physics_update(delta)
 	if pavise and pavise.standing and not too_close() and state_name() not in [&"Swept", &"Dead"]:
 		velocity.x = 0.0
@@ -700,6 +706,8 @@ func respawn() -> void:
 	blocks_in_a_row = 0
 	has_spoken_to_target = false
 	has_warned = false
+	returning = false
+	called_until = -1.0
 	alerted = not starts_unaware and not warns_first
 	awareness = 0.0
 	_lost_time = 0.0
@@ -768,6 +776,7 @@ func alert() -> void:
 	if alerted or is_dead():
 		return
 	alerted = true
+	returning = false
 	awareness = 1.0
 	_lost_time = 0.0
 	_alarm_in = -1.0
@@ -827,8 +836,31 @@ func can_be_stealth_killed(by: Player) -> bool:
 
 ## Soldado que avisa: ¿ve a Kael a menos de WARN_RANGE? (Patrol lo usa para pasar a Warn).
 func should_warn() -> bool:
-	return warns_first and not alerted and target != null and not target.is_dead() \
+	return warns_first and not alerted and not returning and target != null and not target.is_dead() \
 			and distance_to_target() <= WARN_RANGE and _can_see_target()
+
+
+## Lejos de su puesto, o sin nadie delante un rato, vuelve a él. Con el cuerno sonando, no.
+func _mind_the_post(delta: float) -> void:
+	_lost_time = 0.0 if has_target() else _lost_time + delta
+	if state_name() not in [&"Idle", &"Chase", &"Circle"] or Squad.clock() < called_until:
+		return
+	if global_position.distance_to(_spawn.origin) > post_leash or _lost_time >= LOSE_TIME:
+		alerted = false
+		returning = true
+		has_spoken_to_target = false
+		_lost_time = 0.0
+		Squad.end_turn(self)
+		state_machine.transition_to(&"Patrol")
+
+
+## Oyó el cuerno: acude, y recobra el aliento y la guardia.
+func answer_horn(seconds: float) -> void:
+	if is_dead() or state_name() == &"Broken":
+		return
+	called_until = Squad.clock() + seconds
+	posture.reset()
+	alert()
 
 
 ## Ronda: los puntos de patrulla, o su puesto si no tiene.
@@ -850,6 +882,8 @@ func _update_awareness(delta: float) -> void:
 			_alarm_in -= delta
 			if _alarm_in < 0.0:
 				alert()
+		if post_leash > 0.0 and alerted:
+			_mind_the_post(delta)
 		return
 	if alerted:
 		if has_target():

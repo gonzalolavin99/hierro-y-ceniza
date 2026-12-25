@@ -13,6 +13,8 @@ const TRAPPER: PackedScene = preload("res://scenes/enemies/trapper.tscn")
 const SHIELD: PackedScene = preload("res://scenes/enemies/shield_guard.tscn")
 const CROSSBOWMAN: PackedScene = preload("res://scenes/enemies/crossbowman.tscn")
 const SAPPER: PackedScene = preload("res://scenes/enemies/sapper.tscn")
+const VETERAN: PackedScene = preload("res://scenes/enemies/veteran.tscn")
+const CORNETA: PackedScene = preload("res://scenes/enemies/corneta.tscn")
 const CAMPFIRE: PackedScene = preload("res://scenes/props/campfire.tscn")
 
 ## Los colores salen de la guía de estilo (docs/16, StylePalette); el camino, un poco más claro que la tierra.

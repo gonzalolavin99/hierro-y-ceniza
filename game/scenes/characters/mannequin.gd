@@ -464,6 +464,16 @@ static func natural_speed(dir: Vector2, running: bool) -> float:
 	return (forward * wy + side * wx) / maxf(wx + wy, 0.001)
 
 
+## Lo más rápido que puede llevar a alguien su propia animación (m/s).
+const MAX_STEP_SPEED: float = 16.0
+
+
+## El paso de la animación, en velocidad. Con tope: en la pausa de un impacto el fotograma dura casi nada, y un paso normal
+## entre "casi nada" lo lanzaba a más de 100 m/s.
+static func step_velocity(motion: Vector3, delta: float) -> Vector3:
+	return (motion / maxf(delta, 0.0001)).limit_length(MAX_STEP_SPEED)
+
+
 ## Devuelve (y vacía) cuánto avanzó la animación desde la última llamada, en el mundo y en horizontal.
 func consume_root_motion() -> Vector3:
 	var motion := Vector3(_root_motion.x, 0.0, _root_motion.z)
