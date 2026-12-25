@@ -29,8 +29,8 @@ outfit = &"aren"
 body_color = Color(0.29, 0.314, 0.341, 1)
 
 [node name="Health" parent="."]
-max_health = 320.0
+max_health = 340.0
 
 [node name="Posture" parent="."]
-max_posture = 190.0
+max_posture = 230.0
 regen_rate = 15.0
