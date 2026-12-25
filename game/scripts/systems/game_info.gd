@@ -16,6 +16,9 @@ const LEVELS: Dictionary[StringName, String] = {
 	&"frontier": "res://scenes/levels/frontier.tscn",
 }
 const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
+## Tras cualquiera de los dos finales; al acabar vuelven al menú.
+const CREDITS_SCENE: String = "res://scenes/ui/credits.tscn"
+
 
 
 ## ¿Es un nivel de la partida? (el patio de pruebas y el menú, no)
