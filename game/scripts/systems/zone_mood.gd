@@ -18,6 +18,8 @@ var _sun: DirectionalLight3D
 var _player: Player
 ## Qué zona hay en cada sitio (recibe la posición, devuelve la zona). Cada nivel pone la suya; la del Paso, si no.
 var finder: Callable = zone_at
+## El cielo de ahora, camino del de la zona (StylePalette.SKIES).
+var _sky: Array = []
 ## Las montañas del fondo, que toman el color de la niebla.
 var mountains: MountainRing
 
@@ -58,4 +60,9 @@ func _blend(weight: float) -> void:
 	_environment.fog_density = lerpf(_environment.fog_density, mood[1], weight)
 	_sun.light_color = _sun.light_color.lerp(mood[2], weight)
 	if mountains:
-		mountains.tint(_environment.fog_light_color)
+		var wanted: Array = StylePalette.SKIES[zone]
+		if _sky.is_empty():
+			_sky = wanted.duplicate()
+		for i in wanted.size():
+			_sky[i] = lerp(_sky[i], wanted[i], weight)
+		mountains.tint(_environment.fog_light_color, _sky, _sun.light_color)

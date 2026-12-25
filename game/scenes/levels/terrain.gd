@@ -8,7 +8,7 @@ const CELL: float = 2.0
 const CHUNK: int = 16
 const NEAR: float = 15.0  ## Metros fuera de las salas que llega la malla fina.
 const SOLID: float = 5.0  ## …y los que chocan.
-const FAR_CELL: float = 9.0
+const FAR_CELL: float = 6.0
 
 var relief: Relief
 ## Por donde se anda, sobre el plano.
@@ -29,14 +29,20 @@ var colors: Dictionary = {}
 ## A qué suena al pisarlo.
 var surface: StringName = &"earth"
 ## Hondo de los barrancos, y lo a pico que caen.
+## Desde qué altura (en el mundo) hay nieve en las laderas.
+var snow_line: float = 66.0
 var abyss: float = 40.0
 var plunge: float = 1.0
 
 var _crags := FastNoiseLite.new()
 var _broad := FastNoiseLite.new()
+var _ridges := FastNoiseLite.new()
 var _nx: int
 var _nz: int
 var _heights := PackedFloat32Array()
+var _far := PackedVector3Array()
+var _far_from := Vector2.ZERO
+var _far_nx: int = 0
 var _outs := PackedFloat32Array()
 
 
@@ -47,6 +53,11 @@ func _init(noise_seed: int = 3) -> void:
 	_broad.seed = noise_seed + 1
 	_broad.frequency = 1.0 / 62.0
 	_broad.fractal_octaves = 3
+	_ridges.seed = noise_seed + 2
+	_ridges.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	_ridges.frequency = 1.0 / 46.0
+	_ridges.fractal_type = FastNoiseLite.FRACTAL_FBM
+	_ridges.fractal_octaves = 2
 
 
 ## Metros hasta la sala más cercana (0 dentro).
@@ -73,11 +84,15 @@ func height(x: float, z: float, out: float = -1.0, fine: float = 1.0) -> float:
 	if way < 0.0:
 		var drop: float = (smoothstep(0.0, 6.0, d) * 9.0 + maxf(d - 3.0, 0.0) * 0.9) * plunge + crag * minf(d, 6.0)
 		h -= minf(drop, abyss) * -way
-		h += minf(maxf(d - 62.0, 0.0), 90.0) * 0.8 * (1.0 + broad) + absf(broad) * minf(maxf(d - 55.0, 0.0), 60.0) + crag * minf(maxf(d - 55.0, 0.0) * 0.4, 14.0)  # Al otro lado del valle, otra vez monte.
+		h += minf(maxf(d - 62.0, 0.0), 90.0) * 0.55 * (1.0 + broad) + absf(broad) * minf(maxf(d - 55.0, 0.0), 30.0) + crag * minf(maxf(d - 55.0, 0.0) * 0.4, 14.0)  # Al otro lado del valle, otra vez monte.
 		return h
 	var up: float = smoothstep(0.0, 2.8, d + crag * 1.2) * wall * (1.0 + 0.45 * crag)
-	up += minf(maxf(d - 2.0, 0.0), 95.0) * climb * (1.0 + 0.9 * broad) + maxf(d - 97.0, 0.0) * 0.25
-	up += absf(broad) * minf(d * 0.9, 62.0) + crag * minf(d * 0.4, 9.0)
+	# El monte de cerca sube a pico y luego se tiende: por encima asoman las cumbres lejanas (MountainRing).
+	var slope: float = minf(maxf(d - 2.0, 0.0), 38.0) * climb * (1.0 + 0.9 * broad) - minf(maxf(d - 46.0, 0.0), 110.0) * 0.5
+	# Lomos y barrancas que bajan por la ladera.
+	var ridge: float = 1.0 - absf(_ridges.get_noise_2d(x, z)) * 2.0
+	up += slope * lerpf(1.0, 0.62 + 0.75 * ridge * ridge, smoothstep(6.0, 34.0, d) * smoothstep(95.0, 55.0, d))
+	up += absf(broad) * minf(d * 0.9, 40.0) * smoothstep(120.0, 60.0, d) + crag * minf(d * 0.4, 9.0)
 	# Repisas: la roca sube a escalones.
 	var step: float = 3.4
 	var k: float = up / step + broad * 1.5
@@ -86,14 +101,33 @@ func height(x: float, z: float, out: float = -1.0, fine: float = 1.0) -> float:
 	return h + maxf(up, 0.0) * way
 
 
+## El suelo que se ve en (x, z): lejos, el de la malla tosca (que nada flote ni se entierre). Tras `build`.
+func seat(x: float, z: float) -> float:
+	var d: float = outside(x, z)
+	if d < NEAR - 1.0 or _far.is_empty():
+		return height(x, z, d)
+	var u: float = (x - _far_from.x) / FAR_CELL
+	var v: float = (z - _far_from.y) / FAR_CELL
+	var i: int = clampi(int(u), 0, _far_nx - 2)
+	var j: int = clampi(int(v), 0, _far.size() / _far_nx - 2)
+	u = clampf(u - i, 0.0, 1.0)
+	v = clampf(v - j, 0.0, 1.0)
+	var k: int = j * _far_nx + i
+	# Los dos triángulos de la casilla, como en la malla.
+	if u > v:
+		return _far[k].y + (_far[k + 1].y - _far[k].y) * u + (_far[k + _far_nx + 1].y - _far[k + 1].y) * v
+	return _far[k].y + (_far[k + _far_nx].y - _far[k].y) * v + (_far[k + _far_nx + 1].y - _far[k + _far_nx].y) * u
+
+
 func spot(x: float, z: float) -> Vector3:
-	return Vector3(x + relief.bend(z), height(x, z), z)
+	return Vector3(x + relief.bend(z), seat(x, z), z)
 
 
 func build(parent: Node3D, body: StaticBody3D) -> void:
 	var material := ShaderMaterial.new()
 	material.shader = load("res://scenes/levels/terrain.gdshader")
 	material.set_shader_parameter("world", load("res://assets/textures/surface_world.png"))
+	material.set_shader_parameter("snow_line", snow_line)
 	for key: String in colors:
 		material.set_shader_parameter(key, colors[key])
 	_nx = int(area.size.x / CELL) + 1
@@ -183,6 +217,9 @@ func _mountains(parent: Node3D, material: Material) -> void:
 				if soft > 0.0:
 					var around: float = (before[k - 1].y + before[k + 1].y + before[k - nx].y + before[k + nx].y) * 0.25
 					all[k].y = lerpf(before[k].y, around, soft)
+	_far = all
+	_far_from = from
+	_far_nx = nx
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var shades := PackedColorArray()

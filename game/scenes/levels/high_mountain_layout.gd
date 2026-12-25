@@ -425,6 +425,9 @@ func _build_air() -> void:
 	mood.finder = mood_at
 	add_child(mood)
 	mood.mountains = MountainRing.new()
+	mood.mountains.tall = 1.15
+	mood.mountains.snow_line = 60.0
+	mood.mountains.shape_seed = 33
 	mood.mountains.position = Vector3(0.0, -10.0, -30.0)
 	add_child(mood.mountains)
 	var air := ZoneAir.new()

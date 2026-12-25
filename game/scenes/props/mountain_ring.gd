@@ -1,55 +1,120 @@
 class_name MountainRing
 extends Node3D
-## Las montañas de alrededor: el Paso de Hierro está entre cumbres (docs/11). Dos cordilleras lejanas, solo silueta,
-## una más clara que otra; toman el color de la niebla de cada zona (ZoneMood las actualiza), así siempre quedan
-## "detrás del aire". Dos mallas, sin sombras: no cuestan casi nada.
+## El mundo de alrededor (docs/21): el cielo con sus nubes y las cumbres lejanas. El Paso de Hierro está entre montañas
+## (docs/11): cordilleras con barrancas, bosque abajo y nieve arriba, que el aire va aclarando. Toman el color de la niebla
+## de cada zona (ZoneMood llama a `tint`). Dos mallas, sin sombras: casi no cuestan.
 
-## [radio (m), altura mínima, altura máxima, cuánto más oscura que la niebla]
-const RANGES: Array = [[330.0, 60.0, 125.0, 0.07], [250.0, 26.0, 66.0, 0.15]]
-const PEAKS: int = 34
+const AROUND: int = 300
+## Radios (m) de la malla: más juntos donde suben las primeras cumbres.
+const RADII: Array[float] = [330.0, 352.0, 374.0, 396.0, 418.0, 440.0, 462.0, 484.0, 508.0, 534.0, 562.0, 592.0, 624.0, 658.0, 694.0, 732.0]
+const HIGHEST: float = 420.0
+const DOME: float = 900.0
 
-var _materials: Array[StandardMaterial3D] = []
+## Lo altas que son aquí (1 = las del Paso) y dónde empieza la nieve (m).
+var tall: float = 1.0
+var snow_line: float = 150.0
+var shape_seed: int = 21
+
+var _peaks := ShaderMaterial.new()
+var _sky := ShaderMaterial.new()
+var _haze := Color.GRAY
 
 
 func _ready() -> void:
 	add_to_group("mountains")
-	for i in RANGES.size():
-		var material := StandardMaterial3D.new()
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.disable_fog = true
-		material.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_materials.append(material)
-		var ring := MeshInstance3D.new()
-		ring.mesh = _ridge(RANGES[i], 21 + i)
-		ring.material_override = material
-		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(ring)
+	var world: Texture2D = load("res://assets/textures/surface_world.png")
+	_peaks.shader = load("res://scenes/levels/far_peaks.gdshader")
+	_peaks.set_shader_parameter("world", world)
+	_peaks.set_shader_parameter("snow_line", snow_line)
+	_add(range_mesh(shape_seed, tall), _peaks, "Peaks")
+	_sky.shader = load("res://scenes/levels/sky_dome.gdshader")
+	_sky.set_shader_parameter("world", world)
+	var dome := SphereMesh.new()
+	dome.radius = DOME
+	dome.height = DOME * 2.0
+	dome.radial_segments = 24
+	dome.rings = 12
+	var sky: MeshInstance3D = _add(dome, _sky, "Sky")
+	sky.extra_cull_margin = 16384.0  # Va con la cámara (lo coloca el sombreado): no se descarta nunca.
 
 
-func tint(fog: Color) -> void:
-	for i in _materials.size():
-		_materials[i].albedo_color = fog.darkened(RANGES[i][3])
+func _add(mesh: Mesh, material: Material, title: String) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.name = title
+	node.mesh = mesh
+	node.material_override = material
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+	return node
 
 
-## Una tira de triángulos en círculo: cumbres y collados a alturas distintas, siempre los mismos.
-static func _ridge(shape: Array, noise_seed: int) -> ArrayMesh:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = noise_seed
-	var tops := PackedVector3Array()
-	for i in PEAKS * 2:
-		var angle: float = (i + rng.randf_range(-0.3, 0.3)) * TAU / (PEAKS * 2)
-		var height: float = rng.randf_range(shape[1], shape[2]) * (1.0 if i % 2 == 0 else 0.55)
-		tops.append(Vector3(cos(angle) * shape[0], height, sin(angle) * shape[0]))
+## El color del aire que hay delante de las cumbres.
+func haze() -> Color:
+	return _haze
+
+
+## `fog`: la niebla de la zona; `sky`: su cielo (StylePalette.SKIES); `sun`: la luz.
+func tint(fog: Color, sky: Array = StylePalette.SKIES[&"aldea"], sun: Color = Color("e8dcc8")) -> void:
+	_haze = fog.lerp(sky[0], 0.35).darkened(0.04)
+	_peaks.set_shader_parameter("haze", _haze)
+	_peaks.set_shader_parameter("air", sky[4])
+	_peaks.set_shader_parameter("light", sun)
+	_sky.set_shader_parameter("horizon", fog.lerp(sky[1], 0.25))
+	_sky.set_shader_parameter("zenith", sky[0])
+	_sky.set_shader_parameter("lit", sky[1])
+	_sky.set_shader_parameter("shade", sky[2])
+	_sky.set_shader_parameter("cover", sky[3])
+	_sky.set_shader_parameter("stars", sky[5])
+
+
+## La cordillera en redondo: crestas afiladas (ruido «de lomos»), cada vez más altas hacia fuera, siempre las mismas.
+static func range_mesh(noise_seed: int, tall_by: float) -> ArrayMesh:
+	var ridges := FastNoiseLite.new()
+	ridges.seed = noise_seed
+	ridges.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	ridges.frequency = 1.0 / 360.0
+	ridges.fractal_type = FastNoiseLite.FRACTAL_RIDGED
+	ridges.fractal_octaves = 5
+	ridges.fractal_gain = 0.42
+	var broad := FastNoiseLite.new()
+	broad.seed = noise_seed + 9
+	broad.frequency = 1.0 / 330.0
+	broad.fractal_octaves = 2
 	var points := PackedVector3Array()
-	for i in tops.size():
-		var a: Vector3 = tops[i]
-		var b: Vector3 = tops[(i + 1) % tops.size()]
-		var low_a := Vector3(a.x, -20.0, a.z)
-		var low_b := Vector3(b.x, -20.0, b.z)
-		points.append_array([a, b, low_a, b, low_b, low_a])
+	for r in RADII.size():
+		var radius: float = RADII[r]
+		var out: float = float(r) / (RADII.size() - 1)
+		for i in AROUND:
+			var angle: float = TAU * (i + 0.5 * (r % 2)) / AROUND
+			var x: float = cos(angle) * radius
+			var z: float = sin(angle) * radius
+			var crest: float = clampf(ridges.get_noise_2d(x, z) * 0.5 + 0.5, 0.0, 1.0)
+			var swell: float = clampf(broad.get_noise_2d(x, z) * 1.2 + 0.55, 0.12, 1.0)
+			var rise: float = smoothstep(0.0, 0.75, out) * 0.85 + 0.15
+			points.append(Vector3(x, (pow(crest, 2.2) * swell * rise * HIGHEST - 40.0 * (1.0 - out)) * tall_by, z))
+	var normals := PackedVector3Array()
+	var shades := PackedColorArray()
+	var indices := PackedInt32Array()
+	for r in RADII.size():
+		for i in AROUND:
+			var side: Vector3 = points[r * AROUND + (i + 1) % AROUND] - points[r * AROUND + posmod(i - 1, AROUND)]
+			var out: Vector3 = points[mini(r + 1, RADII.size() - 1) * AROUND + i] - points[maxi(r - 1, 0) * AROUND + i]
+			normals.append(side.cross(out).normalized())
+			var far: float = float(r) / (RADII.size() - 1)
+			shades.append(Color(far, far, far))
+			if r < RADII.size() - 1:
+				var a: int = r * AROUND + i
+				var b: int = r * AROUND + (i + 1) % AROUND
+				indices.append_array([a, a + AROUND, b, b, a + AROUND, b + AROUND])
+	for i in normals.size():
+		if normals[i].y < 0.0:
+			normals[i] = -normals[i]
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = shades
+	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh

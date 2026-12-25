@@ -480,7 +480,8 @@ func _build_air() -> void:
 	add_child(mood)
 	mood.mountains = MountainRing.new()
 	mood.mountains.position = Vector3(0.0, -14.0, 138.0)
-	mood.mountains.scale.y = 0.3  # Río abajo ya no hay cumbres: cerros.
+	mood.mountains.tall = 0.62  # Río abajo las cumbres quedan atrás, más bajas.
+	mood.mountains.shape_seed = 47
 	add_child(mood.mountains)
 	var air := ZoneAir.new()
 	air.name = "ZoneAir"

@@ -34,16 +34,30 @@ const ACCENTS: Array[Color] = [RUST, EMBER, STEEL]
 
 ## Niebla y luz de cada zona del Paso de Hierro: [color de la niebla, densidad, color del sol].
 const ZONES: Dictionary = {
-	&"aldea": [Color("8f8a82"), 0.012, Color("e8dcc8")],      # Gris, humo de la ropa ardiendo.
-	&"bosque": [Color("6f7766"), 0.016, Color("d8dcc4")],     # Verde apagado, más cerrado.
-	&"fortaleza": [Color("7d8590"), 0.010, Color("cfd8e2")],  # Fría, azulada; los braseros dan el calor.
-	&"montana": [Color("a0a7ad"), 0.013, Color("ecdfca")],     # Blanca y abierta: sol bajo y cálido, sombras frías.
-	&"refugio": [Color("a9a69f"), 0.009, Color("f2dcb8")],     # El pueblo sano: el sitio más claro y cálido del juego.
-	&"atalaya": [Color("868e97"), 0.019, Color("c5cfd9")],     # Más cerrada y sin sol: el sitio de Ilse.
-	&"ciudad": [Color("a9a08e"), 0.0062, Color("ffe3b8")],      # La Ciudad del Río: tarde clara y húmeda.
-	&"presa": [Color("8b969c"), 0.0075, Color("dcdfdc")],       # La presa: más fría, con el agua a los dos lados.
+	&"aldea": [Color("8f8a82"), 0.0055, Color("e8dcc8")],      # Gris, humo de la ropa ardiendo.
+	&"bosque": [Color("6f7766"), 0.0115, Color("d8dcc4")],     # Verde apagado, más cerrado.
+	&"fortaleza": [Color("7d8590"), 0.0042, Color("cfd8e2")],  # Fría, azulada; los braseros dan el calor.
+	&"montana": [Color("a0a7ad"), 0.0046, Color("ecdfca")],     # Blanca y abierta: sol bajo y cálido, sombras frías.
+	&"refugio": [Color("a9a69f"), 0.0042, Color("f2dcb8")],     # El pueblo sano: el sitio más claro y cálido del juego.
+	&"atalaya": [Color("868e97"), 0.0095, Color("c5cfd9")],     # Más cerrada y sin sol: el sitio de Ilse.
+	&"ciudad": [Color("a9a08e"), 0.0042, Color("ffe3b8")],      # La Ciudad del Río: tarde clara y húmeda.
+	&"presa": [Color("8b969c"), 0.0048, Color("dcdfdc")],       # La presa: más fría, con el agua a los dos lados.
 	&"frontera": [Color("8d8a86"), 0.0085, Color("dcd2c4")],    # La Frontera: llana, gris y callada; el final del camino.
 	&"abrigo": [Color("a39c90"), 0.0065, Color("f0d9b4")],      # Dentro del fuerte: la luz más cálida del acto.
+}
+
+## El cielo de cada zona (MountainRing): [lo alto, nubes al sol, nubes en sombra, cuánto tapan (0–1), aire ante las cumbres (0–1), estrellas (0–1)].
+const SKIES: Dictionary = {
+	&"aldea": [Color("5f7186"), Color("e6d8c2"), Color("7f8088"), 0.55, 0.39, 0.0],
+	&"bosque": [Color("64766f"), Color("d5d8c0"), Color("78807c"), 0.7, 0.50, 0.0],
+	&"fortaleza": [Color("4d627d"), Color("d9dde2"), Color("6b7482"), 0.5, 0.32, 0.0],
+	&"montana": [Color("4f6f97"), Color("f1e4cf"), Color("8892a0"), 0.38, 0.31, 0.0],
+	&"refugio": [Color("5b7ba0"), Color("f6e3c2"), Color("9a9a9c"), 0.3, 0.30, 0.0],
+	&"atalaya": [Color("57667a"), Color("c8d0d8"), Color("67717d"), 0.8, 0.46, 0.0],
+	&"ciudad": [Color("5f86ab"), Color("ffe9c4"), Color("a49a90"), 0.36, 0.36, 0.0],
+	&"presa": [Color("587891"), Color("e2e4e0"), Color("7f8a92"), 0.55, 0.39, 0.0],
+	&"frontera": [Color("66717f"), Color("e0d2bd"), Color("7d7c80"), 0.6, 0.50, 0.0],
+	&"abrigo": [Color("6b7887"), Color("f0dcb8"), Color("8c8680"), 0.45, 0.46, 0.0],
 }
 
 

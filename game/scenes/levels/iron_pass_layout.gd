@@ -152,6 +152,8 @@ func _paint(x: float, z: float) -> Color:
 	if x >= 31.5 and z < 46.0:
 		way = absf(x - 38.0 - 0.8 * sin(z * 0.13)) - 1.1
 	var trail: float = 1.0 - smoothstep(0.0, 1.9, way)
+	if z < -52.0 and (z < -150.0 or absf(x) > 60.0 and x < 30.0) or z > 150.0:
+		trail = 0.0  # Fuera del paso no hay camino.
 	var forest: bool = z < 21.0 and z > -53.0 and x < 32.0 and x > -43.0
 	var green: float = 0.95 if forest else (0.62 if x > 31.0 and z < 46.0 else 0.4)
 	green *= smoothstep(0.2, 2.4, way)
