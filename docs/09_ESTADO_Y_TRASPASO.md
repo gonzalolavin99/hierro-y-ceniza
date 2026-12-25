@@ -156,6 +156,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.35 Acto III, paso 11: después de Orme. Notarios en la plaza (llegan al descansar), tercera carta del Regente 🔶, Dov mirando los carros si se le dijo la verdad, y en el Paso y Alto Refugio preguntan por el agua.
 - A.36 Acto III, paso 12: música de Orme (dos fases) y de la ciudad, crujido de la máquina, campana del agua (calla cuando cae Orme), voz propia de ballesteros y zapadores, y Frank comenta la ciudad.
 - A.37 Acto III, paso 13: prueba completa y documentos al día. El acto se juega entero en bloques; siguiente: su arte, o el Acto IV en bloques.
+- A.38 Arte del Acto III, paso 1: murallas con zócalo, pilastras, cornisa e hiedra; puertas en arco; calle de losas; y la ciudad de tejados que se ve detrás (RiverDressing).
 
 ### Hitos cerrados, en detalle
 
