@@ -327,7 +327,7 @@ sonoro, su prueba de "se llega a pie", su prueba de guardado y la de su jefe.
       enemigo nuevos. **En curso: jugable entero, con la primera capa de arte** ([18_PLAN_MONTANA_ALTA](18_PLAN_MONTANA_ALTA.md)).
 - [ ] **Hito 12 · Acto III, la Ciudad del Río**: Orme, la carta del Regente, los pozos tapiados. Jugable de principio a fin y con su arte ([19](19_PLAN_CIUDAD_DEL_RIO.md)); falta probarlo en el PC.
       Plan escrito: [19_PLAN_CIUDAD_DEL_RIO](19_PLAN_CIUDAD_DEL_RIO.md).
-- [ ] **Hito 13 · Acto IV y los finales**: Aren, el registro, los dos finales y el epílogo (antes, decidir si se
+- [ ] **Hito 13 · Acto IV y los finales** ([20_PLAN_LA_FRONTERA](20_PLAN_LA_FRONTERA.md)): Aren, el registro, los dos finales y el epílogo (antes, decidir si se
       dice "Yo fui ese guerrero").
 
 Si falta tiempo, se recorta a 3 actos antes que bajar la calidad.
