@@ -26,6 +26,7 @@
 | [20_PLAN_LA_FRONTERA](20_PLAN_LA_FRONTERA.md) | Plan del Acto IV: la Frontera, Aren, los dos finales y los créditos (construido en bloques; falta el arte) |
 | [21_PLAN_RELIEVE_Y_DETALLE](21_PLAN_RELIEVE_Y_DETALLE.md) | Relieve de los escenarios, personajes, diálogos, sonido y cinemáticas |
 | [22_ACTO_IV_GUION_Y_DISENO](22_ACTO_IV_GUION_Y_DISENO.md) | Acto IV: guion escena a escena y diseño inicial (propuesta) |
+| [23_ENCARGOS_DE_ARTE](23_ENCARGOS_DE_ARTE.md) | Encargos para ChatGPT: láminas de los personajes principales |
 | [GLOSARIO](GLOSARIO.md) | Términos de desarrollo explicados |
 
 ## Cómo trabajamos
