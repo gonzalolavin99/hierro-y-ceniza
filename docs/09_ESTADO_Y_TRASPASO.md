@@ -214,7 +214,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.91 Lira esculpida: melena larga con volumen, trenza con la cinta azul, chal, delantal con lazo y falda. Estatura propia (0,94).
 - A.92 Kael anciano esculpido: las mismas cicatrices, coronilla despejada y coleta, manto roto en capas, bufanda deshilachada y la cinta azul desteñida en la muñeca.
 - A.93 Frank rehecho desde su lámina: cara pintada con ojos de verdad que parpadean, abanicos blancos, mechones sueltos, bufanda, cuerda de la red en el tobillo, cola gorda a anillos, codos y gesto de brazos cruzados (cuando se ofende).
-- A.94 Segunda fase de los personajes (docs/24): pilotos de Varga y Lira con cuello de una pieza, pelo en mechones con movimiento propio (hair_rig.gd, gen_hair.py), lazo que cuelga, manos con uñas y botas de suela entera. Kael, sin tocar, de control. **A la espera del visto bueno antes de pasar a los demás.**
+- A.94 Segunda fase de los personajes (docs/24): pilotos de Varga y Lira con cuello de una pieza, pelo en mechones con movimiento propio (hair_rig.gd, gen_hair.py), lazo que cuelga, manos con uñas y botas de suela entera. Kael, sin tocar, de control. Aprobados por el jugador; siguen los demás.
 
 ### Hitos cerrados, en detalle
 
