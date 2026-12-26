@@ -25,6 +25,8 @@ const DOOR_WIDTH: float = 1.15
 const DOOR_HEIGHT: float = 3.4
 const DOOR_Z: float = 3.96
 const DOOR_OPEN: float = 1.9
+## Su jergón: por fuera, pegado a la pared, al lado de la puerta.
+const BED_AT: Vector3 = Vector3(-2.95, 0.0, 3.25)
 const MUSIC: Array[String] = ["res://assets/audio/music/bram_duel_1.wav", "res://assets/audio/music/bram_duel_2.wav"]
 ## La fase 2 llega con el primero de sus dos golpes mortales.
 const PHASE_2: Dictionary = {
@@ -58,6 +60,7 @@ func _ready() -> void:
 	_build_bar()
 	_build_music(MUSIC)
 	_build_doors()
+	_build_bed()
 	door = LazaretDoor.new()
 	door.name = "LazaretDoor"
 	add_child(door)
@@ -144,25 +147,51 @@ func _build_doors() -> void:
 		hinge.position = Vector3(side * DOOR_WIDTH, 0.0, DOOR_Z - 0.06)
 		add_child(hinge)
 		_doors.append(hinge)
-		var leaf := _panel(Vector3(DOOR_WIDTH - 0.03, DOOR_HEIGHT, 0.08), Color(0.27, 0.19, 0.12))
-		leaf.position = Vector3(-side * DOOR_WIDTH * 0.5, DOOR_HEIGHT * 0.5, 0.0)
-		hinge.add_child(leaf)
-		for y: float in [0.5, DOOR_HEIGHT - 0.5]:
-			var band := _panel(Vector3(DOOR_WIDTH - 0.03, 0.12, 0.1), Color(0.14, 0.14, 0.15))
-			band.position = Vector3(0.0, y - DOOR_HEIGHT * 0.5, 0.0)
-			leaf.add_child(band)
+		var leaf := BlockBatch.new()  # Tablas, travesaños por fuera, bandas de hierro y su argolla.
+		var middle: float = -side * DOOR_WIDTH * 0.5
+		var wood := Color(0.27, 0.19, 0.12)
+		for i in 5:
+			var plank: float = (DOOR_WIDTH - 0.03) / 5.0
+			_piece(leaf, Vector3(middle + (i - 2) * plank, DOOR_HEIGHT * 0.5 - 0.012 * (i % 2), 0.0), Vector3(plank - 0.012, DOOR_HEIGHT - 0.02 * (i % 3), 0.08 - 0.01 * (i % 2)), wood.darkened(0.08 * (i * 2 % 3)))
+		for y: float in [0.5, DOOR_HEIGHT * 0.5, DOOR_HEIGHT - 0.5]:
+			_piece(leaf, Vector3(middle, y, -0.055), Vector3(DOOR_WIDTH - 0.08, 0.16, 0.05), wood.darkened(0.28))
+			_piece(leaf, Vector3(middle + side * 0.12, y, -0.085), Vector3(DOOR_WIDTH - 0.32, 0.06, 0.014), StylePalette.SLATE_DARK)
+		_piece(leaf, Vector3(-side * (DOOR_WIDTH - 0.16), 1.45, -0.08), Vector3(0.05, 0.3, 0.06), StylePalette.SLATE_DARK)
+		leaf.build(hinge)
 
 
-func _panel(size: Vector3, color: Color) -> MeshInstance3D:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.9
-	mesh.material = material
-	var panel := MeshInstance3D.new()
-	panel.mesh = mesh
-	return panel
+static func _piece(batch: BlockBatch, at: Vector3, size: Vector3, color: Color, turn: Basis = Basis()) -> void:
+	var box := BoxMesh.new()
+	box.size = size
+	batch.add(box, Transform3D(turn, at), color)
+
+
+## Donde duerme: un jergón de paja hecho a su tamaño, la manta doblada y los cuencos de los de dentro, limpios y en fila.
+## No choca con nada; está ahí desde el principio, por si alguien lo mira antes de pelear.
+func _build_bed() -> void:
+	var bed := BlockBatch.new()
+	_piece(bed, BED_AT + Vector3(0.0, 0.07, 0.0), Vector3(2.7, 0.14, 1.05), StylePalette.STRAW.darkened(0.3))
+	for i in 7:
+		_piece(bed, BED_AT + Vector3(-1.15 + i * 0.38, 0.145, 0.03 * sin(i * 2.0)), Vector3(0.34, 0.05, 0.98), StylePalette.STRAW.darkened(0.14 + 0.09 * (i * 2 % 3)), Basis(Vector3.UP, 0.05 * sin(i * 3.0)))
+	for i in 3:
+		_piece(bed, BED_AT + Vector3(-0.95, 0.2 + i * 0.065, 0.0), Vector3(0.62 - i * 0.03, 0.062, 0.8), Color("5b4a38").darkened(0.1 * (i % 2)), Basis(Vector3.UP, 0.04 * i))
+	for i in 7:
+		var bowl := CylinderMesh.new()
+		bowl.top_radius = 0.1
+		bowl.bottom_radius = 0.055
+		bowl.height = 0.075
+		bowl.radial_segments = 12
+		bowl.rings = 1
+		var at: Vector3 = BED_AT + Vector3(-0.75 + i * 0.27, 0.04, -0.86 + 0.02 * sin(i * 2.0))
+		bed.add(bowl, Transform3D(Basis(), at), StylePalette.WOOD.lightened(0.08 * (i % 3)))
+		var hollow := CylinderMesh.new()
+		hollow.top_radius = 0.082
+		hollow.bottom_radius = 0.082
+		hollow.height = 0.004
+		hollow.radial_segments = 12
+		hollow.rings = 1
+		bed.add(hollow, Transform3D(Basis(), at + Vector3.UP * 0.037), StylePalette.WOOD.darkened(0.5))
+	bed.build(self)
 
 
 func _move_doors(angle: float, seconds: float) -> void:

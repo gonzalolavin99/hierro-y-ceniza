@@ -90,7 +90,7 @@ func _talk(delta: float) -> void:
 			event = &"lazaret_inside"
 	elif key_left() and Story.heard(StoryMarks.BOSS_VARGA):
 		event = &"lazaret_later"
-	if event == &"" or Story.heard(StoryMarks.villager(event)):
+	if event == &"" or Story.heard(StoryMarks.villager(event)) or get_tree().get_node_count_in_group("cutscene") > 0:
 		return
 	if _player.global_position.distance_to(to_global(HATCH_SPOT)) < VOICE_RANGE and Voice.say(&"villager", event, to_global(HATCH_AT)):
 		Story.mark_heard(StoryMarks.villager(event))
