@@ -46,7 +46,7 @@
   "RightFoot": [222, 942, 724]
  },
  "parts": {
-  "rizos": {
+  "rizos": {"ghost": true,
    "weights": "head",
    "stuff": "hair",
    "cols": 34,
