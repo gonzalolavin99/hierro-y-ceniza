@@ -221,10 +221,19 @@ Enemigo: borrar `game/assets/sculpts/<quien>*` y `game/assets/faces/<quien>.*`. 
 
 ### Lo que todavía no es perfecto
 
-- El escudo de tablas del soldado con escudo sigue siendo el sencillo de antes.
 - Las aldeanas comparten dos caras: varían en tono, medidas y ropa, pero se parecen. El Paso entero solo tiene seis aldeanos.
 - El brazo suelto del aldeano que gesticula (taparle los ojos a la niña, hacer visera) sigue siendo el de antes.
 - Cómo se enlazan estos golpes con las animaciones de Mixamo hay que verlo en el PC.
+
+## Cuarta fase: el escudo del soldado
+
+`tools/gen_guard_shield.py` (numpy y Pillow) hace el escudo de `shield_guard`: cinco tablas desiguales con pintura pizarra gastada, una cambiada y
+atada con cuerda, cantos y flejes de hierro y una placa en punta. Es más alto y tosco que el de Aren. 2.790 triángulos. Antes y después:
+`revision_personajes/fase4_escudo.jpg`. Con las animaciones de Mixamo (`res://tests/shield_shot.tscn`) ya no sube por encima de la cabeza
+(`ShieldHolder.highest`) ni lo atraviesa el faldón.
+
+**Falta:** sus golpes son los de espada a dos manos, y el «escudazo» es una patada cuya pierna cruza la tabla. Necesita golpes propios.
+Volver atrás: borrar `game/assets/sculpts/guard_shield*` y, en `Outfit._shield`, usar `own` solo con Aren.
 
 ## Cómo repetirlo
 
