@@ -105,6 +105,11 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `soldier_talk_kitchen_2.wav` | talk_kitchen_2 | And the people? | Subtítulo: ¿Y la gente? |
 | `soldier_talk_kitchen_3.wav` | talk_kitchen_3 | What people? | Subtítulo: ¿Qué gente? |
 | `soldier_talk_kitchen_4.wav` | talk_kitchen_4 | ...Right. What people. | Subtítulo: …Ya. Qué gente. |
+| `soldier_talk_monkey_1.wav` | talk_monkey_1 | They say he carries a monkey. | Subtítulo: Dicen que lleva un mono. |
+| `soldier_talk_monkey_2.wav` | talk_monkey_2 | A monkey? | Subtítulo: ¿Un mono? |
+| `soldier_talk_monkey_3.wav` | talk_monkey_3 | On his shoulder. With a scarf. It threw a fruit in the face of the one at the tower. | Subtítulo: En el hombro. Con bufanda. Al de la torre le tiró una fruta a la cara. |
+| `soldier_talk_monkey_4.wav` | talk_monkey_4 | And what did he do? | Subtítulo: ¿Y qué hizo? |
+| `soldier_talk_monkey_5.wav` | talk_monkey_5 | He ate it. He says it was good. | Subtítulo: Se la comió. Dice que estaba buena. |
 
 ## El anciano (`narrator`)
 
@@ -344,6 +349,18 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `kael_soup_2.wav` | soup_2 | My sister. | Subtítulo: Mi hermana. |
 | `kael_path_ribbon_2.wav` | path_ribbon_2 | I saw it. | Subtítulo: Ya la he visto. |
 | `kael_camp_10_b.wav` | camp_10_k2 | We have to go. | Subtítulo: Hay que ir. |
+| `kael_fan_child_3.wav` | fan_child_3 | ...I still do not know. | Subtítulo: …Todavía no lo sé. |
+| `kael_fan_child_after_3.wav` | fan_child_after_3 | Another day, he says. | Subtítulo: Otro día, dice. |
+| `kael_fan_river_queue_1_3.wav` | fan_river_queue_1_3 | You said you do not take baths. | Subtítulo: Dijiste que no te bañabas. |
+| `kael_fan_shelter_girl_2.wav` | fan_shelter_girl_2 | Frank. | Subtítulo: Frank. |
+| `kael_path_rope_1.wav` | path_rope_1 | You still have the rope on your ankle. Shall I cut it? | Subtítulo: Aún llevas la cuerda en el tobillo. ¿Te la corto? |
+| `kael_path_rope_3.wav` | path_rope_3 | It is a piece of rope. | Subtítulo: Es un trozo de cuerda. |
+| `kael_path_rope_alone_1.wav` | path_rope_alone_1 | You still have the rope on your ankle. | Subtítulo: Aún llevas la cuerda en el tobillo. |
+| `kael_path_rope_alone_3.wav` | path_rope_alone_3 | ...I should have stopped. | Subtítulo: …Tenía que haberme parado. |
+| `kael_path_leaf_1.wav` | path_leaf_1 | You have a leaf in your hair. | Subtítulo: Tienes una hoja en el pelo. |
+| `kael_path_leaf_3.wav` | path_leaf_3 | ...It suits you. | Subtítulo: …Te queda bien. |
+| `kael_path_weight_2.wav` | path_weight_2 | Less than you. | Subtítulo: Menos que tú. |
+| `kael_path_weight_4.wav` | path_weight_4 | ...Yes. | Subtítulo: …Sí. |
 
 ## Lira (`lira`)
 
@@ -662,6 +679,8 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `boy_death_1.wav` | death | Ah... | short quiet breath out, teenage boy |
 | `boy_home_1.wav` | home | I have not told anyone it was you. | Subtítulo: No le he dicho a nadie que eras tú. |
 | `boy_home_after_1.wav` | home_after | She taught me to look where I step. Only that. She never let me set one. | Subtítulo: Ella me enseñó a mirar dónde piso. Solo eso. Nunca me dejó armar un cepo. |
+| `boy_fan_boy_home_1.wav` | fan_boy_home_1 | Can I hold him a moment? ...He weighs less than a bucket. | Subtítulo: ¿Me lo dejas un momento? …Pesa menos que un cubo. |
+| `boy_fan_boy_home_3.wav` | fan_boy_home_3 | Come back any time. You too. | Subtítulo: Vuelve cuando quieras. Tú también. |
 
 ## Frank (`frank`)
 
@@ -846,6 +865,31 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `frank_camp_10.wav` | camp_10 | (chillido: sad) | «¿Y si no vamos?» |
 | `frank_camp_10_b.wav` | camp_10_2 | (chillido: sad) | «¿Quién lo dice?» |
 | `frank_peel.wav` | peel | (chillido: chatter) | «La piel es mía.» |
+| `frank_fan_child_2.wav` | fan_child_2 | (chillido: happy) | «Listo, el niño.» |
+| `frank_fan_child_after_2.wav` | fan_child_after_2 | (chillido: sad) | «…Dile que otro día. Díselo tú, que yo no puedo.» |
+| `frank_fan_sweeper_2.wav` | fan_sweeper_2 | (chillido: whisper) | «He pisado poquito.» |
+| `frank_fan_old_man_2.wav` | fan_old_man_2 | (chillido: chatter) | «Es verdad. Comemos mucho.» |
+| `frank_fan_road_man_2.wav` | fan_road_man_2 | (chillido: whisper) | «Me río mejor por fuera.» |
+| `frank_fan_mother_2.wav` | fan_mother_2 | (chillido: happy) | «¡Cucú!» |
+| `frank_fan_mountain_door_3_2.wav` | fan_mountain_door_3_2 | (chillido: chatter) | «Buena pregunta.» |
+| `frank_fan_boy_home_2.wav` | fan_boy_home_2 | (chillido: indignant) | «Menos que un cubo vacío, será.» |
+| `frank_fan_river_queue_1_2.wav` | fan_river_queue_1_2 | (chillido: happy) | «¡Medio cubo! Con eso me baño.» |
+| `frank_fan_river_queue_2_2.wav` | fan_river_queue_2_2 | (chillido: twitter) | «Uno, dos, tres… banana.» |
+| `frank_fan_river_queue_3_2.wav` | fan_river_queue_3_2 | (chillido: sad) | «A mí también él.» |
+| `frank_fan_shelter_healer_2.wav` | fan_shelter_healer_2 | (chillido: chatter) | «Son cuatro. No lo había pensado nunca.» |
+| `frank_fan_shelter_carter_2.wav` | fan_shelter_carter_2 | (chillido: chatter) | «Tú, poco a poco. Yo te espero arriba.» |
+| `frank_fan_shelter_girl_4.wav` | fan_shelter_girl_4 | (chillido: happy) | «Gracias. Por fin alguien.» |
+| `frank_fan_shelter_river_2.wav` | fan_shelter_river_2 | (chillido: indignant) | «¿Mejores que quién?» |
+| `frank_fan_shelter_scribe_2.wav` | fan_shelter_scribe_2 | (chillido: whisper) | «Yo me apunto solo. Al desayuno.» |
+| `frank_path_rope_2.wav` | path_rope_2 | (chillido: indignant) | «No. Es de cuando me bajaste.» |
+| `frank_path_rope_4.wav` | path_rope_4 | (chillido: happy) | «Es mi trozo de cuerda.» |
+| `frank_path_rope_alone_2.wav` | path_rope_alone_2 | (chillido: indignant) | «Es de cuando me bajé yo solito.» |
+| `frank_path_rope_alone_4.wav` | path_rope_alone_4 | (chillido: whisper) | «Ya. Pero no me he bajado del hombro, ¿no?» |
+| `frank_path_leaf_2.wav` | path_leaf_2 | (chillido: chatter) | «Déjala. Los rulos son para guardar cosas.» |
+| `frank_path_leaf_4.wav` | path_leaf_4 | (chillido: happy) | «Repítelo. Más alto.» |
+| `frank_path_weight_1.wav` | path_weight_1 | (chillido: whisper) | «¿Pesa mucho, la espada?» |
+| `frank_path_weight_3.wav` | path_weight_3 | (chillido: indignant) | «Mentira.» |
+| `frank_talk_monkey.wav` | talk_monkey | (chillido: indignant) | «Era la mejor que tenía.» |
 
 ## Aldeano (`villager`)
 
@@ -933,3 +977,21 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `villager_soup_who.wav` | soup_who | Who tied that for you? | Subtítulo: ¿Quién le ató eso? |
 | `villager_soup_where.wav` | soup_where | And where is she? | Subtítulo: ¿Y dónde está? |
 | `villager_soup_mother.wav` | soup_mother | ...I am waiting for my mother too. | Subtítulo: …A mi madre también la espero. |
+| `villager_fan_child_1.wav` | fan_child_1 | Is he yours? Or are you his? | Subtítulo: ¿Es suyo? ¿O es usted de él? |
+| `villager_fan_child_after_1.wav` | fan_child_after_1 | Does he want to stay? I have a blanket his size. | Subtítulo: ¿Se quiere quedar? Tengo una manta de su tamaño. |
+| `villager_fan_sweeper_1.wav` | fan_sweeper_1 | That one had better not step where I swept. ...Fine. Let him. | Subtítulo: Ese, que no pise lo barrido. …Bueno. Que pise. |
+| `villager_fan_old_man_1.wav` | fan_old_man_1 | My son wanted one of those. I told him they eat too much. | Subtítulo: Mi hijo quería uno de esos. Le dije que comían mucho. |
+| `villager_fan_old_man_3.wav` | fan_old_man_3 | ...I should have brought him one. | Subtítulo: …Se lo tenía que haber traído. |
+| `villager_fan_road_man_1.wav` | fan_road_man_1 | In the capital they sell them in cages. That one laughs better. | Subtítulo: En la capital los venden en jaulas. Ese se ríe mejor. |
+| `villager_fan_mother_1.wav` | fan_mother_1 | My daughter is peeking through my fingers. It is the monkey. | Subtítulo: Mi hija está mirando entre mis dedos. Es por el mono. |
+| `villager_fan_mother_3.wav` | fan_mother_3 | ...She laughed. Did you hear? She laughed. | Subtítulo: …Se ha reído. ¿Lo ha oído? Se ha reído. |
+| `villager_fan_mountain_door_3_1.wav` | fan_mountain_door_3_1 | Mama, he has a monkey. Do bad men have monkeys? | Subtítulo: Mamá, lleva un mono. ¿Los malos llevan mono? |
+| `villager_fan_river_queue_1_1.wav` | fan_river_queue_1_1 | The monkey has a mouth too. Half a bucket for him. | Subtítulo: El mono también tiene boca. Medio cubo para él. |
+| `villager_fan_river_queue_2_1.wav` | fan_river_queue_2_1 | Look at him, he is counting the buckets. | Subtítulo: Mírelo, está contando los cubos. |
+| `villager_fan_river_queue_3_1.wav` | fan_river_queue_3_1 | My brother would have liked him. | Subtítulo: A mi hermano le habría gustado. |
+| `villager_fan_shelter_healer_1.wav` | fan_shelter_healer_1 | And that one, he washes his hands. All four. | Subtítulo: Y ese, que se lave las manos. Las cuatro. |
+| `villager_fan_shelter_carter_1.wav` | fan_shelter_carter_1 | If I could climb like that one, I would be home by now. | Subtítulo: Si yo trepara como ese, ya estaría en mi casa. |
+| `villager_fan_shelter_girl_1.wav` | fan_shelter_girl_1 | What is his name? | Subtítulo: ¿Cómo se llama? |
+| `villager_fan_shelter_girl_3.wav` | fan_shelter_girl_3 | That is an old gentleman’s name. | Subtítulo: Es nombre de señor mayor. |
+| `villager_fan_shelter_river_1.wav` | fan_shelter_river_1 | There were mice in my house. This one has better manners. | Subtítulo: En mi casa había ratones. Este tiene mejores modales. |
+| `villager_fan_shelter_scribe_1.wav` | fan_shelter_scribe_1 | Nobody ever wrote him down, did they? ...Good. It is better that way. | Subtítulo: A él no lo ha apuntado nadie, ¿verdad? …Mejor. Así está bien. |

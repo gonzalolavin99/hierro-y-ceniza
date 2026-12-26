@@ -164,7 +164,10 @@ func _show(i: int, on: bool) -> void:
 
 func _talk_boy() -> void:
 	var mark: StringName = BOY_HOME_AFTER if Story.heard(StoryMarks.BOSS_ILSE) else BOY_HOME
-	if not boy.visible or Story.heard(StoryMarks.villager(mark)):
+	if not boy.visible:
+		return
+	if Story.heard(StoryMarks.villager(mark)):
+		_talk_to_frank(&"boy_home", boy.global_position + Vector3.UP * 1.4, TALK_RANGE)
 		return
 	var event: StringName = &"home_after" if mark == BOY_HOME_AFTER else &"home"
 	if boy.global_position.distance_to(_player.global_position) < TALK_RANGE and Voice.say(&"boy", event, boy.global_position + Vector3.UP * 1.4):
@@ -172,13 +175,20 @@ func _talk_boy() -> void:
 		SaveGame.save(_player)
 
 
+## Si Kael se queda, le hablan a Frank (FrankChat).
+func _talk_to_frank(who: StringName, at: Vector3, near: float) -> void:
+	if at.distance_to(_player.global_position + Vector3.UP * 1.4) < near and not Voice.anyone_speaking() and FrankChat.can_begin(who, _player):
+		FrankChat.begin(who, _player, at)
+
+
 func _talk_through_doors() -> void:
 	for i in DOORS + 1:
 		var event: StringName = mother_event() if i == MOTHER_HOUSE else door_event(i)
-		if Story.heard(StoryMarks.villager(event)):
-			continue
 		var house: Array = HighMountainLayout.HOUSES[i]
 		var door: Vector3 = Relief.to_world(HighMountainLayout.door_of(house[0], house[1]))
+		if Story.heard(StoryMarks.villager(event)):
+			_talk_to_frank(event, door + Vector3.UP * 1.4, DOOR_RANGE)
+			continue
 		if door.distance_to(_player.global_position) < DOOR_RANGE and Voice.say(&"villager", event, door + Vector3.UP * 1.4):
 			Story.mark_heard(StoryMarks.villager(event))
 			SaveGame.save(_player)

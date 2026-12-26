@@ -11,6 +11,8 @@ const PATIENCE: float = 9.0
 var id: StringName
 var radius: float = 7.0
 var line: int = 0
+## Solo si la historia lo permite (vacío: siempre).
+var only_if: Callable
 
 var _player: Player
 var _wait: float = 0.0
@@ -46,7 +48,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if line == 0:
 		var to: Vector3 = _player.global_position - global_position
-		if Vector2(to.x, to.z).length() > radius or absf(to.y) > 9.0 or Story.heard(StoryMarks.talk(StringName("path_%s" % id))) or not _calm():
+		if Vector2(to.x, to.z).length() > radius or absf(to.y) > 9.0 or Story.heard(StoryMarks.talk(StringName("path_%s" % id))) or not _calm() \
+				or (only_if.is_valid() and not only_if.call()):
 			return
 	_wait -= delta
 	if _wait > 0.0:
