@@ -1,4 +1,5 @@
 {
+ "fine": true,
  "metres_per_px": 0.001842, "ground": 1006, "front_x": 315.5, "back_x": 1220, "side_z": 752, "paper": [214, 212, 212], "ink": 24, "texels": 780,
  "head": {"tall": 0.246, "drop": 0.018, "front": 0.0},
  "joints": {

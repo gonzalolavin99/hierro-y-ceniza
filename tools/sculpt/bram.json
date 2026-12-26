@@ -1,4 +1,5 @@
 {
+ "fine": true,
  "metres_per_px": 0.001855, "ground": 1003, "front_x": 279, "back_x": 1245, "side_z": 731, "paper": [208, 208, 208], "ink": 24, "texels": 540,
  "head": {"eye": 75, "mouth": 111, "nose": 857}, "hand_size": 1.8, "hand_thick": 1.0,
  "joints": {
