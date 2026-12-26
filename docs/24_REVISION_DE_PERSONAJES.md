@@ -110,7 +110,7 @@ Comparativas: `docs/revision_personajes/<quien>_{cuerpo,gris,cara,poses,juego,de
 un corte de costado, muy de cerca. Kael anciano va menos encorvado que en su lámina (la postura la pone la animación). El gesto «dormido
 hecho un ovillo» de Frank es de momento una cabezada sentado. Sin comprobar aquí: las animaciones reales de Mixamo y los FPS en el PC del jugador.
 
-## Segunda fase: pilotos de Varga y Lira (pendientes del visto bueno)
+## Segunda fase: pilotos de Varga y Lira (aprobados por el jugador)
 
 Kael **no se ha tocado**: sirve de control. Los demás tampoco. Fotos: `revision_personajes/fase2_<quien>_cabeza.jpg` y `_cuerpo.jpg`.
 
