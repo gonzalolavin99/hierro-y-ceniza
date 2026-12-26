@@ -41,7 +41,8 @@ func _ready() -> void:
 	add_child(level)
 	await get_tree().create_timer(0.3).timeout
 	var blocks: int = get_tree().get_nodes_in_group("level_blocks").size()
-	_check("El Paso entero cabe en pocas mallas (%d)" % blocks, blocks > 5 and blocks < 70)
+	# Cada puerta que se abre lleva las suyas (la hoja y el marco).
+	_check("El Paso entero cabe en pocas mallas (%d)" % blocks, blocks > 5 and blocks < 80)
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
 	get_tree().quit(_failures)
 
