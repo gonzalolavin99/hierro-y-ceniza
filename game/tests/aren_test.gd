@@ -74,8 +74,9 @@ func _phases(aren: Aren) -> void:
 		aren.state_machine.transition_to(&"Attack", {"pattern": pattern})
 		await get_tree().process_frame
 		_check("Nombra de quién es: %s" % pattern, _said.has("aren/%s" % Aren.LESSONS[pattern]))
-		_heal()
-		await _until(func() -> bool: return aren.state_name() != &"Attack", 6.0)
+		await _until(func() -> bool:
+			_heal()  # Kael está quieto: si muriera, el patio se reiniciaría (como debe) y no habría fase 3.
+			return aren.state_name() != &"Attack", 6.0)
 	Voice.reset()
 	aren.state_machine.transition_to(&"Idle", {"wait": 60.0})
 	aren.receive_deathblow(_player)
