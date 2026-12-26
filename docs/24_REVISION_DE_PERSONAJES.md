@@ -241,6 +241,17 @@ mano, doblado por hombro, codo y muñeca, sin que se abra la axila. En reposo ju
 `game/assets/folk/*.json` (`arms`, las escribe `gen_cast.py`). Antes y después: `revision_personajes/fase4_brazo.jpg`; se repite con
 `res://tests/gesture_shot.tscn`. Con `FolkBody.enabled = false` vuelve el sencillo.
 
+## Cuarta fase: dos aldeanas más, y la piel del mismo tono
+
+Ya son cuatro mujeres: `folk_woman_c` (curtida, cara ancha) y `folk_woman_d` (mayor, canosa, con capucha). En `gen_cast.py`:
+- Las tres cicatrices de Ilse ya no se heredan (`healed`): su sitio lo ocupa la otra mejilla en espejo. Rehechas también `folk_woman_a`, `folk_woman_b` y la niña.
+- Con `"skin_safe": true` en `hair`, teñir el pelo no mancha la piel.
+- El cuello y las manos van del tono de la cara (`bare`, `skin` en los `.json`): la ropa se tiñe por un lado y la piel por otro, en los puntos de la malla.
+- La capucha de un aldeano gira entera con la cabeza: antes, partida, se le veían rendijas.
+
+Foto: `revision_personajes/fase4_aldeanas.jpg`; se repite con `GUISE=woman OUT=<carpeta> godot --path game res://tests/folk_shot.tscn`.
+**Falta:** de cerca aún se nota la junta del pelo en la sien, y las cuatro se parecen porque parten de Ilse y Lira.
+
 ## Cómo repetirlo
 
 ```

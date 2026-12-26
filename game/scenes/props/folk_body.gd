@@ -7,18 +7,20 @@ extends RefCounted
 
 const FOLDER: String = "res://assets/folk/"
 const WHO: Dictionary[StringName, Array] = {
-	&"man": [&"folk_man_a", &"folk_man_b", &"folk_man_c"], &"woman": [&"folk_woman_a", &"folk_woman_b"], &"elder": [&"folk_elder"], &"girl": [&"folk_girl"], &"boy": [&"folk_boy"],
+	&"man": [&"folk_man_a", &"folk_man_b", &"folk_man_c"], &"woman": [&"folk_woman_a", &"folk_woman_b", &"folk_woman_c", &"folk_woman_d"], &"elder": [&"folk_elder"], &"girl": [&"folk_girl"], &"boy": [&"folk_boy"],
 	&"notary": [&"folk_notary"], &"noble": [&"folk_noble"],
 }
 ## A qué altura queda la unión de la cabeza en Villager (m, con size = 1).
 const HEAD: float = 1.6
 ## Los niños tienen la cabeza más grande para su cuerpo.
 const CHILD_HEAD: float = 1.2
+## Lo más claro que puede salir un tinte (en luz, no en pantalla).
+const BRIGHT: float = 1.9
 
 static var enabled: bool = true
 static var _data: Dictionary[StringName, Dictionary] = {}
 static var _made: Dictionary[String, ArrayMesh] = {}
-static var _paint: Dictionary[String, StandardMaterial3D] = {}
+static var _paint: Dictionary[StringName, StandardMaterial3D] = {}
 
 
 static func has(guise: StringName) -> bool:
@@ -39,7 +41,7 @@ static func _load(id: StringName) -> Dictionary:
 static func body(guise: StringName, robe: Color, sleeves: Array, size: float, up: float, seed_: int) -> ArrayMesh:
 	var id: StringName = who(guise, seed_)
 	var tint: Color = _tint(robe, seed_)
-	var key: String = "%s %s %s %.2f" % [id, sleeves, tint, size]
+	var key: String = "%s %s %s %s %.2f" % [id, sleeves, tint, _skin(seed_), size]
 	if not _made.has(key):
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -48,10 +50,10 @@ static func body(guise: StringName, robe: Color, sleeves: Array, size: float, up
 			parts.append("Left" if side > 0.0 else "Right")
 		var from: int = 0
 		for part: String in parts:
-			from = _sew(tool, _load(id)[part], Transform3D(Basis.from_scale(Vector3.ONE * size), Vector3(0, -up * size, 0)), from)
+			from = _sew(tool, _load(id)[part], Transform3D(Basis.from_scale(Vector3.ONE * size), Vector3(0, -up * size, 0)), from, tint, _skin(seed_), _load(id)["skin"])
 		tool.generate_tangents()
 		var mesh: ArrayMesh = tool.commit()
-		mesh.surface_set_material(0, _material(id, tint))
+		mesh.surface_set_material(0, _material(id))
 		_made[key] = FarMesh.ready(mesh)
 	return _made[key]
 
@@ -63,13 +65,13 @@ static func arm(guise: StringName, robe: Color, side: float, size: float, up: fl
 	var place := Transform3D(Basis.from_scale(Vector3.ONE * size), Vector3(0, -up * size, 0))
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_sew(tool, _load(id)[name_], place, 0)
+	_sew(tool, _load(id)[name_], place, 0, _tint(robe, seed_), _skin(seed_), _load(id)["skin"])
 	tool.generate_tangents()
 	var joints: Array[Vector3] = []
 	for joint: Array in _load(id)["arms"][name_]:
 		joints.append(place * SculptedBody._point(joint))
 	var made := FolkArm.new()
-	made.build(side, joints, tool.commit_to_arrays(), _material(id, _tint(robe, seed_)), size)
+	made.build(side, joints, tool.commit_to_arrays(), _material(id), size)
 	return made
 
 
@@ -91,16 +93,15 @@ static func head(guise: StringName, robe: Color, size: float, seed_: int) -> Arr
 		tool.append_from(bare, 0, place)
 		tool.commit(mesh)
 		var skin := PortraitHead.material(id).duplicate() as StandardMaterial3D
-		var warm: float = rng.randf_range(0.86, 1.0)
-		skin.albedo_color = Color(warm, warm * rng.randf_range(0.95, 1.0), warm * rng.randf_range(0.92, 1.0))
+		skin.albedo_color = _skin(seed_)
 		mesh.surface_set_material(0, skin)
 		if _load(id).has("hat"):
 			var hat := SurfaceTool.new()
 			hat.begin(Mesh.PRIMITIVE_TRIANGLES)
-			_sew(hat, _load(id)["hat"], place * Transform3D(Basis(), -at), 0)
+			_sew(hat, _load(id)["hat"], place * Transform3D(Basis(), -at), 0, _tint(robe, seed_ + 3), _skin(seed_), _load(id)["skin"])
 			hat.generate_tangents()
 			hat.commit(mesh)
-			mesh.surface_set_material(1, _material(id, _tint(robe, seed_ + 3)))
+			mesh.surface_set_material(1, _material(id))
 		_made[key] = FarMesh.ready(mesh)
 	return _made[key]
 
@@ -111,12 +112,21 @@ static func _tint(robe: Color, seed_: int) -> Color:
 	return Color.WHITE.lerp(Color(robe.r / top, robe.g / top, robe.b / top), 0.45) * (1.05 + 0.06 * (seed_ % 5))
 
 
-static func _material(id: StringName, tint: Color) -> StandardMaterial3D:
-	var key: String = "%s %s" % [id, tint]
-	if not _paint.has(key):
+## El tono de piel de cada uno: el mismo en la cara, el cuello y las manos.
+static func _skin(seed_: int) -> Color:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_ + 71
+	var warm: float = rng.randf_range(0.86, 1.0)
+	return Color(warm, warm * rng.randf_range(0.95, 1.0), warm * rng.randf_range(0.92, 1.0))
+
+
+## El tinte va en los puntos de la malla (la ropa, uno; la piel, otro): así todos los de una misma cara comparten material.
+static func _material(id: StringName) -> StandardMaterial3D:
+	if not _paint.has(id):
 		var made := StandardMaterial3D.new()
 		made.albedo_texture = load("%s%s.png" % [FOLDER, id])
-		made.albedo_color = Color(tint, 1.0)
+		made.vertex_color_use_as_albedo = true
+		made.albedo_color = Color(BRIGHT, BRIGHT, BRIGHT).linear_to_srgb()  # Los colores de los puntos no pasan de 1.
 		made.normal_enabled = true
 		made.normal_texture = load("%s%s_n.png" % [FOLDER, id])
 		made.normal_scale = 0.8
@@ -124,15 +134,27 @@ static func _material(id: StringName, tint: Color) -> StandardMaterial3D:
 		made.alpha_scissor_threshold = 0.5
 		made.roughness = 0.9
 		made.metallic_specular = 0.22
-		_paint[key] = made
-	return _paint[key]
+		_paint[id] = made
+	return _paint[id]
 
 
-static func _sew(tool: SurfaceTool, part: Dictionary, place: Transform3D, from: int) -> int:
+static func _ink(color: Color, more: Color = Color.WHITE) -> Color:
+	return Color((color.srgb_to_linear() * more / BRIGHT).clamp(), 1.0)
+
+
+static func _sew(tool: SurfaceTool, part: Dictionary, place: Transform3D, from: int, cloth: Color, skin: Color, tones: Array = []) -> int:
 	var points := SculptedBody._vectors(part["points"], 10000.0)
 	var normals := SculptedBody._vectors(part["normals"], 1000.0)
 	var turn: Basis = place.basis.inverse().transposed()
+	var colors := PackedColorArray()
+	colors.resize(points.size())
+	colors.fill(_ink(cloth))
+	var groups: Array = part.get("skin", [])  # Cuello, mano izquierda y mano derecha: cada uno, llevado al tono de la cara.
+	for g: int in groups.size():
+		for i: int in groups[g]:
+			colors[i] = _ink(skin, Color(tones[g][0], tones[g][1], tones[g][2]))
 	for i in points.size():
+		tool.set_color(colors[i])
 		tool.set_normal((turn * normals[i]).normalized())
 		tool.set_uv(Vector2(part["uvs"][i * 2], part["uvs"][i * 2 + 1]) / 10000.0)
 		tool.add_vertex(place * points[i])

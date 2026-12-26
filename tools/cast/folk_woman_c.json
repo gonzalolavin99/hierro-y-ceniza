@@ -9,16 +9,17 @@
     34,
     40
    ],
-   "cut": 112,
+   "cut": 74,
    "mix": 0.6,
-   "mean": 70
+   "mean": 70,
+   "skin_safe": true
   },
-  "shape": 0.45,
-  "paint": 0.3,
+  "shape": 0.55,
+  "paint": 0.0,
   "nose": [
-   1.0,
+   1.06,
    1,
-   1
+   1.06
   ],
   "wide": 1.06,
   "long": 0.97,
