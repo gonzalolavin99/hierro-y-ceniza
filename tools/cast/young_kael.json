@@ -1,0 +1,37 @@
+{
+ "face": {
+  "base": "kael",
+  "with": "lira",
+  "shape": 0.45,
+  "paint": 0.5,
+  "eyes": 1.05,
+  "long": 0.98
+ },
+ "body": {
+  "base": "kael",
+  "drop": [
+   "bandolera",
+   "correa",
+   "correa_b",
+   "aro",
+   "cabo_i",
+   "cabo_d"
+  ],
+  "dye": {
+   "vest": {
+    "to": [
+     46,
+     58,
+     74
+    ]
+   },
+   "scarf": {
+    "to": [
+     84,
+     88,
+     90
+    ]
+   }
+  }
+ }
+}

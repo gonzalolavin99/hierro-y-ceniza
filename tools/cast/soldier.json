@@ -1,0 +1,104 @@
+{
+ "face": {
+  "base": "aren",
+  "with": "kael",
+  "shape": 0.75,
+  "paint": 0.6,
+  "mirror": true,
+  "hair": {
+   "from": "white",
+   "to": [
+    36,
+    48,
+    66
+   ]
+  },
+  "jaw": 1.03,
+  "nose": [
+   1.15,
+   1,
+   1
+  ]
+ },
+ "body": {
+  "base": "aren",
+  "drop": [
+   "delantal",
+   "peto",
+   "tirante_d",
+   "tirante_i",
+   "aspa_a",
+   "aspa_b",
+   "lazo_i",
+   "lazo_d",
+   "cabo_i",
+   "cabo_d"
+  ],
+  "twins": {
+   "hombrera_l": "hombrera"
+  },
+  "dye": {
+   "gambeson": {
+    "to": [
+     56,
+     51,
+     47
+    ],
+    "mix": 0.6
+   },
+   "skirt": {
+    "to": [
+     56,
+     51,
+     47
+    ],
+    "mix": 0.6
+   },
+   "arm_r": {
+    "to": [
+     56,
+     51,
+     47
+    ],
+    "mix": 0.6,
+    "keep_skin": true
+   },
+   "arm_l": {
+    "to": [
+     56,
+     51,
+     47
+    ],
+    "mix": 0.6,
+    "keep_skin": true
+   },
+   "cinta": {
+    "to": [
+     36,
+     48,
+     122
+    ]
+   },
+   "bufanda": {
+    "to": [
+     60,
+     78,
+     96
+    ]
+   }
+  },
+  "hats": [
+   {
+    "kind": "kettle",
+    "of": "iron",
+    "stuff": "metal",
+    "to": [
+     70,
+     64,
+     60
+    ],
+    "mix": 0.4
+   }
+  ]
+ }
+}

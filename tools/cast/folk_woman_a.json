@@ -1,0 +1,76 @@
+{
+ "face": {
+  "base": "ilse",
+  "with": "lira",
+  "shape": 0.75,
+  "paint": 0.8,
+  "mirror": false,
+  "hair": {
+   "to": [
+    40,
+    54,
+    78
+   ],
+   "cut": 112,
+   "mix": 0.55,
+   "mean": 70
+  },
+  "nose": [
+   1.08,
+   1,
+   1.05
+  ],
+  "wide": 1.03,
+  "long": 1.0,
+  "eyes": 1.04
+ },
+ "body": {
+  "folk": true,
+  "base": "lira",
+  "drop": [
+   "melena",
+   "pelo_bajo",
+   "frente"
+  ],
+  "dye": {
+   "falda": {
+    "to": [
+     70,
+     82,
+     92
+    ]
+   },
+   "cuerpo": {
+    "to": [
+     58,
+     70,
+     84
+    ]
+   },
+   "chal": {
+    "to": [
+     96,
+     112,
+     128
+    ]
+   }
+  },
+  "hats": [
+   {
+    "kind": "scarf",
+    "of": "linen",
+    "to": [
+     128,
+     144,
+     156
+    ],
+    "tall": 0
+   }
+  ],
+  "change": {
+   "neck": {
+    "ghost": false
+   }
+  }
+ }
+}

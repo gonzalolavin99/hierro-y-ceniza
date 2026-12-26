@@ -457,7 +457,7 @@ func _build() -> void:
 	add_child(_head)
 	var face := MeshInstance3D.new()
 	face.mesh = VillagerMesh.head(guise, robe, scarf, size, _seed)
-	face.position.y = -0.128 * size
+	face.position.y = -0.128 * size if not FolkBody.has(guise) else 0.0
 	_head.add_child(face)
 	if gesture == &"sit":
 		_sit = 1.0
@@ -484,9 +484,10 @@ func _build() -> void:
 		stick.bottom_radius = 0.025
 		stick.height = 1.3
 		_box(_broom, stick, StylePalette.WOOD, Vector3(0.0, -0.65, 0.0))
-		var bristles := BoxMesh.new()
-		bristles.size = Vector3(0.28, 0.12, 0.08)
-		_box(_broom, bristles, StylePalette.EARTH, Vector3(0.0, -1.28, 0.0))
+		for i in 3:  # El manojo: tres mazos de ramas atados al palo.
+			var brush := _tube(0.022, 0.07, 0.2)
+			_box(_broom, brush, StylePalette.EARTH if i != 1 else StylePalette.STRAW.darkened(0.25), Vector3((i - 1) * 0.05, -1.24, 0.0)).rotation.z = (i - 1) * 0.22
+		_box(_broom, _tube(0.036, 0.04, 0.05), StylePalette.LEATHER, Vector3(0.0, -1.15, 0.0))
 	elif prop == &"drawing":
 		var paper := BoxMesh.new()
 		paper.size = Vector3(0.24, 0.17, 0.01)

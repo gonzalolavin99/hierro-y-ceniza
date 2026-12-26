@@ -1,0 +1,67 @@
+{
+ "face": {
+  "base": "kael",
+  "with": "lira",
+  "shape": 0.9,
+  "paint": 0.85,
+  "eyes": 1.28,
+  "nose": [
+   0.85,
+   0.8,
+   0.75
+  ],
+  "long": 0.86,
+  "jaw": 0.92,
+  "mirror": true
+ },
+ "body": {
+  "base": "kael",
+  "drop": [
+   "bandolera",
+   "correa",
+   "correa_b",
+   "aro",
+   "cabo_i",
+   "cabo_d"
+  ],
+  "dye": {
+   "vest": {
+    "to": [
+     56,
+     78,
+     68
+    ]
+   },
+   "skirt": {
+    "to": [
+     56,
+     74,
+     66
+    ]
+   },
+   "scarf": {
+    "to": [
+     58,
+     76,
+     94
+    ]
+   },
+   "arm_r": {
+    "to": [
+     120,
+     130,
+     136
+    ],
+    "keep_skin": true
+   },
+   "arm_l": {
+    "to": [
+     120,
+     130,
+     136
+    ],
+    "keep_skin": true
+   }
+  }
+ }
+}

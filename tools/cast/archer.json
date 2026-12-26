@@ -1,0 +1,53 @@
+{
+ "face": {
+  "base": "dov",
+  "with": "kael",
+  "shape": 0.6,
+  "paint": 0.5,
+  "mirror": true,
+  "nose": [
+   0.85,
+   1,
+   1
+  ]
+ },
+ "body": {
+  "base": "ilse",
+  "drop": [],
+  "dye": {
+   "esclavina": {
+    "to": [
+     62,
+     88,
+     74
+    ]
+   },
+   "piel": {
+    "to": [
+     62,
+     88,
+     74
+    ]
+   },
+   "bufanda": {
+    "to": [
+     54,
+     74,
+     64
+    ]
+   }
+  },
+  "hats": [
+   {
+    "kind": "hood",
+    "of": "wool",
+    "to": [
+     62,
+     88,
+     74
+    ],
+    "hem": 0.05
+   }
+  ]
+ }
+}

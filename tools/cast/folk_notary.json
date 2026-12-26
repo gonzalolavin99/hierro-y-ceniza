@@ -1,0 +1,36 @@
+{
+ "face": {
+  "base": "orme",
+  "with": "regent",
+  "shape": 0.6,
+  "paint": 0.7
+ },
+ "body": {
+  "folk": true,
+  "base": "regent",
+  "drop": [
+   "medalla",
+   "cadena"
+  ],
+  "dye": {
+   "mantle": {
+    "to": [
+     62,
+     60,
+     58
+    ]
+   }
+  },
+  "hats": [
+   {
+    "kind": "scarf",
+    "of": "linen",
+    "to": [
+     56,
+     54,
+     52
+    ]
+   }
+  ]
+ }
+}

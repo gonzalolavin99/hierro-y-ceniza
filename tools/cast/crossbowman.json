@@ -1,0 +1,80 @@
+{
+ "face": {
+  "base": "kael",
+  "with": "orme",
+  "shape": 0.6,
+  "paint": 0.45,
+  "wide": 1.03,
+  "mirror": true
+ },
+ "body": {
+  "base": "orme",
+  "dye": {
+   "camisa": {
+    "to": [
+     70,
+     96,
+     112
+    ],
+    "mix": 0.6
+   },
+   "cola": {
+    "to": [
+     70,
+     96,
+     112
+    ],
+    "mix": 0.6
+   }
+  },
+  "hats": [
+   {
+    "kind": "cap",
+    "of": "linen",
+    "to": [
+     84,
+     122,
+     144
+    ],
+    "mix": 0.75,
+    "low": 0.155
+   }
+  ],
+  "rolls": {
+   "virotes": {
+    "on": "Hips",
+    "line": [
+     [
+      -0.235,
+      0.07,
+      -0.07
+     ],
+     [
+      -0.25,
+      -0.19,
+      -0.03
+     ]
+    ],
+    "radius": 0.05,
+    "flat": 0.75,
+    "of": "leather",
+    "stuff": "leather",
+    "to": [
+     38,
+     50,
+     66
+    ],
+    "straps": [
+     0.2,
+     0.8
+    ]
+   }
+  },
+  "drop": [
+   "ballesta",
+   "arco",
+   "cuerda_a",
+   "cuerda_b"
+  ]
+ }
+}

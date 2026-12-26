@@ -1,0 +1,97 @@
+{
+ "face": {
+  "base": "regent",
+  "with": "kael",
+  "shape": 0.6,
+  "paint": 0.55,
+  "hair": {
+   "from": "white",
+   "to": [
+    30,
+    38,
+    52
+   ]
+  },
+  "long": 1.03,
+  "nose": [
+   1,
+   1,
+   1.15
+  ]
+ },
+ "body": {
+  "base": "aren",
+  "drop": [
+   "delantal",
+   "peto",
+   "tirante_d",
+   "tirante_i",
+   "aspa_a",
+   "aspa_b",
+   "lazo_i",
+   "lazo_d",
+   "cabo_i",
+   "cabo_d",
+   "hombrera"
+  ],
+  "dye": {
+   "gambeson": {
+    "to": [
+     76,
+     70,
+     64
+    ]
+   },
+   "skirt": {
+    "to": [
+     76,
+     70,
+     64
+    ]
+   },
+   "arm_r": {
+    "to": [
+     76,
+     70,
+     64
+    ],
+    "keep_skin": true
+   },
+   "arm_l": {
+    "to": [
+     76,
+     70,
+     64
+    ],
+    "keep_skin": true
+   },
+   "cinta": {
+    "to": [
+     38,
+     50,
+     66
+    ]
+   },
+   "bufanda": {
+    "to": [
+     56,
+     51,
+     47
+    ]
+   }
+  },
+  "hats": [
+   {
+    "kind": "cone",
+    "of": "iron",
+    "stuff": "metal",
+    "to": [
+     84,
+     80,
+     78
+    ],
+    "mix": 0.3
+   }
+  ]
+ }
+}

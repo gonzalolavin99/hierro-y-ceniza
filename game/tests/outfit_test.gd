@@ -21,7 +21,7 @@ func _ready() -> void:
 		enemy.body.process_mode = Node.PROCESS_MODE_ALWAYS
 		var pieces: Array[Node] = enemy.body.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return n.is_in_group("outfit"))
 		var look: String = str(pieces.map(func(n: Node) -> String: return "%s%s" % [(n as MeshInstance3D).mesh.get_class(), (n as MeshInstance3D).mesh.get_aabb().size]))
-		_check("%s: %d piezas, distintas de los demás" % [kind, pieces.size()], enemy.body.outfit == kind and (PaintedBody.has(kind) or (not pieces.is_empty() and look not in seen)))
+		_check("%s: %d piezas, distintas de los demás" % [kind, pieces.size()], enemy.body.outfit == kind and (PaintedBody.has(kind) or SculptedBody.has(kind) or (not pieces.is_empty() and look not in seen)))
 		seen.append(look)
 		_check("…con colores de la paleta", pieces.all(func(n: Node) -> bool: return _colors(n).all(func(c: Color) -> bool: return StylePalette.has(c))))
 		if kind == &"varga":

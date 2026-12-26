@@ -1,0 +1,117 @@
+{
+ "face": {
+  "base": "orme",
+  "with": "dov",
+  "shape": 0.6,
+  "paint": 0.75,
+  "mirror": true
+ },
+ "body": {
+  "base": "old_kael",
+  "drop": [
+   "lazo_azul"
+  ],
+  "dye": {
+   "manto": {
+    "to": [
+     60,
+     78,
+     96
+    ]
+   },
+   "esclavina": {
+    "to": [
+     60,
+     78,
+     96
+    ]
+   },
+   "bufanda": {
+    "to": [
+     52,
+     64,
+     80
+    ]
+   },
+   "tunica": {
+    "to": [
+     38,
+     50,
+     66
+    ]
+   },
+   "faldon": {
+    "to": [
+     38,
+     50,
+     66
+    ]
+   },
+   "enagua": {
+    "to": [
+     54,
+     60,
+     70
+    ]
+   },
+   "sleeve_r": {
+    "to": [
+     60,
+     66,
+     76
+    ],
+    "keep_skin": true
+   },
+   "sleeve_l": {
+    "to": [
+     60,
+     66,
+     76
+    ],
+    "keep_skin": true
+   }
+  },
+  "hats": [
+   {
+    "kind": "hood",
+    "of": "fur",
+    "to": [
+     46,
+     62,
+     84
+    ],
+    "loose": 0.02,
+    "hem": 0.045
+   }
+  ],
+  "rolls": {
+   "petate": {
+    "on": "Hips",
+    "line": [
+     [
+      -0.19,
+      0.03,
+      -0.23
+     ],
+     [
+      0.19,
+      0.03,
+      -0.23
+     ]
+    ],
+    "radius": 0.055,
+    "of": "fur",
+    "to": [
+     60,
+     74,
+     92
+    ],
+    "straps": [
+     0.25,
+     0.75
+    ]
+   }
+  },
+  "lean": 0.62
+ }
+}
