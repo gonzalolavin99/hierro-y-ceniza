@@ -185,7 +185,7 @@
    "relief": 2.2,
    "take": [462, 490, 470, 488]
   },
-  "neck": {
+  "neck": {"ghost": true,
    "weights": "neck",
    "stuff": "skin",
    "cols": 14,
