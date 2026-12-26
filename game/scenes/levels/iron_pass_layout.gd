@@ -694,7 +694,7 @@ func _house(at: Vector3, yaw: float, quarantine: bool) -> void:
 	if quarantine:
 		_cloth(door_at, Vector3(0.05, 2.2, 1.4), basis if face > 0.0 else basis * Basis(Vector3.UP, PI))  # La cara, hacia la calle.
 	else:
-		_box(door_at, Vector3(0.05, 2.2, 1.2), Color(0.2, 0.15, 0.1), false, basis)
+		_plank_door(door_at, basis, face)
 
 
 func _villager(at: Vector3, facing_degrees: float, event: StringName, robe: Color, size: float = 1.0, prop: StringName = &"", gesture: StringName = &"") -> Villager:
@@ -714,3 +714,14 @@ func _villager(at: Vector3, facing_degrees: float, event: StringName, robe: Colo
 ## Las rocas del Paso, vestidas.
 func _dress_cliff(from: Vector3, to: Vector3, height: float) -> void:
 	CliffDressing.dress(self, from, to, height, false)
+
+
+## Puerta de casa: cuatro tablas, dos travesaños con su herraje y un tirador. Solo se ve; no se abre.
+func _plank_door(at: Vector3, turn: Basis, face: float) -> void:
+	var wood := Color(0.27, 0.19, 0.12)
+	for i in 4:
+		_box(at + turn * Vector3(0.004 * (i % 2) * face, -0.01 * (i % 3), -0.45 + i * 0.3), Vector3(0.05, 2.18, 0.285), wood.darkened(0.12 * (i * 2 % 3)), false, turn)
+	for y: float in [-0.7, 0.62]:
+		_box(at + turn * Vector3(face * 0.04, y, 0.0), Vector3(0.04, 0.13, 1.12), wood.darkened(0.3), false, turn)
+		_box(at + turn * Vector3(face * 0.064, y, -0.36), Vector3(0.012, 0.045, 0.42), StylePalette.SLATE_DARK, false, turn)
+	_box(at + turn * Vector3(face * 0.05, -0.05, 0.46), Vector3(0.05, 0.18, 0.04), StylePalette.SLATE_DARK, false, turn)
