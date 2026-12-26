@@ -134,11 +134,15 @@ func _run() -> void:
 	_quiet()
 	_frank.gesture(Frank.Pose.IDLE, 0.0)
 	_advisor.doze_after = 0.5
+	_advisor.sleep_after = 1.5
 	_player.state_machine.transition_to(&"Rest")
 	await _wait(1.2)
 	_check("Junto al fuego, al rato, Frank dormita", _frank.pose == Frank.Pose.DOZE)
+	await _wait(2.2)
+	_check("…y luego baja y se duerme en el suelo, junto a Kael", _frank.is_curled_up() and _frank.mode == Frank.Mode.GROUND and _frank.global_position.distance_to(_player.global_position) < 1.0)
 	_player.state_machine.transition_to(&"Ground")
-	await _wait(0.2)
+	await _wait(0.8)
+	_check("…y al levantarse Kael, vuelve a su hombro", _frank.mode == Frank.Mode.PERCHED)
 	_check("…y despierta cuando Kael se levanta", _frank.pose != Frank.Pose.DOZE)
 	await _wait(1.0)  # Que se pase el comentario del descanso, que llega con retraso.
 

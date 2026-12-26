@@ -59,6 +59,8 @@ var _time: float = 0.0
 var _quiet_until: float = 0.0
 ## Segundos descansando hasta que se queda dormido.
 var doze_after: float = 6.0
+## …y cabeceando este rato, se tumba (s).
+var sleep_after: float = 4.0
 var _still: float = 0.0
 var _killer: String = ""
 var _health: float = INF
@@ -233,6 +235,7 @@ func _on_state_changed(state_name: StringName) -> void:
 				_frank.gesture(Frank.Pose.COVER_EYES, 3.2)
 		&"Ground":
 			_frank.end_gesture(Frank.Pose.DOZE)
+			_frank.wake_up()
 			if _was_dead:
 				_was_dead = false
 				_after_respawn()
@@ -326,11 +329,14 @@ func _later(seconds: float, event: StringName, pose: int = -1, pose_seconds: flo
 		_frank.gesture(pose as Frank.Pose, pose_seconds)
 
 
-## Si Kael se queda un rato junto al fuego, Frank da cabezadas hasta que se levanta.
+## Si Kael se queda un rato junto al fuego, Frank da cabezadas, y luego baja y se duerme hecho un ovillo hasta que se levanta.
 func _doze() -> void:
 	await get_tree().create_timer(doze_after, false).timeout
 	if can_talk() and _player.state_machine.current.name == &"Rest" and _frank.pose == Frank.Pose.IDLE:
 		_frank.gesture(Frank.Pose.DOZE, 600.0)
+		await get_tree().create_timer(sleep_after, false).timeout
+		if _player.state_machine.current.name == &"Rest" and _frank.pose == Frank.Pose.DOZE:
+			_frank.curl_up()
 
 
 func _enemy_watching() -> bool:
