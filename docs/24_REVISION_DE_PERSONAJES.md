@@ -187,8 +187,44 @@ Los FPS de verdad siguen sin medirse: aquí no hay tarjeta gráfica. En el PC de
 
 ### Lo que todavía no es perfecto
 
-- Aren: la oreja izquierda, deformada de frente. Orme: la esquina de la mandíbula, algo cuadrada.
-- Ilse: el borde de la nuca tiene pocos polígonos.
+Lo que estaba aquí (oreja de Aren, mandíbula de Orme, nuca de Ilse y la lámina negra junto al ojo de Kael) está corregido en la tercera fase.
+
+## Tercera fase: retoques, enemigos, aldeanos y golpes
+
+Fotos: `revision_personajes/fase3_enemigos.jpg` y `fase3_aldeanos.jpg`.
+
+**Retoques del elenco.** Opciones nuevas de los generadores:
+
+| Opción | Dónde | Para qué |
+|---|---|---|
+| `bare`, `forehead` | `gen_face.py` | Sien y frente de piel limpia, para que el pelo lo pongan los mechones de bulto |
+| `own_sides`, `ear_out` | `gen_face.py` | Cada lado de la cara con su dibujo, y cuánto sale la oreja (Aren) |
+| `jaw_up` | `gen_face.py` | Curva de la mandíbula (Orme) |
+| `forelocks`, `calm` | `gen_hair.py` | Mechones de la frente en 3D, y cuánto se alisan (Kael) |
+| `gather` | `gen_hair.py` | Recoge el pelo de la nuca en la trenza (Ilse) |
+
+**Enemigos y aldeanos** (`tools/gen_cast.py`, recetas en `tools/cast/`). No tienen lámina: la cara es mezcla de dos del elenco (forma y pintura por
+separado) y el cuerpo, uno del elenco con otras telas, colores, piezas quitadas y su casco o gorro. Los aldeanos (`folk_*`) no usan esqueleto: se
+guardan ya posados en `game/assets/folk/` y los monta `folk_body.gd`, que varía tono de ropa y piel y medidas de la cabeza.
+
+Coste en el Paso (22 enemigos, 6 aldeanos), antes de la segunda fase → ahora: peor momento 632 → 652 llamadas de dibujo, 1,52 → 1,38 millones de
+triángulos, texturas 49 → 93 MB.
+
+**Golpes de las láminas de posturas** (`sheet_moves.gd`). Aren: empujón de escudo, tajo por encima, estocada y mandoble a dos manos. Varga: estocada a
+fondo, tajo de arriba, salto y guadaña. Ilse: dos flechas en cuclillas, deja el cepo rodilla en tierra y esquiva echándose atrás. Bram ya tenía los suyos
+(`bram_moves.gd`). Tiempos y daños no cambian; las series rápidas siguen con las animaciones descargadas. `BLADE` en una postura dice adónde apunta la espada.
+`sheet_moves_test` comprueba que el arma está tocando a Kael en el momento en que lo hiere.
+
+### Volver atrás
+
+Enemigo: borrar `game/assets/sculpts/<quien>*` y `game/assets/faces/<quien>.*`. Aldeanos: `FolkBody.enabled = false`. Golpes: quitar la entrada de `SheetMoves.WHO`.
+
+### Lo que todavía no es perfecto
+
+- El escudo de tablas del soldado con escudo sigue siendo el sencillo de antes.
+- Las aldeanas comparten dos caras: varían en tono, medidas y ropa, pero se parecen. El Paso entero solo tiene seis aldeanos.
+- El brazo suelto del aldeano que gesticula (taparle los ojos a la niña, hacer visera) sigue siendo el de antes.
+- Cómo se enlazan estos golpes con las animaciones de Mixamo hay que verlo en el PC.
 
 ## Cómo repetirlo
 
