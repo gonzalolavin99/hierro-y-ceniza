@@ -8,11 +8,11 @@ extends RefCounted
 const P := BodyActing.P
 
 ## Golpes que dan un paso al frente mientras caen: a cuánto de Kael se paran, en largos de su propio brazo (Bram es enorme).
-const STEP: Dictionary[StringName, float] = {&"swing": 1.4, &"backhand": 1.1, &"hammer": 1.4}
+const STEP: Dictionary[StringName, float] = {&"swing": 1.4, &"backhand": 0.95, &"hammer": 1.4}
 ## Lo más rápido que avanza ese paso (m/s, por el tamaño del cuerpo).
 const STEP_SPEED: float = 2.1
 ## Solo da el paso si con uno corto llega (m, por el tamaño del cuerpo): a quien ya se ha apartado no lo persigue.
-const STEP_REACH: float = 0.85
+const STEP_REACH: float = 0.96
 
 
 ## La serie de posturas de un golpe: [[segundo, postura, ritmo]…].
@@ -149,9 +149,9 @@ static func _back_load() -> PackedVector3Array:
 
 static func _back_hit() -> PackedVector3Array:
 	var p: PackedVector3Array = _rest()
-	p[P.SPINE] = Vector3(0.24, 0.3, 0.0); p[P.HIPS_TURN] = Vector3(0, 0.12, 0)
-	p[P.ARM_L] = Vector3(0.5, 0.0, 0.9); p[P.FORE_L] = Vector3(0.45, 0.0, 1.0)
-	_stance(p, Vector2(0.3, 0.2), Vector2(0.3, -0.16), 0.14, Vector2(0.04, 0.06))
+	p[P.SPINE] = Vector3(0.5, 0.2, 0.0); p[P.HIPS_TURN] = Vector3(0, 0.12, 0); p[P.HEAD] = Vector3(-0.25, 0, 0)
+	p[P.ARM_L] = Vector3(0.12, 0.0, 1.0); p[P.FORE_L] = Vector3(-0.1, 0.08, 1.0)  # A la altura de Kael, no de la suya.
+	_stance(p, Vector2(0.3, 0.32), Vector2(0.3, -0.2), 0.2, Vector2(0.04, 0.12))
 	return p
 
 
