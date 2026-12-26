@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, cull_back, shadows_disabled, fog_disabled;
+render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 // Las cumbres lejanas (MountainRing): roca a vetas, bosque abajo y nieve arriba, con su lado de sol y su lado de sombra. El
 // aire de en medio (haze) se las va comiendo con la distancia y por abajo: así hay cordillera detrás de cordillera.
 
@@ -40,7 +40,8 @@ void fragment() {
 	float lies = smoothstep(0.36, 0.62, n.y + (a.g - 0.5) * 0.5) * smoothstep(snow_line - 25.0, snow_line + 35.0, place.y + (b.a - 0.5) * 90.0);
 	color = mix(color, tone(snow), lies);
 	color *= mix(vec3(0.36, 0.43, 0.57), tone(light) * 1.12, sun);
-	float veil = clamp(air * mix(0.6, 1.15, far) + 0.55 * smoothstep(130.0, -10.0, place.y), 0.0, 0.97);
+	// Están a más de medio kilómetro: siempre más claras que los montes de delante; si no, parecen flotar.
+	float veil = clamp(0.3 + air * mix(0.6, 1.0, far) + 0.42 * smoothstep(170.0, 0.0, place.y), 0.0, 0.97);
 	color = mix(color, tone(haze), veil);
 	ALBEDO = OUTPUT_IS_SRGB ? pow(color, vec3(1.0 / 2.2)) : color;
 }

@@ -217,6 +217,10 @@ func _mountains(parent: Node3D, material: Material) -> void:
 				if soft > 0.0:
 					var around: float = (before[k - 1].y + before[k + 1].y + before[k - nx].y + before[k + nx].y) * 0.25
 					all[k].y = lerpf(before[k].y, around, soft)
+	for j in nz:  # El borde del mapa baja por detrás: si no, el monte acababa cortado a pico y asomaba como una aguja.
+		for i in nx:
+			var left: float = minf(minf(i, nx - 1 - i), minf(j, nz - 1 - j)) * FAR_CELL
+			all[j * nx + i].y -= 110.0 * smoothstep(54.0, 0.0, left)
 	_far = all
 	_far_from = from
 	_far_nx = nx

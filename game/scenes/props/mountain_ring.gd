@@ -7,7 +7,7 @@ extends Node3D
 const AROUND: int = 300
 ## Radios (m) de la malla: más juntos donde suben las primeras cumbres.
 const RADII: Array[float] = [330.0, 352.0, 374.0, 396.0, 418.0, 440.0, 462.0, 484.0, 508.0, 534.0, 562.0, 592.0, 624.0, 658.0, 694.0, 732.0]
-const HIGHEST: float = 420.0
+const HIGHEST: float = 330.0
 const DOME: float = 900.0
 
 ## Lo altas que son aquí (1 = las del Paso) y dónde empieza la nieve (m).
@@ -79,8 +79,8 @@ static func range_mesh(noise_seed: int, tall_by: float) -> ArrayMesh:
 	ridges.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	ridges.frequency = 1.0 / 360.0
 	ridges.fractal_type = FastNoiseLite.FRACTAL_RIDGED
-	ridges.fractal_octaves = 5
-	ridges.fractal_gain = 0.42
+	ridges.fractal_octaves = 4
+	ridges.fractal_gain = 0.36
 	var broad := FastNoiseLite.new()
 	broad.seed = noise_seed + 9
 	broad.frequency = 1.0 / 330.0
@@ -94,9 +94,16 @@ static func range_mesh(noise_seed: int, tall_by: float) -> ArrayMesh:
 			var x: float = cos(angle) * radius
 			var z: float = sin(angle) * radius
 			var crest: float = clampf(ridges.get_noise_2d(x, z) * 0.5 + 0.5, 0.0, 1.0)
-			var swell: float = clampf(broad.get_noise_2d(x, z) * 1.2 + 0.55, 0.12, 1.0)
+			var swell: float = clampf(broad.get_noise_2d(x, z) * 1.1 + 0.66, 0.34, 1.0)
 			var rise: float = smoothstep(0.0, 0.75, out) * 0.85 + 0.15
-			points.append(Vector3(x, (pow(crest, 2.2) * swell * rise * HIGHEST - 40.0 * (1.0 - out)) * tall_by, z))
+			points.append(Vector3(x, (pow(crest, 1.6) * swell * rise * HIGHEST - 40.0 * (1.0 - out)) * tall_by, z))
+	var rough: PackedVector3Array = points.duplicate()  # Se liman las agujas de un solo vértice.
+	for r in range(1, RADII.size() - 1):
+		for i in AROUND:
+			var near: float = 0.0
+			for step: Vector2i in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
+				near += rough[(r + step.x) * AROUND + posmod(i + step.y, AROUND)].y
+			points[r * AROUND + i].y = lerpf(rough[r * AROUND + i].y, near * 0.25, 0.55)
 	var normals := PackedVector3Array()
 	var shades := PackedColorArray()
 	var indices := PackedInt32Array()
