@@ -488,7 +488,7 @@ class Builder:
         if d.get("floor"):  # Entre la garganta y el cuello de la ropa: una tela oscura, hundida, para que no se vea a través.
             dark = np.tile(np.array(d["floor"][0], np.float32), (24, 24, 1)); fx, fy, _, _ = self.put(dark, np.ones((24, 24), np.float32), "cloth", wrap=False, strength=0.0)
             row = int(np.argmin(np.abs(levels - d["floor"][1]))) * many; ring = [row + j for j in range(many)]
-            edge = flat[0][ring] - flat[1][ring] * 0.004; up = edge.mean(0) - [0, d["floor"][2], 0]; pts = np.vstack([edge, up]); nor = np.tile([0, 1.0, 0], (many + 1, 1))
+            edge = flat[0][ring] - flat[1][ring] * 0.0012; up = edge.mean(0) - [0, d["floor"][2], 0]; pts = np.vstack([edge, up]); nor = np.tile([0, 1.0, 0], (many + 1, 1))
             self.add(pts, nor, np.tile([(fx + 12) / SIZE, (fy + 12) / SIZE], (many + 1, 1)), [W[j] for j in ring] + [W[ring[0]]], self.face_out(pts, nor, [[j, many, j + 1] for j in range(many - 1)]), np.tile([1.0, 0, 0], (many + 1, 1)))
             self.log[part.name + " fondo"] = many - 1
         if d.get("lining"):  # El forro: la misma pieza por dentro, oscura. [color, hasta qué parte]

@@ -413,6 +413,35 @@ def beard(h):
             h.lock(f.world(P), np.repeat((n + d * 0.3)[None], rows, 0), L["wide"] * f.unit * rng.uniform(0.75, 1.25), L["thick"] * f.unit, lambda a_, b_: {jaw: 1.0}, int(rng.choice(c["grey_lanes"] if grey else c["lanes"])), shade=L["shade"] * rng.uniform(0.82, 1.1), cols=L.get("cols", 3), tip=L.get("tip", 0.12), root=L.get("root", 0.7), thin=L.get("thin"))
 
 
+def forelocks(h):
+    """Los mechones que caen por delante de la cara: cada uno, un haz por una línea [x, y, separación de la piel] (medidas de gen_face)."""
+    f, c, rng = Face(h), h.c["forelocks"], h.rng
+    for L in c["locks"]:
+        line = np.array(L["line"], float); run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(line[:, :2], axis=0), axis=1))]); run /= run[-1]
+        q = np.linspace(0, 1, c.get("rows", 14)); fine = np.linspace(0, 1, 120)
+        way = np.stack([gs.softly(np.interp(fine, run, line[:, i]), 5) for i in range(3)], 1)
+        pts, out = [], []
+        for x, y, off in way:
+            lo, hi = 0.0, 1.45  # El ángulo desde el que se cae justo en esa x.
+            for _ in range(14):
+                a = (lo + hi) / 2 * (1 if x >= 0 else -1); d = np.array([np.sin(a), 0, np.cos(a)]); p, n = f.hit(np.array([0, y, 0.0]) + d * 0.35, -d)
+                if p is not None and abs(p[0]) < abs(x): lo = abs(a)
+                else: hi = abs(a)
+            pts.append(p if p is not None else pts[-1]); out.append(d)
+        pts, out = np.array(pts), np.array(out)
+        from scipy.ndimage import gaussian_filter1d as calm
+        pts, out = calm(pts, L.get("calm", 7), axis=0, mode="nearest"), calm(out, 9, axis=0, mode="nearest")
+        pts = pts + out * way[:, 2:]
+        at = lambda A, v: np.stack([np.interp(v, fine, A[:, i]) for i in range(3)], -1)
+        js = c["joints"]; ids = h.chain(L["name"], [f.world(at(pts, np.array(j))) for j in js], f.world(at(pts, np.array(1.0))), **c["spring"])
+        for n in range(L["count"]):
+            end = 1.0 if n == 0 else rng.uniform(0.74, 0.98); g = q * end; o = at(out, g); w = np.gradient(at(pts, g), axis=0); side = np.cross(w, o); side /= np.linalg.norm(side, axis=1, keepdims=True) + 1e-9
+            b = 2 * np.pi * n / max(L["count"] - 1, 1); r = 0.0 if n == 0 else L["fat"]
+            full = np.interp(g, [0, 0.2, 0.55, 1], [0.7, 1, 0.9, 0.15])
+            C = at(pts, g) + (side * np.sin(b) * r + o * (np.cos(b) * 0.45 + 0.3) * r) * full[:, None] + side * (np.sin(g * 5 + rng.uniform(0, 6)) * 0.0012 * smooth(0, .4, g))[:, None]
+            h.lock(f.world(C), o + side * np.sin(b) * 0.5, L["wide"] * f.unit * rng.uniform(0.8, 1.15), L["thick"] * f.unit, lambda s_, p_, e=end: h.along(ids, js, s_ * e, 0.1), int(rng.choice(c["lanes"])), shade=c.get("shade", 1.0) * rng.uniform(0.82, 1.08), cols=6, closed=True, tip=0.08, root=0.5)
+
+
 def ponytail(h):
     """La coleta: mechones que salen de la goma, se abren y se juntan en la punta, por la línea que da tools/gen_face.py."""
     f, c, rng = Face(h), h.c["ponytail"], h.rng
@@ -574,6 +603,7 @@ if __name__ == "__main__":
         {"mane": mane, "swept": swept, "volumes": volumes, "none": lambda h: None}[h.c["kind"]](h)
         if "moustache" in h.c: moustache(h)
         if "beard" in h.c: beard(h)
+        if "forelocks" in h.c: forelocks(h)
         if "ponytail" in h.c: ponytail(h)
         if "curls" in h.c: curls(h)
         if "braid" in h.c: braid(h)
