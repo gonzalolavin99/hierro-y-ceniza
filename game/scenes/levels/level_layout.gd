@@ -34,6 +34,9 @@ const PIECE: float = 3.0
 const SNOW_PATH := Color("6a625a")
 const SNOW := Color("878c90")
 
+## Alrededor de una fogata (m), sin matorral.
+const CAMP_CLEAR: float = 3.8
+
 var world: StaticBody3D
 var _materials: Dictionary = {}
 ## El terreno, si lo hay (para saber qué lado de una pared es monte).
@@ -42,7 +45,7 @@ var _cliffs: Array[Array] = []
 var _plants: Dictionary = {}
 var _batch := BlockBatch.new()
 var _occluders := Occluders.new()
-var _lamp_mesh: SphereMesh
+var _lamp_mesh: BoxMesh
 ## El relieve del nivel (null: llano).
 var relief: Relief
 
@@ -80,7 +83,11 @@ func _plant_one(kind: PlantMesh.Kind, at: Vector3, size: float, color: Color, ya
 func _finish_world() -> void:
 	for wall in _cliffs:
 		_dress_cliff(wall[0], wall[1], wall[2])
+	var fires: Array[Node] = find_children("*", "Campfire", false, false)
 	for kind: PlantMesh.Kind in _plants:
+		if kind != PlantMesh.Kind.TURF:  # Ni matas ni arbustos encima de un campamento.
+			_plants[kind] = _plants[kind].filter(func(spot: Array) -> bool:
+				return fires.all(func(fire: Node3D) -> bool: return fire.position.distance_to(spot[0].origin) > CAMP_CLEAR))
 		Greenery.sow(self, kind, _plants[kind])
 	_plants.clear()
 	_batch.build(self)
@@ -237,25 +244,38 @@ static func _surface_of(color: Color) -> StringName:
 	return &"earth" if color in [DIRT, PATH, FOREST] else &"stone"
 
 
-## Farolillo en un poste: marca el camino principal.
+## Farol de hierro y cristal colgado del brazo de un poste: marca el camino principal.
 func _lantern(at: Vector3) -> void:
-	_box(at + Vector3(0.0, 1.1, 0.0), Vector3(0.14, 2.2, 0.14), WOOD)
+	const HANG: float = 0.4
+	var way: float = -1.0 if at.x > 0.0 else 1.0  # El brazo, hacia el camino.
+	var iron: Color = StylePalette.SLATE_DARK
+	_box(at + Vector3(0.0, 1.25, 0.0), Vector3(0.13, 2.5, 0.13), WOOD.darkened(0.12))
+	_box(at + Vector3(0.0, 2.52, 0.0), Vector3(0.18, 0.05, 0.18), WOOD.darkened(0.3), false)
+	_box(at + Vector3(way * 0.24, 2.36, 0.0), Vector3(0.62, 0.075, 0.075), WOOD.darkened(0.2), false)
+	_box(at + Vector3(way * 0.16, 2.2, 0.0), Vector3(0.4, 0.05, 0.05), WOOD.darkened(0.25), false, Basis(Vector3.BACK, way * 0.8))
+	var lamp_at: Vector3 = at + Vector3(way * HANG, 2.03, 0.0)
+	_box(lamp_at + Vector3.UP * 0.27, Vector3(0.015, 0.12, 0.015), iron, false)
+	var cap := CylinderMesh.new()
+	cap.top_radius = 0.03
+	cap.bottom_radius = 0.165
+	cap.height = 0.1
+	cap.radial_segments = 4
+	cap.rings = 1
+	_batch.add(cap, Transform3D(Basis(Vector3.UP, PI * 0.25), lamp_at + Vector3.UP * 0.185), iron)
+	_box(lamp_at + Vector3.DOWN * 0.15, Vector3(0.21, 0.035, 0.21), iron, false)
+	for x: float in [-0.088, 0.088]:
+		for z: float in [-0.088, 0.088]:
+			_box(lamp_at + Vector3(x, 0.0, z), Vector3(0.02, 0.29, 0.02), iron, false)
 	var lamp := MeshInstance3D.new()
 	lamp.add_to_group("lanterns")
 	if _lamp_mesh == null:
-		_lamp_mesh = SphereMesh.new()
-		_lamp_mesh.radius = 0.17
-		_lamp_mesh.height = 0.34
-		_lamp_mesh.radial_segments = 8
-		_lamp_mesh.rings = 4
-		var glow := StandardMaterial3D.new()
-		glow.albedo_color = StylePalette.EMBER.darkened(0.7)
-		glow.emission_enabled = true
-		glow.emission = Color("e8913a")
-		glow.emission_energy_multiplier = 1.25
-		_lamp_mesh.material = glow
+		_lamp_mesh = BoxMesh.new()
+		_lamp_mesh.size = Vector3(0.165, 0.27, 0.165)
+		var glass := ShaderMaterial.new()
+		glass.shader = load("res://scenes/props/lantern_glass.gdshader")
+		_lamp_mesh.material = glass
 	lamp.mesh = _lamp_mesh
-	lamp.position = at + Vector3(0.0, 2.35, 0.0)
+	lamp.position = lamp_at
 	lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_put(lamp)
 	var light := OmniLight3D.new()
@@ -263,7 +283,7 @@ func _lantern(at: Vector3) -> void:
 	light.light_energy = 1.3
 	light.omni_range = 6.0
 	light.shadow_enabled = false
-	light.position = at + Vector3(0.0, 2.3, 0.0)
+	light.position = lamp_at
 	_put(light)
 
 
