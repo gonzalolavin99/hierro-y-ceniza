@@ -14,11 +14,16 @@ extends Node
 ## - Avisos (paso 3): un arquero tensa el arco contra Kael, un enemigo lo descubre por la espalda, o uno
 ##   sospecha ("?"): chilla y señala hacia él.
 ## - Hallazgos: cerca de un escondite (HiddenCache) lo señala y el escondite brilla.
+## - Entre frase y frase no se queda tieso: cada rato, si no pasa nada, hace algo suyo sin decir nada (FIDGETS).
 ## Solo habla si Frank va con Kael y no hay ninguna escena.
 
 const HEAL_DANGER_RANGE: float = 10.0
 ## Segundos quieto antes de la broma (variable para las pruebas).
 var idle_long_after: float = 45.0
+## Cada cuánto hace algo suyo, callado (s, entre estos dos; las pruebas lo alargan).
+var fidget_every: Vector2 = Vector2(13.0, 26.0)
+const FIDGETS: Array[Frank.Pose] = [Frank.Pose.TILT, Frank.Pose.SCRATCH, Frank.Pose.GROOM, Frank.Pose.LOOK_OUT, Frank.Pose.EAT, Frank.Pose.YAWN, Frank.Pose.LOOK_HANDS]
+const FIDGET_SECONDS: float = 2.6
 const AFTER_RESPAWN: float = 1.2
 const QUIET_AFTER_SAD: float = 25.0
 ## Pista según el enemigo que lo venció (por su nombre).
@@ -62,6 +67,8 @@ var doze_after: float = 6.0
 ## …y cabeceando este rato, se tumba (s).
 var sleep_after: float = 4.0
 var _still: float = 0.0
+var _fidget_in: float = 13.0
+var _last_fidget: int = -1
 var _killer: String = ""
 var _health: float = INF
 var _was_dead: bool = false
@@ -193,6 +200,7 @@ func _process(delta: float) -> void:
 	_look_for_caches()
 	_look_for_traps()
 	_wait_safe(delta)
+	_fidget(delta)
 	# Rato quieto sin pelear: una broma.
 	var calm: bool = _player.state_machine.current.name == &"Ground" and _player.lock_target == null \
 		and Vector2(_player.velocity.x, _player.velocity.z).length() < 0.2
@@ -202,6 +210,29 @@ func _process(delta: float) -> void:
 		if can_talk() and not is_quiet():
 			if _frank.say(&"idle_long"):
 				_frank.gesture([Frank.Pose.SCRATCH, Frank.Pose.CROSS_ARMS].pick_random(), 2.8)
+
+
+## Algo suyo, sin decir nada: ladea la cabeza, se rasca, peina a Kael, bosteza… En la nieve, sobre todo tirita.
+func _fidget(delta: float) -> void:
+	_fidget_in -= delta
+	if _fidget_in > 0.0:
+		return
+	if not can_talk() or is_quiet() or _frank.pose != Frank.Pose.IDLE or _player.lock_target != null \
+			or _player.state_machine.current.name != &"Ground" or Voice.anyone_speaking() or _enemy_watching():
+		_fidget_in = 2.0
+		return
+	_fidget_in = randf_range(fidget_every.x, fidget_every.y)
+	var which: int = next_fidget(Story.act == 2 and randf() < 0.45)
+	_frank.gesture(which as Frank.Pose, FIDGET_SECONDS)
+
+
+## El siguiente gesto suelto; nunca dos veces seguidas el mismo.
+func next_fidget(cold: bool) -> int:
+	if cold and _last_fidget != Frank.Pose.SHIVER:
+		_last_fidget = Frank.Pose.SHIVER
+		return _last_fidget
+	_last_fidget = FIDGETS.filter(func(p: int) -> bool: return p != _last_fidget).pick_random()
+	return _last_fidget
 
 
 func _on_state_changed(state_name: StringName) -> void:
@@ -332,6 +363,8 @@ func _later(seconds: float, event: StringName, pose: int = -1, pose_seconds: flo
 ## Si Kael se queda un rato junto al fuego, Frank da cabezadas, y luego baja y se duerme hecho un ovillo hasta que se levanta.
 func _doze() -> void:
 	await get_tree().create_timer(doze_after, false).timeout
+	while _player.state_machine.current.name == &"Rest" and _frank.pose != Frank.Pose.IDLE:  # Que acabe lo que esté haciendo.
+		await get_tree().create_timer(0.2, false).timeout
 	if can_talk() and _player.state_machine.current.name == &"Rest" and _frank.pose == Frank.Pose.IDLE:
 		_frank.gesture(Frank.Pose.DOZE, 600.0)
 		await get_tree().create_timer(sleep_after, false).timeout

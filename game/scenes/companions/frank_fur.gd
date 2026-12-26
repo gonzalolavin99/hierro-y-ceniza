@@ -4,7 +4,7 @@ extends RefCounted
 ## rizado encima (frank_fur.gdshader), y los rulos de la cabeza son tirabuzones de verdad (ringlets). Todo se calcula una vez.
 ## Una bola: [centro, radios, color, largo del pelo (m; 0 = piel)].
 
-const LAYERS: int = 6
+const LAYERS: int = 5
 ## Cuánto se funden las bolas entre sí (m).
 const BLEND: float = 0.013
 
@@ -148,10 +148,14 @@ static func _distance(at: Vector3, balls: Array, blend: float) -> float:
 	return gap
 
 
-## Los rulos: tirabuzones que salen de la cabeza, giran y caen. `spots`: [dónde nace, hacia dónde, largo, color].
-static func ringlets(spots: Array) -> ArrayMesh:
-	const STEPS: int = 13
-	const SIDES: int = 4
+## Los rulos: cada uno es un mechón ancho y algo plano que sale de la cabeza, da una vuelta y pico y acaba en punta. El
+## dibujo de los pelos y el brillo los pone el shader (UV = [a lo ancho, a lo largo], UV2.y = 3). `spots`: [dónde nace,
+## hacia dónde, largo, color].
+static func ringlets(name: String, spots: Array) -> ArrayMesh:
+	if _made.has(name):
+		return _made[name]
+	const STEPS: int = 15
+	const SIDES: int = 5
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rng := RandomNumberGenerator.new()
@@ -160,45 +164,56 @@ static func ringlets(spots: Array) -> ArrayMesh:
 		var root: Vector3 = spot[0]
 		var way: Vector3 = spot[1]
 		var long: float = spot[2]
+		# Gira tumbado sobre la cabeza, no de punta: así se ven los aros, como en su lámina.
 		var side: Vector3 = way.cross(Vector3(rng.randf_range(-1, 1), 0.3, rng.randf_range(-1, 1))).normalized()
 		var other: Vector3 = way.cross(side)
+		var roll: Vector3 = (other + way * rng.randf_range(0.5, 1.1)).normalized()
 		var spin: float = 1.0 if rng.randf() < 0.5 else -1.0
 		var start: float = rng.randf() * TAU
-		var turns: float = rng.randf_range(1.1, 1.7)
-		var loop: float = rng.randf_range(0.0085, 0.0135)
+		var turns: float = rng.randf_range(1.15, 1.6)
+		var loop: float = rng.randf_range(0.0085, 0.0125)
+		var wide: float = rng.randf_range(0.0046, 0.0062)
 		var line := PackedVector3Array()
 		for i in STEPS + 1:
 			var t: float = float(i) / STEPS
 			var angle: float = start + t * TAU * turns * spin
-			var open: float = loop * sin(minf(t * 2.2, 1.0) * PI * 0.5) * (1.0 - 0.35 * t)
-			var drop: Vector3 = Vector3.DOWN * long * 0.4 * t * t
-			line.append(root + way * long * t + drop + (side * cos(angle) + other * sin(angle)) * open)
-		var before := PackedVector3Array()
+			var open: float = loop * sin(minf(t * 2.0, 1.0) * PI * 0.5) * (1.0 - 0.45 * t)
+			line.append(root + way * long * 0.62 * t + Vector3.DOWN * long * 0.34 * t * t + (side * cos(angle) + roll * sin(angle)) * open)
+		var middle: Vector3 = root + way * long * 0.3
+		var rows: Array = []
 		for i in STEPS + 1:
+			var t: float = float(i) / STEPS
 			var along: Vector3 = (line[mini(i + 1, STEPS)] - line[maxi(i - 1, 0)]).normalized()
-			var a: Vector3 = along.cross(Vector3(0.31, 0.9, 0.27)).normalized()
+			# Lo plano del mechón mira hacia fuera del rulo.
+			var a: Vector3 = (line[i] - middle)
+			a = (a - along * a.dot(along)).normalized()
 			var b: Vector3 = along.cross(a)
-			var thick: float = 0.0056 * (1.0 - 0.75 * pow(float(i) / STEPS, 2.5))
-			var ring := PackedVector3Array()
+			var thick: float = wide * (0.55 + 0.45 * sin(minf(t * 3.0, 1.0) * PI * 0.5)) * (1.0 - pow(t, 3.5) * 0.93)
+			var ring: Array = []
+			for k in SIDES + 1:
+				var turn: float = TAU * k / SIDES
+				ring.append([line[i] + (a * cos(turn) * 0.6 + b * sin(turn)) * thick, (a * cos(turn) + b * sin(turn) * 0.6).normalized(), Vector2(float(k) / SIDES, t)])
+			rows.append(ring)
+		var own: float = rng.randf()
+		for i in STEPS:
 			for k in SIDES:
-				ring.append((a * cos(TAU * k / SIDES) + b * sin(TAU * k / SIDES)) * thick)
-			if i > 0:
-				var tone: Color = (spot[3] as Color).darkened(0.5 * (1.0 - float(i) / STEPS))
-				for k in SIDES:
-					var n: int = (k + 1) % SIDES
-					for corner: Array in [[before[k], line[i - 1]], [ring[k], line[i]], [ring[n], line[i]], [before[k], line[i - 1]], [ring[n], line[i]], [before[n], line[i - 1]]]:
-						tool.set_normal((corner[0] as Vector3).normalized())
-						tool.set_color(Color(tone, 0.0))  # Alfa 0: sin capas de pelo.
-						tool.add_vertex(corner[1] + corner[0])
-			before = ring
+				for corner: Vector2i in [Vector2i(i, k), Vector2i(i + 1, k), Vector2i(i + 1, k + 1), Vector2i(i, k), Vector2i(i + 1, k + 1), Vector2i(i, k + 1)]:
+					var point: Array = rows[corner.x][corner.y]
+					var tone: Color = (spot[3] as Color).darkened(0.62 * pow(1.0 - float(corner.x) / STEPS, 1.6))
+					tool.set_normal(point[1])
+					tool.set_color(Color(tone, 0.0))  # Alfa 0: sin capas de pelo.
+					tool.set_uv(point[2])
+					tool.set_uv2(Vector2(own, 3.0))
+					tool.add_vertex(point[0])
 	tool.index()
 	var mesh: ArrayMesh = tool.commit()
 	mesh.surface_set_material(0, material())
+	_made[name] = mesh
 	return mesh
 
 
 ## Mechones sueltos: tiras finas y algo onduladas que rompen el contorno (el pelaje del cuerpo y los abanicos de las orejas).
-## `spots`: [dónde nace, hacia dónde, largo, color, medio ancho, cuánto cae].
+## `spots`: [dónde nace, hacia dónde, largo, color, medio ancho, cuánto cae, (cuánto ondula, hacia dónde le da la luz)].
 static func locks(name: String, spots: Array) -> ArrayMesh:
 	if _made.has(name):
 		return _made[name]
@@ -211,22 +226,26 @@ static func locks(name: String, spots: Array) -> ArrayMesh:
 		var way: Vector3 = (spot[1] as Vector3).normalized()
 		var wide: Vector3 = way.cross(Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.4, 0.4), rng.randf_range(-1, 1))).normalized()
 		var up: Vector3 = wide.cross(way).normalized()
+		if spot.size() > 7 and up.dot(spot[7]) < 0.0:  # El haz del mechón, hacia fuera del cuerpo.
+			wide = -wide
+			up = -up
+		var light: Vector3 = spot[7] if spot.size() > 7 else up
 		var wave: float = rng.randf() * TAU
 		var before: Array[Vector3] = []
 		for i in STEPS + 1:
 			var t: float = float(i) / STEPS
-			var at: Vector3 = spot[0] + way * spot[2] * t + Vector3.DOWN * spot[2] * spot[5] * t * t + wide * sin(wave + t * 5.0) * spot[2] * 0.09
+			var at: Vector3 = spot[0] + way * spot[2] * t + Vector3.DOWN * spot[2] * spot[5] * t * t + wide * sin(wave + t * (5.0 if spot.size() < 7 else 7.5)) * spot[2] * (0.09 if spot.size() < 7 else float(spot[6]))
 			var half: float = spot[4] * (1.0 - pow(t, 1.8))
 			var row: Array[Vector3] = [at - wide * half, at + up * half * 0.7, at + wide * half]
 			if i > 0:
-				var tone: Color = (spot[3] as Color).darkened(0.4 * (1.0 - t))
+				var tone: Color = (spot[3] as Color).darkened((0.4 if spot.size() < 7 else 0.16) * (1.0 - t))
 				for k in 2:
 					for corner: Vector3 in [before[k], row[k], row[k + 1], before[k], row[k + 1], before[k + 1]]:
-						tool.set_normal((up + wide * (0.7 if corner == row[2] or corner == before[2] else -0.3)).normalized())
+						tool.set_normal((light + wide * (0.7 if corner == row[2] or corner == before[2] else -0.3)).normalized())
 						tool.set_color(Color(tone, 0.0))
 						tool.add_vertex(corner)
 					for corner: Vector3 in [before[k], row[k + 1], row[k], before[k], before[k + 1], row[k + 1]]:  # Por detrás.
-						tool.set_normal(up)
+						tool.set_normal(light)
 						tool.set_color(Color(tone.darkened(0.12), 0.0))
 						tool.add_vertex(corner)
 			before = row
@@ -255,7 +274,8 @@ static func coat(name: String, balls: Array, count: int, long: float, flow: Vect
 		if _distance(at, balls, blend) < -0.0022:  # Queda dentro de otra bola.
 			continue
 		var out: Vector3 = (dir / (ball[1] as Vector3)).normalized()
-		spots.append([at + out * 0.001, out * 0.75 + flow, long * rng.randf_range(0.7, 1.25), (ball[2] as Color).lightened(rng.randf_range(0.0, 0.22)).darkened(rng.randf_range(0.0, 0.16)), 0.0036, 0.35])
+		spots.append([at + out * float(ball[3]) * 0.55, out * 0.7 + flow,  # Nacen a medio pelaje: así se ven por encima.
+			 long * rng.randf_range(0.7, 1.25), (ball[2] as Color).lightened(rng.randf_range(0.0, 0.16)).darkened(rng.randf_range(0.0, 0.24)), rng.randf_range(0.0024, 0.0038), 0.35, 0.15, out])
 	return locks(name, spots)
 
 

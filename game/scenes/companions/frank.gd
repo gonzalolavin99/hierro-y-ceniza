@@ -9,9 +9,28 @@ extends Node3D
 ## largo, Frank lo siguió igual, ofendido).
 
 enum Mode { HIDDEN, TRAPPED, GROUND, RUNNING, HOPPING, PERCHED }
-enum Pose { IDLE, CLING, COVER_EYES, POINT, SAD, TOUCH_CURLS, LOOK_OUT, DOZE, CHEER, SCRATCH, CROSS_ARMS, SLEEP }
+enum Pose { IDLE, CLING, COVER_EYES, POINT, SAD, TOUCH_CURLS, LOOK_OUT, DOZE, CHEER, SCRATCH, CROSS_ARMS, SLEEP,
+	WAVE, PEEK, LOOK_HANDS, GROOM, EAT, LAUGH, SHIVER, HUG, YAWN, TILT }
 
 signal perched
+
+## El gesto que acompaña a algunas frases suyas (id de la línea → gesto): manda sobre el que ponga quien la pida.
+const LINE_POSES: Dictionary = {
+	"frank_idle_long_3": Pose.GROOM, "frank_idle_long_4": Pose.GROOM, "frank_idle_long_5": Pose.TILT, "frank_idle_long_6": Pose.HUG,
+	"frank_rest_2": Pose.EAT, "frank_rest_4": Pose.HUG, "frank_zone_mountain_1": Pose.SHIVER, "frank_found_item_1": Pose.CHEER,
+	"frank_found_item_3": Pose.EAT, "frank_throw_hit_1": Pose.LAUGH, "frank_throw_hit_2": Pose.LAUGH, "frank_throw_wait_2": Pose.EAT,
+	"frank_safe_1": Pose.HUG, "frank_safe_2": Pose.HUG, "frank_camp_5": Pose.LAUGH, "frank_path_falls_4": Pose.LAUGH,
+	"frank_path_canal_4": Pose.LAUGH, "frank_path_snow_4": Pose.EAT, "frank_path_snow_2": Pose.LOOK_HANDS, "frank_talk_soup": Pose.EAT,
+	"frank_peel": Pose.EAT, "frank_talk_eleven": Pose.LOOK_HANDS, "frank_talk_cape": Pose.HUG,
+	# Cuando le hablan a él (FrankChat).
+	"frank_fan_child_2": Pose.WAVE, "frank_fan_child_after_2": Pose.SAD, "frank_fan_sweeper_2": Pose.PEEK, "frank_fan_old_man_2": Pose.EAT,
+	"frank_fan_road_man_2": Pose.CLING, "frank_fan_mother_2": Pose.PEEK, "frank_fan_mountain_door_3_2": Pose.TILT, "frank_fan_boy_home_2": Pose.CROSS_ARMS,
+	"frank_fan_river_queue_1_2": Pose.CHEER, "frank_fan_river_queue_2_2": Pose.LOOK_HANDS, "frank_fan_river_queue_3_2": Pose.WAVE,
+	"frank_fan_shelter_healer_2": Pose.LOOK_HANDS, "frank_fan_shelter_carter_2": Pose.WAVE, "frank_fan_shelter_girl_4": Pose.CHEER,
+	"frank_fan_shelter_river_2": Pose.CROSS_ARMS, "frank_fan_shelter_scribe_2": Pose.EAT, "frank_talk_monkey": Pose.CROSS_ARMS,
+	"frank_path_rope_2": Pose.CROSS_ARMS, "frank_path_rope_4": Pose.CHEER, "frank_path_rope_alone_2": Pose.CROSS_ARMS, "frank_path_rope_alone_4": Pose.HUG,
+	"frank_path_leaf_2": Pose.TOUCH_CURLS, "frank_path_leaf_4": Pose.LAUGH, "frank_path_weight_1": Pose.TILT, "frank_path_weight_3": Pose.CROSS_ARMS,
+}
 
 const STORY_MET: StringName = StoryMarks.FRANK_MET
 const STORY_FREED: StringName = StoryMarks.FRANK_FREED
@@ -37,6 +56,12 @@ const RUN_SPEED: float = 8.0
 ## Dormido junto al fuego: a cuánto de Kael (m), y lo que tarda en hacerse un ovillo (s⁻¹).
 const SLEEP_ASIDE: float = 0.62
 const CURL_SPEED: float = 2.2
+## Cuánto ladea la cabeza y cuánto alza las orejas en cada gesto (rad).
+const ROLLS: Dictionary = {Pose.TOUCH_CURLS: 0.25, Pose.SCRATCH: 0.25, Pose.TILT: 0.42, Pose.WAVE: 0.16, Pose.HUG: -0.3, Pose.EAT: 0.05}
+const EARS: Dictionary = {Pose.CLING: 0.3, Pose.POINT: 0.35, Pose.LOOK_OUT: 0.3, Pose.TILT: 0.15, Pose.CHEER: 0.3, Pose.WAVE: 0.25, Pose.PEEK: 0.2, Pose.LAUGH: 0.2,
+	Pose.SAD: -0.4, Pose.SLEEP: -0.35, Pose.DOZE: -0.25, Pose.SHIVER: -0.35, Pose.HUG: -0.15, Pose.YAWN: -0.2, Pose.CROSS_ARMS: -0.15}
+## Cuánto se inclina el cuerpo hacia delante en algunos gestos (rad).
+const LEANS: Dictionary = {Pose.HUG: 0.3, Pose.GROOM: 0.18, Pose.LAUGH: -0.12, Pose.YAWN: -0.1, Pose.SHIVER: 0.1}
 const MOUTH_SIZE: Vector3 = Vector3(0.011, 0.005, 0.004)
 ## Rato (s) entre intentos de parlotear solo cuando va tranquilo en el hombro.
 const IDLE_CHATTER_EVERY: Vector2 = Vector2(90.0, 180.0)
@@ -59,8 +84,9 @@ var _shoulder: Node3D
 var _neck: Node3D
 var _rig: Node3D
 var _head: Node3D
-var _mouth: MeshInstance3D
+var _mouth: Node3D
 var _eyes: Array[Node3D] = []
+var _ears: Array[Node3D] = []  # Los abanicos blancos: se alzan y se caen con lo que siente.
 var _brows: Array[Node3D] = []
 var _brow: Vector2 = Vector2.ZERO  # (subida, inclinación) actuales; inclinación > 0 = pena
 var _lids: float = 1.0  # 1 = ojos abiertos, 0 = cerrados
@@ -68,6 +94,11 @@ var _arms: Array[Node3D] = []  # [izquierdo, derecho]
 var _elbows: Array[Node3D] = []
 var _legs: Array[Node3D] = []
 var _tail: Array[Node3D] = []
+var _hand_open: MeshInstance3D  # La mano derecha abierta, y con el índice estirado (solo al señalar).
+var _hand_point: Node3D
+var _bite: Node3D  # El trozo de fruta que mordisquea.
+var _ear_lift: float = 0.0
+var _roll: float = 0.0
 var _time: float = 0.0
 var _blink_at: float = 2.0
 var _blink_end: float = 0.0
@@ -92,10 +123,12 @@ var _run_then_hop: bool = true
 var _next_idle_chatter: float = 40.0
 var _last_health: float = -1.0
 var _gesture_until: float = 0.0
+var _gesture_from: float = 0.0
 ## Segundos mínimos entre dos comentarios de charla (las pruebas lo ponen a 0).
 var chat_gap: float = 30.0
 var _last_chat: float = -1000.0
 var _point_turn: Basis = Basis.IDENTITY
+var _seat_turn: float = 0.0  # 1 = girado en el hombro, 0 = como va siempre
 ## Quién decide cuándo habla (consejos, bromas, pistas).
 var advisor: FrankAdvisor
 ## Lanzar fruta para distraer (cruz abajo).
@@ -234,13 +267,14 @@ func end_gesture(which: Pose) -> void:
 ## Gesto durante unos segundos (taparse los ojos, cabizbajo…); luego vuelve a estar tranquilo.
 func gesture(which: Pose, seconds: float) -> void:
 	pose = which
+	_gesture_from = _time
 	_gesture_until = _time + seconds
 
 
 ## Señala `at` (en el mundo) durante unos segundos: se gira en el hombro, estira el brazo y lo mira.
 func point_at(at: Vector3, seconds: float = 1.8) -> void:
 	point_direction = (at - head_position()).normalized()
-	if mode == Mode.PERCHED and pose != Pose.POINT:
+	if mode == Mode.PERCHED and _seat_turn == 0.0:
 		_point_turn = global_basis.orthonormalized()
 	gesture(Pose.POINT, seconds)
 
@@ -293,10 +327,16 @@ func _process(delta: float) -> void:
 		Mode.PERCHED:
 			if _shoulder:
 				var seat: Transform3D = perch_transform()
-				if pose == Pose.POINT:
-					# Se gira en el hombro hacia lo que señala.
-					_point_turn = _point_turn.slerp(_basis_facing(point_direction), minf(delta * 10.0, 1.0))
-					seat.basis = _point_turn
+				if _seat_turn != 0.0 or pose in [Pose.POINT, Pose.GROOM, Pose.HUG]:
+					# Se gira en el hombro: hacia lo que señala o, para peinarlo o abrazarlo, hacia la cabeza de Kael. Luego vuelve.
+					var way: Vector3 = -seat.basis.z
+					if pose == Pose.POINT:
+						way = point_direction
+					elif pose in [Pose.GROOM, Pose.HUG]:
+						way = _neck.global_position - seat.origin
+					_seat_turn = 1.0 if pose in [Pose.POINT, Pose.GROOM, Pose.HUG] else move_toward(_seat_turn, 0.0, delta * 2.5)
+					_point_turn = _point_turn.slerp(_basis_facing(way), minf(delta * (10.0 if pose == Pose.POINT else 7.0), 1.0))
+					seat.basis = _point_turn.slerp(seat.basis, 1.0 - _seat_turn) if _seat_turn < 1.0 else _point_turn
 				else:
 					_point_turn = seat.basis
 				global_transform = seat
@@ -354,9 +394,11 @@ func _on_health_changed(current: float, _maximum: float) -> void:
 	_last_health = current
 
 
-func _on_spoken(speaker: StringName, _event: StringName, _id: String) -> void:
+func _on_spoken(speaker: StringName, _event: StringName, id: String) -> void:
 	if speaker == &"frank":
 		_talk_until = _time + Voice.last_seconds
+		if LINE_POSES.has(id) and mode == Mode.PERCHED and pose != Pose.DOZE:
+			gesture.call_deferred(LINE_POSES[id], maxf(Voice.last_seconds + 0.6, 2.4))
 
 
 # --- Animación por código ------------------------------------------------------------------------
@@ -370,14 +412,18 @@ func _animate(delta: float) -> void:
 		bob = absf(sin(_time * 16.0)) * 0.07
 	elif pose == Pose.CHEER:
 		bob = absf(sin(_time * 11.0)) * 0.018
+	elif pose == Pose.LAUGH:
+		bob = absf(sin(_time * 14.0)) * 0.008
 	elif mode == Mode.TRAPPED:
 		bob = sin(_time * 7.0) * 0.012  # Forcejea.
 	# Sacudida tras caer de la red.
 	var shake_left: float = _shake_until - _time
 	_rig.rotation.y = sin(_time * 42.0) * 0.6 * clampf(shake_left / 0.7, 0.0, 1.0) if shake_left > 0.0 else 0.0
+	if pose == Pose.SHIVER:  # Tirita.
+		_rig.rotation.y = sin(_time * 55.0) * 0.035
 	# Agacharse del susto.
 	var flinch: float = 1.0 if _time < _flinch_until else 0.0
-	_rig.rotation.x = lerpf(_rig.rotation.x, -0.35 * flinch, minf(delta * 14.0, 1.0))
+	_rig.rotation.x = lerpf(_rig.rotation.x, -0.35 * flinch - LEANS.get(pose, 0.0) * (1.0 - flinch), minf(delta * 14.0, 1.0))
 	# Dormido: se tumba de lado, encogido, y respira hondo y despacio.
 	_curl = move_toward(_curl, 1.0 if pose == Pose.SLEEP and mode == Mode.GROUND else 0.0, delta * (CURL_SPEED if pose == Pose.SLEEP else 6.0))
 	var lying: float = smoothstep(0.0, 1.0, _curl)
@@ -408,14 +454,46 @@ func _animate(delta: float) -> void:
 		aim = Vector2(0.1, sin(_time * 1.6) * 0.7)
 	elif pose == Pose.CROSS_ARMS:  # Muy digno: la barbilla arriba y la cara vuelta.
 		aim = Vector2(0.28, 0.55)
+	elif pose == Pose.LOOK_HANDS:  # Una mano, la otra, y otra vez la primera.
+		aim = Vector2(-0.5, 0.32 * signf(sin(_time * 2.4)))
+	elif pose == Pose.EAT:
+		aim = Vector2(-0.12 + sin(_time * 16.0) * 0.03, sin(_time * 0.9) * 0.3)
+	elif pose == Pose.LAUGH:
+		aim = Vector2(0.32 + sin(_time * 14.0) * 0.06, 0.1)
+	elif pose == Pose.YAWN:
+		aim = Vector2(0.4 * _swell(), 0.0)
+	elif pose == Pose.SHIVER:
+		aim = Vector2(-0.3, sin(_time * 50.0) * 0.03)
+	elif pose == Pose.HUG:
+		aim = Vector2(-0.05, 0.25)
+	elif pose == Pose.GROOM:
+		aim = Vector2(0.12 + sin(_time * 1.9) * 0.08, sin(_time * 1.3) * 0.2)
 	if talking:
 		aim += Vector2(sin(_time * 28.0) * 0.08, sin(_time * 13.0) * 0.06)
 	_head_angles = _head_angles.lerp(aim, minf(delta * 9.0, 1.0))
-	_head.rotation = Vector3(_head_angles.x, _head_angles.y, sin(_time * 1.1) * 0.06 if pose not in [Pose.TOUCH_CURLS, Pose.SCRATCH] else 0.25)
+	_roll = lerpf(_roll, ROLLS.get(pose, sin(_time * 1.1) * 0.06), minf(delta * 7.0, 1.0))
+	_head.rotation = Vector3(_head_angles.x, _head_angles.y, _roll)
+	# Los abanicos de las orejas: arriba si algo le interesa, abajo si está triste o tiene frío; van con la cabeza y dan tirones.
+	var lift: float = EARS.get(pose if flinch == 0.0 else Pose.CLING, 0.0) + (0.12 * sin(_time * 21.0) if talking else 0.0)
+	lift += 0.3 * smoothstep(0.985, 1.0, sin(_time * 0.83)) * sin(_time * 30.0) - clampf(bob * 6.0, -0.2, 0.3)
+	_ear_lift = lerpf(_ear_lift, lift, minf(delta * 11.0, 1.0))
+	for i in 2:
+		_ears[i].rotation.z = (-1.0 if i == 0 else 1.0) * (_ear_lift + (0.3 if pose == Pose.TILT and i == 1 else 0.0))
+	_hand_point.visible = pose == Pose.POINT and flinch == 0.0
+	_hand_open.visible = not _hand_point.visible
+	_bite.visible = pose == Pose.EAT and _time - _gesture_from > 0.25
 	# Callado, la boca es la pintada; al chillar o reír se abre de verdad.
-	var open: float = 0.5 + absf(sin(_time * 30.0)) * 1.6 if talking else (1.5 if pose == Pose.CHEER else 0.0)
-	_mouth.visible = open > 0.0
-	_mouth.scale.y = MOUTH_SIZE.y * maxf(open, 0.1)
+	var open: float = 0.5 + absf(sin(_time * 30.0)) * 1.6 if talking else 0.0
+	if pose == Pose.CHEER or (pose == Pose.PEEK and not _hiding()):
+		open = maxf(open, 1.5)
+	elif pose == Pose.LAUGH:
+		open = 1.3 + 0.5 * sin(_time * 14.0)
+	elif pose == Pose.YAWN:
+		open = 2.6 * _swell()
+	elif pose == Pose.EAT and _bite.visible:
+		open = maxf(sin(_time * 16.0), 0.0) * 0.5
+	_mouth.visible = open > 0.05
+	_mouth.scale = Vector3(1.0 if open < 1.9 else 0.85, maxf(open, 0.1), 1.0)
 	# Parpadeo.
 	if _time >= _blink_at:
 		_blink_end = _time + 0.12
@@ -437,6 +515,8 @@ func _animate(delta: float) -> void:
 		var curl: float = -0.32 if i >= _tail.size() - 4 else 0.05
 		if pose == Pose.SAD:
 			curl = -0.25
+		elif pose in [Pose.CHEER, Pose.WAVE, Pose.LAUGH, Pose.PEEK]:  # Contento, la menea.
+			sway = sin(_time * 7.0 - i * 0.5) * (0.1 + 0.16 * k)
 		if lying > 0.0:  # La cola, alrededor, hasta la nariz; la punta se le mueve en sueños.
 			curl = lerpf(curl, 0.62 if i < 3 else 0.3, lying)
 			sway = lerpf(sway, 0.09 * smoothstep(0.93, 1.0, sin(_time * 0.7)) * sin(_time * 9.0) * k, lying)
@@ -449,8 +529,10 @@ func _animate(delta: float) -> void:
 ## La cara de cada pose: (cejas arriba, pena, ojos abiertos).
 func _expression(which: Pose) -> Vector3:
 	match which:
-		Pose.CLING, Pose.COVER_EYES:
+		Pose.CLING:
 			return Vector3(1.0, 0.5, 1.1)
+		Pose.COVER_EYES:  # Tapado y, por si acaso, apretando los ojos.
+			return Vector3(0.6, 0.5, 0.0)
 		Pose.POINT:
 			return Vector3(0.9, -0.15, 1.1)
 		Pose.SAD:
@@ -467,6 +549,24 @@ func _expression(which: Pose) -> Vector3:
 			return Vector3(0.5, -0.2, 0.85)
 		Pose.CROSS_ARMS:
 			return Vector3(-0.5, -0.5, 0.6)
+		Pose.WAVE, Pose.TILT:
+			return Vector3(0.9, 0.05, 1.05)
+		Pose.PEEK:
+			return Vector3(1.0, 0.1, 0.0 if _hiding() else 1.1)
+		Pose.LOOK_HANDS:
+			return Vector3(0.7, 0.25, 0.8)
+		Pose.GROOM:
+			return Vector3(0.3, -0.25, 0.65)
+		Pose.EAT:
+			return Vector3(0.4, 0.1, 0.7)
+		Pose.LAUGH:
+			return Vector3(0.9, 0.2, 0.0)
+		Pose.SHIVER:
+			return Vector3(0.7, 0.6, 0.55)
+		Pose.HUG:
+			return Vector3(0.4, 0.35, 0.0)
+		Pose.YAWN:
+			return Vector3(0.8, 0.2, 1.0 - _swell())
 	return Vector3(0.0, 0.0, 1.0)
 
 
@@ -476,7 +576,7 @@ func _pose_arms(which: Pose) -> Array[Vector2]:
 		Pose.CLING:
 			return [Vector2(2.1, -0.35), Vector2(2.1, 0.35)]
 		Pose.COVER_EYES:
-			return [Vector2(1.42, 0.05), Vector2(1.42, -0.05)]
+			return [Vector2(1.46, 0.0), Vector2(1.46, 0.0)]
 		Pose.POINT:
 			# Brazo derecho estirado hacia el objetivo (más arriba si está alto: un arquero en un muro).
 			var flat: float = Vector2(point_direction.x, point_direction.z).length()
@@ -499,6 +599,27 @@ func _pose_arms(which: Pose) -> Array[Vector2]:
 			return [Vector2(0.36, 0.16), Vector2(1.75, 0.55)]
 		Pose.CROSS_ARMS:
 			return [Vector2(0.75, -0.1), Vector2(0.9, 0.1)]
+		Pose.WAVE:  # Saluda con la mano derecha.
+			return [Vector2(0.36, 0.16), Vector2(2.45, 0.55)]
+		Pose.PEEK:  # ¡Cucú!: se tapa los ojos y los destapa.
+			if _hiding():
+				return [Vector2(1.46, 0.0), Vector2(1.46, 0.0)]
+			return [Vector2(1.6, -0.75), Vector2(1.6, 0.75)]
+		Pose.LOOK_HANDS:
+			var first: float = maxf(signf(sin(_time * 2.4)), 0.0)
+			return [Vector2(0.7 + 0.35 * first, 0.0), Vector2(1.05 - 0.35 * first, 0.0)]
+		Pose.GROOM:  # Las dos manos hurgando en el pelo de Kael.
+			return [Vector2(1.75 + sin(_time * 7.0) * 0.1, -0.05), Vector2(1.75 - sin(_time * 7.0) * 0.1, 0.05)]
+		Pose.EAT:
+			return [Vector2(0.98, 0.0), Vector2(0.98, 0.0)]
+		Pose.LAUGH:  # Una mano en la barriga y la otra, en la rodilla, a palmadas.
+			return [Vector2(0.5, 0.0), Vector2(0.75 + maxf(sin(_time * 14.0), 0.0) * 0.5, 0.2)]
+		Pose.SHIVER:
+			return [Vector2(0.85, 0.1), Vector2(0.95, -0.1)]
+		Pose.HUG:
+			return [Vector2(1.7, -0.5), Vector2(1.7, 0.5)]
+		Pose.YAWN:  # Se estira, y con la otra se tapa a medias.
+			return [Vector2(0.36 + 2.2 * _swell(), 0.16 - 0.6 * _swell()), Vector2(0.36 + 0.75 * _swell(), -0.1)]
 	return [Vector2(0.36, 0.16), Vector2(0.36, -0.16)]
 
 
@@ -508,7 +629,7 @@ func _pose_elbows(which: Pose) -> Array[Vector2]:
 		Pose.CLING:
 			return [Vector2(0.7, 0.35), Vector2(0.7, -0.35)]
 		Pose.COVER_EYES:
-			return [Vector2(1.62, 0.16), Vector2(1.62, -0.16)]
+			return [Vector2(1.66, 0.4), Vector2(1.66, -0.4)]
 		Pose.POINT:
 			return [Vector2(0.08, 0.0), Vector2.ZERO]
 		Pose.TOUCH_CURLS:
@@ -525,7 +646,39 @@ func _pose_elbows(which: Pose) -> Array[Vector2]:
 			return [Vector2(0.08, 0.0), Vector2(1.45 + sin(_time * 19.0) * 0.2, -0.45)]
 		Pose.CROSS_ARMS:
 			return [Vector2(0.75, 1.25), Vector2(0.75, -1.25)]
+		Pose.WAVE:
+			return [Vector2(0.08, 0.0), Vector2(0.35, sin(_time * 10.0) * 0.55)]
+		Pose.PEEK:
+			if _hiding():
+				return [Vector2(1.66, 0.4), Vector2(1.66, -0.4)]
+			return [Vector2(1.2, -0.2), Vector2(1.2, 0.2)]
+		Pose.LOOK_HANDS:
+			return [Vector2(1.05, 0.25), Vector2(1.05, -0.25)]
+		Pose.GROOM:
+			return [Vector2(0.35 + maxf(sin(_time * 7.0), 0.0) * 0.4, 0.15), Vector2(0.35 + maxf(-sin(_time * 7.0), 0.0) * 0.4, -0.15)]
+		Pose.EAT:
+			return [Vector2(1.72, 0.42), Vector2(1.72, -0.42)]
+		Pose.LAUGH:
+			return [Vector2(1.0, 0.8), Vector2(0.3, 0.0)]
+		Pose.SHIVER:
+			return [Vector2(1.3, 1.0), Vector2(1.3, -1.0)]
+		Pose.HUG:
+			return [Vector2(0.4, 0.7), Vector2(0.4, -0.7)]
+		Pose.YAWN:
+			return [Vector2(0.1, 0.0), Vector2(1.75 * _swell(), -0.4 * _swell())]
 	return [Vector2(0.08, 0.0), Vector2(0.08, 0.0)]
+
+
+## ¿Está ahora tapándose los ojos (PEEK)? Dos veces, y se queda destapado.
+func _hiding() -> bool:
+	var since: float = _time - _gesture_from
+	return since < 0.95 or (since > 1.8 and since < 2.7)
+
+
+## El bostezo: crece despacio, aguanta y se va (0 a 1).
+func _swell() -> float:
+	var since: float = _time - _gesture_from
+	return smoothstep(0.1, 0.9, since) * (1.0 - smoothstep(1.7, 2.3, since))
 
 
 ## (inclinación, giro) de la cabeza hacia `look_target` o hacia donde señala.
@@ -551,13 +704,10 @@ static func _basis_facing(direction: Vector3) -> Basis:
 # --- Construcción (piezas simples) --------------------------------------------------------------
 
 func _build() -> void:
-	var pupil: StandardMaterial3D = _material(Color(0.03, 0.02, 0.02))
-	pupil.roughness = 0.12
-	pupil.metallic_specular = 0.9
-	var iris: StandardMaterial3D = _material(Color(0.43, 0.19, 0.05))
-	iris.roughness = 0.2
+	var iris := ShaderMaterial.new()
+	iris.shader = load("res://scenes/companions/frank_eye.gdshader")
 	var glint := StandardMaterial3D.new()
-	glint.albedo_color = Color.WHITE
+	glint.albedo_color = Color(0.82, 0.82, 0.8)
 	glint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_rig = Node3D.new()
 	_rig.name = "Rig"
@@ -570,7 +720,7 @@ func _build() -> void:
 		[Vector3(0.0, 0.11, -0.031), Vector3(0.027, 0.062, 0.024), _tone(BELLY), 0.011], [Vector3(0.0, 0.055, -0.018), Vector3(0.03, 0.04, 0.03), _tone(BELLY), 0.009],
 		[Vector3(0.0, 0.192, -0.02), Vector3(0.03, 0.026, 0.028), _tone(FUR), 0.011]]
 	_part(_rig, FrankFur.melt("body" + _age(), trunk, Vector3(0.0, 0.1, 0.0)))
-	_locks(_rig, FrankFur.coat("body_coat" + _age(), trunk, 190, 0.021, Vector3(0.0, -0.8, 0.25)))
+	_locks(_rig, FrankFur.coat("body_coat" + _age(), trunk, 430, 0.023, Vector3(0.0, -0.8, 0.25)))
 	_part(_rig, FrankFur.scarf()).position = Vector3(0.0, 0.192, -0.02)
 	(_rig.get_child(-1) as MeshInstance3D).material_override = Surface.painted(StylePalette.STONE.darkened(0.1), Surface.Kind.CLOTH, true)
 	# Patas dobladas (sentado): el muslo grande con la rodilla arriba, la espinilla y el pie largo con sus dedos.
@@ -582,7 +732,7 @@ func _build() -> void:
 			[Vector3(0.014 * side, 0.01, -0.004), Vector3(0.027, 0.046, 0.04), _tone(FUR), 0.013], [Vector3(0.01 * side, -0.02, -0.022), Vector3(0.018, 0.028, 0.02), _tone(FUR), 0.01],
 			[Vector3(0.004 * side, -0.044, -0.045), Vector3(0.0125, 0.0085, 0.03), HANDS, 0.0]]
 		_part(hip, FrankFur.melt("leg%d" % side + _age(), leg, Vector3(0.01 * side, -0.012, -0.018), 16, 16, 0.01))
-		_locks(hip, FrankFur.coat("leg_coat%d" % side + _age(), leg, 70, 0.018, Vector3(0.15 * side, -0.8, 0.1), 0.01))
+		_locks(hip, FrankFur.coat("leg_coat%d" % side + _age(), leg, 130, 0.021, Vector3(0.15 * side, -0.8, 0.1), 0.01))
 		_part(hip, _fingers(4, Vector3(0.004 * side, -0.047, -0.074), Vector3(0.0, -0.12, -1.0), 0.0062, 0.0037, 0.021))
 		_legs.append(hip)
 		if side > 0.0:  # El trozo de cuerda de la red, que aún lleva en el tobillo derecho.
@@ -606,7 +756,7 @@ func _build() -> void:
 		_rig.add_child(shoulder)
 		var upper: Array = [[Vector3(0.0, -0.014, 0.0), Vector3(0.02, 0.028, 0.02), _tone(FUR), 0.012], [Vector3(0.0, -0.05, 0.0), Vector3(0.0145, 0.036, 0.0145), _tone(FUR), 0.011]]
 		_part(shoulder, FrankFur.melt("arm%d" % side + _age(), upper, Vector3(0.0, -0.034, 0.0), 14, 14, 0.008))
-		_locks(shoulder, FrankFur.coat("arm_coat" + _age(), upper, 36, 0.017, Vector3(0.0, -0.9, 0.0), 0.008))
+		_locks(shoulder, FrankFur.coat("arm_coat" + _age(), upper, 60, 0.019, Vector3(0.0, -0.9, 0.0), 0.008))
 		_arms.append(shoulder)
 		var elbow := Node3D.new()
 		elbow.position = Vector3(0.0, -0.076, 0.0)
@@ -615,7 +765,18 @@ func _build() -> void:
 			[Vector3(0.0, -0.07, -0.001), Vector3(0.0115, 0.013, 0.0075), HANDS, 0.0]]
 		_part(elbow, FrankFur.melt("fore" + _age(), fore, Vector3(0.0, -0.032, 0.0), 14, 14, 0.008))
 		_locks(elbow, FrankFur.coat("fore_coat" + _age(), fore, 26, 0.013, Vector3(0.0, -0.9, 0.0), 0.008))
-		_part(elbow, _fingers(4, Vector3(0.0, -0.08, -0.001), Vector3(0.0, -1.0, -0.2), 0.0054, 0.0033, 0.02))
+		var open_hand := _part(elbow, _fingers(4, Vector3(0.0, -0.08, -0.001), Vector3(0.0, -1.0, -0.2), 0.0054, 0.0033, 0.02))
+		if side > 0.0:
+			_hand_open = open_hand
+			_hand_point = Node3D.new()
+			elbow.add_child(_hand_point)
+			_part(_hand_point, _fingers(1, Vector3(-0.007, -0.083, -0.001), Vector3(0.0, -1.0, 0.0), 0.0, 0.0036, 0.027))
+			_part(_hand_point, _fingers(3, Vector3(0.003, -0.08, -0.007), Vector3(0.0, 0.25, -1.0), 0.0054, 0.0036, 0.013))
+			_bite = Node3D.new()
+			elbow.add_child(_bite)
+			_bite.position = Vector3(-0.012, -0.088, -0.012)
+			_bite.add_child(_ball(Vector3.ZERO, Vector3(0.0135, 0.0125, 0.0135), _material(Color(0.62, 0.16, 0.08))))
+			_bite.add_child(_ball(Vector3(0.0, 0.007, -0.0045), Vector3(0.0095, 0.0075, 0.0105), _material(Color(0.93, 0.85, 0.62))))  # Lo ya mordido.
 		_part(elbow, _fingers(1, Vector3(-0.01 * side, -0.069, -0.003), Vector3(-0.7 * side, -0.7, -0.3), 0.0, 0.0033, 0.012))
 		_elbows.append(elbow)
 	# Cabeza: cráneo, mofletes peludos y hocico corto; la cara es la de su lámina (tools/gen_frank_face.py).
@@ -637,23 +798,33 @@ func _build() -> void:
 			[Vector3(0.058 * side, 0.0, 0.004), Vector3(0.007, 0.02, 0.015), FACE.darkened(0.15), 0.003]], Vector3(0.058 * side, 0.0, 0.004), 8, 10))
 		# Los abanicos blancos: nacen sobre la oreja, se abren hacia arriba y afuera, y caen.
 		var fan: Array = []
-		for i in 190:
+		for i in 230:
 			var turn: float = fans.randf_range(-0.75, 1.25)  # De colgar casi recto a subir.
 			var lean: float = fans.randf_range(-0.55, 0.6)
-			fan.append([Vector3((0.052 + fans.randf() * 0.006) * side, 0.016 + turn * 0.012, 0.004 + lean * 0.016), Vector3(side * cos(turn), sin(turn) + 0.25, lean),
-				fans.randf_range(0.042, 0.066), _tone(TUFTS).darkened(fans.randf_range(0.0, 0.14)), fans.randf_range(0.0028, 0.0046), 0.5])
-		_locks(_head, FrankFur.locks("fan%d" % side + _age(), fan))
-	_mouth = _ball(Vector3(0.0, -0.0335, -0.0695), MOUTH_SIZE, _material(Color(0.2, 0.09, 0.08)))
+			fan.append([Vector3(fans.randf() * 0.006 * side, turn * 0.012, lean * 0.016), Vector3(side * cos(turn), sin(turn) + 0.25, lean),
+				fans.randf_range(0.042, 0.066), _tone(TUFTS).darkened(fans.randf_range(0.0, 0.14)), fans.randf_range(0.002, 0.0036), 0.55])
+		var ear := Node3D.new()
+		ear.position = Vector3(0.052 * side, 0.016, 0.004)
+		_head.add_child(ear)
+		_ears.append(ear)
+		_locks(ear, FrankFur.locks("fan%d" % side + _age(), fan))
+	# La boca abierta: el hueco, la lengua y los dientecillos de arriba.
+	_mouth = Node3D.new()
+	_mouth.position = Vector3(0.0, -0.0335, -0.0695)
+	_mouth.add_child(_ball(Vector3.ZERO, MOUTH_SIZE, _material(Color(0.13, 0.04, 0.04)), 16))
+	_mouth.add_child(_ball(Vector3(0.0, -0.0019, -0.0017), MOUTH_SIZE * Vector3(0.6, 0.45, 0.75), _material(Color(0.62, 0.27, 0.26)), 12))
+	for k in 4:
+		_mouth.add_child(_ball(Vector3((k - 1.5) * 0.0031, 0.0031, -0.0021), Vector3(0.0015, 0.0011, 0.0011), _material(Color(0.9, 0.86, 0.76)), 8))
 	_mouth.visible = false
 	_head.add_child(_mouth)
 	for side: float in [-1.0, 1.0]:
 		var eye := Node3D.new()
 		eye.position = Vector3(0.0215 * side, 0.003, -0.0562)
 		_head.add_child(eye)
-		eye.add_child(_ball(Vector3.ZERO, Vector3(0.0108, 0.0108, 0.0082), iris))
-		eye.add_child(_ball(Vector3(0.0032 * side, 0.0042, -0.0078), Vector3(0.0022, 0.0022, 0.0014), glint))
-		eye.add_child(_ball(Vector3(0.0, 0.0, -0.0032), Vector3(0.0075, 0.0079, 0.0057), pupil))
-		eye.add_child(_ball(Vector3(0.0, 0.0, 0.0018), Vector3(0.0126, 0.0121, 0.0074), _material(Color(0.2, 0.13, 0.12))))  # El borde del párpado.
+		eye.add_child(_ball(Vector3.ZERO, Vector3(0.0108, 0.0108, 0.0082), iris, 28))
+		eye.add_child(_ball(Vector3(0.0032 * side, 0.0042, -0.0078), Vector3(0.0021, 0.0021, 0.0012), glint))
+		eye.add_child(_ball(Vector3(-0.0034 * side, -0.0036, -0.0074), Vector3(0.001, 0.001, 0.0007), glint))
+		eye.add_child(_ball(Vector3(0.0, 0.0, 0.0018), Vector3(0.0126, 0.0121, 0.0074), _material(Color(0.2, 0.13, 0.12)), 28))  # El borde del párpado.
 		_eyes.append(eye)
 		var brow := Node3D.new()
 		brow.position = Vector3(0.022 * side, 0.0225, -0.0555)
@@ -712,12 +883,13 @@ func _fingers(count: int, at: Vector3, way: Vector3, gap: float, thick: float, l
 	return BlockBatch.merge(parts)
 
 
-## Rulos: tirabuzones sobre la coronilla, la nuca y los lados, repartidos por igual; ninguno tapa la cara.
+## Rulos: sobre la coronilla, la nuca y los lados, repartidos por igual, y un flequillo que cae sobre la frente; ninguno le
+## tapa los ojos.
 func _build_curls() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var spots: Array = []
-	const TRIES: int = 330
+	const TRIES: int = 380
 	for i in TRIES:
 		var y: float = 1.0 - 2.0 * (i + 0.5) / TRIES
 		var angle: float = i * 2.399963 + rng.randf_range(-0.15, 0.15)
@@ -725,22 +897,25 @@ func _build_curls() -> void:
 		var dir := Vector3(cos(angle) * flat, y, sin(angle) * flat)
 		if y < -0.62 or (dir.z < -0.2 and dir.y < 0.5) or (absf(dir.x) > 0.72 and dir.y < 0.42 and dir.z < 0.4) or (dir.y < -0.1 and dir.z < 0.35):
 			continue  # Deja despejadas la cara y las orejas.
-		var at := Vector3(dir.x * 0.055, dir.y * 0.052 + 0.006, dir.z * 0.053 + 0.008)
-		var way: Vector3 = (dir + Vector3(rng.randf_range(-0.35, 0.35), 0.35, rng.randf_range(-0.25, 0.35))).normalized()
-		spots.append([at, way, rng.randf_range(0.044, 0.062), _tone(CURLS).darkened(rng.randf_range(0.05, 0.4))])
+		var at := Vector3(dir.x * 0.055, dir.y * 0.052 + 0.006 + 0.016 * maxf(dir.y, 0.0) * float(i % 2), dir.z * 0.053 + 0.008)  # En lo alto, dos pisos.
+		var way: Vector3 = (dir + Vector3(rng.randf_range(-0.3, 0.3), 0.3, rng.randf_range(-0.25, 0.3))).normalized()
+		spots.append([at, way, rng.randf_range(0.038, 0.052) * (1.0 + 0.35 * maxf(dir.y, 0.0)), _tone(CURLS).darkened(rng.randf_range(0.0, 0.34))])
+	for i in 9:  # El flequillo.
+		var x: float = (i - 4) * 0.0085 + rng.randf_range(-0.002, 0.002)
+		spots.append([Vector3(x, 0.046 - absf(x) * 0.22, -0.036 + absf(x) * 0.3), Vector3(x * 5.0, 0.12, -1.0).normalized(), rng.randf_range(0.032, 0.05), _tone(CURLS).darkened(rng.randf_range(0.0, 0.2))])
 	var hair := MeshInstance3D.new()
 	hair.name = "Curls"
-	hair.mesh = FrankFur.ringlets(spots)
+	hair.mesh = FrankFur.ringlets("curls" + _age(), spots)
 	hair.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_head.add_child(hair)
 
 
-func _ball(at: Vector3, radii: Vector3, material: Material) -> MeshInstance3D:
+func _ball(at: Vector3, radii: Vector3, material: Material, sides: int = 12) -> MeshInstance3D:
 	var mesh := SphereMesh.new()
 	mesh.radius = 1.0
 	mesh.height = 2.0
-	mesh.radial_segments = 12
-	mesh.rings = 6
+	mesh.radial_segments = sides
+	mesh.rings = sides / 2
 	mesh.material = material
 	var part := MeshInstance3D.new()
 	part.mesh = mesh
