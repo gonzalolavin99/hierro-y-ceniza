@@ -177,6 +177,8 @@ static func wear(skeleton: Skeleton3D, kind: StringName, shirt: Color) -> MeshIn
 	body.add_to_group("bodies")
 	skeleton.add_child(body)
 	body.skeleton = NodePath("..")
+	if HairRig.has(kind):
+		HairRig.wear(skeleton, kind)
 	return body
 
 

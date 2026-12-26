@@ -245,7 +245,7 @@ def bake(part, w, h):
                 k = (k * k * (3 - 2 * k))[..., None]
             else:
                 k = ((y >= r[0]) & (y < r[1]) & (q >= r[2]) & (q < r[3]))[..., None]
-            img = img * (1 - k) + S.look(pingpong(q, r[4], r[5]), at_y, whole) * k
+            img = img * (1 - k) + S.look(pingpong(q, r[4], r[5]), pingpong(at_y, r[6], r[7]) if len(r) > 7 else at_y, whole) * k  # Y, si hace falta, de otra altura: r[6] a r[7].
         return img
     side = cover(side, sz, views[2], part.d.get("hidden", []))
     back = cover(back, bx, views[1], part.d.get("hidden_back", []))
@@ -678,7 +678,7 @@ class Builder:
         x0, x1 = d["x"]
         k = 3
         gx, gy = np.meshgrid(np.linspace(x0, x1, int((x1 - x0) * k)), np.linspace(y0, y1, int((y1 - y0) * k)))
-        img = S.look(gx, gy)
+        img = S.look(gx, gy, d.get("whole", False))
         keep = np.zeros(img.shape[:2], np.uint8)
         cv2.fillPoly(keep, [np.int32((np.array(d["outline"], float) - [x0, y0]) * k)], 1)
         soft = cv2.erode(keep, np.ones((5, 5), np.uint8))
@@ -775,7 +775,10 @@ class Builder:
             for i in range(cols):
                 a = r * (cols + 1) + i
                 f = np.cross(P[a] - P[c0], P[a + 1] - P[c0])[2] * zz
-                tris.append([c0, a + 1, a] if f > 0 else [c0, a, a + 1])
+                heart = c0
+                if self.c.get("fine"):  # Cada gajo, con la pintura de su propio borde: sin un parche en la puntera.
+                    heart = len(P); P.append(P[c0]); N.append(N[c0]); W.append(W[c0]); U.append([(U[a][0] + U[a + 1][0]) / 2, U[a][1]])
+                tris.append([heart, a + 1, a] if f > 0 else [heart, a, a + 1])
         self.add(P, N, U, W, tris)
         self.log[name] = len(tris)
         self.sole(d, name, rows, middle, unit, ball, name_foot, toe)
@@ -789,12 +792,21 @@ class Builder:
         q = (1 - np.cos(np.linspace(0, np.pi, 13))) / 2
         zs = a + (b - a) * q
         half = np.array([wide(z) for z in zs]) * np.clip(np.sin(np.pi * np.clip(q, 0.02, 0.98)) * 2.6, 0, 1) ** 0.5
+        if self.c.get("fine"):  # Un cerco parejo alrededor del pie, también en la puntera y en el talón.
+            z0, z1, more = rows[0, 0], rows[-1, 0], out * 1.6
+            a, b = z0 - more, z1 + more
+            zs = np.concatenate([[a, z0 - more * 0.4], np.linspace(z0 + unit, z1 - unit, 13), [z1 + more * 0.4, b]])
+            half = np.array([wide(z) for z in zs]); half[[0, -1]] *= 0.72; half[[1, -2]] *= 0.94
         ring = [(middle(z) - h, z) for z, h in zip(zs, half)] + [(middle(z) + h, z) for z, h in list(zip(zs, half))[::-1]]
         long = np.concatenate([[0], np.cumsum([np.hypot(ring[i + 1][0] - ring[i][0], ring[i + 1][1] - ring[i][1]) for i in range(len(ring) - 1)])])
         w, h = int(long[-1] * 2.4), 20
         zz = np.interp(np.linspace(0, long[-1], w), long, [r[1] for r in ring])
         gx, gy = np.meshgrid(np.clip(zz, a + 5 * unit, b - 9 * unit), np.linspace(*d.get("sole_look", [low - thick * 0.9, low - 1.4 * unit]), h))
         img = S.look(gx, gy) * np.linspace(0.85, 0.5, h)[:, None, None]
+        if self.c.get("fine"):  # Suela de cuero de un solo tono, con su canto gastado: el dibujo aquí trae la sombra del suelo.
+            tone = np.median(img[4:h // 2, w // 8:-w // 8].reshape(-1, 3), axis=0); g = np.linspace(0, 1, h)[:, None, None]
+            wear = cv2.GaussianBlur(np.random.default_rng(9).normal(0, 1, (h, w)).astype(np.float32), (0, 0), 3) * 3
+            img = np.tile(tone, (h, w, 1)) * (1.15 - 0.55 * g + 0.22 * np.exp(-((g - 0.12) / 0.09) ** 2)) * (1 + 0.10 * wear)[..., None]
         x, y, w, h = self.put(img.astype(np.float32), np.ones((h, w), np.float32), "leather", wrap=False)
         def under(z):
             t = (z - a) / (b - a)
@@ -817,6 +829,16 @@ class Builder:
         for i in range(many):
             P.append(P[i * 2 + 1]); N.append(np.array([0, -1.0, 0])); W.append(W[i * 2 + 1])
             U.append([(x + long[i] / long[-1] * w) / SIZE, (y + 0.97 * h) / SIZE])
+        if self.c.get("fine"):  # El cerco: cierra la rendija entre la suela y el cuero.
+            q0 = len(P); mid_z = (a + b) / 2
+            for i, (rx, rz) in enumerate(ring):
+                for k in (0, 1):
+                    f = 1.0 if k == 0 else 0.72
+                    P.append(P[i * 2] if k == 0 else self.place([middle(rz) + (rx - middle(rz)) * f, low - thick - 0.6 * unit, mid_z + (rz - mid_z) * 0.93])); N.append(np.array([0, 1.0, 0])); W.append(W[i * 2])
+                    U.append([(x + long[i] / long[-1] * w) / SIZE, (y + (0.05 + 0.1 * k) * h) / SIZE])
+            for i in range(many):
+                a0, b0 = q0 + i * 2, q0 + ((i + 1) % many) * 2
+                tris += [[a0, a0 + 1, b0 + 1], [a0, b0 + 1, b0]]
         for i in range(len(zs) - 1):
             l0, l1, r0, r1 = c + i, c + i + 1, c + many - 1 - i, c + many - 2 - i
             tris += [[l0, l1, r1], [l0, r1, r0]]
@@ -877,6 +899,26 @@ class Builder:
                 if easy is not None:
                     self.relax[base + i] = np.concatenate([q - p, M[i]])
             many += len(T)
+            if easy is not None and self.c.get("fine"):  # La uña: una placa curva sobre la última falange, hacia el dorso.
+                def plate(way, ref):
+                    way = [np.array(q) for q in way]; d = way[-1] - way[-2]; long = np.linalg.norm(d); d /= long
+                    b = np.cross(d, ref); b /= np.linalg.norm(b); f = np.cross(b, d); f /= np.linalg.norm(f)
+                    if way is not path and b.dot(up) < 0 or way is path and np.dot(b, way[-1] - nail_from) < 0: b = -b
+                    f = np.cross(b, d)
+                    pts, nor = [], []
+                    for v, grow in ((0.34, 0.78), (0.72, 0.86), (1.12, 0.60)):
+                        for u in (-0.62, 0.0, 0.62):
+                            k = min(max(v, 0), 1); wd, th = wide[-2] * (1 - k) + wide[-1] * k, thick[-2] * (1 - k) + thick[-1] * k
+                            pts.append(way[-2] + d * long * v + (f * u * wd * grow * 1.25 + b * (np.sqrt(1 - u * u * 0.72) * th + 0.0007 - max(v - 1, 0) * th * 1.2)) * big)
+                            n = b + f * u * 0.7; nor.append(n / np.linalg.norm(n))
+                    return pts, nor
+                A, An = plate(path, ref); E, En = plate(easy, easy_ref if easy_ref is not None else ref)
+                TT = [[3 * a + b, 3 * a + b + 1, 3 * a + b + 4] for a in (0, 1) for b in (0, 1)] + [[3 * a + b, 3 * a + b + 4, 3 * a + b + 3] for a in (0, 1) for b in (0, 1)]
+                nx, ny, nw, nh = self.nail
+                base = self.add(A, An, [[(nx + nw * (0.15 + 0.35 * (i % 3))) / SIZE, (ny + nh * (0.1 + 0.4 * (i // 3))) / SIZE] for i in range(9)], [on] * 9, self.face_out(A, An, TT))
+                for i in range(9): self.relax[base + i] = np.concatenate([np.array(E[i]) - A[i], En[i]])
+                many += 8
+        nail_from = middle  # Con el puño cerrado, las uñas miran hacia fuera del mango.
         tube([at(-0.014, 0.0, 0.0), at(0.010, 0.001, 0.001), at(0.034, 0.003, 0.0025), at(0.060, 0.002, 0.002), at(0.080, 0.0, -0.001), at(0.090, -0.001, -0.004)],
              [0.0262, 0.0300, 0.0385, 0.0415, 0.0410, 0.0375], [0.0215, 0.0200, 0.0205, 0.0185, 0.0160, 0.0120], front, 10, None)
         for f in range(4):  # Índice, corazón, anular y meñique
@@ -928,6 +970,19 @@ class Builder:
         good = cv2.erode(good, np.ones((5, 5), np.uint8))
         if clear:  # El anillo, solo en una mano: [x0, y0, x1, y1]
             good[(X > clear[0]) & (X < clear[2]) & (Y > clear[1]) & (Y < clear[3])] = 0
+        if self.c.get("fine"):  # Piel limpia: el tono del dibujo, sin las sombras de entre los dedos; el dorso conserva sus venas y nudillos.
+            tone = np.median(img[(good == 1) & (gy < 0.5)], axis=0)
+            ok = good * (np.abs(img - tone).max(-1) < 46)
+            broad = cv2.GaussianBlur(img * ok[..., None], (0, 0), 16) / np.maximum(cv2.GaussianBlur(ok.astype(np.float32), (0, 0), 16), 1e-3)[..., None]
+            broad = tone + (broad - tone) * 0.6
+            keep = cv2.GaussianBlur(cv2.erode(ok.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(np.float32), (0, 0), 4) * (1 - smooth(0.36, 0.5, gy)) * smooth(0.0, 0.08, gy) * (1 - smooth(0.26, 0.4, np.abs(gx)))
+            veins = np.clip(img - cv2.GaussianBlur(img, (0, 0), 9), -16, 16)
+            pores = cv2.GaussianBlur(np.random.default_rng(3).normal(0, 1, (h, w)).astype(np.float32), (0, 0), 0.9)
+            out = (broad + veins * keep[..., None]) * (1 + 0.05 * pores)[..., None]
+            rosy = np.maximum(np.exp(-((gy - 0.42) / 0.05) ** 2), smooth(0.8, 1.0, gy)) * 0.4  # Nudillos y yemas, con más sangre.
+            crease = sum(np.exp(-((gy - q) / 0.006) ** 2) for q in (0.60, 0.615, 0.785, 0.80)) * 0.10  # Los pliegues de los dedos.
+            out = out * (1 - rosy[..., None] * np.array([0.10, 0.09, 0.0])) * (1 - crease - 0.16 * (1 - smooth(-0.12, 0.04, gy)))[..., None]
+            return self.put(out.astype(np.float32), np.ones((h, w), np.float32), "skin", wrap=False, strength=0.8)
         bad = (1 - good).astype(np.uint8)
         fixed = cv2.inpaint(np.clip(img, 0, 255).astype(np.uint8), bad, 5, cv2.INPAINT_TELEA).astype(np.float32)
         return self.put(fixed, np.ones((h, w), np.float32), "skin", wrap=False)
@@ -994,13 +1049,14 @@ def build(who, c, sheet, plan):
         b.boot(d, name, 1 if name.endswith("l") else -1)
     if "eye" in c["head"]:  # Con la melena esculpida, la cara se cuadra por los ojos y la boca.
         face = json.load(open(f"{ROOT}/game/assets/faces/{who}.json")); h = c["head"]
-        q = np.array(face["points"]).reshape(-1, 3)
+        q = np.array(face["points"]).reshape(-1, 3)[:face.get("head_points")]
         unit = (h["mouth"] - h["eye"]) * sheet.s / (face["eye"] - face["mouth"]); head = b.joint["Head"]
         c["head"] = {"tall": round(unit * (q[:, 1].max() - q[q[:, 2] > 0.05][:, 1].min()), 4), "drop": round(head[1] - ((sheet.ground - h["eye"]) * sheet.s - face["eye"] * unit), 4),
                      "front": round((h["nose"] - c["side_z"]) * sheet.s - face["nose"] * unit - head[2], 4)}
         print("cabeza", c["head"])
     if "top" in c["head"]:  # La cabeza, a la altura y al fondo que tiene en la lámina: coronilla, barbilla y nariz, en píxeles.
-        q = np.array(json.load(open(f"{ROOT}/game/assets/faces/{who}.json"))["points"]).reshape(-1, 3)
+        face = json.load(open(f"{ROOT}/game/assets/faces/{who}.json"))
+        q = np.array(face["points"]).reshape(-1, 3)[:face.get("head_points")]
         h, chin = c["head"], q[q[:, 2] > 0.05][:, 1].min()
         unit = (h["chin"] - h["top"]) * sheet.s / (q[:, 1].max() - chin)
         head = b.joint["Head"]
@@ -1008,6 +1064,10 @@ def build(who, c, sheet, plan):
                      "front": round((h["nose"] - c["side_z"]) * sheet.s - q[:, 2].max() * unit - head[2], 4)}
         print("cabeza", c["head"])
     paint = b.hand_paint(c["hand"])
+    if c.get("fine"):
+        tone = np.median(b.atlas[paint[1] + 90:paint[1] + 130, paint[0] + 50:paint[0] + 100].reshape(-1, 3), axis=0)
+        g = np.linspace(0, 1, 24)[:, None, None]
+        b.nail = b.put((np.tile(tone, (24, 24, 1)) * (1.10 + 0.10 * smooth(0.62, 0.7, g))).astype(np.float32), np.ones((24, 24), np.float32), "metal", wrap=False, strength=0.0)
     for side in ("Left", "Right"):
         b.hand(side, b.hand_paint(c["hand"], c["ring"]) if side == "Left" and c.get("ring") else paint)
     return b

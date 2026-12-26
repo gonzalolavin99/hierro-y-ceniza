@@ -134,7 +134,7 @@ static func make(skeleton: Skeleton3D, who: StringName, names: Array[StringName]
 	if PortraitHead.has(who):
 		var head: int = skeleton.find_bone(Bones.name(&"Head"))
 		var unit: float = float(data["head"]["tall"]) / PortraitHead.tall(who)
-		PortraitHead.sew(mesh, who, _point(data["joints"]["Head"]) + Vector3(0, -float(data["head"]["drop"]), float(data["head"].get("front", 0.0))), unit, head, names, true)
+		PortraitHead.sew(mesh, who, _point(data["joints"]["Head"]) + Vector3(0, -float(data["head"]["drop"]), float(data["head"].get("front", 0.0))), unit, head, names, true, skeleton)
 	return mesh
 
 

@@ -110,6 +110,46 @@ Comparativas: `docs/revision_personajes/<quien>_{cuerpo,gris,cara,poses,juego,de
 un corte de costado, muy de cerca. Kael anciano va menos encorvado que en su lámina (la postura la pone la animación). El gesto «dormido
 hecho un ovillo» de Frank es de momento una cabezada sentado. Sin comprobar aquí: las animaciones reales de Mixamo y los FPS en el PC del jugador.
 
+## Segunda fase: pilotos de Varga y Lira (pendientes del visto bueno)
+
+Kael **no se ha tocado**: sirve de control. Los demás tampoco. Fotos: `revision_personajes/fase2_<quien>_cabeza.jpg` y `_cuerpo.jpg`.
+
+| Punto | Causa encontrada | Qué se hizo |
+|---|---|---|
+| Cuello | La cabeza se cortaba en la mandíbula y el cuello era un tubo aparte, de otro color. En Lira, el trozo de atrás era pelo pintado | `gen_face.py` (`neck_mesh`): el cuello es de la misma pieza que la cabeza, con su piel, y se dobla entre cabeza, cuello y pecho sin separarse |
+| Frente de Lira | La malla de la cara acababa en un canto a la altura del pelo | `forehead`: la frente sigue, redonda, por debajo del pelo |
+| Pelo | Una cáscara lisa con el dibujo pegado: sin volumen y rígida | `gen_hair.py`: mechones con grosor, en capas. Lira: melena de cuatro capas, trenza de tres cabos y cinta. Varga: pelo hacia atrás y moño con vueltas y puntas quemadas |
+| Movimiento del pelo | No existía | `hair_rig.gd`: huesos propios `Hair_*` y el muelle del motor (`SpringBoneSimulator3D`); no se mete en los hombros |
+| Ropa | El lazo del mandil era pintura; el chal tenía cantos en los hombros | Las dos tiras del lazo cuelgan y se mueven (`RibbonTail`, como los cabos de Kael); hombros del chal redondeados |
+| Manos | Rayas oscuras entre los dedos (sombras del dibujo) y sin uñas | Piel limpia, pliegues en los nudillos y uñas con bulto |
+| Botas | Puntera abierta y suela a trozos | Suela entera alrededor del pie, sin huecos; puntera y talón cerrados |
+
+**No cambian**: identidad, proporciones, huesos de siempre (los del pelo van detrás), animaciones, colisiones ni agarre de la espada.
+
+### Lo que cuesta
+
+| | Triángulos antes | Ahora | Piezas que se dibujan, antes | Ahora | Memoria de vídeo |
+|---|---|---|---|---|---|
+| Kael (control) | 14.830 | 14.830 | 12 | 12 | igual |
+| Varga | 15.194 | 20.614 | 9 | 12 | +5 MB |
+| Lira | 11.508 | 25.766 | 6 | 15 | +7 MB |
+
+Cálculo por personaje y fotograma, sin dibujar (máquina de pruebas): Kael 0,6 ms antes y ahora; Varga 0,5 ms antes y ahora; Lira 0,1 → 0,6 ms
+(como Kael). Sin tarjeta gráfica, dibujar cuatro Varga tarda 1,5 veces más, y cuatro Lira, 2,7: por eso el aumento se reserva a quien sale de cerca.
+Los FPS de verdad **solo se pueden medir en el PC del jugador**: aquí no hay tarjeta gráfica. En su PC: `res://tests/perf_probe.tscn`.
+
+### Lo que todavía no es perfecto
+
+- Costado del mandil de Lira: queda un corte suave en el dibujo a la altura de la mano (la mano lo tapaba en la lámina).
+- Varga: se adivina la línea entre la barba rapada y el cuello, y la tela de su hombro izquierdo está estirada (ya estaba).
+- El paso y los ataques de verdad (Mixamo) no se han visto aquí: solo con el esqueleto de sustitución.
+
+### Repetir o volver atrás
+
+Orden: `gen_face.py` → `gen_sculpt.py` → `gen_hair.py` (`tools/hair/<quien>.json`). Prueba: `res://tests/hair_test.tscn`.
+Los modelos de antes están en `docs/personajes_originales/modelos/fase1/`: copiar `<quien>_cara.*` sobre `game/assets/faces/`,
+`<quien>_cuerpo*.json/png` sobre `game/assets/sculpts/`, `<quien>_cara_receta.json` sobre `tools/faces/`, `<quien>_cuerpo_receta.json` sobre `tools/sculpt/`, y borrar `game/assets/hair/<quien>*`.
+
 ## Cómo repetirlo
 
 ```

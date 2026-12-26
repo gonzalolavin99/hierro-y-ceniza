@@ -41,6 +41,8 @@ var back_curve: float = BACK_CURVE
 var _before: PackedVector3Array = PackedVector3Array()
 var _anchor: Node3D
 var _hips: Node3D
+## Lo grande que es quien la lleva (Lira, de niña, mide 0,6): el cabo se encoge con su cuerpo.
+var _size: float = 1.0
 var _mesh := ImmediateMesh.new()
 var _time: float = 0.0
 var from_phase: float = randf() * TAU
@@ -93,12 +95,26 @@ func _process(delta: float) -> void:
 	var step: float = minf(_pending, 1.0 / 20.0)
 	_pending = 0.0
 	_time += step
+	if part.size != Vector2.ZERO:
+		_fit(_anchor.global_basis.get_scale().y)
 	var from: Vector3 = _anchor.global_position
 	if points.is_empty() or points[0].distance_to(from) > JUMP:
 		_hang(from)
 	else:
 		_move(from, step)
 	_draw_strip()
+
+
+func _fit(size: float) -> void:
+	var change: float = size / _size
+	if is_equal_approx(change, 1.0) or size < 0.01:
+		return
+	_size = size
+	spacing *= change
+	width *= change
+	hip_back *= change
+	back_curve *= change
+	points.clear()
 
 
 ## Colgando recta y quieta.
@@ -226,9 +242,9 @@ func _draw_tail() -> void:
 			var u: float = f / float(TAIL_COLS - 1) * 2.0 - 1.0
 			var wave: float = sin(u * 2.4 + i * 0.9 + from_phase) * 0.009 * (0.35 + down) + (1.0 - u * u) * 0.008
 			var slope: float = cos(u * 2.4 + i * 0.9 + from_phase) * 0.0216 * (0.35 + down) - u * 0.016
-			var normal: Vector3 = (out - side * slope / (0.5 * width.x)).normalized()
-			var middle: Vector3 = points[i] + side * u * 0.5 * width.x + out * (wave + 0.004)
-			var thick: float = TAIL_THICK * 0.5 * (1.0 - u * u * 0.85)
+			var normal: Vector3 = (out - side * slope * _size / (0.5 * width.x)).normalized()
+			var middle: Vector3 = points[i] + side * u * 0.5 * width.x + out * (wave + 0.004) * _size
+			var thick: float = TAIL_THICK * _size * 0.5 * (1.0 - u * u * 0.85)
 			line.append([middle, normal, thick, part.position + part.size * Vector2(0.5 - u * 0.5, down)])
 		rows.append(line)
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)

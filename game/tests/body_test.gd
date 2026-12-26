@@ -29,8 +29,10 @@ func _ready() -> void:
 			limit = 9000  # Los jefes, uno solo en pantalla, pueden llevar más (hasta 15.000).
 		if SculptedBody.has(kind):
 			limit = 15000  # Esculpido con sus tres vistas: como un jefe, porque también es uno solo en pantalla.
+		if HairRig.has(kind):
+			limit = 16500  # La segunda fase (docs/24): cuello de una pieza, uñas y botas enteras.
 		_check("%s: un cuerpo de %d triángulos, y el maniquí no se ve" % [kind, triangles],
-				made.size() == 1 and body.mesh.get_surface_count() == (2 if PortraitHead.has(kind) else 1) and triangles <= limit and others.all(func(n: MeshInstance3D) -> bool: return not n.visible))
+				made.size() == (2 if HairRig.has(kind) else 1) and body.mesh.get_surface_count() == (2 if PortraitHead.has(kind) else 1) and triangles <= limit and others.all(func(n: MeshInstance3D) -> bool: return not n.visible))
 		var weights: PackedFloat32Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_WEIGHTS]
 		var bad: int = 0
 		for i in points.size():
