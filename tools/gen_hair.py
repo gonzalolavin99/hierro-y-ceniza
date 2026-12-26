@@ -1,0 +1,382 @@
+#!/usr/bin/env python3
+"""El pelo en mechones de verdad (docs/24, segunda fase): cada mechón es una teja curva que nace en la raya o en la frente, sigue el
+bulto del peinado de la lámina, ondula y acaba en punta. Las hebras se pintan con los colores del pelo de la lámina A.
+Lleva huesos propios colgados de la cabeza (`chains`), que HairRig mueve con el SpringBoneSimulator3D del motor.
+
+Uso: python3 tools/gen_hair.py lira varga      (antes, gen_face.py y gen_sculpt.py)
+Lee  tools/hair/<quien>.json, la lámina A y el volumen del peinado; deja game/assets/hair/<quien>.json, .png y _n.png
+"""
+import json, os, sys
+import cv2
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_sculpt as gs
+
+ROOT = gs.ROOT
+W, H, LANES = 1024, 1024, 8  # La lámina de pintura: ocho calles de hebras (raíz arriba, punta abajo).
+smooth = gs.smooth
+
+
+def strands(who, c, rng):
+    """Las calles de hebras. Devuelve color (con las puntas recortadas) y relieve."""
+    im = cv2.imread(f"{ROOT}/docs/estilo/referencias/{who}_a.jpg")
+    pix = np.concatenate([im[y:y + h, x:x + w].reshape(-1, 3) for x, y, w, h in c["colour_from"]]).astype(np.float32)
+    lum = pix.mean(1); pix = pix[np.argsort(lum)]
+    ramp = np.array([pix[int(q * (len(pix) - 1)) - (40 if q > .5 else 0):][:400].mean(0) for q in np.linspace(0.04, 0.95, 32)])
+    w = W // LANES
+    img, high, alpha = np.zeros((H, W, 3), np.float32), np.zeros((H, W), np.float32), np.ones((H, W), np.float32)
+    yy = np.linspace(0, 1, H)[:, None]
+    for n in range(LANES):
+        xx = np.linspace(-1, 1, w)[None, :]
+        # Hebras: ruido muy estirado, en tres gruesos, que se juntan un poco hacia la punta.
+        def comb(count, wander):
+            keys = rng.normal(0, 1, (6, count))
+            along = np.linspace(0, 5, H)
+            rows = np.stack([np.interp(along, range(6), keys[:, i]) for i in range(count)], 1)
+            drift = np.interp(np.linspace(0, 5, H), range(6), rng.normal(0, wander, 6))[:, None]
+            at = ((xx + drift) * 0.5 + 0.5) * (count - 1)
+            at = np.clip(at, 0, count - 1.001); i = np.floor(at).astype(int); f = at - i; f = f * f * (3 - 2 * f)
+            r = np.arange(H)[:, None]
+            return rows[r, i] * (1 - f) + rows[r, np.minimum(i + 1, count - 1)] * f
+        wide, mid, fine = comb(7, 0.05), comb(22, 0.04), comb(60, 0.03)
+        h = 0.30 * wide + 0.62 * mid + 0.62 * fine
+        round_ = np.sqrt(np.clip(1 - (xx * 0.96) ** 2, 0, 1))
+        tone = 0.5 + 0.17 * h * c.get("contrast", 1.0) + 0.42 * (round_ - 0.72)
+        tone = np.clip(tone + c.get("tone", 0.0), 0.02, 0.98) * 31
+        i = np.floor(tone).astype(int); f = (tone - i)[..., None]
+        lane = ramp[i] * (1 - f) + ramp[np.minimum(i + 1, 31)] * f
+        if n in c.get("burnt", {}).get("lanes", []):  # Las puntas chamuscadas.
+            k = smooth(c["burnt"]["from"], c["burnt"]["from"] + 0.2, yy + 0.06 * fine)[..., None]
+            lane = lane * (1 - k) + np.array(c["burnt"]["colour"], np.float32) * (0.75 + 0.35 * np.clip(tone / 31, 0, 1))[..., None] * k
+        img[:, n * w:(n + 1) * w] = lane
+        high[:, n * w:(n + 1) * w] = h * 0.5 + 1.4 * round_
+        # La punta, deshilachada; y los cantos, con alguna hebra suelta.
+        end = 1 - smooth(0.80, 1.0, yy) * (0.62 + 0.55 * np.clip(fine * 0.5 + 0.5, 0, 1))
+        side = 0.985 - 0.05 * np.clip(comb(5, 0), 0, 2)
+        alpha[:, n * w:(n + 1) * w] = np.where((np.abs(xx) < side) & (np.abs(xx) < end * 1.15 + 0.02) | (yy < 0.02), 1, 0)
+    g = cv2.GaussianBlur(high, (0, 0), 0.8)
+    nx, ny = -cv2.Sobel(g, cv2.CV_32F, 1, 0) * 0.55, cv2.Sobel(g, cv2.CV_32F, 0, 1) * 0.25
+    bump = np.stack([nx, ny, np.ones_like(nx)], -1); bump /= np.linalg.norm(bump, axis=-1, keepdims=True)
+    return img, alpha, bump
+
+
+class Hair:
+    def __init__(self, who):
+        self.who = who
+        self.c = json.load(open(f"{ROOT}/tools/hair/{who}.json"))
+        self.sc = json.load(open(f"{ROOT}/tools/sculpt/{who}.json"))
+        self.rng = np.random.default_rng(self.c.get("seed", 3))
+        self.P, self.N, self.Tan, self.U, self.C, self.W, self.T = [], [], [], [], [], [], []
+        self.chains, self.names = [], ["Head", "Neck", "Spine2"]
+
+    # --- Huesos --------------------------------------------------------------------------------
+    def chain(self, name, joints, end, **how):
+        ids = []
+        for i in range(len(joints)):
+            self.names.append(f"Hair_{name}_{i}"); ids.append(len(self.names) - 1)
+        self.chains.append({"name": f"Hair_{name}", "joints": [[round(float(v), 4) for v in p] for p in joints], "end": [round(float(v), 4) for v in end], **how})
+        return ids
+
+    @staticmethod
+    def along(ids, at, t, soft):
+        """Pesos a lo largo de una cadena: `at`, por dónde empieza cada hueso."""
+        w = {0: 1.0}
+        for i, b in zip(ids, at):
+            k = float(smooth(b - soft, b + soft, t))
+            if k > 0:
+                w = {q: v * (1 - k) for q, v in w.items()}; w[i] = w.get(i, 0) + k
+        return w
+
+    @staticmethod
+    def blend(a, b, k):
+        out = {q: v * (1 - k) for q, v in a.items()}
+        for q, v in b.items(): out[q] = out.get(q, 0) + v * k
+        return out
+
+    # --- Mechones ------------------------------------------------------------------------------
+    def lock(self, path, out, wide, thick, weigh, lane, shade=1.0, cols=5, long=(0.0, 1.0), closed=False, tip=0.12, root=0.55):
+        """`path`: puntos; `out`: hacia fuera en cada uno; una teja (o un tubo, si `closed`) que se afina en la punta."""
+        path, out = np.asarray(path, float), np.asarray(out, float)
+        n = len(path)
+        s = np.linspace(0, 1, n)
+        way = np.gradient(path, axis=0); way /= np.linalg.norm(way, axis=1, keepdims=True) + 1e-9
+        out = out - way * (out * way).sum(1, keepdims=True); out /= np.linalg.norm(out, axis=1, keepdims=True) + 1e-9
+        side = np.cross(way, out)
+        fat = np.interp(s, [0, 0.18, 0.6, 0.86, 1], [root, 1, 0.95, 0.6, tip])
+        base = len(self.P)
+        many = cols + 1
+        for r in range(n):
+            for j in range(many):
+                a = (j / cols * 2 * np.pi) if closed else (j / cols - 0.5) * np.pi * 1.06
+                x, z = np.sin(a), np.cos(a)
+                half, deep = wide / 2 * fat[r], thick * (0.35 + 0.65 * fat[r])
+                self.P.append(path[r] + side[r] * x * half + out[r] * (z if closed else z - 0.35) * deep)
+                m = side[r] * x / half + out[r] * z / deep
+                self.N.append(m / np.linalg.norm(m)); self.Tan.append(side[r])
+                u = abs((j / cols * 2) % 2 - 1) if closed else j / cols
+                self.U.append([(lane + 0.03 + 0.94 * u) / LANES, long[0] + (long[1] - long[0]) * s[r] * 0.985 + 0.005])
+                edge = 1 - 0.28 * abs(x) ** 3 * (0 if closed else 1)
+                self.C.append(float((shade[r] if np.ndim(shade) else shade) * edge)); self.W.append(weigh(s[r], self.P[-1]))
+        for r in range(n - 1):
+            for j in range(cols):
+                a = base + r * many + j
+                self.T += [[a, a + 1, a + many + 1], [a, a + many + 1, a + many]]
+
+    def ball(self, at, size, weigh, lane, shade):
+        base, rows, cols = len(self.P), 7, 10
+        for r in range(rows + 1):
+            for j in range(cols + 1):
+                v, a = np.pi * r / rows, 2 * np.pi * j / cols
+                d = np.array([np.sin(v) * np.sin(a), np.cos(v), np.sin(v) * np.cos(a)])
+                self.P.append(at + d * size); self.N.append(d); self.Tan.append([np.cos(a), 0, -np.sin(a)])
+                self.U.append([(lane + 0.1 + 0.8 * abs(j / cols * 2 - 1)) / LANES, 0.1 + 0.5 * r / rows]); self.C.append(shade); self.W.append(weigh(0, self.P[-1]))
+        for r in range(rows):
+            for j in range(cols):
+                a = base + r * (cols + 1) + j
+                self.T += [[a, a + 1, a + cols + 2], [a, a + cols + 2, a + cols + 1]]
+
+    # --- Salida --------------------------------------------------------------------------------
+    def save(self):
+        img, alpha, bump = strands(self.who, self.c, self.rng)
+        for x0, y0, x1, y1, colour in getattr(self, "plain", []):  # Tela (la cinta de la trenza).
+            box = np.s_[y0:y1, x0:x1]
+            g = np.random.default_rng(1).normal(0, 1, (y1 - y0, x1 - x0)).astype(np.float32)
+            img[box] = np.array(colour, np.float32) * (1 + 0.10 * cv2.GaussianBlur(g, (0, 0), 1.0) * 2 + 0.16 * np.sin(np.linspace(0, 9, x1 - x0))[None, :])[..., None]; alpha[box] = 1; bump[box] = [0, 0, 1]
+        folder = f"{ROOT}/game/assets/hair"; os.makedirs(folder, exist_ok=True)
+        cv2.imwrite(f"{folder}/{self.who}.png", np.dstack([np.clip(img, 0, 255), alpha * 255]).astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 9])
+        cv2.imwrite(f"{folder}/{self.who}_n.png", ((bump[..., ::-1] * 0.5 + 0.5) * 255).astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 9])
+        P, N, Tan = np.array(self.P), np.array(self.N), np.array(self.Tan, float)
+        T = np.array(self.T)
+        f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
+        flip = (f * (N[T[:, 0]] + N[T[:, 1]] + N[T[:, 2]])).sum(1) > 0  # En Godot, la cara de fuera va en el sentido del reloj.
+        T[flip] = T[flip][:, [0, 2, 1]]
+        Tan -= N * (Tan * N).sum(1, keepdims=True); Tan /= np.linalg.norm(Tan, axis=1, keepdims=True) + 1e-9
+        bones, weights = [], []
+        for w in self.W:
+            best = sorted(((v, q) for q, v in w.items() if v > 0.004), reverse=True)[:4]; total = sum(v for v, _ in best)
+            best += [(0, best[0][1])] * (4 - len(best))
+            q = [int(round(v / total * 1000)) for v, _ in best]; q[0] += 1000 - sum(q)
+            weights += q; bones += [int(b) for _, b in best]
+        r = lambda a, k: [int(v) for v in np.round(np.asarray(a).ravel() * k)]
+        json.dump({"points": r(P, 10000), "normals": r(N, 1000), "tangents": r(Tan, 1000), "uvs": r(self.U, 10000), "shade": r(np.clip(self.C, 0, 1), 255), "triangles": [int(i) for t in T for i in t],
+                   "bones": bones, "weights": weights, "names": self.names, "chains": self.chains, "hits": self.c.get("hits", [])}, open(f"{folder}/{self.who}.json", "w"), separators=(",", ":"))
+        print(self.who, len(P), "puntos", len(T), "triángulos", len(self.names) - 3, "huesos de pelo")
+
+
+def mane(h):
+    """Melena con raya: el volumen es la pieza `melena` de tools/sculpt (que ya no se dibuja)."""
+    c, rng = h.c, h.rng
+    sheet = gs.Sheet(h.who, h.sc)
+    part = gs.Part(sheet, "melena", h.sc["parts"]["melena"], h.sc)
+    at_t = c["joints_t"]
+    ids = []
+    def on(deg, t, lift=0.0):
+        a, t = np.radians(np.asarray(deg, float)), np.asarray(t, float)
+        # Un centro por dentro del peinado: hacia fuera es del centro al punto, menos picudo que la normal.
+        p = part.metres(a, np.clip(t, 0, 1)); n = part.normal(a, np.clip(t, 0.02, 0.98))
+        p = p + np.array([0, 1.0, 0]) * (0.013 * (1 - smooth(0.0, 0.11, t)))[..., None]  # La coronilla, redonda.
+        return p + n * np.asarray(lift)[..., None], n
+    for i, deg in enumerate(c["chains_deg"]):
+        j = [on(deg, t, -0.02)[0] for t in at_t]
+        ids.append(h.chain(f"m{i}", j, on(deg, 1.0, -0.02)[0], **c["spring"]))
+    degs = np.array(c["chains_deg"], float)
+    def weigh_at(deg, t):
+        k = np.interp(deg % 360, degs, np.arange(len(degs))); i = min(int(k), len(degs) - 2)
+        return h.blend(h.along(ids[i], at_t, t, 0.09), h.along(ids[i + 1], at_t, t, 0.09), k - i)
+    # El relleno: el mismo volumen, más estrecho y oscuro.
+    lo, hi = c["under"]["arc"]
+    rows, cols = 13, 30
+    base = len(h.P)
+    arc = np.array(part.d["arc"], float)
+    for r in range(rows):
+        t = r / (rows - 1) * c["under"]["to"]
+        a0 = max(np.interp(t, arc[:, 0], arc[:, 1]) + (lo if t > 0.25 else 0), 0)
+        for j in range(cols + 1):
+            deg = a0 + (360 - 2 * a0) * j / cols
+            p, n = on(deg, t, -c["under"]["in"] * smooth(0.0, 0.2, t) - 0.004)
+            h.P.append(p); h.N.append(n); h.Tan.append(np.cross([0, 1.0, 0], n)); h.U.append([((j * 0.4) % 1 * 0.9 + 0.05) / LANES, 0.05 + 0.6 * t]); h.C.append(c["under"]["shade"]); h.W.append(weigh_at(deg, t))
+    for r in range(rows - 1):
+        for j in range(cols):
+            a = base + r * (cols + 1) + j
+            h.T += [[a, a + 1, a + cols + 2], [a, a + cols + 2, a + cols + 1]]
+    top = len(h.P)  # La coronilla, cerrada.
+    ring = np.array(h.P[base:base + cols]); h.P.append(ring.mean(0) + [0, 0.006, 0]); h.N.append(np.array([0, 1.0, 0])); h.Tan.append([1.0, 0, 0]); h.U.append([0.5 / LANES, 0.05]); h.C.append(c["under"]["shade"]); h.W.append({0: 1.0})
+    h.T += [[top, base + j, base + j + 1] for j in range(cols)]
+    h.crown = np.array(h.P[top])
+    for L in c["layers"]:
+        for i in range(L["count"]):
+            f = (i + 0.5) / L["count"] + rng.uniform(-0.25, 0.25) / L["count"]
+            end = L["deg"][0] + (L["deg"][1] - L["deg"][0]) * f
+            sides = (1, -1) if L.get("both") else (1,)
+            for s in sides:
+                if L.get("skip") and s > 0 and c["part_in"][0] < end < c["part_in"][1]: continue  # Sitio para la trenza.
+                e = end if s > 0 else 360 - end
+                jit = rng.uniform(-3, 3)
+                e += jit
+                g = abs((e + 180) % 360 - 180)  # 0 delante, 180 detrás.
+                sign = 1 if (e % 360) < 180 else -1
+                # De dónde sale: los de delante, de la raya; los de atrás, de la coronilla.
+                front = 1 - smooth(75, 125, g)
+                t0 = L["root"][0] + (L["root"][1] - L["root"][0]) * (1 - smooth(20, 95, g)) + rng.uniform(-0.01, 0.01)
+                a0 = sign * (g * (1 - front) + (1.5 + 8 * rng.uniform(0, 1)) * front)
+                t1 = min(rng.uniform(*L["length"]), 1.0)
+                n = L.get("rows", 15); q = np.linspace(0, 1, n)
+                t = t0 + (t1 - t0) * (q * 0.55 + 0.45 * q ** 1.5)
+                turn = 1 - (1 - np.clip(q / L.get("turn", 0.42), 0, 1)) ** 2.2
+                deg = a0 + (sign * g - a0) * turn
+                deg = np.where(np.abs(deg) < np.interp(t, arc[:, 0], arc[:, 1]) - 2, np.sign(deg + 1e-9) * (np.interp(t, arc[:, 0], arc[:, 1]) - 2), deg)
+                lift = L["lift"] - (c["part_in"][2] * smooth(0.08, 0.3, t) if c.get("part_in") and c["part_in"][0] < e < c["part_in"][1] else 0) + rng.uniform(-0.003, 0.004) - 0.010 * (1 - smooth(0, 0.14, q)) - c.get("brow_in", 0) * (1 - smooth(40, 80, g)) * (1 - smooth(0.25, 0.6, q)) - L.get("tuck", 0.0) * q
+                P, N = on(deg % 360, t, lift)
+                if front < 0.5:  # Los de atrás nacen juntos, en lo alto.
+                    k = (0.12 + 0.88 * np.clip(q / 0.09, 0, 1))[:, None]; P = (h.crown + [0, 0.004, 0]) * (1 - k) + P * k
+                run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+                way = np.gradient(P, axis=0); way /= np.linalg.norm(way, axis=1, keepdims=True)
+                side = np.cross(way, N)
+                ph = rng.uniform(-0.9, 0.9) + e * 0.05; wave = L["wave"][1] * rng.uniform(0.85, 1.2)
+                amp = L["wave"][0] * smooth(0.05, 0.4, q) * rng.uniform(0.75, 1.25)
+                P = P + side * (np.sin(run / wave * 2 * np.pi + ph) * amp)[:, None] + N * (np.cos(run / wave * 2 * np.pi + ph) * amp * 0.62)[:, None]
+                h.lock(P, N, L["wide"] * rng.uniform(0.8, 1.2), L["thick"] * rng.uniform(0.85, 1.15), lambda s_, p_, d=deg, tt=t, qq=q: weigh_at(float(np.interp(s_, qq, d % 360 if abs(d[-1]) > 30 else d)) % 360, float(np.interp(s_, qq, tt))), int(rng.integers(0, 7)), cols=L.get("cols", 4), shade=L["shade"] * rng.uniform(0.82, 1.08) * (0.72 + 0.28 * smooth(0, 0.2, q)))
+
+
+def braid(h):
+    """La trenza de tres cabos, con su cinta trenzada, el nudo y el mechón que sobra."""
+    c = h.c["braid"]; b = gs.Builder.place
+    S = gs.Sheet(h.who, h.sc)
+    place = lambda p: np.array([(p[0] - h.sc["front_x"]) * S.s, (S.ground - p[1]) * S.s, (p[2] - h.sc["side_z"]) * S.s])
+    line = np.array([place(p) for p in c["line"]]); size = np.array([p[3] for p in c["line"]]) * S.s; line = line + np.array(c.get("push", [0, 0, 0])) * np.interp(np.arange(len(line)), [0, len(line) * 0.6], [c.get("push_top", 0.2), 1])[:, None]
+    run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]); run /= run[-1]
+    many = c["rows"]; q = np.linspace(0, 1, many)
+    # Curva suave por los puntos.
+    f = np.linspace(0, 1, 400); mid = np.stack([gs.softly(np.interp(f, run, line[:, i]), 14) for i in range(3)], 1)
+    at = lambda v: np.stack([np.interp(v, f, mid[:, i]) for i in range(3)], -1)
+    way = np.gradient(at(q), axis=0); way /= np.linalg.norm(way, axis=1, keepdims=True)
+    out = np.array(c["out"], float) / np.linalg.norm(c["out"]); out = out - way * (way @ out)[:, None]; out /= np.linalg.norm(out, axis=1, keepdims=True)
+    side = np.cross(way, out); r = np.interp(q, run, size)
+    js = c["joints"]
+    ids = h.chain("braid", [at(np.array(j)) for j in js], at(np.array(1.0)), **c["spring"])
+    weigh = lambda s, p: h.along(ids, js, s, 0.07)
+    tie = c["tie"]
+    turns = c["turns"] * 2 * np.pi
+    k = q <= tie + 0.5 / many
+    ph = q[k] / tie * turns
+    for n in range(3):
+        a = ph + n * 2 * np.pi / 3
+        p = at(q[k]) + side[k] * (np.sin(a) * r[k] * 0.62)[:, None] + out[k] * (np.sin(2 * a) * r[k] * 0.42)[:, None]
+        tube(h, p, side[k], out[k], r[k] * 0.62, r[k] * 0.5, [weigh(s, None) for s in q[k]], n + 1, 0.98)
+    blue = c["ribbon"]
+    a = ph + 0.35
+    p = at(q[k]) + side[k] * (np.sin(a) * r[k] * 0.66)[:, None] + out[k] * ((np.sin(2 * a) * 0.42 + 0.34) * r[k])[:, None]
+    tube(h, p, side[k], out[k], r[k] * 0.26, r[k] * 0.2, [weigh(s, None) for s in q[k]], 7, 1.0, 5)
+    # El nudo y sus dos cabos.
+    knot = at(np.array(tie)); kr = float(np.interp(tie, run, size))
+    o, sd, wy = [np.array([np.interp(tie, q, v[:, i]) for i in range(3)]) for v in (out, side, way)]
+    ring = np.linspace(-1, 1, 5)
+    tube(h, knot + wy[None] * ring[:, None] * kr * 0.75, np.repeat(sd[None], 5, 0), np.repeat(o[None], 5, 0), kr * np.array([0.7, 1.0, 1.05, 1.0, 0.7]), kr * np.array([0.6, 0.9, 0.95, 0.9, 0.6]), [weigh(tie, None)] * 5, 7, 1.0, 9)
+    for sgn, long in ((-1, blue["long"]), (1, blue["long"] * 0.8)):
+        s = np.linspace(0, 1, 7); down = np.array([0, -1.0, 0])
+        p = knot + o * (kr * 0.95 + 0.010 * np.sin(s * 3))[:, None] + sd * (sgn * (0.004 + 0.018 * s))[:, None] + (wy * 0.4 + down * 0.6) * (s * long)[:, None]
+        tube(h, p, np.repeat(sd[None], 7, 0), np.repeat(o[None], 7, 0), blue["wide"] * np.interp(s, [0, .3, .85, 1], [.5, 1, 1.1, .15]), np.full(7, 0.0016), [weigh(min(tie + v * 0.3, 1), None) for v in s], 7, 1.0, 4)
+    # Lo que sobra por debajo del nudo: tres mechones rizados.
+    e = np.linspace(tie, 1, 9)
+    for n in range(4):
+        v = np.linspace(0, 1, 9); a = n * 1.6
+        p = at(e) + np.array([np.interp(e, q, side[:, i]) for i in range(3)]).T * (np.sin(v * 5.5 + a) * kr * 0.75 * smooth(0, .4, v) + np.cos(a) * kr * 0.5 * smooth(0, .3, v))[:, None] + o * (np.cos(v * 5.5 + a) * kr * 0.5 * smooth(0, .3, v) + np.sin(a) * kr * 0.35)[:, None]
+        h.lock(p, np.repeat((o * np.sin(a + 0.8) + sd * np.cos(a) + o * 0.6)[None], 9, 0), kr * 1.7, kr * 0.62, lambda s, pt: weigh(tie + (1 - tie) * s, None), n, shade=0.95)
+    x0 = 7 * W // LANES
+    h.plain = [(x0, 0, W, H, blue["colour"])]
+
+
+def tube(h, path, side, out, wide, thick, weights, lane, shade, cols=7):
+    base, n = len(h.P), len(path)
+    for r in range(n):
+        for j in range(cols + 1):
+            a = 2 * np.pi * j / cols
+            h.P.append(path[r] + side[r] * np.sin(a) * np.broadcast_to(wide, n)[r] + out[r] * np.cos(a) * np.broadcast_to(thick, n)[r])
+            m = side[r] * np.sin(a) / np.broadcast_to(wide, n)[r] + out[r] * np.cos(a) / np.broadcast_to(thick, n)[r]
+            h.N.append(m / np.linalg.norm(m)); h.Tan.append(side[r])
+            h.U.append([(lane + 0.06 + 0.88 * abs(j / cols * 2 - 1)) / LANES, 0.04 + 0.7 * r / (n - 1)]); h.C.append(shade * (0.72 + 0.28 * max(np.cos(a), 0) ** 0.5)); h.W.append(weights[r])
+    for r in range(n - 1):
+        for j in range(cols):
+            a = base + r * (cols + 1) + j
+            h.T += [[a, a + 1, a + cols + 2], [a, a + cols + 2, a + cols + 1]]
+
+
+def swept(h):
+    """Pelo hacia atrás, recogido en un moño: los mechones van por la cáscara de la cabeza, de la frente a la goma."""
+    c, rng = h.c, h.rng
+    face = json.load(open(f"{ROOT}/game/assets/faces/{h.who}.json")); body = json.load(open(f"{ROOT}/game/assets/sculpts/{h.who}.json"))
+    q = np.array(face["points"]).reshape(-1, 3)
+    head = q[:face.get("head_points")]; chin = head[head[:, 2] > 0.05][:, 1].min()
+    unit = body["head"]["tall"] / (head[:, 1].max() - chin)
+    at = np.array(body["joints"]["Head"]) + [0, -body["head"]["drop"], body["head"].get("front", 0.0)]
+    first, rows, cols = face["shell"]
+    grid = q[first:first + rows * cols]; cap = grid[:cols].mean(0) + [0, 0.002, 0]
+    V = np.vstack([grid, cap])
+    T = [[r * cols + j, r * cols + j + 1, (r + 1) * cols + j + 1] for r in range(rows - 1) for j in range(cols - 1)] + [[r * cols + j, (r + 1) * cols + j + 1, (r + 1) * cols + j] for r in range(rows - 1) for j in range(cols - 1)] + [[len(V) - 1, j, j + 1] for j in range(cols - 1)]
+    T = np.array(T); A, E1, E2 = V[T[:, 0]], V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]
+    heart = np.array(c["heart"], float)
+    def hit(d):
+        """Hasta dónde llega la cabeza en esa dirección."""
+        p = np.cross(d, E2); det = (E1 * p).sum(1); ok = np.abs(det) > 1e-12; inv = np.where(ok, 1 / np.where(ok, det, 1), 0)
+        s = heart - A; u = (s * p).sum(1) * inv; w = np.cross(s, E1); v = (w @ d) * inv; t = (E2 * w).sum(1) * inv
+        good = ok & (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6) & (t > 0)
+        return t[good].max() if good.any() else 0.09
+    knot = np.array(c["knot"], float)
+    world = lambda p: at + np.asarray(p) * unit
+    B = c["bun"]
+    mid = np.array(B["at"], float)
+    ids = h.chain("bun", [world(knot), world(mid)], world(mid + (mid - knot) * 1.0), **B["spring"])
+    firm = lambda s, p: {0: 1.0}
+    d1 = (knot - heart) / np.linalg.norm(knot - heart)
+    for L in c["layers"]:
+        for i in range(L["count"]):
+            f = (i + 0.5) / L["count"] + rng.uniform(-0.2, 0.2) / L["count"]
+            x, y, z = [np.interp(f, L["f"], np.array(L["hairline"], float)[:, n]) for n in range(3)]
+            for s in ((1, -1) if L.get("both") else (1,)):
+                d0 = np.array([x * s, y, z]) - heart; d0 /= np.linalg.norm(d0)
+                n = L.get("rows", 11); g = np.linspace(0, 1, n); w = np.arccos(np.clip(d0 @ d1, -1, 1))
+                D = (np.sin((1 - g) * w)[:, None] * d0 + np.sin(g * w)[:, None] * d1) / np.sin(w)
+                D[:, 1] += L.get("up", 0.0) * np.sin(g * np.pi); D /= np.linalg.norm(D, axis=1, keepdims=True)
+                R = np.array([hit(v) for v in D]); R = gs.softly(R, 0.8)
+                lift = (L["lift"] + rng.uniform(-0.0008, 0.0012)) * smooth(0, 0.18, g) * (1 - 0.35 * smooth(0.8, 1, g)) - L.get("sink", 0.002) * (1 - smooth(0, 0.12, g))
+                P = heart + D * (R + lift)[:, None]
+                side = np.cross(np.gradient(P, axis=0), D); side /= np.linalg.norm(side, axis=1, keepdims=True)
+                P = P + side * (np.sin(g * np.pi * rng.uniform(1.2, 2.2) + rng.uniform(0, 6)) * L.get("sway", 0.003) * np.sin(g * np.pi))[:, None]
+                wide = L["wide"] * rng.uniform(0.85, 1.2)
+                h.lock(world(P), D, wide * unit, L["thick"] * unit * rng.uniform(0.85, 1.2), firm, int(rng.integers(0, 5)), shade=L["shade"] * rng.uniform(0.85, 1.08), long=(0.06, 0.74), cols=4, tip=0.30, root=0.35)
+    # El moño: núcleo, vueltas de pelo alrededor y las puntas que salen.
+    size, axis = B["size"], mid - knot; axis /= np.linalg.norm(axis)
+    e1 = np.cross(axis, [1.0, 0, 0]); e1 /= np.linalg.norm(e1); e2 = np.cross(axis, e1)
+    on = lambda s, p: h.along(ids, [-1, 0.0], float((((np.asarray(p) - at) / unit - knot) @ axis) / np.linalg.norm(mid - knot) - 0.6), 0.5)
+    h.ball(world(mid), size * 0.80 * unit, on, 0, 0.6)
+    g = np.linspace(0, 1, 6)  # El cuello del moño: del cráneo al nudo, apretado.
+    for n in range(7):
+        a = 2 * np.pi * n / 7; d = e1 * np.cos(a) + e2 * np.sin(a)
+        P = knot - axis * 0.010 + axis * (g * (np.linalg.norm(mid - knot) * 0.9 + 0.010))[:, None] + d * np.interp(g, [0, .45, 1], [0.021, 0.0105, size * 0.8])[:, None]
+        h.lock(world(P), np.repeat(d[None], 6, 0), 0.0165 * unit, 0.0045 * unit, on, n % 5, shade=0.85, long=(0.1, 0.6), cols=4, tip=0.9, root=1.0)
+    for n in range(B["turns"]):  # Vueltas: aros inclinados, cada uno por encima del anterior.
+        tilt = np.radians(-38 + 76 * n / (B["turns"] - 1)); ph = rng.uniform(0, 6)
+        a = ph + np.linspace(0, 1.25 * np.pi, 11); roll = n * 2.1
+        u = e1 * np.cos(roll) + e2 * np.sin(roll); v = np.cross(axis, u)
+        lat = axis * np.sin(tilt) * 0.55
+        D = np.array([(u * np.cos(k) + (v * np.cos(tilt) + axis * np.sin(tilt)) * np.sin(k)) + lat * 0.5 for k in a]); D /= np.linalg.norm(D, axis=1, keepdims=True)
+        h.lock(world(mid + D * size * (0.86 + 0.02 * n)), D, B["wide"] * unit, 0.0052 * unit, on, n % 5, shade=0.95 * rng.uniform(0.85, 1.08), long=(0.08, 0.66), cols=4, tip=0.35, root=0.35)
+    for n in range(5):  # Y por encima del remate, para que no se vea el núcleo.
+        roll = n * np.pi / 5 + 0.3; u = e1 * np.cos(roll) + e2 * np.sin(roll); v = np.cross(axis, u); off = (n - 2) * 0.16
+        D = np.array([axis * np.cos(k) + u * np.sin(k) + v * off * (1 - abs(k) / 2.2) for k in np.linspace(-1.35, 1.35, 9)]); D /= np.linalg.norm(D, axis=1, keepdims=True)
+        h.lock(world(mid + D * size * (0.88 + 0.025 * n)), D, B["wide"] * 0.95 * unit, 0.0046 * unit, on, n % 5, shade=0.95 * rng.uniform(0.85, 1.08), long=(0.08, 0.66), cols=4, tip=0.4, root=0.4)
+    for n in range(B["tips"]):  # Las puntas chamuscadas: hacia atrás y hacia abajo.
+        a = np.radians(-70 + 140 * (n + 0.5) / B["tips"] + rng.uniform(-8, 8))
+        d = axis * rng.uniform(0.55, 0.95) + np.array([np.sin(a) * 0.95, -0.55 * np.cos(a) + rng.uniform(-.25, .35), 0]); d /= np.linalg.norm(d)
+        s = np.linspace(0, 1, 5); long = B["tip_long"] * rng.uniform(0.7, 1.2)
+        P = mid + d * size * 0.62 + d * (s * long)[:, None] + np.array([0, -1.0, 0]) * (s ** 2 * long * 0.35)[:, None]
+        o = np.cross(d, np.cross([0, 0, -1.0], d)); o = o if np.linalg.norm(o) > 0.1 else np.array([0, 1.0, 0])
+        h.lock(world(P), np.repeat(o[None], 5, 0), 0.0085 * unit, 0.0028 * unit, on, int(5 + n % 3), shade=1.0, long=(0.35, 1.0), cols=5, closed=True, tip=0.1, root=1.0)
+
+
+if __name__ == "__main__":
+    for who in sys.argv[1:]:
+        h = Hair(who)
+        {"mane": mane, "swept": swept}[h.c["kind"]](h)
+        if "braid" in h.c: braid(h)
+        h.save()

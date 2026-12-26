@@ -24,7 +24,7 @@ static func tall(who: StringName) -> float:
 	var flat: Array = _load(who)["points"]
 	var top: float = -INF
 	var chin: float = INF
-	for i in range(0, flat.size(), 3):
+	for i in range(0, int(_load(who).get("head_points", flat.size() / 3)) * 3, 3):
 		top = maxf(top, flat[i + 1])
 		if flat[i + 2] > 0.05:
 			chin = minf(chin, flat[i + 1])
@@ -33,7 +33,7 @@ static func tall(who: StringName) -> float:
 
 ## Añade la cabeza a `mesh` como otra superficie. `at`: la unión con el cuello; `bone`: el hueso (−1: sin esqueleto).
 ## `outward`: las caras del archivo están al revés (el juego las ilumina por el lado contrario); con true se les da la vuelta.
-static func sew(mesh: ArrayMesh, who: StringName, at: Vector3, unit: float, bone: int, names: Array[StringName], outward: bool = false) -> void:
+static func sew(mesh: ArrayMesh, who: StringName, at: Vector3, unit: float, bone: int, names: Array[StringName], outward: bool = false, skeleton: Skeleton3D = null) -> void:
 	var data: Dictionary = _load(who)
 	var points := _vectors(data["points"], at, unit)
 	var normals := _vectors(data["normals"], Vector3.ZERO, 1.0)
@@ -67,6 +67,13 @@ static func sew(mesh: ArrayMesh, who: StringName, at: Vector3, unit: float, bone
 		for i in points.size():
 			bones[i * 4] = bone
 			weights[i * 4] = 1.0
+		if data.has("bend"):  # El cuello va en esta misma malla: reparte su giro entre la cabeza, el cuello y el pecho.
+			var three: Array[int] = [bone, skeleton.find_bone(Bones.name(&"Neck")), skeleton.find_bone(Bones.name(&"Spine2"))]
+			for n in (data["bend"]["at"] as Array).size():
+				var i: int = data["bend"]["at"][n]
+				for b in 3:
+					bones[i * 4 + b] = three[b]
+					weights[i * 4 + b] = data["bend"]["w"][n * 3 + b]
 		arrays[Mesh.ARRAY_BONES] = bones
 		arrays[Mesh.ARRAY_WEIGHTS] = weights
 	var tangents := PackedFloat32Array()  # Solo si el cuerpo los trae (SculptedBody): todas las superficies llevan lo mismo.

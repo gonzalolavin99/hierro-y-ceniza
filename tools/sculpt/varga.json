@@ -1,4 +1,5 @@
 {
+ "fine": true,
  "metres_per_px": 0.001836, "ground": 1003, "front_x": 310, "back_x": 1221.5, "side_z": 771, "paper": [222, 216, 217], "ink": 24, "texels": 760,
  "head": {"top": 12, "chin": 146, "nose": 847}, "hand_size": 0.96, "hand_thick": 1.0,
  "joints": {
@@ -51,7 +52,7 @@
   "placa2_l": {"weights": "cap_l", "stuff": "metal", "cols": 20, "rows": 4, "round": 2.1, "soft": 1, "snap": false, "snap_side": false, "span": [222, 274], "lining": [[30, 30, 32], 0.5, 1], "relief": 1.2, "no_back": "side", "twin": [310, 0],
    "front": [[222, 380, 436], [245, 380, 443], [260, 382, 446], [274, 385, 448]], "side": [[222, 730, 808], [250, 727, 814], [274, 727, 813]],
    "bottom": [[0, 258], [45, 270], [90, 273], [135, 270], [180, 258], [225, 238], [270, 228], [315, 238], [360, 258]]},
-  "neck": {"weights": "neck", "stuff": "skin", "cols": 14, "rows": 4, "snap": false, "snap_side": false, "take": [290, 320, 150, 156, 1], "colour": [84, 98, 132], "detail": 0.6,
+  "neck": {"ghost": true, "weights": "neck", "stuff": "skin", "cols": 14, "rows": 4, "snap": false, "snap_side": false, "take": [290, 320, 150, 156, 1], "colour": [84, 98, 132], "detail": 0.6,
    "front": [[122, 278, 344], [150, 279, 343], [190, 276, 346]], "side": [[122, 738, 802], [150, 738, 802], [190, 736, 800]]},
   "gorguera": {"weights": "scarf", "stuff": "metal", "cols": 24, "rows": [0, 0.06, 0.2, 0.45, 0.7, 0.9, 1], "round": 2.0, "soft": 1, "snap": false, "snap_side": false, "span": [148, 206], "lining": [[34, 34, 36], 0, 0.5], "relief": 1.2,
    "front": [[148, 268, 357], [152, 266, 359], [175, 266, 360], [188, 262, 364], [206, 250, 376]], "side": [[148, 728, 804], [152, 727, 806], [175, 727, 810], [188, 725, 816], [206, 722, 826]],
