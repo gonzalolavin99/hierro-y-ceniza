@@ -232,7 +232,7 @@ func _build_fog() -> void:
 	tex.seamless = true
 	tex.width = 256
 	tex.height = 256
-	for i in 3:
+	for i in 2:
 		var layer := MeshInstance3D.new()
 		var plane := PlaneMesh.new()
 		plane.size = Vector2(HALF * 2.0, HALF * 2.0)
@@ -240,14 +240,14 @@ func _build_fog() -> void:
 		var mat := StandardMaterial3D.new()
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.albedo_color = Color(0.82, 0.84, 0.86, 0.13 - i * 0.03)
+		mat.albedo_color = Color(0.74, 0.77, 0.8, 0.075 - i * 0.03)
 		mat.albedo_texture = tex
 		mat.uv1_scale = Vector3(1.5 + i * 0.5, 1.5 + i * 0.5, 1.0)
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 		layer.material_override = mat
 		layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		layer.position = Vector3(0.0, 0.2 + i * 0.35, 0.0)
+		layer.position = Vector3(0.0, 0.14 + i * 0.2, 0.0)
 		add_child(layer)
 		_fog.append(layer)
 
@@ -365,10 +365,7 @@ func _box(at: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
 	var mesh_instance := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = size
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 0.95
-	mesh.material = mat
+	mesh.material = Surface.painted(color, Surface.world(color, size))  # Sillería, no una pared lisa.
 	mesh_instance.mesh = mesh
 	mesh_instance.position = at
 	add_child(mesh_instance)
