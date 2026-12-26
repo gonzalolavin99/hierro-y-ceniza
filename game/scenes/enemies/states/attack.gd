@@ -406,7 +406,7 @@ func _stop_at(swing: AttackSwing) -> float:
 		var near: float = SheetMoves.STEP.get(_sheet, 0.0)
 		return maxf(near, enemy.strike_distance - 0.3) if near > 0.0 and enemy.body.weapon == Mannequin.Weapon.SPEAR and _sheet != &"reap" else near
 	if swing.moves == &"" and _index > 0 and swing.damage != 0.0 and enemy.body.weapon == Mannequin.Weapon.SPEAR and swing.anim == &"combo_two_hand":
-		return enemy.strike_distance - 0.4  # El primer golpe ya ha echado a Kael atrás: el segundo va tras él.
+		return enemy.strike_distance - 0.7  # El primer golpe ya ha echado a Kael atrás: el segundo va tras él.
 	return BramMoves.STEP.get(swing.moves, 0.0) * enemy.body.scale.x
 
 

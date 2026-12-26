@@ -16,8 +16,8 @@ windup = 0.45
 active = 0.12
 after = 0.8
 anim = &"combo_two_hand"
-from = 1.8
-impact = 2.215
+from = 0.95
+impact = 1.325
 
 [resource]
 script = ExtResource("1")

@@ -22,7 +22,7 @@ const COMMON: Dictionary[StringName, Array] = {&"thrust": [&"pierce"], &"slash_t
 
 
 ## Golpes que dan un paso al frente al final de la preparación, y a qué distancia de Kael se paran (m).
-const STEP: Dictionary[StringName, float] = {&"push": 1.2, &"over": 1.6, &"stab": 1.7, &"two_hand": 1.5, &"fleche": 1.9, &"scythe": 1.6, &"reap": 1.6, &"pierce": 1.6, &"seize": 0.95}
+const STEP: Dictionary[StringName, float] = {&"push": 1.2, &"over": 1.6, &"stab": 1.7, &"two_hand": 1.5, &"fleche": 1.9, &"scythe": 1.6, &"reap": 1.15, &"pierce": 1.6, &"seize": 0.95}
 ## Lo más rápido que avanza ese paso: llega lo que llega, no persigue.
 const STEP_SPEED: float = 3.2
 
