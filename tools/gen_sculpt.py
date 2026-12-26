@@ -971,6 +971,10 @@ class Builder:
         if clear:  # El anillo, solo en una mano: [x0, y0, x1, y1]
             good[(X > clear[0]) & (X < clear[2]) & (Y > clear[1]) & (Y < clear[3])] = 0
         if self.c.get("fine"):  # Piel limpia: el tono del dibujo, sin las sombras de entre los dedos; el dorso conserva sus venas y nudillos.
+            glove = self.c.get("glove")  # Vendas o mitones: [dónde acaban, piel]. Hasta ahí, su dibujo; de ahí a la punta, dedos.
+            if glove:
+                cloth = cv2.inpaint(np.clip(img, 0, 255).astype(np.uint8), (1 - good).astype(np.uint8), 5, cv2.INPAINT_TELEA).astype(np.float32)
+                img = np.tile(np.array(glove[1], np.float32), (h, w, 1)); good = np.ones_like(good)
             tone = np.median(img[(good == 1) & (gy < 0.5)], axis=0)
             ok = good * (np.abs(img - tone).max(-1) < 46)
             broad = cv2.GaussianBlur(img * ok[..., None], (0, 0), 16) / np.maximum(cv2.GaussianBlur(ok.astype(np.float32), (0, 0), 16), 1e-3)[..., None]
@@ -982,6 +986,13 @@ class Builder:
             rosy = np.maximum(np.exp(-((gy - 0.42) / 0.05) ** 2), smooth(0.8, 1.0, gy)) * 0.4  # Nudillos y yemas, con más sangre.
             crease = sum(np.exp(-((gy - q) / 0.006) ** 2) for q in (0.60, 0.615, 0.785, 0.80)) * 0.10  # Los pliegues de los dedos.
             out = out * (1 - rosy[..., None] * np.array([0.10, 0.09, 0.0])) * (1 - crease - 0.16 * (1 - smooth(-0.12, 0.04, gy)))[..., None]
+            if glove:
+                side = np.roll(cloth[:, ::-1], 0, 1)
+                cloth = np.where((gx > 0.28)[..., None], side, cloth)  # El pulgar no repite el dibujo del dorso.
+                hem = glove[0] + 0.012 * np.sin(gx * 21)
+                edge = np.exp(-((gy - hem - 0.012) / 0.014) ** 2) * 0.35  # La sombra del borde.
+                on = ((1 - smooth(-0.008, 0.008, gy - hem)) * (1 - (gx > 0.325) * smooth(0.392, 0.408, gy)))[..., None]
+                out = cloth * on + out * (1 - edge[..., None]) * (1 - on)
             return self.put(out.astype(np.float32), np.ones((h, w), np.float32), "skin", wrap=False, strength=0.8)
         bad = (1 - good).astype(np.uint8)
         fixed = cv2.inpaint(np.clip(img, 0, 255).astype(np.uint8), bad, 5, cv2.INPAINT_TELEA).astype(np.float32)
@@ -1066,6 +1077,7 @@ def build(who, c, sheet, plan):
     paint = b.hand_paint(c["hand"])
     if c.get("fine"):
         tone = np.median(b.atlas[paint[1] + 90:paint[1] + 130, paint[0] + 50:paint[0] + 100].reshape(-1, 3), axis=0)
+        if c.get("glove"): tone = np.array(c["glove"][1], float)
         g = np.linspace(0, 1, 24)[:, None, None]
         b.nail = b.put((np.tile(tone, (24, 24, 1)) * (1.10 + 0.10 * smooth(0.62, 0.7, g))).astype(np.float32), np.ones((24, 24), np.float32), "metal", wrap=False, strength=0.0)
     for side in ("Left", "Right"):

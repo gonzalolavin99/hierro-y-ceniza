@@ -1,4 +1,5 @@
 {
+ "fine": true, "glove": [0.42, [102, 115, 147]],
  "metres_per_px": 0.003175, "ground": 571, "front_x": 355, "back_x": 1180, "side_z": 755, "paper": [196, 195, 197], "ink": 24, "texels": 800,
  "head": {"tall": 0.238, "drop": 0.012},
  "joints": {
