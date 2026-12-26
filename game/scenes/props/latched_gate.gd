@@ -158,12 +158,7 @@ func frank_opens() -> void:
 
 
 func _build() -> void:
-	var stone := StandardMaterial3D.new()
-	stone.albedo_color = Color(0.42, 0.36, 0.3)
-	stone.roughness = 1.0
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.36, 0.25, 0.15)
-	wood.roughness = 0.95
+	var stone: Material = Surface.painted(Color(0.42, 0.39, 0.35), Surface.Kind.MASONRY)
 	var walls := StaticBody3D.new()
 	walls.name = "Walls"
 	add_child(walls)
@@ -188,15 +183,8 @@ func _build() -> void:
 	_door.name = "Door"
 	_door.sync_to_physics = false  # La mueve la bisagra (su padre): que la colisión la siga tal cual.
 	_hinge.add_child(_door)
-	_wall(_door, Vector3(DOOR_WIDTH * 0.5, DOOR_HEIGHT * 0.5, 0.0), Vector3(DOOR_WIDTH - 0.04, DOOR_HEIGHT, 0.08), wood)
-	for y in [0.4, 1.7]:  # Travesaños.
-		var bar := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(DOOR_WIDTH - 0.1, 0.1, 0.04)
-		box.material = wood
-		bar.mesh = box
-		bar.position = Vector3(DOOR_WIDTH * 0.5, y, -0.06)
-		_door.add_child(bar)
+	_wall(_door, Vector3(DOOR_WIDTH * 0.5, DOOR_HEIGHT * 0.5, 0.0), Vector3(DOOR_WIDTH - 0.04, DOOR_HEIGHT, 0.08), null)
+	_planks()
 	# Letrero pintado a mano.
 	var sign := Label3D.new()
 	sign.text = "NO TOCAR"
@@ -219,14 +207,43 @@ func _build() -> void:
 	add_child(_prompt)
 
 
-func _wall(body: Node3D, at: Vector3, size: Vector3, material: Material) -> void:
-	var mesh := MeshInstance3D.new()
+## La hoja: cinco tablas desiguales, dos travesaños, los herrajes de la bisagra y el tirador; y el marco en la pared.
+func _planks() -> void:
+	var leaf := BlockBatch.new()
+	var wood: Color = StylePalette.WOOD.darkened(0.12)
+	var wide: float = (DOOR_WIDTH - 0.04) / 5.0
+	for i in 5:
+		_piece(leaf, Vector3(0.02 + (i + 0.5) * wide, DOOR_HEIGHT * 0.5 - 0.012 * (i % 3), 0.0), Vector3(wide - 0.012, DOOR_HEIGHT - 0.03 * (i % 2), 0.07 - 0.008 * (i % 2)), wood.darkened(0.07 * (i * 2 % 3)))
+	for y: float in [0.4, 1.7]:
+		for face: float in [-1.0, 1.0]:
+			_piece(leaf, Vector3(DOOR_WIDTH * 0.5, y, face * 0.055), Vector3(DOOR_WIDTH - 0.1, 0.14, 0.045), wood.darkened(0.25))
+			_piece(leaf, Vector3(0.24, y, face * 0.083), Vector3(0.44, 0.05, 0.012), StylePalette.SLATE_DARK)
+	for face: float in [-1.0, 1.0]:
+		_piece(leaf, Vector3(DOOR_WIDTH - 0.14, 1.02, face * 0.075), Vector3(0.04, 0.2, 0.05), StylePalette.SLATE_DARK)
+	leaf.build(_door)
+	var frame := BlockBatch.new()
+	for side: float in [-1.0, 1.0]:
+		_piece(frame, Vector3(side * (DOOR_WIDTH * 0.5 + 0.07), DOOR_HEIGHT * 0.5, -SIZE.z * 0.5), Vector3(0.14, DOOR_HEIGHT, WALL + 0.08), wood.darkened(0.2))
+	_piece(frame, Vector3(0.0, DOOR_HEIGHT + 0.09, -SIZE.z * 0.5), Vector3(DOOR_WIDTH + 0.5, 0.18, WALL + 0.12), wood.darkened(0.25))
+	frame.build(self)
+
+
+static func _piece(batch: BlockBatch, at: Vector3, size: Vector3, color: Color) -> void:
 	var box := BoxMesh.new()
 	box.size = size
-	box.material = material
-	mesh.mesh = box
-	mesh.position = at
-	body.add_child(mesh)
+	batch.add(box, Transform3D(Basis(), at), color)
+
+
+## Pared con su colisión. Sin `material`, solo choca.
+func _wall(body: Node3D, at: Vector3, size: Vector3, material: Material) -> void:
+	if material:
+		var mesh := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = size
+		box.material = material
+		mesh.mesh = box
+		mesh.position = at
+		body.add_child(mesh)
 	var shape := CollisionShape3D.new()
 	var box_shape := BoxShape3D.new()
 	box_shape.size = size
