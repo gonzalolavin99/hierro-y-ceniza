@@ -323,6 +323,25 @@ static func yard(l: LevelLayout, at: Vector3, half: float) -> void:
 		l._box(at + Vector3(-16.6, 0.65, -6.0 + side * 1.6), Vector3(0.3, 1.3, 0.12), TIMBER.darkened(0.15), false)
 	for side: float in [-1.0, 1.0]:
 		torch(l, at + Vector3(side * 5.0, 0.0, half - 1.6))
+	torch(l, at + Vector3(-15.6, 0.0, -1.6))
+	_paving(l, at, half)
+	_lean_to(l, at + Vector3(-16.3, 0.0, -11.6))
+	_patch(l, at + Vector3(12.2, 0.0, -14.6))
+	# Un banco de cara al valle: por ahí amanece, y a él le gusta verlo.
+	var bench: Vector3 = at + Vector3(15.9, 0.0, 3.0)
+	l._solid(Transform3D(Basis(), bench + Vector3.UP * 0.25), Vector3(0.5, 0.5, 2.2), &"wood")
+	pole(l, bench + Vector3(0.0, 0.42, -1.15), bench + Vector3(0.0, 0.42, 1.15), 0.17, TIMBER.lightened(0.05), 9, 0.95)
+	for side: float in [-1.0, 1.0]:
+		pole(l, bench + Vector3(-0.2, 0.14, side * 0.75), bench + Vector3(0.2, 0.14, side * 0.75), 0.15, TIMBER.darkened(0.15), 8, 1.0)
+	l._box(bench + Vector3(0.0, 0.6, -0.65), Vector3(0.4, 0.09, 0.5), Color("4c5866"), false, Basis(Vector3.UP, 0.15))  # Su manta, doblada.
+	l._ring(bench + Vector3(0.02, 0.64, 0.45), 0.05, 0.1, StylePalette.WOOD.lightened(0.1))
+	# Mantas de lana a secar, a un lado de la entrada.
+	for x: float in [-12.4, -8.4, -4.4]:
+		pole(l, at + Vector3(x, -0.2, -half + 1.5), at + Vector3(x, 2.15, -half + 1.5), 0.05, TIMBER, 6, 0.9)
+	pole(l, at + Vector3(-12.4, 2.06, -half + 1.5), at + Vector3(-4.4, 2.06, -half + 1.5), 0.012, StylePalette.STRAW, 4, 1.0)
+	for i in 5:
+		var wool: Color = [Color("a08a5e"), Color("45506b"), Color("6e4f35"), Color("8f7a4c"), StylePalette.MOSS][i]  # Ni una gris: dentro del fuerte no hay.
+		l._batch.cloth(at + Vector3(-11.6 + i * 1.5 + (0.6 if i > 2 else 0.0), 2.05, -half + 1.5), Vector2(1.15, 1.25 + 0.2 * (i % 2)), wool, Basis(), 0.45)
 	# La puerta de la frontera: es lo que guarda. Está cerrada.
 	var door: Vector3 = at + Vector3(0.0, 0.0, half - 0.2)
 	var leaves := FrontierDoor.new()
@@ -332,3 +351,76 @@ static func yard(l: LevelLayout, at: Vector3, half: float) -> void:
 	for side: float in [-1.0, 1.0]:
 		pole(l, door + Vector3(side * 2.9, -0.3, 0.0), door + Vector3(side * 2.9, 6.6, 0.0), 0.36, TIMBER.darkened(0.3), 8, 0.9)
 	pole(l, door + Vector3(-3.5, 5.9, 0.0), door + Vector3(3.5, 5.9, 0.0), 0.24, TIMBER.darkened(0.2), 8, 0.95)
+
+
+## Losas viejas de la puerta del fuerte a la de la frontera, gastadas de tanto pasar, y alrededor de donde él se sienta. A ras.
+static func _paving(l: LevelLayout, at: Vector3, half: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 93
+	var z: float = -half + 0.8
+	while z < half - 0.8:
+		var deep: float = rng.randf_range(0.7, 1.05)
+		var x: float = -1.7 + rng.randf_range(-0.3, 0.3)
+		while x < 1.6:
+			var wide: float = rng.randf_range(0.65, 1.15)
+			if rng.randf() > 0.2 + 0.25 * absf(x) / 1.7:
+				_slab(l, rng, at + Vector3(x + wide * 0.5, 0.0, z + deep * 0.5), Vector3(wide - 0.07, 0.0, deep - 0.07))
+			x += wide
+		z += deep
+	for ring in 2:
+		var radius: float = 2.7 + ring * 1.0
+		var count: int = roundi(TAU * radius / 1.1)
+		for i in count:
+			var turn := Basis(Vector3.UP, TAU * (i + 0.5 * ring) / count)
+			var spot: Vector3 = turn * Vector3(0.0, 0.0, radius)
+			if absf(spot.x) < 1.9 or rng.randf() < 0.22 + 0.2 * ring:
+				continue
+			_slab(l, rng, at + Vector3(0.0, 0.0, 4.0) + spot, Vector3(1.0, 0.0, 0.88), turn)
+
+
+static func _slab(l: LevelLayout, rng: RandomNumberGenerator, at: Vector3, size: Vector3, turn: Basis = Basis()) -> void:
+	size.y = 0.05
+	l._box(at + Vector3.UP * (0.0 + 0.006 * rng.randf()), size, StylePalette.STONE.lerp(StylePalette.EARTH, 0.3).darkened(rng.randf_range(0.05, 0.28)), false, turn * Basis(Vector3.UP, rng.randf_range(-0.05, 0.05)))
+
+
+## Un cobertizo contra la empalizada: heno, aperos y un caballete. Es donde se trabaja, no donde se guardan trofeos.
+static func _lean_to(l: LevelLayout, at: Vector3) -> void:
+	l._solid(Transform3D(Basis(), at + Vector3(-0.2, 1.2, 0.0)), Vector3(2.2, 2.4, 6.4), &"wood")
+	for z: float in [-3.1, 0.0, 3.1]:
+		pole(l, at + Vector3(1.05, -0.3, z), at + Vector3(1.0, 2.35, z), 0.1, TIMBER.darkened(0.15), 7, 0.9)
+		pole(l, at + Vector3(1.4, 2.32, z), at + Vector3(-1.35, 3.25, z), 0.075, TIMBER.darkened(0.25), 6, 1.0)
+	pole(l, at + Vector3(1.0, 2.4, -3.4), at + Vector3(1.0, 2.4, 3.4), 0.085, TIMBER.darkened(0.2), 7, 1.0)
+	for i in 14:  # Tejado de tablas.
+		l._box(at + Vector3(0.05, 2.87, -3.25 + i * 0.5), Vector3(3.2, 0.06, 0.47), TIMBER.lerp(StylePalette.ASH, 0.1 + 0.08 * (i % 3)).darkened(0.05 * (i % 2)), false, Basis(Vector3.BACK, -0.33 + 0.012 * sin(i * 2.0)))
+	for i in 5:  # Pacas de heno.
+		var bale := Vector3(-0.55 + 0.1 * (i % 2), 0.32 if i < 3 else 0.92, -2.3 + (i if i < 3 else i - 2.6) * 1.15)
+		l._box(at + bale, Vector3(0.9, 0.58, 1.05), StylePalette.STRAW.darkened(0.12 * (i % 3)), false, Basis(Vector3.UP, 0.06 * sin(i * 3.0)))
+		for k: float in [-0.25, 0.25]:
+			l._box(at + bale + Vector3(0.0, 0.0, k), Vector3(0.93, 0.61, 0.03), StylePalette.LEATHER, false, Basis(Vector3.UP, 0.06 * sin(i * 3.0)))
+	for i in 4:  # Azada, horca, pala y rastrillo, apoyados.
+		var foot: Vector3 = at + Vector3(0.35, 0.02, 1.2 + i * 0.45)
+		var top: Vector3 = foot + Vector3(-0.75, 1.75, 0.08 * sin(i * 2.0))
+		pole(l, foot, top, 0.022, StylePalette.WOOD, 6, 1.0)
+		l._box(top, Vector3(0.05, 0.2 + 0.05 * (i % 2), 0.22 - 0.05 * (i % 3)), IRON, false, Basis(Vector3.BACK, 0.4))
+
+
+## El huerto: cuatro surcos de patatas con su valla de varas. Aren las cultiva; es lo que se come en el fuerte.
+static func _patch(l: LevelLayout, at: Vector3) -> void:
+	for row in 4:
+		var x: float = -2.1 + row * 1.4
+		for i in 5:
+			var spot: Vector3 = at + Vector3(x + 0.05 * sin(i * 2.0 + row), 0.0, -1.7 + i * 0.85)
+			l._rock_mesh(spot + Vector3.DOWN * 0.14, Vector3(0.75, 0.34, 1.0), StylePalette.EARTH.darkened(0.22), Basis(Vector3.UP, 0.3 * sin(i + row)), RockMesh.Kind.BOULDER)
+			if (i * 3 + row) % 5 != 0:
+				l._plant_one(PlantMesh.Kind.BUSH, spot + Vector3.UP * 0.1, 0.36 + 0.06 * (i % 3), StylePalette.MOSS.lerp(Color("6c7a48"), 0.4), i * 1.3 + row)
+	var corners: Array[Vector3] = [Vector3(-3.1, 0.0, 2.6), Vector3(-3.1, 0.0, -2.6), Vector3(3.1, 0.0, -2.6), Vector3(3.1, 0.0, 2.6)]
+	for k in 4:
+		if k == 3:
+			continue  # Por el sur se entra.
+		var a: Vector3 = at + corners[k]
+		var b: Vector3 = at + corners[(k + 1) % 4]
+		for i in 6:
+			pole(l, a.lerp(b, i / 5.0) + Vector3.DOWN * 0.1, a.lerp(b, i / 5.0) + Vector3(0.03 * sin(i * 2.0), 0.62, 0.0), 0.03, TIMBER, 5, 0.7)
+		for y: float in [0.26, 0.5]:
+			pole(l, a + Vector3.UP * y, b + Vector3.UP * (y + 0.03), 0.02, TIMBER.lightened(0.1), 5, 1.0)
+	RiverDressing.bucket(l, at + Vector3(-2.4, 0.0, 3.0))
