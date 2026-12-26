@@ -56,6 +56,23 @@ static func body(guise: StringName, robe: Color, sleeves: Array, size: float, up
 	return _made[key]
 
 
+## El brazo que gesticula (−1 el derecho, 1 el izquierdo), con el suelo en y = −`up`·size como `body`.
+static func arm(guise: StringName, robe: Color, side: float, size: float, up: float, seed_: int) -> FolkArm:
+	var id: StringName = who(guise, seed_)
+	var name_: String = "Left" if side > 0.0 else "Right"
+	var place := Transform3D(Basis.from_scale(Vector3.ONE * size), Vector3(0, -up * size, 0))
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_sew(tool, _load(id)[name_], place, 0)
+	tool.generate_tangents()
+	var joints: Array[Vector3] = []
+	for joint: Array in _load(id)["arms"][name_]:
+		joints.append(place * SculptedBody._point(joint))
+	var made := FolkArm.new()
+	made.build(side, joints, tool.commit_to_arrays(), _material(id, _tint(robe, seed_)), size)
+	return made
+
+
 ## La cabeza y lo que lleve puesto; el origen, en la unión con el cuello (HEAD).
 static func head(guise: StringName, robe: Color, size: float, seed_: int) -> ArrayMesh:
 	var id: StringName = who(guise, seed_)

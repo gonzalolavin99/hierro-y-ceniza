@@ -287,7 +287,7 @@ def still(who, b, c):
     cuerpo, brazo izquierdo, brazo derecho y lo de la cabeza (gorro), que gira con ella."""
     P, N, U, T = np.array(b.P), np.array(b.N), np.array(b.U), np.array(b.T)
     for i, m in b.relax.items(): P[i] += m[:3]
-    J, moves = b.joint, {}
+    J, moves, arms = b.joint, {}, {}
     for side, x in (("Left", 1), ("Right", -1)):
         a, e, h = J[side + "Arm"], J[side + "ForeArm"], J[side + "Hand"]
         want = np.array(c.get("hands", [0.088, 1.03, 0.27])) * [x, 1, 1] + ([0, 0.03, 0.012] if x > 0 else 0)
@@ -295,6 +295,7 @@ def still(who, b, c):
         along = (l1 ** 2 - l2 ** 2 + far ** 2) / (2 * far); pole = np.array([x * 0.75, -0.6, -0.55]); pole -= way * (pole @ way); pole /= np.linalg.norm(pole)
         elbow = a + way * along + pole * np.sqrt(max(l1 ** 2 - along ** 2, 0)); hand = a + way * far
         R1, R2 = toward(e - a, elbow - a), toward(h - e, hand - elbow)
+        arms[side] = np.round([a, elbow, hand], 4).tolist()  # Hombro, codo y muñeca: los dobla FolkArm.
         flat = toward(R2 @ (J[side + "Tip"] - h), np.array([-x * 0.8, -0.25, 0.35])) @ R2
         moves[side + "Arm"], moves[side + "ForeArm"], moves[side + "Hand"] = (R1, a, a), (R2, e, elbow), (flat, h, hand)
     Q, M = np.zeros_like(P), np.zeros_like(N)
@@ -319,6 +320,7 @@ def still(who, b, c):
         out[name] = {"points": r(Q, 10000), "normals": r(M, 1000), "uvs": r(U, 10000), "triangles": back.ravel().tolist()}
     f = json.load(open(f"{ROOT}/game/assets/faces/{who}.json")); h = b.c["head"]
     out["head"] = {"at": (J["Head"] + [0, -h["drop"], h.get("front", 0.0)]).round(4).tolist(), "tall": h["tall"]}
+    out["arms"] = arms
     folder = f"{ROOT}/game/assets/folk"; os.makedirs(folder, exist_ok=True)
     json.dump(out, open(f"{folder}/{who}.json", "w"), separators=(",", ":"))
     img = np.dstack([np.clip(b.atlas, 0, 255), b.alpha * 255]).astype(np.uint8); n = ((b.bump[..., ::-1] * 0.5 + 0.5) * 255).astype(np.uint8)
