@@ -51,6 +51,7 @@ func _ready() -> void:
 			_check("…al moverse no se deforma (lo que más crece una arista: %.3f m)" % worst, worst < MAX_GROWTH)
 		who.queue_free()
 	await _life()
+	await _far()
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
 	get_tree().quit(_failures)
 
@@ -109,6 +110,43 @@ func _growth(skeleton: Skeleton3D, body: MeshInstance3D) -> float:
 			var b: int = order[i + pair.y]
 			worst = maxf(worst, posed[a].distance_to(posed[b]) - rest[a].distance_to(rest[b]))
 	return worst
+
+
+## De lejos se mueve a menos pasos, pero está igual de bien puesto y entre paso y paso no salta.
+func _far() -> void:
+	var camera := Camera3D.new()
+	add_child(camera)
+	camera.make_current()
+	camera.position = Vector3(0.0, 1.5, 6.0)
+	var who := (load("res://scenes/characters/mannequin.tscn") as PackedScene).instantiate() as Mannequin
+	who.outfit = &"lira"
+	who.weapon = Mannequin.Weapon.NONE
+	add_child(who)
+	who.at_ease(&"calm")
+	await get_tree().create_timer(1.8).timeout
+	var skeleton := who.get_node("YBot/Skeleton3D") as Skeleton3D
+	var hand: Node3D = who.bone_attachment(Bones.name(&"LeftHand"))
+	await get_tree().create_timer(0.1).timeout
+	var near: Vector3 = hand.global_position
+	var free: bool = skeleton.modifier_callback_mode_process == Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_IDLE
+	camera.position.z = 40.0
+	var jump: float = 0.0
+	var last: Vector3 = near
+	var moved: float = 0.0
+	var until: int = Time.get_ticks_msec() + 2000
+	while Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+		jump = maxf(jump, hand.global_position.distance_to(last))
+		last = hand.global_position
+		moved = maxf(moved, last.distance_to(near))
+	_check("de lejos se calcula menos (de cerca no), la mano sigue en su sitio (se mueve %.4f m) y no salta (%.4f m)" % [moved, jump],
+			free and skeleton.modifier_callback_mode_process == Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL and moved > 0.0005 and moved < 0.06 and jump < 0.03)
+	who.at_ease(&"")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check("…y en cuanto vuelve a la guardia, se calcula entero", skeleton.modifier_callback_mode_process == Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_IDLE)
+	who.queue_free()
+	camera.queue_free()
 
 
 func _check(label: String, ok: bool) -> void:

@@ -40,7 +40,7 @@ static func dress(body: Mannequin, kind: StringName) -> void:
 		&"ilse":
 			_cape(body, StylePalette.ASH, 6, 0.44, 0.6, 0.13, 0.12)
 		DOV:
-			_cape(body, StylePalette.SLATE, 9, 0.5, 0.84, 0.17, 0.1)
+			_cape(body, StylePalette.SLATE, 9, 0.4, 0.84, 0.17, 0.1)
 		&"old_kael":
 			_cape(body, StylePalette.EARTH, 9, 0.42, 0.84, 0.17, -0.04)
 		&"shield_guard", &"aren":
