@@ -70,6 +70,10 @@ static func _cloud(kind: Array) -> CPUParticles3D:
 	cloud.angular_velocity_max = 60.0
 	cloud.scale_amount_min = 0.6
 	cloud.scale_amount_max = 1.3
+	cloud.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if (kind[1] as Vector3).y > 0.01:
+		cloud.mesh = _speck((kind[1] as Vector3).x, kind[2])
+		return cloud
 	var flake := BoxMesh.new()
 	flake.size = kind[1]
 	var material := StandardMaterial3D.new()
@@ -77,5 +81,32 @@ static func _cloud(kind: Array) -> CPUParticles3D:
 	material.roughness = 1.0
 	flake.material = material
 	cloud.mesh = flake
-	cloud.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return cloud
+
+
+## Un copo o una gota: una motita redonda y blanda, siempre de cara (de cerca, los cubitos se notaban).
+static func _speck(size: float, color: Color) -> QuadMesh:
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	fade.colors = PackedColorArray([Color(1, 1, 1, 0.95), Color(1, 1, 1, 0.75), Color(1, 1, 1, 0.0)])
+	var dot := GradientTexture2D.new()
+	dot.gradient = fade
+	dot.fill = GradientTexture2D.FILL_RADIAL
+	dot.fill_from = Vector2(0.5, 0.5)
+	dot.fill_to = Vector2(0.5, 0.0)
+	dot.width = 32
+	dot.height = 32
+	var material := StandardMaterial3D.new()
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.albedo_texture = dot
+	material.albedo_color = color
+	material.proximity_fade_enabled = false
+	material.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA  # El que casi roza la cámara no tapa nada.
+	material.distance_fade_min_distance = 0.6
+	material.distance_fade_max_distance = 1.8
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * size * 1.35
+	quad.material = material
+	return quad
