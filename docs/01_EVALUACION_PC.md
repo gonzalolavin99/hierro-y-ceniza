@@ -72,3 +72,17 @@ nivel (paso 7) se vuelve a medir: si una zona baja más de un 10 %, hay que revi
 Todas las zonas pasan de sobra el mínimo de 45 FPS. Los picos de "peor fotograma" coinciden con el salto de
 Kael de una zona a otra (carga de lo que se ve por primera vez), no con el juego normal. Las llamadas de
 dibujo son las cosas que se dibujan por separado; el arte tiene que mantenerlas por debajo de unas 1.000.
+
+## Los cuatro niveles con todo el arte (2026-12-26)
+
+Mismo método (GTX 1050, 1920×1080, sin vsync, calidad "Equilibrado", **enemigos quietos**; peleando no se ha medido). FPS medio, de la
+primera zona a la última de cada nivel:
+
+| Nivel | FPS por zona | Peor zona | Más llamadas de dibujo | VRAM |
+|---|---|---|---|---|
+| Paso de Hierro | 126 · 86 · 80 · 63 · 56 · 71 · 74 | **56** (pie de la rampa) | 431 | 365 MB |
+| Montaña Alta | 103 · 106 · 69 · 77 · 79 | 69 (segundo campamento) | 303 | 314 MB |
+| Ciudad del Río | 98 · 85 · 85 · 87 · 79 · 84 | 79 (patio de abajo) | 330 | 304 MB |
+| La Frontera | 107 · 90 · 78 · 78 · 80 | 78 (campamento del medio y puerta) | 444 | 339 MB |
+
+Todo pasa el mínimo de 45. Peores fotogramas: 11–45 ms.
