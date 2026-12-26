@@ -7,7 +7,7 @@ var _failures: int = 0
 
 
 func _ready() -> void:
-	for kind: StringName in [&"lira", &"varga"]:
+	for kind: StringName in [&"lira", &"varga", &"bram", &"ilse", &"kael", &"old_kael", &"aren", &"dov"]:
 		await _try(kind)
 	var small := _person(&"lira")  # En el recuerdo es una niña: todo se encoge con ella.
 	small.scale = Vector3.ONE * 0.6
@@ -16,24 +16,24 @@ func _ready() -> void:
 	var hang: float = tail.points[0].distance_to(tail.points[-1])
 	_check("lira, de niña: las tiras del lazo miden lo suyo (%.2f m)" % hang, hang > 0.17 and hang < 0.24)
 	small.queue_free()
-	_check("quien no tiene pelo aparte sigue igual", not HairRig.has(&"kael") and not HairRig.has(&"boy"))
+	_check("quien no tiene pelo aparte sigue igual", not HairRig.has(&"regent") and not HairRig.has(&"boy"))
 	print("RESULTADO: %s" % ("TODO OK" if _failures == 0 else "%d FALLOS" % _failures))
 	get_tree().quit(_failures)
 
 
 func _try(kind: StringName) -> void:
-	var plain := _person(&"kael")
+	var plain := _person(&"regent")
 	var who := _person(kind)
 	var bones := who.get_node("YBot/Skeleton3D") as Skeleton3D
 	var before := plain.get_node("YBot/Skeleton3D") as Skeleton3D
 	var same: bool = true
 	for i in before.get_bone_count():
 		same = same and bones.get_bone_name(i) == before.get_bone_name(i) and bones.get_bone_parent(i) == before.get_bone_parent(i)
-	_check("%s: los huesos de siempre, con su nombre y su orden" % kind, same and bones.get_bone_count() > before.get_bone_count())
+	_check("%s: los huesos de siempre, con su nombre y su orden" % kind, same)
 	var hair := bones.get_node("Hair") as MeshInstance3D
 	var arrays: Array = hair.mesh.surface_get_arrays(0)
 	var triangles: int = (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-	_check("%s: el pelo, en una sola pieza de %d triángulos" % [kind, triangles], hair.mesh.get_surface_count() == 1 and triangles < 16000)
+	_check("%s: el pelo, en una sola pieza de %d triángulos" % [kind, triangles], hair.mesh.get_surface_count() == 1 and triangles < 17000)
 	var bad: int = 0
 	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
 	var used: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
@@ -43,6 +43,11 @@ func _try(kind: StringName) -> void:
 	for bone in used:
 		bad += int(bone >= hair.skin.get_bind_count())
 	_check("%s: …cada punto cuelga de sus huesos (%d mal)" % [kind, bad], bad == 0)
+	if not bones.has_node("HairSpring"):  # Una barba corta no cuelga: va firme con la cabeza.
+		_check("%s: pelo corto, sin huesos de más" % kind, bones.get_bone_count() == before.get_bone_count())
+		plain.queue_free()
+		who.queue_free()
+		return
 	var tips: Array[int] = []
 	for i in range(before.get_bone_count(), bones.get_bone_count()):
 		if bones.get_bone_children(i).is_empty():

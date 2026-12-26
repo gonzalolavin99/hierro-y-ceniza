@@ -566,7 +566,7 @@ for n in range(0 if CFG.get("no_shell") else COLS):  # Sin cáscara: el pelo lo 
         if cell.max() > 110: faces += [(rows[r][n], rows[r + 1][n + 1], rows[r][n + 1]), (rows[r][n], rows[r + 1][n], rows[r + 1][n + 1])]
 
 # --- La coleta: un huso con el dibujo del perfil (salvo que el pelo vaya en mechones, tools/gen_hair.py).
-if "tail" in CFG and not CFG.get("locks"):
+if "tail" in CFG and not CFG.get("locks") and not CFG.get("tail_3d"):
     line = CFG["tail"]["line"]  # [x, y, medio ancho] en el dibujo, de la goma a la punta.
     prev = None
     side_hair = paste  # (la textura del perfil ya está pegada)
@@ -690,6 +690,10 @@ soft_w = np.where((ball * N).sum(1) < -0.1, 0, soft_w)[:, None]; soft_w[neck_fro
 N = N * (1 - soft_w) + ball * soft_w; N /= np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None]
 os.makedirs(f"{ROOT}/game/assets/faces", exist_ok=True)
 bleed = atlas.copy()
+for x0, y0, x1, y1, fx, fy in CFG.get("mend", []):  # Retazos: ese trozo de la pintura se tapa con otro (del fondo del dibujo, o pelo donde hay piel).
+    m = np.zeros(bleed.shape[:2], np.float32); m[y0 + 4:y1 - 4, x0 + 4:x1 - 4] = 1; m = cv2.GaussianBlur(m, (0, 0), 4)[..., None]
+    lay = bleed.astype(np.float32).copy(); lay[y0 - 12:y1 + 12, x0 - 12:x1 + 12] = bleed[fy - 12:fy + y1 - y0 + 12, fx - 12:fx + x1 - x0 + 12]
+    bleed = (bleed * (1 - m) + lay * m).astype(np.uint8)
 cv2.imwrite(f"{ROOT}/game/assets/faces/{WHO}.png", bleed)
 flat = lambda a, d=5: [round(float(v), d) for v in np.asarray(a).ravel()]
 bend = {}
@@ -701,6 +705,7 @@ if NECK:  # Cuánto sigue cada punto a la cabeza, al cuello y al pecho: la misma
     one, two = step_(0, long_ * 0.62, d), step_(long_ * 0.45, long_, d)
     at_ = np.nonzero(d > 1e-4)[0]
     bend = {"bend": {"at": [int(i) for i in at_], "w": flat(np.stack([1 - one[at_], one[at_] * (1 - two[at_]), one[at_] * two[at_]], 1), 3)}, "head_points": neck_from}
+if CFG.get("tail_3d"): bend["tail"] = [[(l[3] if len(l) > 3 else 0), round(float(Y(l[1] - SY)), 5), round(float(SZ(l[0])), 5), round(float(l[2] * k), 5)] for l in CFG["tail"]["line"]]  # Por dónde va la coleta de mechones (tools/gen_hair.py).
 if CFG.get("locks"): bend["shell"] = [shell_from, ROWS, COLS + 1]  # Por dónde van los mechones (tools/gen_hair.py).
 json.dump({**bend, "eye": round(float(EYE_Y), 5), "mouth": round(float(mouth_y), 5), "nose": round(float(P[:468, 2].max()), 5), "points": flat(V), "normals": flat(N, 3), "uvs": flat(uvs), "triangles": [int(i) for t in faces for i in t],
            "shapes": {n: {"at": [int(i) for i in s], "move": flat(list(s.values()))} for n, s in shapes.items()}},

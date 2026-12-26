@@ -76,6 +76,9 @@ static func wear(skeleton: Skeleton3D, who: StringName) -> MeshInstance3D:
 	hair.add_to_group("bodies")
 	skeleton.add_child(hair)
 	hair.skeleton = NodePath("..")
+	if spring.setting_count == 0:  # Una barba corta: va firme con la cabeza.
+		spring.free()
+		return hair
 	skeleton.add_child(spring)
 	spring.external_force = Vector3(1.0, 0.0, 0.4) * BREEZE
 	_last.call_deferred(skeleton, spring)  # El último: después de los gestos, la respiración y los pies.

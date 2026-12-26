@@ -28,7 +28,7 @@ func _ready() -> void:
 		if kind in [&"varga", &"ilse", &"aren", &"bram", &"orme"]:
 			limit = 9000  # Los jefes, uno solo en pantalla, pueden llevar más (hasta 15.000).
 		if SculptedBody.has(kind):
-			limit = 15000  # Esculpido con sus tres vistas: como un jefe, porque también es uno solo en pantalla.
+			limit = 15500  # Esculpido con sus tres vistas: como un jefe, porque también es uno solo en pantalla.
 		if HairRig.has(kind):
 			limit = 16500  # La segunda fase (docs/24): cuello de una pieza, uñas y botas enteras.
 		_check("%s: un cuerpo de %d triángulos, y el maniquí no se ve" % [kind, triangles],

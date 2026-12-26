@@ -178,6 +178,7 @@
  "hair_bottom": 310,
  "back_x0": 262,
  "back_dy": 510,
+ "tail_3d": true,
  "tail": {
   "cut": [
    [
