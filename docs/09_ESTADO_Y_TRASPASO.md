@@ -217,6 +217,8 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.94 Segunda fase de los personajes (docs/24): pilotos de Varga y Lira con cuello de una pieza, pelo en mechones con movimiento propio (hair_rig.gd, gen_hair.py), lazo que cuelga, manos con uñas y botas de suela entera. Kael, sin tocar, de control. Aprobados por el jugador; siguen los demás.
 - A.95 **Segunda fase de personajes, todo el elenco** (aprobada por el jugador): manos, uñas, botas, cuellos de una pieza, pelo y barbas con volumen, y sin agujeros mirando desde arriba. Detalle, medidas y cómo volver atrás: docs/24.
 - A.96 **Optimización de personajes**: telas, mallas y cuerpo entero se calculan menos de lejos (docs/24, «Optimización»). Quien pelea va siempre a ritmo completo.
+- A.97 **Tercera fase de personajes** (pedida por el jugador): Kael sin la lámina negra junto al ojo; oreja de Aren, mandíbula de Orme y nuca de Ilse; enemigos y aldeanos con la calidad del elenco (`tools/gen_cast.py`). Detalle, coste y cómo volver atrás: docs/24.
+- A.98 **Golpes de las láminas**: Aren, Varga e Ilse pelean con las posturas que pasó el jugador (`sheet_moves.gd`), y el arma llega justo cuando hiere (`sheet_moves_test`). El golpe que se aguanta se lee siempre con la espada en alto.
 
 ### Hitos cerrados, en detalle
 
