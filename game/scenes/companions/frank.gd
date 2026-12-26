@@ -9,7 +9,7 @@ extends Node3D
 ## largo, Frank lo siguió igual, ofendido).
 
 enum Mode { HIDDEN, TRAPPED, GROUND, RUNNING, HOPPING, PERCHED }
-enum Pose { IDLE, CLING, COVER_EYES, POINT, SAD, TOUCH_CURLS, LOOK_OUT, DOZE, CHEER, SCRATCH, CROSS_ARMS }
+enum Pose { IDLE, CLING, COVER_EYES, POINT, SAD, TOUCH_CURLS, LOOK_OUT, DOZE, CHEER, SCRATCH, CROSS_ARMS, SLEEP }
 
 signal perched
 
@@ -34,6 +34,9 @@ const PERCH_HEIGHT: float = 0.065
 const TAIL_SEGMENTS: int = 12
 const TAIL_SEGMENT_LENGTH: float = 0.042
 const RUN_SPEED: float = 8.0
+## Dormido junto al fuego: a cuánto de Kael (m), y lo que tarda en hacerse un ovillo (s⁻¹).
+const SLEEP_ASIDE: float = 0.62
+const CURL_SPEED: float = 2.2
 const MOUTH_SIZE: Vector3 = Vector3(0.011, 0.005, 0.004)
 ## Rato (s) entre intentos de parlotear solo cuando va tranquilo en el hombro.
 const IDLE_CHATTER_EVERY: Vector2 = Vector2(90.0, 180.0)
@@ -74,6 +77,7 @@ var _flinch_until: float = 0.0
 var _arm_angles: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]  # (x, z) actuales, suavizados
 var _elbow_angles: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 var _head_angles: Vector2 = Vector2.ZERO
+var _curl: float = 0.0  # 0 = sentado, 1 = hecho un ovillo de lado
 # Salto: de `_hop_from` a lo que devuelva `_hop_target` (se recalcula: el hombro se mueve).
 var _hop_from: Transform3D
 var _hop_target: Callable
@@ -188,6 +192,31 @@ func hop_to_ground(at: Vector3, facing: Vector3, seconds: float = 0.5, height: f
 
 
 ## Corre por el suelo hasta Kael y le salta al hombro.
+## Baja del hombro y se duerme hecho un ovillo en el suelo, al lado de Kael.
+func curl_up() -> void:
+	if mode != Mode.PERCHED or _player == null:
+		return
+	var side: Vector3 = -_player.model.global_basis.x
+	var at: Vector3 = _player.global_position + side * SLEEP_ASIDE - _player.model.global_basis.z * 0.12
+	var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP, at + Vector3.DOWN, 1)
+	var ground: Dictionary = get_world_3d().direct_space_state.intersect_ray(ray)
+	hop_to_ground(ground.get("position", at), side.rotated(Vector3.UP, 0.5), 0.55, 0.25)
+	_gesture_until = 0.0
+	pose = Pose.SLEEP
+
+
+func is_curled_up() -> bool:
+	return pose == Pose.SLEEP
+
+
+## Se despierta y vuelve al hombro.
+func wake_up() -> void:
+	if pose != Pose.SLEEP:
+		return
+	pose = Pose.IDLE
+	hop_to_shoulder(0.45)
+
+
 func run_to_kael(from: Vector3) -> void:
 	global_position = from
 	reset_physics_interpolation()
@@ -343,13 +372,19 @@ func _animate(delta: float) -> void:
 		bob = absf(sin(_time * 11.0)) * 0.018
 	elif mode == Mode.TRAPPED:
 		bob = sin(_time * 7.0) * 0.012  # Forcejea.
-	_rig.position.y = bob
 	# Sacudida tras caer de la red.
 	var shake_left: float = _shake_until - _time
 	_rig.rotation.y = sin(_time * 42.0) * 0.6 * clampf(shake_left / 0.7, 0.0, 1.0) if shake_left > 0.0 else 0.0
 	# Agacharse del susto.
 	var flinch: float = 1.0 if _time < _flinch_until else 0.0
 	_rig.rotation.x = lerpf(_rig.rotation.x, -0.35 * flinch, minf(delta * 14.0, 1.0))
+	# Dormido: se tumba de lado, encogido, y respira hondo y despacio.
+	_curl = move_toward(_curl, 1.0 if pose == Pose.SLEEP and mode == Mode.GROUND else 0.0, delta * (CURL_SPEED if pose == Pose.SLEEP else 6.0))
+	var lying: float = smoothstep(0.0, 1.0, _curl)
+	var breath: float = sin(_time * 1.5)
+	_rig.rotation.z = -1.38 * lying
+	_rig.position = Vector3(-0.09 * lying, lerpf(bob, 0.062 + breath * 0.0015, lying), 0.0)
+	_rig.scale = Vector3.ONE * SIZE * (Vector3.ONE + Vector3(0.022, 0.0, 0.022) * breath * lying)
 	# Brazos según la pose.
 	var targets: Array[Vector2] = _pose_arms(pose if flinch == 0.0 else Pose.CLING)
 	var folds: Array[Vector2] = _pose_elbows(pose if flinch == 0.0 else Pose.CLING)
@@ -360,13 +395,15 @@ func _animate(delta: float) -> void:
 		_elbow_angles[i] = _elbow_angles[i].lerp(folds[i], minf(delta * 10.0, 1.0))
 		_elbows[i].rotation = Vector3(_elbow_angles[i].x, 0.0, _elbow_angles[i].y)
 	for i in 2:
-		_legs[i].rotation.x = sin(_time * 16.0 + i * PI) * 0.7 if running else 0.0
+		_legs[i].rotation.x = sin(_time * 16.0 + i * PI) * 0.7 if running else 0.55 * lying
 	# Cabeza: mira al objetivo; al hablar, cabecea deprisa; triste, cabizbajo.
 	var aim: Vector2 = _head_aim()
 	if pose == Pose.SAD:
 		aim = Vector2(-0.45, aim.y * 0.3)
 	elif pose == Pose.DOZE:  # Da cabezadas.
 		aim = Vector2(-0.55 - 0.12 * maxf(sin(_time * 1.3), 0.0), 0.15)
+	elif pose == Pose.SLEEP:  # El hocico contra el pecho; de vez en cuando se acomoda.
+		aim = Vector2(-0.85 + 0.03 * breath, 0.25 + 0.12 * smoothstep(0.96, 1.0, sin(_time * 0.41)))
 	elif pose == Pose.LOOK_OUT:  # Otea de lado a lado.
 		aim = Vector2(0.1, sin(_time * 1.6) * 0.7)
 	elif pose == Pose.CROSS_ARMS:  # Muy digno: la barbilla arriba y la cara vuelta.
@@ -400,6 +437,9 @@ func _animate(delta: float) -> void:
 		var curl: float = -0.32 if i >= _tail.size() - 4 else 0.05
 		if pose == Pose.SAD:
 			curl = -0.25
+		if lying > 0.0:  # La cola, alrededor, hasta la nariz; la punta se le mueve en sueños.
+			curl = lerpf(curl, 0.62 if i < 3 else 0.3, lying)
+			sway = lerpf(sway, 0.09 * smoothstep(0.93, 1.0, sin(_time * 0.7)) * sin(_time * 9.0) * k, lying)
 		if running:
 			sway = sin(_time * 16.0 - i * 0.6) * 0.15
 			curl = 0.1
@@ -419,7 +459,7 @@ func _expression(which: Pose) -> Vector3:
 			return Vector3(0.6, 0.15, 0.9)
 		Pose.LOOK_OUT:
 			return Vector3(0.7, -0.1, 0.8)
-		Pose.DOZE:
+		Pose.DOZE, Pose.SLEEP:
 			return Vector3(-0.2, 0.2, 0.0)
 		Pose.CHEER:
 			return Vector3(1.0, 0.0, 1.05)
@@ -450,6 +490,8 @@ func _pose_arms(which: Pose) -> Array[Vector2]:
 			return [Vector2(0.36, 0.16), Vector2(1.5, 0.2)]
 		Pose.DOZE:  # Las manos en la barriga.
 			return [Vector2(0.55, 0.05), Vector2(0.55, -0.05)]
+		Pose.SLEEP:  # Abrazado a sí mismo.
+			return [Vector2(0.95, 0.1), Vector2(0.8, -0.1)]
 		Pose.CHEER:  # Los dos puños arriba, a botes.
 			var pump: float = sin(_time * 11.0) * 0.3
 			return [Vector2(2.3 + pump, -0.4), Vector2(2.3 + pump, 0.4)]
@@ -475,6 +517,8 @@ func _pose_elbows(which: Pose) -> Array[Vector2]:
 			return [Vector2(0.08, 0.0), Vector2(1.55, -0.5)]
 		Pose.DOZE:
 			return [Vector2(0.95, 0.75), Vector2(0.95, -0.75)]
+		Pose.SLEEP:
+			return [Vector2(1.5, 0.5), Vector2(1.3, -0.5)]
 		Pose.CHEER:
 			return [Vector2(0.5, 0.2), Vector2(0.5, -0.2)]
 		Pose.SCRATCH:
