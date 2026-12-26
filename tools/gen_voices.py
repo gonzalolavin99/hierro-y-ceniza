@@ -48,6 +48,7 @@ NAME_VOICES = {
     "Aldeana": {"voice": "bf_alice", "lang": "en-gb", "speed": 0.95, "pitch": 0.97},
     "Viejo": {"voice": "am_adam", "lang": "en-us", "speed": 0.88, "pitch": 0.9, "grit": 0.15},
     "Niño": {"voice": "af_sky", "lang": "en-us", "speed": 1.05, "pitch": 1.2, "grit": 0.0},
+    "Una niña": {"voice": "af_sky", "lang": "en-us", "speed": 0.9, "pitch": 1.24, "grit": 0.0, "reverb": 0.15},
     "Madre": {"voice": "bf_lily", "lang": "en-gb", "speed": 1.0, "pitch": 1.0, "grit": 0.0},
     "Aldeano": {},
 }

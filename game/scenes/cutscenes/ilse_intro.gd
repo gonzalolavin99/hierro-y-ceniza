@@ -52,7 +52,7 @@ func _run() -> void:
 	_push(mid + side * (far - 1.0) + Vector3.UP * 5.8, 7.0)
 	if not await _line(&"ilse", &"intro_3", 0.5, _ilse.lock_point()):
 		return
-	if not await _she(&"intro_3b") or not await _he(&"ilse_3b") or not await _she(&"intro_3c") or not await _wait(0.8):
+	if not await _she(&"intro_3b") or not await _he(&"ilse_3c") or not await _she(&"intro_3d") or not await _he(&"ilse_3b") or not await _she(&"intro_3c") or not await _wait(0.8):
 		return
 	if not await _he(&"ilse_3"):
 		return

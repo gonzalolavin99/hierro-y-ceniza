@@ -53,6 +53,8 @@ func _run() -> void:
 		return
 	if not await _he(&"orme_2b") or not await _engineer(&"intro_3b"):
 		return
+	if not await _engineer(&"intro_3c") or not await _wait(0.6) or not await _he(&"orme_2c"):
+		return
 	if not await _he(&"orme_2") or not await _engineer(&"intro_4"):
 		return
 	_finish()
