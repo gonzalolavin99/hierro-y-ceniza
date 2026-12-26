@@ -97,6 +97,16 @@ luchar era muy vaga). Kael cree de verdad que ella deja morir a la gente, y llev
 8. Kael: "Tengo mis órdenes." · 9. Varga (desenvaina): "Entonces ven. Ojalá vivas lo bastante para
    arrepentirte de ellas."
 
+**Una cosa suya de cada uno** (2026-12-26): algo pequeño que los hace personas, sin explicar nada.
+
+| Jefe | Antes de pelear | Después |
+|---|---|---|
+| Bram | «Se acaban de dormir» | Su jergón, por fuera de la puerta, y siete cuencos. Una niña: «Hoy no ha cantado.» Kael cree que los ha liberado: «Ya no os encierra nadie» |
+| Varga | Pregunta el nombre de Lira | La cinta azul en su muñeca |
+| Ilse | Le suben sopa y siempre llega fría: «Nunca se lo he dicho» | Nadie cuenta a los niños |
+| Orme | Ofrece agua: «El primer vaso me lo he bebido yo» | El vaso del cinto |
+| Aren | Las patatas | La puerta, o la patata |
+
 ---
 
 ## 5. Estructura en actos

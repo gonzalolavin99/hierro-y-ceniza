@@ -228,6 +228,9 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.105 **Revisión de los cuatro escenarios** (antes y ahora en `docs/revision_escenarios/`; fotos con `tests/tour_shot`, y `AT="x,y,z,grados;…"` para sitios sueltos): faroles de hierro y cristal, tienda de lona, cumbres lejanas sin agujas y borde del mapa que baja (`Terrain._mountains`), abetos rama a rama y sin brillo blanco, matas de invierno (`PlantMesh.Kind.TWIGS`), copos redondos, patio de Varga con sillería y niebla baja, puertas con pestillo de tablas, subtítulo que no pisa los avisos y sin matorral sobre los campamentos (`LevelLayout.CAMP_CLEAR`).
 - A.106 Acto IV: noche algo más clara y el patio de Aren con losas, cobertizo, huerto, mantas a secar y banco. El centro sigue llano y libre para el duelo. Sin trofeos ni telas grises.
 - A.107 **Frank duerme hecho un ovillo**: si Kael se queda junto al fuego, cabecea, baja del hombro y se tumba a su lado con la cola alrededor (`Frank.curl_up` / `wake_up`); al levantarse Kael, vuelve al hombro. Foto: `docs/revision_escenarios/frank_dormido.jpg`, con `tests/frank_sleep_shot`.
+- A.108 FPS **peleando** medidos (`FIGHT=1` en `tests/perf_probe`): Paso y Frontera, tabla en docs/01. El lancero ya no se queda corto: el segundo golpe del combo y el barrido bajo llegan (`tests/strike_audit`).
+- A.109 **Bram también tiene escena después** (`AfterScene`): su jergón por fuera de la puerta (`BramYard.BED_AT`, está ahí desde el principio), siete cuencos limpios, la voz del ventanuco y una niña que dice que hoy no ha cantado. Luego decide Kael con la llave, como antes. Puertas del lazareto de tablas.
+- A.110 Charlas de antes con algo de vida propia: a Ilse le suben sopa y siempre llega fría; Orme ofrece agua (prepara el vaso de la escena de después). Fotos de cualquier escena de jefe: `tests/after_shot` (con `ANTES="x,z"`, la de antes).
 
 ### Hitos cerrados, en detalle
 
