@@ -6,6 +6,8 @@ extends CanvasLayer
 ## Las barras de postura crecen desde el centro y se ocultan vacías.
 
 const POSTURE_COLORS: Array[Color] = [Color(1.0, 0.85, 0.35), Color(1.0, 0.55, 0.15), Color(0.95, 0.2, 0.1)]
+## Medio ancho del subtítulo: lo justo para no pisar los avisos de abajo a la izquierda.
+const SUBTITLE_HALF: float = 580.0
 
 @onready var _health_fill: ColorRect = $HealthBar/Fill
 @onready var _posture_bar: Control = $PostureBar
@@ -111,10 +113,12 @@ func _build_subtitle() -> void:
 	_subtitle_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
 	_subtitle_label.add_theme_constant_override("outline_size", 8)
 	_subtitle_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_subtitle_label.offset_left = -700.0
-	_subtitle_label.offset_right = 700.0
+	_subtitle_label.offset_left = -SUBTITLE_HALF
+	_subtitle_label.offset_right = SUBTITLE_HALF
 	_subtitle_label.offset_top = -190.0
 	_subtitle_label.offset_bottom = -130.0
+	_subtitle_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_subtitle_label.grow_vertical = Control.GROW_DIRECTION_BEGIN  # Si son dos renglones, crece hacia arriba.
 	_subtitle_label.modulate.a = 0.0
 	add_child(_subtitle_label)
 
@@ -122,7 +126,7 @@ func _build_subtitle() -> void:
 func _on_subtitle(text: String, speaker_name: String, seconds: float) -> void:
 	_subtitle_line = text
 	_subtitle_label.text = "%s:  %s" % [speaker_name, text] if speaker_name != "" else text
-	Settings.style_subtitle(_subtitle_label, 30)
+	Settings.style_subtitle(_subtitle_label, 30, SUBTITLE_HALF)
 	if _subtitle_tween:
 		_subtitle_tween.kill()
 	_subtitle_label.modulate.a = 1.0
