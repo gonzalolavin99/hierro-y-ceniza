@@ -46,7 +46,7 @@ const ZONES: Dictionary = {
 	# El Acto IV es una sola noche (docs/22 §2): de la última hora de la tarde al amanecer.
 	&"frontera": [Color("a88a6c"), 0.0050, Color("ffb878")],
 	&"alto": [Color("6e6470"), 0.0060, Color("e8906a")],
-	&"pinar": [Color("333f50"), 0.0150, Color("8fa6c8")],
+	&"pinar": [Color("38465a"), 0.0120, Color("8fa6c8")],
 	&"vela": [Color("2b3547"), 0.0060, Color("93a9cc")],
 	&"patio": [Color("7d8790"), 0.0065, Color("cdd6de")],
 	&"amanecer": [Color("b79c80"), 0.0045, Color("ffc98a")],
@@ -78,10 +78,10 @@ const SKIES: Dictionary = {
 const HOURS: Dictionary = {
 	&"frontera": [1.15, 17.0, 158.0, Color("8f8a94"), 0.62],
 	&"alto": [0.55, 9.0, 150.0, Color("7f7a92"), 0.62],
-	&"pinar": [0.32, 42.0, 60.0, Color("6a7ea6"), 0.55],
-	&"vela": [0.34, 50.0, 40.0, Color("6479a6"), 0.52],
-	&"abrigo": [0.26, 40.0, 30.0, Color("7f86a4"), 0.58],
-	&"patio": [0.35, 14.0, 80.0, Color("98a2b0"), 0.75],
+	&"pinar": [0.62, 42.0, 60.0, Color("7389b3"), 0.72],
+	&"vela": [0.66, 50.0, 40.0, Color("6d84b4"), 0.72],
+	&"abrigo": [0.45, 40.0, 30.0, Color("8189aa"), 0.7],
+	&"patio": [0.6, 14.0, 80.0, Color("98a2b0"), 0.75],
 	&"amanecer": [1.2, 13.0, 80.0, Color("9a93a0"), 0.65],
 }
 
