@@ -75,7 +75,7 @@ dibujo son las cosas que se dibujan por separado; el arte tiene que mantenerlas 
 
 ## Los cuatro niveles con todo el arte (2026-12-26)
 
-Mismo método (GTX 1050, 1920×1080, sin vsync, calidad "Equilibrado", **enemigos quietos**; peleando no se ha medido). FPS medio, de la
+Mismo método (GTX 1050, 1920×1080, sin vsync, calidad "Equilibrado", **enemigos quietos**; peleando, más abajo). FPS medio, de la
 primera zona a la última de cada nivel:
 
 | Nivel | FPS por zona | Peor zona | Más llamadas de dibujo | VRAM |
@@ -86,3 +86,7 @@ primera zona a la última de cada nivel:
 | La Frontera | 107 · 90 · 78 · 78 · 80 | 78 (campamento del medio y puerta) | 444 | 339 MB |
 
 Todo pasa el mínimo de 45. Peores fotogramas: 11–45 ms.
+
+**Peleando** (2026-12-26, mismo método con `FIGHT=1`: hasta cuatro enemigos atacando a la vez a un Kael que da tajos):
+Paso 116 · 92 · 86 · 72 · **64** (pie de la rampa) · 78 · 87; Frontera 110 · 101 · 91 · 92 · 94. Peores fotogramas: 13–26 ms.
+Montaña y Ciudad no se han medido peleando.
