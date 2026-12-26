@@ -22,7 +22,10 @@ const BREEZE: float = 0.9
 const JUMP: float = 1.0
 ## Lo que cada tramo de una capa cae como poco, en partes de su largo.
 const MIN_DROP: float = 0.3
-const MIN_STEP: float = 1.0 / 250.0
+## La tela se calcula como mucho a este ritmo, y menos de lejos o fuera de cámara (docs/24): entre medias solo acompaña a su sitio.
+const MIN_STEP: float = 1.0 / 90.0
+const FAR: float = 16.0
+const FAR_STEP: float = 1.0 / 22.0
 
 var points: PackedVector3Array = PackedVector3Array()
 var count: int = POINTS
@@ -44,6 +47,11 @@ var _hips: Node3D
 ## Lo grande que es quien la lleva (Lira, de niña, mide 0,6): el cabo se encoge con su cuerpo.
 var _size: float = 1.0
 var _mesh := ImmediateMesh.new()
+## Capas y cabos: malla con índice, y lo que no cambia (dibujo, orden) se calcula una vez.
+var _cloth := ArrayMesh.new()
+var _uv: PackedVector2Array = PackedVector2Array()
+var _order: PackedInt32Array = PackedInt32Array()
+var _drawn_from: Vector3 = Vector3.ZERO
 var _time: float = 0.0
 var from_phase: float = randf() * TAU
 var _pending: float = 0.0
@@ -82,7 +90,7 @@ func _ready() -> void:
 	process_priority = 10  # Después de mover el cuerpo: si no, va un fotograma por detrás de la muñeca.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # Ya se coloca en cada fotograma.
 	global_transform = Transform3D.IDENTITY
-	mesh = _mesh
+	mesh = _cloth if cape else _mesh
 
 
 func _process(delta: float) -> void:
@@ -90,19 +98,31 @@ func _process(delta: float) -> void:
 		return
 	# Pasos ni enormes (tirones) ni diminutos: con cientos de FPS, la caída de un fotograma se perdería al redondear.
 	_pending += delta
-	if _pending < MIN_STEP:
+	var from: Vector3 = _anchor.global_position
+	if _pending < _pace(from) and not points.is_empty() and from.distance_to(_drawn_from) < JUMP:
+		position = from - _drawn_from
 		return
 	var step: float = minf(_pending, 1.0 / 20.0)
 	_pending = 0.0
 	_time += step
+	position = Vector3.ZERO
+	_drawn_from = from
 	if part.size != Vector2.ZERO:
 		_fit(_anchor.global_basis.get_scale().y)
-	var from: Vector3 = _anchor.global_position
 	if points.is_empty() or points[0].distance_to(from) > JUMP:
 		_hang(from)
 	else:
 		_move(from, step)
 	_draw_strip()
+
+
+## Cada cuánto se calcula: de lejos, o si la cámara no la ve, con menos basta.
+func _pace(from: Vector3) -> float:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null:
+		return MIN_STEP
+	var seen: Vector3 = from - camera.global_position
+	return FAR_STEP if seen.length_squared() > FAR * FAR or seen.dot(camera.global_basis.z) > 1.5 else MIN_STEP
 
 
 func _fit(size: float) -> void:
@@ -208,18 +228,46 @@ func _draw_cape() -> void:
 			var long: Vector3 = grid[mini(i + 1, count - 1)][f] - grid[maxi(i - 1, 0)][f]
 			line.append(long.cross(wide).normalized())
 		normals.append(line)
-	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in count - 1:
-		for f in FOLDS - 1:
-			for corner: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
-				var at: Vector2i = Vector2i(f, i) + corner
-				_mesh.surface_set_normal(normals[at.y][at.x])
+	if _uv.is_empty():
+		for i in count:
+			for f in FOLDS:
 				if drawn:  # Vista de espaldas, la izquierda del dibujo es la izquierda de quien la lleva.
-					_mesh.surface_set_uv(Vector2(1.0 - at.x / (FOLDS - 1.0), at.y / (count - 1.0)))
+					_uv.append(Vector2(1.0 - f / (FOLDS - 1.0), i / (count - 1.0)))
 				else:  # Metros de tela: para su dibujo (Surface).
-					_mesh.surface_set_uv(Vector2(at.x * 0.07 * 8.0 / (FOLDS - 1.0), 1.4 - at.y * spacing))
-				_mesh.surface_add_vertex(grid[at.y][at.x])
-	_mesh.surface_end()
+					_uv.append(Vector2(f * 0.07 * 8.0 / (FOLDS - 1.0), 1.4 - i * spacing))
+		_order = _weave(count, FOLDS, 0, false)
+	var spots := PackedVector3Array()
+	var light := PackedVector3Array()
+	for i in count:
+		spots.append_array(grid[i])
+		light.append_array(normals[i])
+	_show(spots, light, PackedFloat32Array())
+
+
+## El orden de los triángulos de un paño de `rows` por `cols` puntos.
+static func _weave(rows: int, cols: int, first: int, turned: bool) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for i in rows - 1:
+		for f in cols - 1:
+			var a: int = first + i * cols + f
+			if turned:
+				out.append_array([a, a + cols, a + cols + 1, a, a + cols + 1, a + 1])
+			else:
+				out.append_array([a, a + 1, a + cols + 1, a, a + cols + 1, a + cols])
+	return out
+
+
+func _show(spots: PackedVector3Array, light: PackedVector3Array, tangents: PackedFloat32Array) -> void:
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = spots
+	arrays[Mesh.ARRAY_NORMAL] = light
+	arrays[Mesh.ARRAY_TEX_UV] = _uv
+	arrays[Mesh.ARRAY_INDEX] = _order
+	if not tangents.is_empty():
+		arrays[Mesh.ARRAY_TANGENT] = tangents
+	_cloth.clear_surfaces()
+	_cloth.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 
 
 ## El cabo: dos caras separadas (más en el centro que en los bordes) y combado a lo ancho, con una onda que baja por la tela.
@@ -229,7 +277,17 @@ const TAIL_THICK: float = 0.011
 
 func _draw_tail() -> void:
 	var across: Vector3 = _anchor.global_basis.x.normalized()
-	var rows: Array[Array] = []
+	if _uv.is_empty():
+		for face in 2:
+			for i in count:
+				for f in TAIL_COLS:
+					_uv.append(part.position + part.size * Vector2(1.0 - f / float(TAIL_COLS - 1), float(i) / (count - 1)))
+		_order = _weave(count, TAIL_COLS, 0, true) + _weave(count, TAIL_COLS, count * TAIL_COLS, false)
+	var outside := PackedVector3Array()
+	var inside := PackedVector3Array()
+	var light := PackedVector3Array()
+	var dark := PackedVector3Array()
+	var tangents := PackedFloat32Array()
 	for i in count:
 		var along: Vector3 = (points[mini(i + 1, count - 1)] - points[maxi(i - 1, 0)]).normalized()
 		var side: Vector3 = (across - along * across.dot(along)).normalized()
@@ -237,38 +295,29 @@ func _draw_tail() -> void:
 		if out.dot(_anchor.global_basis.z) > 0.0:
 			out = -out
 		var down: float = float(i) / (count - 1)
-		var line: Array = []
 		for f in TAIL_COLS:
 			var u: float = f / float(TAIL_COLS - 1) * 2.0 - 1.0
 			var wave: float = sin(u * 2.4 + i * 0.9 + from_phase) * 0.009 * (0.35 + down) + (1.0 - u * u) * 0.008
 			var slope: float = cos(u * 2.4 + i * 0.9 + from_phase) * 0.0216 * (0.35 + down) - u * 0.016
 			var normal: Vector3 = (out - side * slope * _size / (0.5 * width.x)).normalized()
 			var middle: Vector3 = points[i] + side * u * 0.5 * width.x + out * (wave + 0.004) * _size
-			var thick: float = TAIL_THICK * _size * 0.5 * (1.0 - u * u * 0.85)
-			line.append([middle, normal, thick, part.position + part.size * Vector2(0.5 - u * 0.5, down)])
-		rows.append(line)
-	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	for face: float in [1.0, -1.0]:
-		for i in count - 1:
-			for f in TAIL_COLS - 1:
-				var quad: Array = [rows[i][f], rows[i][f + 1], rows[i + 1][f + 1], rows[i + 1][f]]
-				for k: int in ([0, 2, 1, 0, 3, 2] if face > 0.0 else [0, 1, 2, 0, 2, 3]):
-					var p: Array = quad[k]
-					_mesh.surface_set_normal((p[1] as Vector3) * face)
-					_mesh.surface_set_tangent(Plane(-across, 1.0))
-					_mesh.surface_set_uv(p[3])
-					_mesh.surface_add_vertex((p[0] as Vector3) + (p[1] as Vector3) * (p[2] as float) * face)
-	_mesh.surface_end()
+			var thick: Vector3 = normal * TAIL_THICK * _size * 0.5 * (1.0 - u * u * 0.85)
+			outside.append(middle + thick)
+			inside.append(middle - thick)
+			light.append(normal)
+			dark.append(-normal)
+			tangents.append_array([-across.x, -across.y, -across.z, 1.0])
+	_show(outside + inside, light + dark, tangents + tangents)
 
 
 func _draw_strip() -> void:
-	_mesh.clear_surfaces()
 	if part.size != Vector2.ZERO:
 		_draw_tail()
 		return
 	if cape:
 		_draw_cape()
 		return
+	_mesh.clear_surfaces()
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	for i in count:
 		var along: Vector3 = (points[mini(i + 1, count - 1)] - points[maxi(i - 1, 0)]).normalized()
