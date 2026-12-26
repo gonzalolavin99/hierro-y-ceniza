@@ -116,7 +116,7 @@ func _run() -> void:
 	_check("Los subtítulos pueden llevar fondo, ajustado a la frase (%.0f de ancho)" % label.size.x, label.has_theme_stylebox_override("normal") and label.size.x < 400.0)
 	Settings.set_value(&"subtitle_box", 0)
 	hud._on_subtitle("Corto.", "Kael", 1.0)
-	_check("…o no llevarlo", not label.has_theme_stylebox_override("normal") and is_equal_approx(label.size.x, 1400.0))
+	_check("…o no llevarlo", not label.has_theme_stylebox_override("normal") and is_equal_approx(label.size.x, hud.SUBTITLE_HALF * 2.0))
 	Settings.set_value(&"vibration", 0)
 	InputSetup.last_rumble = Vector3.ZERO
 	CombatFX.shake(0.5)
