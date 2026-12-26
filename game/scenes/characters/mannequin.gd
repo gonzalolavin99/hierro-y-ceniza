@@ -885,6 +885,8 @@ func _setup_weapon() -> void:
 		if weapon == Weapon.SWORD:  # El mango cruza la palma y los dedos lo rodean.
 			_sword_rest = SculptedBody.grip(_skeleton, outfit, 0.085)
 			sword.transform = _sword_rest
+	if weapon == Weapon.SWORD and acting != null and _hand_bone >= 0:
+		acting.blade = (_skeleton.get_bone_global_rest(_hand_bone).basis.orthonormalized() * _sword_rest.basis.y).normalized()
 	if stance != &"":
 		at_ease(stance)
 
@@ -896,6 +898,9 @@ func _apply_spear_thrust() -> void:
 		return
 	if weapon == Weapon.MAUL:
 		_aim_maul()
+		return
+	if weapon == Weapon.SWORD and _hand_bone >= 0 and acting != null:
+		_aim_sword()
 		return
 	if weapon != Weapon.SPEAR or _hand_bone < 0:
 		return
@@ -913,6 +918,22 @@ func _apply_spear_thrust() -> void:
 	var basis_now: Basis = rest.basis.orthonormalized().slerp(target, aim).scaled_local(scale_now)
 	var wanted := Transform3D(basis_now, rest.origin + y * reach)
 	_sword.transform = hand.affine_inverse() * wanted
+
+
+## La espada apunta adonde dice la postura (BodyActing, BLADE): la muñeca hace casi todo el giro y el agarre, el resto.
+func _aim_sword() -> void:
+	if acting.blade_weight <= 0.001:
+		if _sword.transform != _sword_rest:
+			_sword.transform = _sword_rest
+		return
+	var hand: Basis = _skeleton.get_bone_global_pose(_hand_bone).basis.orthonormalized()
+	var way: Vector3 = hand.inverse() * acting.blade_way
+	var now: Vector3 = _sword_rest.basis.y.normalized()
+	var axis: Vector3 = now.cross(way)
+	if axis.length() < 0.001:
+		_sword.transform = _sword_rest
+		return
+	_sword.transform = Transform3D(Basis(axis.normalized(), now.angle_to(way) * acting.blade_weight) * _sword_rest.basis, _sword_rest.origin)
 
 
 ## La maza sigue al antebrazo, vencida por su peso: arriba cae hacia la espalda y abajo llega al suelo.
