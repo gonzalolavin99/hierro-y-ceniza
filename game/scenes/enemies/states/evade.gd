@@ -35,11 +35,14 @@ func enter(msg: Dictionary) -> void:
 	enemy.body.set_blocking(false)
 	# El tramo en que la animación se desplaza (0,15 → 0,85 s), comprimido en lo que dura la esquiva.
 	enemy.body.play_timed(anim, 0.15, 0.85, DURATION)
+	if enemy.body.outfit == &"ilse":
+		enemy.body.acting.perform(SheetMoves.lean(DURATION), 0.1)
 
 
 func exit() -> void:
 	enemy.evading = false
 	enemy.body.stop_action(0.15)
+	enemy.body.acting.stop_moves(0.2)
 
 
 func physics_update(delta: float) -> void:

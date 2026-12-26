@@ -62,6 +62,8 @@ var pattern: StringName = &""
 var _data: AttackPattern
 var _swings: Array[AttackSwing]
 var _index: int
+## Golpe de su lámina de posturas para este tajo (SheetMoves), si tiene.
+var _sheet: StringName = &""
 var _phase: Phase
 var _timer: float
 var _deflected_last: bool
@@ -127,6 +129,7 @@ func exit() -> void:
 	enemy.hitbox.deactivate()
 	enemy.body.set_trail(false)
 	enemy.body.acting.stop_moves(0.3)
+	enemy.body.acting.raised = false
 
 
 func physics_update(delta: float) -> void:
@@ -150,6 +153,8 @@ func physics_update(delta: float) -> void:
 				pass  # En pleno salto: sigue la trayectoria.
 			elif swing.lunge and _timer >= swing.windup * LUNGE_FROM:
 				_lunge(swing.windup + _delay - _timer + swing.active * 0.5)
+			elif SheetMoves.STEP.has(_sheet) and _timer >= (swing.windup + _delay) * LUNGE_FROM and not _holding:
+				_step_in(swing.windup + _delay - _timer)
 			else:
 				enemy.apply_root_motion()
 				if _carry_left > 0.0 and _index == 0 and not enemy.rooted:
@@ -200,6 +205,8 @@ func _finish() -> void:
 
 ## ¿El clip de este golpe está llegando ya al tajo siguiente (que este patrón no da)?
 func reaches_next_strike(swing: AttackSwing) -> bool:
+	if _sheet != &"":
+		return false
 	var strikes: Array = CLIP_STRIKES.get(swing.anim, [])
 	var now: float = enemy.body.action_time()
 	for at in strikes:
@@ -299,6 +306,7 @@ func on_deflected() -> void:
 		if _swings[_index].moves != &"":
 			enemy.body.acting.perform(BramMoves.reel(0.7), 0.05)
 		else:
+			enemy.body.acting.stop_moves(0.08)
 			enemy.body.play_action(&"block_impact", 0.0, 1.6, 0.04)
 		enemy.push = -enemy.get_facing() * 2.2 * enemy.knockback_scale  # Choque de espadas: retrocede
 		_deflected_last = _index == _swings.size() - 1
@@ -352,13 +360,13 @@ func _throw_knives(count: int) -> void:
 
 ## Suelta las flechas de este tramo, al pecho de Kael o, si es un tiro rasante (peligroso), a los tobillos.
 func _shoot_arrows(swing: AttackSwing) -> void:
-	if swing.moves == &"":
+	if swing.moves == &"" and _sheet == &"":
 		enemy.body.play_action(&"bow_shoot", 0.0, 1.0, 0.06)
 	Sfx.play(&"bow", enemy.lock_point(), -3.0)
 	if enemy.target == null:
 		return
 	var low: bool = swing.danger == HitData.Kind.SWEEP
-	var from: Vector3 = enemy.global_position + Vector3.UP * (LOW_ARROW if low else 1.45) + enemy.get_facing() * 0.6
+	var from: Vector3 = enemy.global_position + Vector3.UP * (LOW_ARROW if low else (1.0 if _sheet != &"" else 1.45)) + enemy.get_facing() * 0.6
 	var goal: Vector3 = enemy.target.global_position + Vector3.UP * (LOW_ARROW if low else 1.2)
 	for i in swing.arrows:
 		var angle: float = (i - (swing.arrows - 1) * 0.5) * ARROW_SPREAD
@@ -376,6 +384,14 @@ func _lunge(time_left: float) -> void:
 		speed = minf((dist - LUNGE_STOP) / maxf(time_left, 0.08), LUNGE_MAX_SPEED)
 	enemy.velocity.x = dir.x * speed
 	enemy.velocity.z = dir.z * speed
+
+
+## Paso al frente de un golpe de lámina: hacia donde mira, no hacia Kael, para que un paso a un lado siga sirviendo.
+func _step_in(time_left: float) -> void:
+	var gap: float = enemy.distance_to_target() - SheetMoves.STEP[_sheet]
+	var ahead: Vector3 = enemy.get_facing() * clampf(gap / maxf(time_left, 0.05), 0.0, SheetMoves.STEP_SPEED)
+	enemy.velocity.x = ahead.x
+	enemy.velocity.z = ahead.z
 
 
 ## Retraso del tajo actual (segundos que aguanta arriba), decidido al empezar su preparación.
@@ -402,16 +418,21 @@ func _update_hold(swing: AttackSwing, delta: float) -> void:
 			_hold_left = _delay
 			_hold_started_at = _timer
 			enemy.body.set_action_speed(HOLD_CREEP)
+			enemy.body.acting.set_moves_speed(HOLD_CREEP)
 	else:
 		_hold_left -= delta
 		if _hold_left <= 0.0:
 			_holding = false
 			_held = true
+			enemy.body.acting.raised = false
 			if not _feint:
 				# Reanuda para que el impacto llegue justo al terminar la preparación + el retraso.
 				var remaining: float = swing.impact - enemy.body.action_time()
 				var time_left: float = maxf(swing.windup - _hold_started_at, 0.05)
-				enemy.body.set_action_speed(clampf(remaining / time_left, 0.3, 3.0))
+				if _sheet != &"":
+					enemy.body.acting.set_moves_speed(1.0)
+				else:
+					enemy.body.set_action_speed(clampf(remaining / time_left, 0.3, 3.0))
 
 
 ## Amago: tras aguantar el golpe, no lo suelta y vuelve a la guardia (castiga desviar sin mirar).
@@ -446,11 +467,17 @@ func _set_phase(phase: Phase) -> void:
 			else:
 				_delay = 0.0
 			_feint = _forced_feint if _forced_delay >= 0.0 else (_delay > 0.0 and _hold_feint)
+			enemy.body.acting.raised = _delay > 0.0
 			enemy.body.set_blocking(false)
-			if swing.moves != &"":
+			_sheet = SheetMoves.pick(enemy.body.outfit, pattern, _index, enemy is Aren and (enemy as Aren).has_shield())
+			if _sheet != &"":
+				enemy.body.stop_action(0.15)
+				enemy.body.acting.perform(SheetMoves.attack(_sheet, swing.windup, swing.active, swing.after), minf(swing.windup * 0.4, 0.2))
+			elif swing.moves != &"":
 				enemy.body.stop_action(0.15)
 				enemy.body.acting.perform(BramMoves.attack(swing.moves, swing.windup, swing.active, swing.after), 0.2)
 			else:
+				enemy.body.acting.stop_moves(0.15)
 				enemy.body.play_shaped(swing.anim, swing.from, swing.impact, swing.windup + swing.active * 0.5)
 			if swing.leap:
 				_leap_at_target(swing.windup + swing.active * 0.5)
@@ -495,6 +522,7 @@ func _set_phase(phase: Phase) -> void:
 				_slam_ground()
 			_move_chain(swing)
 		Phase.AFTER:
+			enemy.body.acting.raised = _use_hold and _data.hold_swing == _index + 1  # El siguiente se aguanta: ya va subiendo la hoja.
 			enemy.hitbox.deactivate()
 			enemy.body.set_trail(false)
 			if swing.wave > 0.0 and not _connected:

@@ -37,7 +37,15 @@ func _ready() -> void:
 	_check("…y todos están dentro de muros de verdad (%d)" % inside, inside == points.size() / 8)
 
 	var clothes: Array[Node] = get_tree().get_nodes_in_group("outfit")
-	_check("La ropa pequeña no se pinta de lejos (%d piezas)" % clothes.size(), clothes.size() > 50 and clothes.all(func(n: Node) -> bool: return (n as GeometryInstance3D).visibility_range_end > 30.0))
+	_check("La ropa pequeña no se pinta de lejos (%d piezas)" % clothes.size(), clothes.all(func(n: Node) -> bool: return (n as GeometryInstance3D).visibility_range_end > 30.0))
+	var bodies: int = 0  # Los que van de una pieza se aligeran de lejos (FarMesh).
+	var lighter: int = 0
+	for one: Node in get_tree().get_nodes_in_group("enemies"):
+		for part: MeshInstance3D in one.find_children("*", "MeshInstance3D", true, false):
+			if part.mesh is ArrayMesh and part.skin != null and part.visible and part.mesh.get_surface_count() > 0:
+				bodies += 1
+				lighter += 1 if (part.mesh.get("_surfaces")[0] as Dictionary).get("lods", []).size() > 0 else 0
+	_check("Los cuerpos de una pieza se aligeran de lejos (%d de %d)" % [lighter, bodies], bodies > 10 and lighter >= bodies * 0.9)
 	var guides: Array[Node] = get_tree().get_nodes_in_group("lanterns")
 	for fire in get_tree().get_nodes_in_group("campfires") + get_tree().get_nodes_in_group("braziers"):
 		guides.append_array(fire.find_children("*", "MeshInstance3D", true, false))

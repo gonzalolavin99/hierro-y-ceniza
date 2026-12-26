@@ -4,11 +4,11 @@ extends SkeletonModifier3D
 ## manos y los golpes de Bram. Las animaciones que hay son de esgrima: fuera de la pelea, todos parecían empuñar algo
 ## (aviso del jugador). Aquí cada postura dice hacia dónde va cada hueso, así que vale para cualquier esqueleto.
 ##
-## Una postura son 14 vectores (ver P). Los brazos y las piernas se dan como direcciones (hacia fuera del cuerpo, hacia
+## Una postura son 15 vectores (ver P). BLADE es hacia dónde apunta la espada (+X = su izquierda); a cero, la lleva la mano. Los brazos y las piernas se dan como direcciones (hacia fuera del cuerpo, hacia
 ## arriba, hacia delante), iguales para los dos lados. El cuerpo mira a +Z y su izquierda es +X.
 ## Va antes que el apoyo de pies y que BodyLife, que siguen funcionando encima.
 
-enum P { ARM_L, FORE_L, ARM_R, FORE_R, THIGH_L, SHIN_L, THIGH_R, SHIN_R, SPINE, HEAD, HIPS, HIPS_TURN, TWIST, SHOULDER }
+enum P { ARM_L, FORE_L, ARM_R, FORE_R, THIGH_L, SHIN_L, THIGH_R, SHIN_R, SPINE, HEAD, HIPS, HIPS_TURN, TWIST, SHOULDER, BLADE }
 
 ## Gestos al hablar, según el ánimo. Se encadenan sin repetir el anterior.
 const TALK: Dictionary[StringName, Array] = {
@@ -30,6 +30,9 @@ const FACES: Dictionary[StringName, Dictionary] = {
 }
 ## Largo de la pierna en la unidad de las posturas (HIPS).
 const LEG: float = 0.86
+## Lo que dobla la muñeca para apuntar la espada (radianes).
+const WRIST: float = 0.7
+const RAISED: float = 0.75
 const GESTURE_FADE: float = 0.55
 
 ## Cómo está cuando no hace nada más: vacío (mandan las animaciones), &"calm", &"behind" (manos a la espalda), &"proud"
@@ -76,6 +79,14 @@ var _show_from: PackedVector3Array = _pose
 var face: MeshInstance3D
 var _face: Dictionary[StringName, float] = {}
 var _hands: float = 0.0
+## Hacia dónde apunta la hoja en la mano derecha con el esqueleto en reposo (lo pone Mannequin); cero = no lleva espada.
+var blade: Vector3 = Vector3.ZERO
+## Hacia dónde tiene que apuntar ahora (en el esqueleto) y cuánto: lo que la muñeca no alcanza a doblar lo pone el agarre.
+var blade_way: Vector3 = Vector3.ZERO
+var blade_weight: float = 0.0
+## Levanta la hoja con la muñeca, sobre la animación: el golpe que se aguanta se tiene que leer con la espada en alto.
+var raised: bool = false
+var _raise: float = 0.0
 var _blink_in: float = 2.0
 var _blink: float = 0.0
 var _bones: Dictionary[StringName, int] = {}
@@ -165,7 +176,7 @@ static func pose(name: StringName) -> PackedVector3Array:
 	var p: PackedVector3Array = [
 		Vector3(0.2, -1.0, 0.0), Vector3(0.05, -1.0, 0.24), Vector3(0.2, -1.0, 0.0), Vector3(0.05, -1.0, 0.24),
 		Vector3(0.07, -1.0, 0.05), Vector3(0.05, -1.0, -0.06), Vector3(0.06, -1.0, 0.0), Vector3(0.05, -1.0, -0.05),
-		Vector3(0.015, 0.0, 0.0), Vector3(0.02, 0.0, 0.0), Vector3.ZERO, Vector3.ZERO, Vector3(0.15, 0.15, 0.0), Vector3.ZERO]
+		Vector3(0.015, 0.0, 0.0), Vector3(0.02, 0.0, 0.0), Vector3.ZERO, Vector3.ZERO, Vector3(0.15, 0.15, 0.0), Vector3.ZERO, Vector3.ZERO]
 	match name:
 		&"behind":
 			p[P.ARM_L] = Vector3(0.26, -1.0, -0.34); p[P.FORE_L] = Vector3(-0.62, -0.62, -0.22)
@@ -275,12 +286,16 @@ static func mix(a: PackedVector3Array, b: PackedVector3Array, t: float) -> Packe
 func _process_modification_with_delta(delta: float) -> void:
 	_clock += delta
 	_update_face(delta)
+	blade_weight = 0.0
 	_show = move_toward(_show, _show_goal, delta / maxf(_show_fade, 0.01))
 	var wanted: float = 0.0 if manner == &"" else 1.0 - action
 	_weight = move_toward(_weight, wanted, delta * 5.0)
 	var strolls: bool = not manner in SETTLED and absf(pace) < STROLL_TOP
 	_legs = move_toward(_legs, 1.0 if moving < 0.05 or strolls else 0.0, delta * 4.0)
 	_advance_gait(delta, strolls)
+	_raise = move_toward(_raise, 1.0 if raised else 0.0, delta * 10.0)
+	if _raise > 0.001 and _show <= 0.001:
+		_raise_blade(get_skeleton())
 	if _weight <= 0.001 and _show <= 0.001:
 		return
 	var skeleton: Skeleton3D = get_skeleton()
@@ -298,6 +313,22 @@ func _process_modification_with_delta(delta: float) -> void:
 		_showing = _move_at(_moves_time)
 		var w: float = smoothstep(0.0, 1.0, _show)
 		_put(skeleton, _showing, w, w * (1.0 - smoothstep(0.0, 1.0, _gait)))  # Si anda mientras tanto (empuja una puerta), las piernas andan.
+
+
+## Dobla la muñeca derecha hasta que la hoja apunte hacia arriba (RAISED = lo empinada que tiene que quedar), sin pasarse.
+func _raise_blade(skeleton: Skeleton3D) -> void:
+	if skeleton == null or blade == Vector3.ZERO or _bones.get(&"RightHand", -1) < 0:
+		return
+	var bone: int = _bones[&"RightHand"]
+	var now: Basis = skeleton.get_bone_global_pose(bone).basis.orthonormalized()
+	var way: Vector3 = now * (_rest[&"RightHand"].basis.orthonormalized().inverse() * blade)
+	var missing: float = way.angle_to(Vector3.UP) - acos(RAISED)
+	var axis: Vector3 = way.cross(Vector3.UP)
+	if missing <= 0.0 or axis.length() < 0.01:
+		return
+	var under: Basis = skeleton.get_bone_global_pose(skeleton.get_bone_parent(bone)).basis.orthonormalized()
+	var wanted: Basis = Basis(axis.normalized(), minf(missing, 0.85) * smoothstep(0.0, 1.0, _raise)) * now
+	skeleton.set_bone_pose_rotation(bone, (under.inverse() * wanted).get_rotation_quaternion())
 
 
 func _go(goal: StringName) -> void:
@@ -605,15 +636,28 @@ func _put(skeleton: Skeleton3D, p: PackedVector3Array, upper: float, legs: float
 		var along: Vector3 = (chest * (p[P.FORE_L + side * 2] * out)).normalized()
 		var twist: float = -p[P.TWIST][side] * out.x
 		_turn_to(skeleton, StringName(name + "Arm"), arm, upper)
+		var bend := Basis()
+		var aims: float = clampf(p[P.BLADE].length() * 1.5, 0.0, 1.0) if side == 1 and blade != Vector3.ZERO else 0.0
+		if aims > 0.0:
+			blade_way = p[P.BLADE].normalized()
+			blade_weight = aims * upper
+			var now: Vector3 = fore * blade
+			var flat: Vector3 = blade_way - along * blade_way.dot(along)
+			if flat.length() > 0.12:  # Primero gira el antebrazo; lo que falte, la muñeca.
+				twist = lerpf(twist, (now - along * now.dot(along)).signed_angle_to(flat, along), aims)
+			now = Basis(along, twist) * now
+			var axis: Vector3 = now.cross(blade_way)
+			if axis.length() > 0.01:
+				bend = Basis(axis.normalized(), minf(now.angle_to(blade_way), WRIST) * aims)
 		_turn_to(skeleton, StringName(name + "ForeArm"), Basis(along, twist * 0.5) * fore, upper)
-		_turn_to(skeleton, StringName(name + "Hand"), Basis(along, twist) * fore, upper)
+		_turn_to(skeleton, StringName(name + "Hand"), bend * Basis(along, twist) * fore, upper)
 		if legs > 0.001:
 			var thigh: Basis = _aim(StringName(name + "UpLeg"), StringName(name + "Leg"), Basis(), p[P.THIGH_L + side * 2] * out)
 			var shin: Basis = _aim(StringName(name + "Leg"), StringName(name + "Foot"), thigh, p[P.SHIN_L + side * 2] * out)
 			_turn_to(skeleton, StringName(name + "UpLeg"), thigh, legs)
 			_turn_to(skeleton, StringName(name + "Leg"), shin, legs)
 			# Con la espinilla en el suelo (de rodillas), el pie se apoya en los dedos.
-			var tucked: float = 1.2 * smoothstep(0.75, 0.97, -p[P.SHIN_L + side * 2].normalized().z) * (1.0 - gait)
+			var tucked: float = 1.2 * smoothstep(0.9, 0.985, -p[P.SHIN_L + side * 2].normalized().z) * (1.0 - gait)
 			_turn_to(skeleton, StringName(name + "Foot"), Basis(Vector3.UP, 0.16 * out.x) * Basis(Vector3.RIGHT, _foot_pitch[side] * gait + tucked), legs)
 			if gait > 0.001 and _toes[side] >= 0:  # Al despegar el talón, los dedos siguen en el suelo.
 				var toe: int = _toes[side]
