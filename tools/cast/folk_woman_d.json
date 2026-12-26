@@ -1,0 +1,76 @@
+{
+ "face": {
+  "base": "lira",
+  "with": "old_kael",
+  "mirror": false,
+  "hair": {
+   "to": [
+    150,
+    156,
+    160
+   ],
+   "cut": 112,
+   "mix": 0.6,
+   "mean": 70
+  },
+  "shape": 0.35,
+  "paint": 0.4,
+  "nose": [
+   1.1,
+   1.05,
+   1.1
+  ],
+  "wide": 1.0,
+  "long": 1.03,
+  "eyes": 0.96
+ },
+ "body": {
+  "folk": true,
+  "base": "lira",
+  "drop": [
+   "melena",
+   "pelo_bajo",
+   "frente"
+  ],
+  "dye": {
+   "falda": {
+    "to": [
+     66,
+     70,
+     74
+    ]
+   },
+   "cuerpo": {
+    "to": [
+     78,
+     84,
+     88
+    ]
+   },
+   "chal": {
+    "to": [
+     120,
+     126,
+     128
+    ]
+   }
+  },
+  "hats": [
+   {
+    "kind": "hood",
+    "of": "wool",
+    "to": [
+     84,
+     92,
+     100
+    ],
+    "hem": 0.04
+   }
+  ],
+  "change": {
+   "neck": {
+    "ghost": false
+   }
+  }
+ }
+}
