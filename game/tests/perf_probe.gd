@@ -2,6 +2,7 @@ extends Node
 ## Herramienta: mide los FPS con ventana, en la GPU real.
 ## Godot --path game res://tests/perf_probe.tscn                → el escenario de pruebas
 ## Godot --path game res://tests/perf_probe.tscn -- iron_pass   → ese nivel, zona por zona (o high_mountain, river_city, frontier)
+## Con FIGHT=1, peleando: los cuatro enemigos más cercanos atacan a Kael, que no muere, y él da tajos.
 ## Mide sin vsync (lo que da de sí la tarjeta): FPS medio, peor fotograma, llamadas de dibujo y memoria de vídeo.
 
 ## Por nivel: [nombre, dónde se pone Kael (se baja al suelo de verdad), hacia dónde mira (grados)].
@@ -61,6 +62,9 @@ func _ready() -> void:
 	for zone: Array in ZONES[level]:
 		player.set_spawn(floor_near(self, zone[1]), zone[2])
 		player.respawn()
+		if OS.get_environment("FIGHT") != "":
+			_fight(player)
+			await get_tree().create_timer(1.5).timeout
 		await get_tree().create_timer(1.0).timeout
 		if absf(player.global_position.y - (zone[1] as Vector3).y) > 4.0:
 			print("OJO: en «%s» Kael no está en el suelo (%s)" % [zone[0], player.global_position])
@@ -100,3 +104,25 @@ func _measure() -> Dictionary:
 func _print_line(label: String, r: Dictionary) -> void:
 	print("%-22s FPS medio=%.0f  peor fotograma=%.1f ms  llamadas de dibujo=%d  VRAM=%.0f MB  enemigos=%d" % [
 		label, r["fps"], r["worst"], r["draws"], r["vram"], r["enemies"]])
+
+
+## Trae a los cuatro más cercanos junto a Kael y los pone a pelear.
+func _fight(player: Player) -> void:
+	var near: Array = get_tree().get_nodes_in_group("enemies").filter(func(e: Enemy) -> bool: return not e.is_dead())
+	near.sort_custom(func(a: Enemy, b: Enemy) -> bool:
+		return a.global_position.distance_squared_to(player.global_position) < b.global_position.distance_squared_to(player.global_position))
+	for i in mini(4, near.size()):
+		var enemy := near[i] as Enemy
+		enemy.global_position = floor_near(self, player.global_position + Vector3(2.4, 0.0, 0.0).rotated(Vector3.UP, TAU * i / 4.0 + 0.6))
+		enemy.reset_physics_interpolation()
+		enemy.aggro_range = 12.0
+	if not has_meta("fighting"):
+		set_meta("fighting", true)
+		var beat := Timer.new()
+		beat.wait_time = 0.45
+		beat.timeout.connect(func() -> void:
+			player.health.heal(9999.0)
+			Input.action_press("attack")
+			get_tree().create_timer(0.1).timeout.connect(func() -> void: Input.action_release("attack")))
+		add_child(beat)
+		beat.start()
