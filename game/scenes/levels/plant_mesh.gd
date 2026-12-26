@@ -3,7 +3,7 @@ extends RefCounted
 ## Las plantas de cerca, hechas con hojas de verdad (triángulos sueltos): césped, arbustos, helechos, flores, hiedra que
 ## cuelga y árboles de hoja. Una malla por clase; las siembra Greenery.
 
-enum Kind { TURF, BUSH, FERN, FLOWERS, IVY, TREE, HEATHER }
+enum Kind { TURF, BUSH, FERN, FLOWERS, IVY, TREE, HEATHER, TWIGS }
 
 static var _made: Dictionary[int, ArrayMesh] = {}
 
@@ -24,6 +24,7 @@ static func pick(kind: Kind) -> ArrayMesh:
 			Kind.IVY: _ivy(tool, rng)
 			Kind.TREE: _tree(tool, rng)
 			Kind.HEATHER: _heather(tool, rng)
+			Kind.TWIGS: _twigs(tool, rng)
 		var material := ShaderMaterial.new()
 		if kind == Kind.TURF:
 			material.shader = load("res://scenes/levels/wind_grass.gdshader")
@@ -157,3 +158,40 @@ static func _heather(tool: SurfaceTool, rng: RandomNumberGenerator) -> void:
 		var foot: Vector3 = out * 0.3
 		var tip: Vector3 = out * 0.52 + Vector3.UP * (0.42 - 0.2 * far + rng.randf_range(-0.05, 0.07))
 		_leaf(tool, foot, tip - foot, 0.07, (out + Vector3.UP * 0.8).normalized(), 0.5, rng.randf_range(0.85, 1.2))
+
+
+## Un arbusto de invierno, sin hojas: varas finas que se abren, con la nieve encima de las ramas.
+static func _twigs(tool: SurfaceTool, rng: RandomNumberGenerator) -> void:
+	var bark := Color(0.2, 0.15, 0.12)
+	var snow := Color(0.82, 0.86, 0.9)
+	for i in 13:
+		var angle: float = i * 2.39996
+		var lean: float = rng.randf_range(0.25, 0.95)
+		var way: Vector3 = Vector3(cos(angle) * lean, 1.0, sin(angle) * lean).normalized()
+		var knee: Vector3 = way * rng.randf_range(0.3, 0.45)
+		_limb3(tool, Vector3(cos(angle), -0.4, sin(angle)) * 0.07, knee, 0.022, 0.014, bark)
+		for k in 3:
+			var end: Vector3 = knee + (way + Vector3(rng.randf_range(-0.7, 0.7), rng.randf_range(-0.1, 0.5), rng.randf_range(-0.7, 0.7))).normalized() * rng.randf_range(0.2, 0.42)
+			_limb3(tool, knee, end, 0.012, 0.004, bark.lightened(0.05 * k))
+			_ridge(tool, knee, end, rng.randf_range(0.012, 0.024), snow)
+		_ridge(tool, knee * 0.4, knee, 0.024, snow)
+
+
+static func _limb3(tool: SurfaceTool, from: Vector3, to: Vector3, thick: float, thin: float, color: Color) -> void:
+	var way: Vector3 = (to - from).normalized()
+	var side: Vector3 = way.cross(Vector3.BACK if absf(way.z) < 0.9 else Vector3.RIGHT).normalized()
+	var other: Vector3 = way.cross(side)
+	for i in 3:
+		var a: Vector3 = side * cos(TAU * i / 3.0) + other * sin(TAU * i / 3.0)
+		var b: Vector3 = side * cos(TAU * (i + 1) / 3.0) + other * sin(TAU * (i + 1) / 3.0)
+		_tri(tool, from + a * thick, from + b * thick, to + b * thin, (a + b).normalized(), [color, color, color])
+		_tri(tool, from + a * thick, to + b * thin, to + a * thin, (a + b).normalized(), [color, color, color])
+
+
+## La nieve que se queda sobre una rama: un lomo fino por encima.
+static func _ridge(tool: SurfaceTool, from: Vector3, to: Vector3, wide: float, color: Color) -> void:
+	var side: Vector3 = (to - from).cross(Vector3.UP).normalized() * wide
+	var up: Vector3 = Vector3.UP * wide * 1.3
+	for way: float in [-1.0, 1.0]:
+		_tri(tool, from + side * way, from + up, to + up * 0.5, (Vector3.UP + side.normalized() * way * 0.5).normalized(), [color, color, color])
+		_tri(tool, from + side * way, to + up * 0.5, to + side * way * 0.4, (Vector3.UP + side.normalized() * way * 0.5).normalized(), [color, color, color])

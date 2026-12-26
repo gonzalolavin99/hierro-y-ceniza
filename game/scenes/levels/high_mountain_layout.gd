@@ -208,7 +208,7 @@ func _plant(t: Terrain) -> void:
 			continue
 		var at := Vector3(x, level_at(x, z), z)
 		if rng.randf() < 0.2:
-			_plant_one(PlantMesh.Kind.BUSH, at + Vector3.DOWN * 0.12, rng.randf_range(0.5, 0.95), Color("b9c0c2").lerp(StylePalette.EARTH, rng.randf_range(0.0, 0.45)), rng.randf() * TAU)
+			_plant_one(PlantMesh.Kind.TWIGS, at, rng.randf_range(0.8, 1.45), Color.WHITE.darkened(rng.randf_range(0.0, 0.18)), rng.randf() * TAU)
 		else:
 			_plant_one(PlantMesh.Kind.TURF, at, rng.randf_range(0.8, 1.4), StylePalette.STRAW.lerp(StylePalette.BONE, rng.randf_range(0.0, 0.5)), rng.randf() * TAU, 1.3)
 	for fall: Array in ICEFALLS:
