@@ -239,6 +239,7 @@ static func _sew() -> Dictionary:
 
 ## Escudo de tablas en el brazo izquierdo. Va colgado del cuerpo, no del hueso, para que tape siempre el frente.
 static func _shield(body: Mannequin) -> void:
+	const GUARD_GRIP: float = 0.09  # GRIP en tools/gen_guard_shield.py.
 	var parts: Array = []
 	var colors: Array[Color] = []
 	var add := func(mesh: PrimitiveMesh, color: Color, at: Vector3, turn: Vector3 = Vector3.ZERO) -> void:
@@ -252,9 +253,9 @@ static func _shield(body: Mannequin) -> void:
 			add.call(_ball(0.018), StylePalette.SLATE, Vector3(x, y, -0.047))
 	add.call(_tube(0.05, 0.12, 0.07), StylePalette.SLATE, Vector3(0, 0, -0.055), Vector3(-PI * 0.5, 0, 0))
 	var board := MeshInstance3D.new()
-	var own: bool = body.outfit == &"aren" and SculptedBody.has(&"aren")
-	if own:  # El suyo sale de su lámina (tools/gen_shield.py).
-		board.mesh = SculptedBody.prop("aren_shield")
+	var own: bool = SculptedBody.has(body.outfit)
+	if own:  # El de Aren sale de su lámina (tools/gen_shield.py); el del soldado, de tools/gen_guard_shield.py.
+		board.mesh = SculptedBody.prop("aren_shield" if body.outfit == &"aren" else "guard_shield")
 	else:
 		board.mesh = BlockBatch.merge(parts)
 		board.set_meta("colors", colors)
@@ -263,6 +264,9 @@ static func _shield(body: Mannequin) -> void:
 	var holder := ShieldHolder.new()
 	holder.body = body
 	holder.in_hand = own
+	if own and body.outfit != &"aren":
+		board.position.x = -GUARD_GRIP  # La agarradera no está en el centro: así el canto deja sitio al puño de la espada.
+		holder.highest = 0.22
 	if body.outfit == &"aren" and not own:
 		board.position.z = -0.08  # Que no lo atraviese el delantal.
 	holder.add_child(board)

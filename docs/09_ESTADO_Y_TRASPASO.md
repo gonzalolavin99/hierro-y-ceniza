@@ -219,6 +219,7 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.96 **Optimización de personajes**: telas, mallas y cuerpo entero se calculan menos de lejos (docs/24, «Optimización»). Quien pelea va siempre a ritmo completo.
 - A.97 **Tercera fase de personajes** (pedida por el jugador): Kael sin la lámina negra junto al ojo; oreja de Aren, mandíbula de Orme y nuca de Ilse; enemigos y aldeanos con la calidad del elenco (`tools/gen_cast.py`). Detalle, coste y cómo volver atrás: docs/24.
 - A.98 **Golpes de las láminas**: Aren, Varga e Ilse pelean con las posturas que pasó el jugador (`sheet_moves.gd`), y el arma llega justo cuando hiere (`sheet_moves_test`). El golpe que se aguanta se lee siempre con la espada en alto.
+- A.99 Escudo nuevo del soldado con escudo (`tools/gen_guard_shield.py`), distinto del de Aren, y sujeto por su agarradera: ya no sube por encima de la cabeza en los tajos. Falta que tenga golpes propios de escudo. Detalle y foto: docs/24.
 
 ### Hitos cerrados, en detalle
 

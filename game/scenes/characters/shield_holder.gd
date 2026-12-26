@@ -11,6 +11,8 @@ const CLEAR: float = 0.31
 const FIST: float = 0.075
 
 var body: Mannequin
+## Lo más que sube sobre las caderas (m): en los tajos a dos manos, la mano pasa de la cabeza y el escudo no debe seguirla.
+var highest: float = INF
 var in_hand: bool = false  # La mano llega a la agarradera; con el brazo caído, el escudo queda justo delante de la ropa.
 var _hips: BoneAttachment3D
 var _hand: BoneAttachment3D
@@ -27,6 +29,7 @@ func _process(_delta: float) -> void:
 	if in_hand:
 		var hand: Vector3 = turn.inverse() * (_hand.global_position - _hips.global_position)
 		hand.z = minf(hand.z - FIST, -CLEAR)
+		hand.y = minf(hand.y, highest)
 		global_transform = Transform3D(turn, _hips.global_position + turn * hand)
 		return
 	global_transform = Transform3D(turn, _hand.global_position + turn * OFFSET)
