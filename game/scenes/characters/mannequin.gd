@@ -90,6 +90,12 @@ var _root_motion: Vector3 = Vector3.ZERO
 var _turn_left: float = 0.0
 var _turn_speed: float = 0.0
 const TURN_SECONDS: float = 0.1
+## Quien no pelea y está lejos (m), o a la espalda de la cámara, se mueve a menos pasos por segundo: no se nota y cuesta
+## la tercera parte. Peleando, nunca.
+const FAR: float = 16.0
+const FAR_STEP: float = 1.0 / 20.0
+var _far: bool = false
+var _far_wait: float = 0.0
 ## Inclinación por un golpe (eje × ángulo, en el mundo) y tambaleo de la postura rota.
 var _lean: Vector3 = Vector3.ZERO
 var _wobble_left: float = 0.0
@@ -139,6 +145,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_age += delta
+	_rest_far(delta)
 	_wobble_left = maxf(_wobble_left - delta, 0.0)
 	_apply_offsets()
 	if _tree == null:
@@ -161,6 +168,33 @@ func _process(delta: float) -> void:
 	life.action = _action
 	acting.action = _action if _action_target > 0.0 else _action * 0.5
 	acting.moving = _loco_target.length()
+
+
+func _rest_far(delta: float) -> void:
+	var far: bool = acting.manner != &"" and _age > 1.0 and _is_far()
+	if far != _far:
+		_far = far
+		_far_wait = randf() * FAR_STEP  # Que no caigan todos en el mismo fotograma.
+		_skeleton.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL if far else Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_IDLE
+		if _tree:
+			_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if far else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+	if not far:
+		return
+	_far_wait += delta
+	if _far_wait >= FAR_STEP:
+		if _tree:
+			_tree.advance(_far_wait)
+		_skeleton.advance(_far_wait)
+		_far_wait = 0.0
+
+
+func _is_far() -> bool:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null:
+		return false
+	var seen: Vector3 = global_position - camera.global_position
+	var zoom: float = tan(deg_to_rad(camera.fov) * 0.5) / 0.767  # Con teleobjetivo se ve más de cerca.
+	return seen.length() * zoom > FAR or seen.dot(camera.global_basis.z) > 3.0
 
 
 # --- API -------------------------------------------------------------------------

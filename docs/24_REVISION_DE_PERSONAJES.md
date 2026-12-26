@@ -150,6 +150,46 @@ Orden: `gen_face.py` → `gen_sculpt.py` → `gen_hair.py` (`tools/hair/<quien>.
 Los modelos de antes están en `docs/personajes_originales/modelos/fase1/`: copiar `<quien>_cara.*` sobre `game/assets/faces/`,
 `<quien>_cuerpo*.json/png` sobre `game/assets/sculpts/`, `<quien>_cara_receta.json` sobre `tools/faces/`, `<quien>_cuerpo_receta.json` sobre `tools/sculpt/`, y borrar `game/assets/hair/<quien>*`.
 
+## Segunda fase: el resto del elenco
+
+Con los pilotos aprobados, lo mismo en Kael, Regente, Aren, Bram, Ilse, Orme, Dov y Kael anciano. Fotos: `revision_personajes/fase2_<quien>_*.jpg`.
+
+| Punto | Qué se hizo | Quién |
+|---|---|---|
+| Manos y botas | `"fine"`: piel limpia, nudillos, uñas; suela y puntera enteras. `"glove"`: dónde acaba la tela, para no borrar vendas, guantes ni mitones. `"ring"`: el anillo del Regente se conserva | Los ocho |
+| Cuello | `neck_mesh`: de una pieza con la cabeza | Regente, Aren, Orme, Dov, Kael anciano |
+| Pelo y barba con volumen | Melena, barba y trenza de Bram; trenza de Ilse; rizos y barba de Dov; barba y bigote de Aren; coleta de los dos Kael y barba del anciano | Kael, Aren, Bram, Ilse, Dov, Kael anciano |
+| Agujeros vistos desde arriba | Hombros cerrados (todos los `arm_*` y `cap*`), `"close"` en la coronilla de Bram y `"floor"`: tela oscura entre la garganta y el cuello de la ropa | Todos |
+
+El Regente y Orme siguen con su pelo de antes: es corto y pegado, y no gana con mechones.
+
+### Triángulos del pelo
+
+Bram 16.670 · Dov 14.814 · Aren 6.640 · Kael anciano 6.414 · Varga 4.380 · Ilse 3.584 · Kael 1.686. De lejos bajan solos (abajo).
+
+### Optimización
+
+Milisegundos de cálculo por personaje y fotograma, sin dibujar, en la máquina de pruebas:
+
+| | Al empezar | Ahora, de cerca | Ahora, de lejos y sin pelear |
+|---|---|---|---|
+| Kael | 0,58 | 0,26 | 0,10 |
+| Varga | 0,50 | 0,26 | 0,10 |
+| Lira | 0,62 | 0,31 | 0,13 |
+| Bram | sin medir | 0,17 | 0,06 |
+
+- **Telas** (`ribbon_tail.gd`): 90 pasos por segundo como mucho, y 22 a más de 16 m o a la espalda de la cámara.
+- **Mallas** (`far_mesh.gd`): versiones más ligeras para lejos, que elige el motor. Lira: 25.766 triángulos a 2 m, 12.414 a 10 m, 10.048 a 20 m.
+- **Cuerpo entero** (`mannequin.gd`, `_rest_far`): quien no pelea y está a más de 16 m, o detrás de la cámara, se mueve a 20 pasos por segundo. En guardia o peleando, nunca: los golpes no cambian.
+- **Texturas de las caras**: comprimidas y con versiones pequeñas para lejos.
+
+Los FPS de verdad siguen sin medirse: aquí no hay tarjeta gráfica. En el PC del jugador: `res://tests/perf_probe.tscn`.
+
+### Lo que todavía no es perfecto
+
+- Aren: la oreja izquierda, deformada de frente. Orme: la esquina de la mandíbula, algo cuadrada.
+- Ilse: el borde de la nuca tiene pocos polígonos.
+
 ## Cómo repetirlo
 
 ```
