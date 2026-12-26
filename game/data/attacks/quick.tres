@@ -10,7 +10,7 @@ active = 0.12
 after = 0.55
 anim = &"slash_a"
 from = 0.1
-impact = 0.53
+impact = 0.67
 
 [resource]
 script = ExtResource("1")

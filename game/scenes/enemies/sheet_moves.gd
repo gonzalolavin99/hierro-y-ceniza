@@ -9,20 +9,26 @@ const P := BodyActing.P
 
 ## Quién (Mannequin.outfit) → ataque → el golpe de la lámina de cada tajo (&"" = su animación de siempre).
 const WHO: Dictionary[StringName, Dictionary] = {
-	&"aren": {&"shield_bash": [&"push"], &"shield_combo": [&"push", &"over"], &"shield_cut": [&"over"], &"thrust": [&"stab"], &"aren_bram": [&"two_hand"], &"aren_late": [&"two_hand"]},
+	&"aren": {&"shield_bash": [&"push"], &"shield_combo": [&"push", &"over"], &"shield_cut": [&"over"], &"thrust": [&"stab"], &"aren_bram": [&"two_hand"], &"aren_late": [&"two_hand"], &"sweep": [&"scythe"]},
 	&"varga": {&"thrust": [&"fleche"], &"lunge": [&"fall"], &"sweep": [&"scythe"], &"varga_leap": [&"dive"]},
-	&"ilse": {&"ilse_double": [&"crouch", &"crouch_again"], &"ilse_low": [&"crouch"], &"ilse_trap_hop": [&"plate", &""]},
+	&"shield_guard": {&"shield_bash": [&"push"], &"shield_combo": [&"push", &"over"], &"shield_cut": [&"over"], &"thrust": [&"stab"], &"lunge": [&"over"]},
+	&"spearman": {&"sweep": [&"reap"]},  # Las estocadas de la lanza las hace attack.gd (_update_spear_thrust).
+	&"ilse": {&"ilse_knife": [&"", &"fleche"], &"ilse_double": [&"crouch", &"crouch_again"], &"ilse_low": [&"crouch"], &"ilse_trap_hop": [&"plate", &""]},
 }
+
+## Los de cualquiera que lleve espada y no tenga los suyos: la estocada pincha de verdad, el barrido va por las canillas y el
+## agarre se ve venir con la mano abierta.
+const COMMON: Dictionary[StringName, Array] = {&"thrust": [&"pierce"], &"slash_thrust": [&"", &"pierce"], &"sweep": [&"scythe"], &"grab": [&"seize"]}
 
 
 ## Golpes que dan un paso al frente al final de la preparación, y a qué distancia de Kael se paran (m).
-const STEP: Dictionary[StringName, float] = {&"push": 1.2, &"over": 1.6, &"stab": 1.7, &"two_hand": 1.5, &"fleche": 1.9, &"scythe": 1.6}
+const STEP: Dictionary[StringName, float] = {&"push": 1.2, &"over": 1.6, &"stab": 1.7, &"two_hand": 1.5, &"fleche": 1.9, &"scythe": 1.6, &"reap": 1.6, &"pierce": 1.6, &"seize": 0.95}
 ## Lo más rápido que avanza ese paso: llega lo que llega, no persigue.
 const STEP_SPEED: float = 3.2
 
 
-static func pick(who: StringName, pattern: StringName, index: int, shield: bool = false) -> StringName:
-	var list: Array = WHO.get(who, {}).get(pattern, [])
+static func pick(who: StringName, pattern: StringName, index: int, shield: bool = false, sword: bool = false) -> StringName:
+	var list: Array = WHO.get(who, {}).get(pattern, COMMON.get(pattern, []) if sword else [])
 	var id: StringName = list[index] if index < list.size() else &""
 	return &"over" if id == &"two_hand" and shield else id  # Con el escudo puesto no puede empuñar a dos manos.
 
@@ -40,12 +46,22 @@ static func attack(id: StringName, windup: float, active: float, after: float) -
 			return [[windup * 0.6, _stab(-0.1)], [windup * 0.88, _stab(-0.25)], [hit, _stab(1.0), 2.6], [hit + 0.2, _stab(1.0)], [end, _stab(0.0)]]
 		&"two_hand":
 			return [[windup * 0.55, _two_top(1.0)], [windup * 0.88, _two_top(1.12)], [hit, _two_hit(), 2.6], [hit + 0.12, _two_past(), 0.7], [hit + 0.5, _two_past()], [end, _two_guard()]]
+		&"pierce":
+			return [[windup * 0.55, _pierce(-0.1)], [windup * 0.88, _pierce(-0.3)], [hit, _pierce(1.0), 2.6], [hit + 0.18, _pierce(1.0)], [end, _pierce(0.0)]]
+		&"seize":
+			return [[windup * 0.55, _seize(-0.4)], [windup * 0.85, _seize(-0.7)], [hit, _seize(1.0), 2.4], [hit + 0.25, _seize(0.85)], [end, _seize(0.0)]]
 		&"fleche":
 			return [[windup * 0.55, _fleche(-0.1)], [windup * 0.88, _fleche(-0.28)], [hit, _fleche(1.0), 2.8], [hit + 0.2, _fleche(1.0)], [end, _fleche(0.0)]]
 		&"fall":
 			return [[windup * 0.6, _fall_top()], [windup * 0.85, _fall_top()], [hit, _fall_hit(), 2.4], [hit + 0.14, _fall_hit()], [hit + 0.45, _fall_rise()], [end, _fleche(0.0)]]
 		&"scythe":
 			return [[windup * 0.55, _scythe_back(0.9)], [windup * 0.88, _scythe_back(1.05)], [hit, _scythe_hit(), 2.2], [hit + 0.16, _scythe_past(), 0.7], [hit + 0.35, _scythe_past()], [end, _fleche(0.0)]]
+		&"reap":  # El mismo barrido con la lanza: más larga, así que va casi tumbada.
+			var keys: Array = attack(&"scythe", windup, active, after)
+			for key: Array in keys:
+				var blade: Vector3 = key[1][P.BLADE]
+				key[1][P.BLADE] = Vector3(blade.x, blade.y * 0.35, blade.z)
+			return keys
 		&"dive":  # Ya sale volando al empezar: se recoge en el aire y cae con la punta.
 			return [[windup * 0.18, _dive_load()], [windup * 0.5, _dive_air()], [windup * 0.8, _dive_air()], [hit, _dive_land(), 1.8], [hit + 0.3, _dive_land()], [end, _fleche(0.0)]]
 		&"crouch":
@@ -163,6 +179,33 @@ static func _two_guard() -> PackedVector3Array:
 	_both(p, Vector3(0.1, -0.85, 0.4), Vector3(-0.5, 0.0, 0.85))
 	p[P.BLADE] = Vector3(0.0, 0.6, 0.8); p[P.SPINE] = Vector3(0.14, 0.0, 0.0)
 	BramMoves._stance(p, Vector2(0.2, 0.34), Vector2(0.24, -0.32), 0.12)
+	return p
+
+
+# --- Cualquiera con espada ------------------------------------------------------------------------------
+
+## Estocada a dos manos desde la cadera. `go`: negativo = la empuñadura atrás y la punta ya hacia Kael; 1 = brazos estirados.
+static func _pierce(go: float) -> PackedVector3Array:
+	var p: PackedVector3Array = BodyActing.pose(&"")
+	var out: float = maxf(go, 0.0)
+	var load_: float = maxf(-go, 0.0)
+	p[P.ARM_R] = Vector3(0.3, -0.9, -0.15 - load_ * 1.4).lerp(Vector3(-0.2, -0.05, 1.0), out); p[P.FORE_R] = Vector3(-0.05, -0.1, 1.0).lerp(Vector3(-0.2, 0.0, 1.0), out)
+	p[P.ARM_L] = Vector3(-0.1, -0.85, 0.35 - load_ * 0.4).lerp(Vector3(-0.3, -0.15, 1.0), out); p[P.FORE_L] = Vector3(-0.85, -0.1, 0.45).lerp(Vector3(-0.45, -0.05, 1.0), out)
+	p[P.BLADE] = Vector3(0.0, 0.06, 1.0)
+	p[P.SPINE] = Vector3(0.2 + out * 0.16, -0.35 - load_ * 0.8 + out * 0.6, 0.0); p[P.HEAD] = Vector3(0.0, 0.15 - out * 0.1, 0.0)
+	BramMoves._stance(p, Vector2(0.18, 0.38 + out * 0.28), Vector2(0.24, -0.36 - out * 0.3), 0.18 + load_ * 0.12 + out * 0.06, Vector2(0.0, out * 0.2 - load_ * 0.3))
+	return p
+
+
+## Agarre: la espada atrás y la mano izquierda abierta que se lanza al pecho.
+static func _seize(go: float) -> PackedVector3Array:
+	var p: PackedVector3Array = BodyActing.pose(&"")
+	var out: float = maxf(go, 0.0)
+	var load_: float = maxf(-go, 0.0)
+	p[P.ARM_L] = Vector3(0.7, -0.3, 0.5 - load_ * 0.9).lerp(Vector3(-0.05, 0.12, 1.0), out); p[P.FORE_L] = Vector3(0.25, 0.55, 0.8).lerp(Vector3(-0.1, 0.1, 1.0), out)
+	p[P.ARM_R] = Vector3(0.55, -0.85, -0.35 - out * 0.3); p[P.FORE_R] = Vector3(0.35, -0.8, -0.2); p[P.BLADE] = Vector3(0.25, -0.35, -0.9)
+	p[P.SPINE] = Vector3(0.3 + out * 0.12, 0.25 + load_ * 0.7 - out * 0.7, 0.0); p[P.HEAD] = Vector3(-0.08, -0.05, 0.0)
+	BramMoves._stance(p, Vector2(0.24, 0.34 + out * 0.28), Vector2(0.26, -0.32 - out * 0.3), 0.2 + load_ * 0.12, Vector2(0.0, out * 0.2 - load_ * 0.15))
 	return p
 
 

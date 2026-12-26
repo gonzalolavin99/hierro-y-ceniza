@@ -10,7 +10,7 @@ active = 0.14
 after = 0.85
 anim = &"slash_b"
 from = 0.0
-impact = 0.5
+impact = 0.77
 damage = 22.0
 
 [resource]

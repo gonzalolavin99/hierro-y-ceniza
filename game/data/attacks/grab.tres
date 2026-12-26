@@ -10,7 +10,7 @@ active = 0.2
 after = 0.9
 anim = &"shove"
 from = 0.1
-impact = 0.62
+impact = 0.78
 danger = 3
 
 [resource]

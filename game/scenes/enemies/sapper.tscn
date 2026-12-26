@@ -6,6 +6,7 @@
 voice = &"worker"
 fight_style = &"heavy"
 display_name = "Zapador"
+counter_pattern = &"sapper_swing"
 xp_reward = 85
 walk_speed = 2.3
 turn_speed = 4.5

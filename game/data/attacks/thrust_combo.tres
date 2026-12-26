@@ -17,7 +17,7 @@ active = 0.12
 after = 0.8
 anim = &"combo_two_hand"
 from = 1.8
-impact = 2.25
+impact = 2.215
 
 [resource]
 script = ExtResource("1")

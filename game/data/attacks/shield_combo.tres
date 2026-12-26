@@ -10,7 +10,7 @@ active = 0.14
 after = 0.3
 anim = &"shove"
 from = 0.1
-impact = 0.62
+impact = 0.78
 damage = 10.0
 posture = 28.0
 
@@ -22,6 +22,7 @@ after = 0.9
 anim = &"slash_c"
 damage = 24.0
 lunge = true
+impact = 0.91
 
 [resource]
 script = ExtResource("1")

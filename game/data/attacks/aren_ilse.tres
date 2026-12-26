@@ -30,7 +30,7 @@ windup = 0.6
 after = 0.8
 anim = &"slash_c"
 from = 0.1
-impact = 0.83
+impact = 0.91
 damage = 24.0
 lunge = true
 

@@ -9,7 +9,7 @@ windup = 0.65
 after = 0.7
 anim = &"slash_c"
 from = 0.1
-impact = 0.83
+impact = 0.91
 
 [resource]
 script = ExtResource("1")

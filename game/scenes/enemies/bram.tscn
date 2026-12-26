@@ -16,6 +16,7 @@ size = Vector3(4.0, 2.2, 3.2)
 
 [node name="Bram" instance=ExtResource("1_base")]
 display_name = "Bram, el Carcelero"
+counter_pattern = &"bram_backhand"
 boss = true
 deathblows = 2
 hits_before_answer = 3

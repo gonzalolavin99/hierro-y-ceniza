@@ -8,7 +8,7 @@ script = ExtResource("2")
 windup = 0.5
 after = 0.7
 anim = &"slash_b"
-impact = 0.33
+impact = 0.77
 lunge = true
 
 [resource]

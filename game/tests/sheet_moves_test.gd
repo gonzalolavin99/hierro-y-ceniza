@@ -20,6 +20,8 @@ func _ready() -> void:
 	for other: Node in get_tree().get_nodes_in_group("enemies"):
 		other.queue_free()
 	for who: StringName in SheetMoves.WHO:
+		if who == &"spearman":
+			continue  # La punta de la lanza llega mucho más lejos: lo mide strike_audit.
 		var enemy: Enemy = (load("res://scenes/enemies/%s.tscn" % who) as PackedScene).instantiate()
 		_player.get_parent().add_child(enemy)
 		enemy.global_position = Vector3(0, 0, 17)
@@ -60,6 +62,7 @@ func _try(who: StringName, enemy: Enemy, pattern: StringName) -> void:
 	var gaps: Array[float] = []  # Lo cerca que está el arma cuando hiere.
 	var low: float = 1.0
 	var acted: bool = false
+	var ended: bool = false  # Se apunta aquí: luego ya puede haber empezado otro ataque.
 	for i in 300:
 		await get_tree().physics_frame
 		if _player.health.current < health - 0.01:
@@ -70,6 +73,7 @@ func _try(who: StringName, enemy: Enemy, pattern: StringName) -> void:
 			for foot: StringName in [&"LeftToeBase", &"RightToeBase"]:
 				low = minf(low, enemy.body.bone_attachment(Bones.name(foot)).global_position.y - enemy.global_position.y)
 		if enemy.state_name() != &"Attack":
+			ended = true
 			break
 	await _wait(0.6)  # Las flechas llegan después de soltarlas.
 	var name_: String = "%s · %s" % [who, pattern]
@@ -78,7 +82,7 @@ func _try(who: StringName, enemy: Enemy, pattern: StringName) -> void:
 	if who != &"ilse":
 		_check("%s: el arma está encima al herir %s" % [name_, gaps], not gaps.is_empty() and gaps.all(func(g: float) -> bool: return g <= TOUCH))
 	_check("%s: los pies no se hunden (%.2f)" % [name_, low], low > -0.05)
-	_check("%s: termina (%s)" % [name_, enemy.state_name()], enemy.state_name() != &"Attack")
+	_check("%s: termina" % name_, ended)
 
 
 ## Metros del arma al cuerpo de Kael: de la hoja (de la mano a la punta) o del escudo.

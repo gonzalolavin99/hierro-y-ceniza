@@ -93,7 +93,7 @@ func _moves() -> void:
 		var result: Dictionary = await _attack(pattern, NEAR)
 		_check("%s avisa al menos 1 s (%.2f s)" % [pattern, result["warning"]], result["warning"] >= 1.0)
 		_check("%s hiere a quien se queda delante (−%.0f)" % [pattern, result["damage"]], result["damage"] > 25.0)
-		_check("%s termina y no lo mueve del sitio (%.2f m)" % [pattern, result["moved"]], result["ended"] and result["moved"] < 0.05)
+		_check("%s termina, con un paso corto como mucho (%.2f m)" % [pattern, result["moved"]], result["ended"] and result["moved"] < 0.4)
 
 	var side: Dictionary = await _attack(&"bram_hammer", NEAR, 1.8)
 	_check("Un paso a un lado esquiva el martillazo (−%.0f)" % side["damage"], side["damage"] == 0.0)
