@@ -78,6 +78,16 @@ if "erase" in CFG:  # Mechones sueltos que cruzan la cara: se borran.
     gone = np.zeros(SRC.shape[:2], np.uint8)
     for wide_, line_ in CFG["erase"]: cv2.polylines(gone, [np.array(line_, np.int32)], False, 1, wide_)
     SRC = cv2.inpaint(SRC, gone, 5, cv2.INPAINT_TELEA)
+BARE = np.zeros(SRC.shape[:2], np.uint8)
+if "bare" in CFG:  # Piel que tapaban los mechones: dentro de estos contornos no hay pelo; lo oscuro se rellena con la piel de alrededor.
+    for poly in CFG["bare"]: cv2.fillPoly(BARE, [np.array(poly, np.int32)], 1)
+    near_ = cv2.dilate(BARE, np.ones((41, 41)))
+    gone = cv2.dilate(((SRC.max(-1) < 128) & (near_ == 1)).astype(np.uint8), np.ones((7, 7)))
+    skin_only = SRC.copy(); from scipy.ndimage import distance_transform_edt as _edt
+    ok_ = (gone == 0) & (SRC[..., 2].astype(int) - SRC[..., 0] > 28) & (near_ == 1); at_ = _edt(~ok_, return_distances=False, return_indices=True)
+    skin_only = np.where(ok_[..., None], SRC, cv2.GaussianBlur(SRC[at_[0], at_[1]], (0, 0), 5))
+    soft_ = cv2.GaussianBlur((BARE & (1 - ok_.astype(np.uint8))).astype(np.float32), (0, 0), 1.2)[..., None]
+    SRC = np.clip(SRC * (1 - soft_) + skin_only * soft_, 0, 255).astype(np.uint8)
 # Fuera los triángulos de más (tres vecinos que no son una cara).
 count = {}
 for t in tris:
@@ -93,6 +103,7 @@ PY = lambda y: eye_py - (np.asarray(y) - EYE_Y) / k
 X = lambda px: (np.asarray(px, float) - x0) * k
 PX = lambda x: np.asarray(x) / k + x0
 SY = CFG.get("side_dy", 0.0)
+print("escala: x =", "(px - %.1f) * %.6f" % (x0, k), "| y = (%.1f - py) * %.6f + %.4f" % (eye_py, k, EYE_Y))
 
 # --- La hondura: la del dibujo de frente se corrige con lo que se mide de perfil.
 P = np.stack([X(front[:, 0]), Y(front[:, 1]), -front[:, 2] * k], 1)
@@ -130,7 +141,7 @@ for poly in CFG["hair_zone"]: cv2.fillPoly(drawn, [np.array(poly, np.int32)], 1)
 for poly in CFG.get("face_hole", []): cv2.fillPoly(drawn, [np.array(poly, np.int32)], 0)
 if "hair_solid" in CFG:  # Pelo del color de la piel: manda el contorno a mano, no el color.
     is_hair = (backdrop == 0) & (drawn == 1); kind = np.where(is_hair, 2, np.where(kind == 2, 1, kind))
-hair = clean(is_hair & (drawn == 1))
+hair = clean(is_hair & (drawn == 1)) & (1 - BARE)
 # `mane`: melena y barba le rodean la cara. Todo lo que hay en `hair_zone` (calva incluida) va en la cáscara, salvo `face_zone`.
 MANE = "mane" in CFG
 if MANE:
