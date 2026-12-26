@@ -7,7 +7,7 @@ var _failures: int = 0
 
 
 func _ready() -> void:
-	for kind: StringName in [&"lira", &"varga", &"bram", &"ilse", &"kael", &"old_kael", &"aren", &"dov"]:
+	for kind: StringName in [&"lira", &"varga", &"bram", &"ilse", &"kael", &"old_kael", &"aren", &"dov", &"orme"]:
 		await _try(kind)
 	var small := _person(&"lira")  # En el recuerdo es una niña: todo se encoge con ella.
 	small.scale = Vector3.ONE * 0.6
