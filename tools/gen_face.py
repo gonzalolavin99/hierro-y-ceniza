@@ -231,9 +231,14 @@ cut = (slice(by_, by_ + bh), slice(bx, bx + bw))
 fx, fy = gx[cut], gy_[cut]
 away = np.abs(fx - x0)
 # El sitio del perfil sale de la hondura, igual que en las sienes y la cáscara: así la cara y lo que sigue casan sin corte.
-_at = P[right, :2] * [-1, 1]
-to_z = LinearNDInterpolator(_at, P[right, 2]), NearestNDInterpolator(_at, P[right, 2])
-_z = to_z[0](away * k, Y(fy)); _z = np.where(np.isnan(_z), to_z[1](away * k, Y(fy)), _z)
+def depth_of(ids):
+    at_ = np.abs(P[ids, :2] * [1, 0]) + P[ids, :2] * [0, 1]
+    z_ = LinearNDInterpolator(at_, P[ids, 2])(away * k, Y(fy))
+    return np.where(np.isnan(z_), NearestNDInterpolator(at_, P[ids, 2])(away * k, Y(fy)), z_)
+_z = depth_of(right)
+if CFG.get("own_sides"):  # Una cara que no es simétrica: cada lado, con su hondura (si no, la piel se estira a rayas junto a la oreja).
+    _z = np.where(fx > x0, depth_of([i for i in range(468) if front[i, 0] > x0 - 2]), _z)
+    _z = cv2.GaussianBlur(_z, (0, 0), 2)
 q = np.stack([PZ(_z), fy + SY], -1).astype(np.float32)
 seen_side = cv2.remap(side_img, q[..., 0], q[..., 1], cv2.INTER_LANCZOS4).astype(float)
 half_w = np.abs(front[oval, 0] - x0).max()
@@ -316,6 +321,9 @@ skin_mid = np.median(SRC[(kind == 1) & (oval_px == 1)], axis=0)
 print("piel", "%02x%02x%02x" % tuple(int(v) for v in skin_mid[::-1]), "ancho", wear if "wear" in globals() else "")
 side_uv = lambda p: suv(np.clip(PZ(p[2]), box[0] + 2, box[0] + box[2] - 2), np.clip(PY(p[1]) + SY, box[1] + 2, box[1] + box[3] - 2))
 wear, neck = abs(P[oval, 0]).max() + CFG.get("ear_out", 0.002), CFG.get("neck", 0.045 if NECK else 0.055)  # Con el cuello cosido, la mandíbula se mete dentro de él.
+ears = {1: wear, -1: wear, 0: wear}
+if CFG.get("own_sides"):
+    for s_ in (1, -1): ears[s_] = max(s_ * P[oval, 0]) + CFG.get("ear_out", 0.002)
 R0 = [add(P[i], side_uv(P[i])) for i in oval]
 prev = R0
 top, bot = P[10, 1], P[152, 1]
@@ -323,11 +331,11 @@ targets = [[], [], []]
 for i in oval:
     x, y, z = P[i]
     s = np.sign(x) if abs(x) > 1e-4 else 0.0
-    under = np.clip((P[61, 1] + 0.004 - y) / (P[61, 1] + 0.004 - bot), 0, 1)
+    jaw_y = P[61, 1] + CFG.get("jaw_up", 0.004); under = np.clip((jaw_y - y) / (jaw_y - bot), 0, 1)
     over = np.clip((y - 0.125) / (top - 0.125), 0, 1)
-    a = np.array([s * wear * (1 - 0.1 * over), y + 0.004, min(0.012, z - 0.01)]) * (1 - under) + np.array([x * 1.02, y + 0.012, z - 0.05]) * under
+    a = np.array([s * ears[int(s)] * (1 - 0.1 * over), y + 0.004, min(0.012, z - 0.01)]) * (1 - under) + np.array([x * 1.02, y + 0.012, z - 0.05]) * under
     a = a * (1 - over) + np.array([x * 1.04, y + 0.03 * over, 0.03]) * over
-    b_ = np.array([s * wear * 0.92 if y > 0.05 else s * neck, max(y, 0.005) - (0.02 if y < 0.05 else 0), -0.05]) * (1 - under) + np.array([np.clip(x * 1.0, -neck, neck), y + 0.03, 0.0]) * under
+    b_ = np.array([s * ears[int(s)] * 0.92 if y > 0.05 else s * neck, max(y, 0.005) - (0.02 if y < 0.05 else 0), -0.05]) * (1 - under) + np.array([np.clip(x * 1.0, -neck, neck), y + 0.03, 0.0]) * under
     targets[0].append(P[i] * 0.45 + a * 0.55 + [s * 0.004 * (1 - under) * (1 - over), 0, -0.006 * over]); targets[1].append(a); targets[2].append(b_)
 for ring_ in targets:
     now = [add(p, side_uv(p)) for i, p in zip(oval, ring_)]
@@ -359,7 +367,7 @@ for s in (1, -1):
         for px, py in e:
             q = ec + (np.array([px, py]) - ec) * f
             back = (e[:, 0].max() - q[0]) / np.ptp(e[:, 0])  # 0 donde se une a la cara, 1 en el borde de atrás.
-            p = np.array([s * (wear - 0.002 + (lift + 0.002) * min(back * 2.2, 1) + back * np.ptp(e[:, 0]) * k * 0.42), float(Y(q[1] - SY)), float(SZ(q[0]))])
+            p = np.array([s * (ears[s] - 0.002 + (lift + 0.002) * min(back * 2.2, 1) + back * np.ptp(e[:, 0]) * k * 0.42), float(Y(q[1] - SY)), float(SZ(q[0]))])
             row.append(add(p, suv(*q)))
         grid.append(row)
     for a, b_ in zip(grid, grid[1:]):

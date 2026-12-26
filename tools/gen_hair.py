@@ -397,7 +397,7 @@ def beard(h):
     for L in c["layers"]:
         for i in range(L["count"]):
             u = (i + 0.5 + rng.uniform(-0.3, 0.3)) / L["count"]
-            deg = L["deg"][0] + (L["deg"][1] - L["deg"][0]) * u
+            deg = (L["deg"][0] + (L["deg"][1] - L["deg"][0]) * u + 180) % 360 - 180
             top, low = [np.interp(abs(deg), [r[0] for r in c["zone"]], [r[k] for r in c["zone"]]) for k in (1, 2)]
             y = low + (top - low) * rng.uniform(*L["band"])
             a = np.radians(deg); d = np.array([np.sin(a), 0, np.cos(a)])
@@ -411,6 +411,30 @@ def beard(h):
             P = P + side * (np.sin(q * L.get("curl", 3.0) + ph) * L.get("sway", 0.001) * smooth(0, 0.4, q))[:, None]
             grey = any(abs(deg - g[0]) < g[1] for g in c.get("grey", [])) and rng.uniform() < c.get("much", 0.85)
             h.lock(f.world(P), np.repeat((n + d * 0.3)[None], rows, 0), L["wide"] * f.unit * rng.uniform(0.75, 1.25), L["thick"] * f.unit, lambda a_, b_: {jaw: 1.0}, int(rng.choice(c["grey_lanes"] if grey else c["lanes"])), shade=L["shade"] * rng.uniform(0.82, 1.1), cols=L.get("cols", 3), tip=L.get("tip", 0.12), root=L.get("root", 0.7), thin=L.get("thin"))
+
+
+def gather(h):
+    """El pelo de atrás, recogido: mechones que bajan por el cráneo y se juntan donde nace la trenza."""
+    f, c, rng = Face(h), h.c["gather"], h.rng
+    from scipy.ndimage import gaussian_filter1d as calm
+    to = np.array(c["to"], float); q = np.linspace(0, 1, c.get("rows", 16)); fine = np.linspace(0, 1, 100)
+    end_deg = np.degrees(np.arctan2(to[0], to[2]))  # 180 = la nuca.
+    end_deg = end_deg % 360
+    for L in c["layers"]:
+        for i in range(L["count"]):
+            u = (i + 0.5 + rng.uniform(-0.25, 0.25)) / L["count"]; deg = L["deg"][0] + (L["deg"][1] - L["deg"][0]) * u
+            y0 = np.interp(deg, [r[0] for r in c["from"]], [r[1] for r in c["from"]]) + rng.uniform(-1, 1) * c.get("ragged", 0.004) + L.get("up", 0.0)
+            pts, out = [], []
+            for v in fine:
+                a = np.radians(deg + (end_deg - deg) * v ** 1.6); y = y0 + (to[1] - y0) * v ** 0.9; d = np.array([np.sin(a), 0, np.cos(a)])
+                p, n = f.hit(np.array([0, y, c["heart"]]) + d * 0.35, -d)
+                pts.append(p if p is not None else pts[-1]); out.append(d)
+            pts, out = calm(np.array(pts), 9, axis=0, mode="nearest"), np.array(out)
+            pts = pts + out * (L["lift"] * smooth(0, 0.18, fine) - 0.003 * (1 - smooth(0, 0.2, fine)))[:, None]
+            aim = to + np.array([rng.uniform(-1, 1), rng.uniform(-0.6, 0.6), rng.uniform(-0.6, 0.6)]) * c["knot"]
+            k = smooth(0.55, 1.0, fine)[:, None]; pts = pts * (1 - k) + (aim + (pts - pts[-1]) * (1 - k)) * k
+            at = lambda A: np.stack([np.interp(q, fine, A[:, j]) for j in range(3)], 1)
+            h.lock(f.world(at(pts)), at(out), L["wide"] * f.unit * rng.uniform(0.85, 1.2), L["thick"] * f.unit, lambda a_, b_: {0: 1.0}, int(rng.choice(c["lanes"])), shade=L["shade"] * rng.uniform(0.82, 1.08), cols=4, tip=0.45, root=0.35)
 
 
 def forelocks(h):
@@ -603,6 +627,7 @@ if __name__ == "__main__":
         {"mane": mane, "swept": swept, "volumes": volumes, "none": lambda h: None}[h.c["kind"]](h)
         if "moustache" in h.c: moustache(h)
         if "beard" in h.c: beard(h)
+        if "gather" in h.c: gather(h)
         if "forelocks" in h.c: forelocks(h)
         if "ponytail" in h.c: ponytail(h)
         if "curls" in h.c: curls(h)
