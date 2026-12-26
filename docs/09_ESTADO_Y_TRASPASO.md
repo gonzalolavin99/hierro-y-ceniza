@@ -221,6 +221,8 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.98 **Golpes de las láminas**: Aren, Varga e Ilse pelean con las posturas que pasó el jugador (`sheet_moves.gd`), y el arma llega justo cuando hiere (`sheet_moves_test`). El golpe que se aguanta se lee siempre con la espada en alto.
 - A.99 Escudo nuevo del soldado con escudo (`tools/gen_guard_shield.py`), distinto del de Aren, y sujeto por su agarradera: ya no sube por encima de la cabeza en los tajos. Falta que tenga golpes propios de escudo. Detalle y foto: docs/24.
 - A.100 El brazo de los aldeanos que gesticulan es el de su cuerpo, con manga y mano de verdad (`FolkArm`). Detalle y foto: docs/24.
+- A.101 Dos aldeanas nuevas (`folk_woman_c`, `folk_woman_d`), sin cicatrices heredadas, y el cuello y las manos de todos los aldeanos del tono de su cara. Detalle y foto: docs/24.
+- A.102 La cinta de Kael ya no se estira al correr con las animaciones de Mixamo (`RibbonTail.MAX_STRETCH`). `zone_air_test` usaba alturas del mapa antiguo y Kael caía al vacío: corregida.
 
 ### Hitos cerrados, en detalle
 

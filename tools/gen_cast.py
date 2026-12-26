@@ -32,6 +32,25 @@ def dyed(img, d):
     return img * (1 - k[..., None]) + out * k[..., None]
 
 
+# Cicatrices que son de alguien del elenco, en su pintura de 1024: no se heredan. Contorno de la zona (la mejilla).
+MARKS = {"ilse": [[340, 362], [352, 336], [430, 312], [442, 322], [438, 362], [388, 420], [368, 418]]}
+
+
+def healed(who, img, U):
+    """La pintura de esa cara, sin sus cicatrices: en su sitio va la piel de la otra mejilla, en espejo y con el tono de la suya."""
+    if who not in MARKS: return img
+    size = img.shape[1]; axis = 2 * U[[1, 4, 168, 6], 0].mean() * size
+    zone = np.zeros(img.shape[:2], np.uint8); cv2.fillConvexPoly(zone, cv2.convexHull((np.array(MARKS[who]) * size / 1024).astype(np.int32)), 255)
+    skin = img[..., :3].astype(np.float32)
+    flip = cv2.warpAffine(skin, np.float32([[-1, 0, axis], [0, 1, 0]]), (size, img.shape[0]))
+    k = cv2.GaussianBlur(zone.astype(np.float32) / 255, (0, 0), size * 0.005)
+    rim = (cv2.dilate(zone, np.ones((9, 9), np.uint8)) > 0) & (zone == 0)  # El tono de alrededor manda: la diferencia del borde se reparte por dentro.
+    shift = cv2.inpaint(np.clip(cv2.GaussianBlur(skin - flip, (0, 0), 5) + 128, 0, 255).astype(np.uint8), np.where(rim, 0, zone).astype(np.uint8), 5, cv2.INPAINT_NS).astype(np.float32) - 128
+    out = img.copy()
+    out[..., :3] = np.clip(skin * (1 - k[..., None]) + (flip + cv2.GaussianBlur(shift, (0, 0), 6)) * k[..., None], 0, 255).astype(np.uint8)
+    return out
+
+
 # --- La cara -------------------------------------------------------------------------------------------------------------
 def face(who, c):
     load = lambda w: (json.load(open(f"{ROOT}/game/assets/faces/{w}.json")), cv2.imread(f"{ROOT}/game/assets/faces/{w}.png", -1))
@@ -39,6 +58,7 @@ def face(who, c):
     V, B = np.array(a["points"]).reshape(-1, 3), np.array(b["points"]).reshape(-1, 3)
     U, UB = np.array(a["uvs"]).reshape(-1, 2), np.array(b["uvs"]).reshape(-1, 2)
     N = np.array(a["normals"]).reshape(-1, 3)
+    pa, pb = healed(c['base'], pa, U), healed(c['with'], pb, UB)
     size, both, theirs = pa.shape[1], np.array(pa.shape[1::-1], float), np.array(pb.shape[1::-1], float)
     marks = np.arange(468)
     move = (B[marks] - V[marks]) * c.get("shape", 0.5)
@@ -91,6 +111,14 @@ def face(who, c):
         for ring in ([33, 133, 159, 145], [263, 362, 386, 374], LIPS):  # Ni los ojos ni la boca.
             e = U[ring] * both; m = e.mean(0); r = np.ptp(e, axis=0) * [0.62, 1.0] + size * 0.004
             eyes *= smooth(0.8, 1.25, np.hypot((X - m[0]) / r[0], (Y - m[1]) / r[1])).astype(np.float32)
+        if h.get("skin_safe"):  # Las sombras de la piel no son pelo: dentro del óvalo solo se tiñen las cejas.
+            oval = np.zeros(mask.shape, np.uint8); cv2.fillConvexPoly(oval, cv2.convexHull((U[front] * both).astype(np.int32)), 255)
+            oval = cv2.GaussianBlur(cv2.erode(oval, np.ones((3, 3), np.uint8), iterations=int(size * 0.012)).astype(np.float32) / 255, (0, 0), size * 0.01)
+            brows = np.zeros(mask.shape, np.uint8)
+            for ring in ([70, 63, 105, 66, 107, 55, 65, 52, 53, 46], [300, 293, 334, 296, 336, 285, 295, 282, 283, 276]): cv2.fillConvexPoly(brows, cv2.convexHull((U[ring] * both).astype(np.int32)), 255)
+            dark = 1 - smooth(h.get("brow", 74), h.get("brow", 74) + 26, grey)
+            high = 1 - smooth(both[1] * U[1, 1], both[1] * U[13, 1], Y)  # Ni la sombra del mentón ni el cuello.
+            mask = np.maximum(mask * (1 - oval) * high, dark * cv2.GaussianBlur(brows.astype(np.float32) / 255, (0, 0), size * 0.004))
         mask = cv2.GaussianBlur((mask * eyes).astype(np.float32), (0, 0), 1.0) * h.get("mix", 0.9)
         tint = np.array(h["to"], np.float32) * (np.clip(grey_of(img) / h.get("mean", 150 if h.get("from") == "white" else 52), 0.1, 2.4) ** h.get("contrast", 1.0))[..., None]
         img = img * (1 - mask[..., None]) + tint * mask[..., None]
@@ -138,6 +166,7 @@ class Cast(gs.Builder):
     """El constructor de siempre, que además tiñe cada pieza y sabe hacer gorros."""
     tint = None
     no_red = None
+    folk = False
 
     def put(self, img, alpha, kind, wrap=True, strength=1.6):
         if self.tint and img.shape[0] > 24: img = dyed(img, self.tint)
@@ -227,7 +256,8 @@ class Cast(gs.Builder):
         elif kind == "scarf":  # Un pañuelo ceñido, con sus arrugas.
             self.shell("copa", [ring(low - 0.004, 0.003), ring(low + 0.004, 0.006), ring(low + 0.016, 0.006), ring(low + 0.021, 0.002)] + dome(low + 0.026, top + 0.006, 9, 1.01, 2.5), {**d, "fold": 0.022, "folds": 7}, thick=0.003)
         elif kind == "hood":
-            neck = lambda p, y: gs.Builder.mix({"Head": 1.0}, {"Spine2": 0.75, "Neck": 0.25}, float(1 - smooth(-0.05, 0.05, y)))
+            neck = (lambda p, y: {"Head": 1.0}) if self.folk else lambda p, y: gs.Builder.mix(  # La de los aldeanos es de una pieza: partida, se le ven las rendijas.
+                {"Head": 1.0}, {"Spine2": 0.75, "Neck": 0.25}, float(1 - smooth(-0.05, 0.05, y)))
             low_y = -0.075; g = d.get("loose", 0.016)
             rings = [[low_y, half + d.get("hem", 0.075), back - 0.03, front + 0.02], [-0.05, half + 0.05, back - 0.026, front + 0.015], [-0.02, half + 0.026, back - 0.024, front + 0.012], [0.02, half + g, back - 0.026, front + 0.012], [0.06, half + g, back - 0.028, front + 0.012],
                      [0.1, half + g, back - 0.028, front + 0.014], [0.14, half + g - 0.002, back - 0.026, front + 0.018], [0.17, half + 0.008, back - 0.024, front + 0.02], [0.195, half - 0.01, back - 0.018, front + 0.018],
@@ -282,7 +312,25 @@ def toward(a, b):
     return np.eye(3) + K + K @ K / (1 + k)
 
 
-def still(who, b, c):
+def bare(who, b, look):
+    """La piel del cuerpo: qué puntos son cuello o manos, y por cuánto hay que multiplicarla (en luz) para que sea la de la cara.
+    El dibujo no se toca: en el juego la ropa se tiñe y la piel lleva este color."""
+    f = json.load(open(f"{ROOT}/game/assets/faces/{who}.json")); im = cv2.imread(f"{ROOT}/game/assets/faces/{who}.png", -1); U = np.array(f["uvs"]).reshape(-1, 2)
+    light = lambda x: (np.asarray(x, float) / 255) ** 2.2
+    spots = [(U[i] * im.shape[1::-1]).astype(int) for i in look.get("skin_at", [50, 280, 101, 330])]
+    want = np.mean([np.median(im[y - 9:y + 9, x - 9:x + 9, :3].reshape(-1, 3), 0) for x, y in spots], 0)
+    group = np.zeros(len(b.P), int); size = b.atlas.shape[0]; V, P = np.array(b.U), np.array(b.P); tones = []
+    for k, (name, low, high) in enumerate((("neck", 0.5, 1.7), ("Left", 0.7, 1.35), ("Right", 0.7, 1.35)), 1):
+        a, z = b.skin.get(name, (0, 0)); tones.append([1.0, 1.0, 1.0])
+        if a == z: continue
+        group[a:z] = k; at = np.arange(a, z); at = at[P[at, 2] >= np.median(P[at, 2])]  # Lo que se ve de frente.
+        q = (V[at] * size).astype(int).clip(0, size - 1); now = np.median(b.atlas[q[:, 1], q[:, 0]][:, :3], 0)
+        gain = light(want) / (light(now) + 1e-3); even = gain @ [0.07, 0.72, 0.21]  # Sobre todo, igual de clara u oscura; del color, solo una parte: las mejillas van coloradas.
+        tones[-1] = np.clip(even * (gain / even) ** 0.25, low, high)[::-1].round(3).tolist()
+    return group, tones
+
+
+def still(who, b, c, group, tones):
     """Los aldeanos (Villager) no llevan esqueleto: el cuerpo se guarda ya posado, con las manos juntas delante, en cuatro trozos:
     cuerpo, brazo izquierdo, brazo derecho y lo de la cabeza (gorro), que gira con ella."""
     P, N, U, T = np.array(b.P), np.array(b.N), np.array(b.U), np.array(b.T)
@@ -317,10 +365,10 @@ def still(who, b, c):
         tris = T[[v == name for v in vote]]
         if not len(tris): continue
         used, back = np.unique(tris, return_inverse=True); r = lambda a, k: [int(v) for v in np.round(a[used].ravel() * k)]
-        out[name] = {"points": r(Q, 10000), "normals": r(M, 1000), "uvs": r(U, 10000), "triangles": back.ravel().tolist()}
+        out[name] = {"points": r(Q, 10000), "normals": r(M, 1000), "uvs": r(U, 10000), "triangles": back.ravel().tolist(), "skin": [np.flatnonzero(group[used] == k).tolist() for k in (1, 2, 3)]}
     f = json.load(open(f"{ROOT}/game/assets/faces/{who}.json")); h = b.c["head"]
     out["head"] = {"at": (J["Head"] + [0, -h["drop"], h.get("front", 0.0)]).round(4).tolist(), "tall": h["tall"]}
-    out["arms"] = arms
+    out["arms"], out["skin"] = arms, tones
     folder = f"{ROOT}/game/assets/folk"; os.makedirs(folder, exist_ok=True)
     json.dump(out, open(f"{folder}/{who}.json", "w"), separators=(",", ":"))
     img = np.dstack([np.clip(b.atlas, 0, 255), b.alpha * 255]).astype(np.uint8); n = ((b.bump[..., ::-1] * 0.5 + 0.5) * 255).astype(np.uint8)
@@ -328,7 +376,7 @@ def still(who, b, c):
     print(who, {k: len(v["triangles"]) // 3 for k, v in out.items() if "triangles" in v})
 
 
-def body(who, c):
+def body(who, c, look=None):
     base = json.load(open(f"{ROOT}/tools/sculpt/{c['base']}.json"))
     for group in ("parts", "straps", "buckles", "links", "rods", "tails"):
         for name in list(base.get(group, {})):
@@ -354,8 +402,12 @@ def body(who, c):
     sheet = gs.Sheet(c["base"], base)
     dye = c.get("dye", {})
     class Mine(Cast):
-        no_red = c.get("no_red")
-        def loft(self, part): self.tint = dye.get(part.name, dye.get("*")); super().loft(part); self.tint = None
+        no_red = c.get("no_red"); folk = c.get("folk", False)
+        def __init__(self, *a, **k): super().__init__(*a, **k); self.skin = {}
+        def loft(self, part):
+            at = len(self.P); self.tint = dye.get(part.name, dye.get("*")); super().loft(part); self.tint = None
+            if part.name == "neck": self.skin["neck"] = (at, len(self.P))
+        def hand(self, side, paint): at = len(self.P); super().hand(side, paint); self.skin[side] = (at, len(self.P))
         def strap(self, trunk, d, name): self.tint = dye.get(name, dye.get("straps")); super().strap(trunk, d, name); self.tint = None
         def boot(self, d, name, side): self.tint = dye.get("boots"); super().boot(d, name, side); self.tint = None
         def rod(self, d, name): self.tint = dye.get(name); super().rod(d, name); self.tint = None
@@ -369,7 +421,7 @@ def body(who, c):
             made.append(b)
     finally:
         gs.Builder = keep
-    if c.get("folk"): return still(who, made[1], c)
+    if c.get("folk"): return still(who, made[1], c, *bare(who, made[1], look or {}))
     made[1].save(who)
     for end in ("", "_n"):
         p = f"{ROOT}/game/assets/sculpts/{who}{end}.png"; im = cv2.imread(p, -1)
@@ -380,4 +432,4 @@ if __name__ == "__main__":
     for one in sys.argv[1:]:
         recipe = json.load(open(f"{ROOT}/tools/cast/{one}.json"))
         face(one, recipe["face"])
-        body(one, recipe["body"])
+        body(one, recipe["body"], recipe["face"])

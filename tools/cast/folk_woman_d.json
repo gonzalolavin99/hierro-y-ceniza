@@ -1,7 +1,7 @@
 {
  "face": {
   "base": "lira",
-  "with": "old_kael",
+  "with": "ilse",
   "mirror": false,
   "hair": {
    "to": [
@@ -9,20 +9,21 @@
     156,
     160
    ],
-   "cut": 112,
+   "cut": 88,
    "mix": 0.6,
-   "mean": 70
+   "mean": 70,
+   "skin_safe": true
   },
-  "shape": 0.35,
-  "paint": 0.4,
+  "shape": -0.35,
+  "paint": 0.75,
   "nose": [
-   1.1,
-   1.05,
+   1.16,
+   1.04,
    1.1
   ],
-  "wide": 1.0,
-  "long": 1.03,
-  "eyes": 0.96
+  "wide": 1.05,
+  "long": 0.97,
+  "eyes": 0.93
  },
  "body": {
   "folk": true,
