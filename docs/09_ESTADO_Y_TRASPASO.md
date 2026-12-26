@@ -231,6 +231,8 @@ Plan: A.1 roca, nieve, Puerto, Mirador y puentes · A.2 Alto Refugio · A.3 Coll
 - A.108 FPS **peleando** medidos (`FIGHT=1` en `tests/perf_probe`): Paso y Frontera, tabla en docs/01. El lancero ya no se queda corto: el segundo golpe del combo y el barrido bajo llegan (`tests/strike_audit`).
 - A.109 **Bram también tiene escena después** (`AfterScene`): su jergón por fuera de la puerta (`BramYard.BED_AT`, está ahí desde el principio), siete cuencos limpios, la voz del ventanuco y una niña que dice que hoy no ha cantado. Luego decide Kael con la llave, como antes. Puertas del lazareto de tablas.
 - A.110 Charlas de antes con algo de vida propia: a Ilse le suben sopa y siempre llega fría; Orme ofrece agua (prepara el vaso de la escena de después). Fotos de cualquier escena de jefe: `tests/after_shot` (con `ANTES="x,z"`, la de antes).
+- A.111 **Frank, más cerca de su lámina y con más vida.** Rulos como mechones con pelo y brillo (`FrankFur.ringlets`), flequillo, pelo del cuerpo en mechones, ojos con iris de verdad (`frank_eye.gdshader`), boca con lengua y dientes, abanicos que suben y bajan (`Frank.EARS`) y el índice estirado al señalar. Diez gestos nuevos (WAVE, PEEK, LOOK_HANDS, GROOM, EAT, LAUGH, SHIVER, HUG, YAWN, TILT); `Frank.LINE_POSES` ata una frase a un gesto, y si no pasa nada hace algo suyo cada 13–26 s (`FrankAdvisor._fidget`). Cuesta 0,46 ms por fotograma (antes 0,31), medido con `tests/frank_cost`. Fotos: `tests/frank_look_shot` y `tests/frank_shoulder_shot`.
+- A.112 **La gente le habla a Frank** (`FrankChat`): dieciséis charlas cortas, de quince personas (el niño tiene dos), una vez cada una, si Kael se queda con ellas después de lo suyo. Tres charlas nuevas por el camino (la cuerda del tobillo, distinta según quién lo soltó; la hoja; el peso de la espada) y dos soldados de la montaña que han oído hablar del mono. 25 frases de Frank y 37 voces nuevas. Prueba `frank_chat_test`.
 
 ### Hitos cerrados, en detalle
 
@@ -453,7 +455,7 @@ cambiar de objetivo con el stick derecho.
 - **Frank, el tití** (`scenes/companions/frank.gd`, `Frank`): lo crea `Player._ready` (`player.frank`), oculto.
   Modos HIDDEN / TRAPPED (sigue a la red) / GROUND / RUNNING / HOPPING / PERCHED (en el hombro: sigue al hueso
   `mixamorig_LeftArm` vía `Mannequin.bone_attachment()`, un poco hacia el cuello). Poses IDLE, CLING,
-  COVER_EYES, POINT, SAD, TOUCH_CURLS. `say(evento)` = `Voice.say(&"frank", …)`. Se recoloca con
+  COVER_EYES, POINT, SAD, TOUCH_CURLS… (lista completa en `Frank.Pose`). `say(evento)` = `Voice.say(&"frank", …)`. Se recoloca con
   `Story.changed` (partida nueva o cargada): `Story` "frank_met" (va con Kael) y "frank_freed" (Kael lo soltó).
   **La red** (`scenes/props/frank_snare.gd`, `FrankSnare`, en test_level junto al inicio): pide ayuda a menos de
   11 m; "Y  Soltar al tití" a menos de 2,3 m lanza `FrankMeet`; si Kael lo vio y se aleja 26 m, Frank se
