@@ -222,7 +222,6 @@ Enemigo: borrar `game/assets/sculpts/<quien>*` y `game/assets/faces/<quien>.*`. 
 ### Lo que todavía no es perfecto
 
 - Las aldeanas comparten dos caras: varían en tono, medidas y ropa, pero se parecen. El Paso entero solo tiene seis aldeanos.
-- El brazo suelto del aldeano que gesticula (taparle los ojos a la niña, hacer visera) sigue siendo el de antes.
 - Cómo se enlazan estos golpes con las animaciones de Mixamo hay que verlo en el PC.
 
 ## Cuarta fase: el escudo del soldado
@@ -234,6 +233,13 @@ atada con cuerda, cantos y flejes de hierro y una placa en punta. Es más alto y
 
 **Falta:** sus golpes son los de espada a dos manos, y el «escudazo» es una patada cuya pierna cruza la tabla. Necesita golpes propios.
 Volver atrás: borrar `game/assets/sculpts/guard_shield*` y, en `Outfit._shield`, usar `own` solo con Aren.
+
+## Cuarta fase: el brazo que gesticula
+
+La madre que tapa los ojos a la niña y el hombre que se hace visera usan ya el brazo de su propio cuerpo (`folk_arm.gd`): la misma manga y la misma
+mano, doblado por hombro, codo y muñeca, sin que se abra la axila. En reposo junta las manos, como el resto. Las articulaciones van en
+`game/assets/folk/*.json` (`arms`, las escribe `gen_cast.py`). Antes y después: `revision_personajes/fase4_brazo.jpg`; se repite con
+`res://tests/gesture_shot.tscn`. Con `FolkBody.enabled = false` vuelve el sencillo.
 
 ## Cómo repetirlo
 

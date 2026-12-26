@@ -198,7 +198,7 @@ func _sit_and_gaze() -> void:
 	_check("El hombre del camino mira a lo lejos con la mano en la frente (%.2f m)" % up, up > 1.5)
 	_teleport(road._home + Vector3(0.0, 0.0, 5.0))
 	await _wait(1.0)
-	_check("Kael se acerca: baja la mano (%.2f m)" % road._hand_pos.y, road._hand_pos.y < 1.0)
+	_check("Kael se acerca: baja la mano (%.2f m)" % road._hand_pos.y, road._hand_pos.is_equal_approx(road._hand_rest) and road._hand_rest.y < up - 0.4)
 	Story.mark_heard(StoryMarks.VOW_END)
 	_teleport(old._home + Vector3(-1.0, 0.0, 0.0))
 	await _wait(1.2)

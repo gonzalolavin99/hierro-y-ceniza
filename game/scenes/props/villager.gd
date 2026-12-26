@@ -47,6 +47,8 @@ const KNEE: float = 0.46
 const SIT_SPEED: float = 2.0  # fracción por segundo (medio segundo en levantarse)
 ## Mirar a lo lejos: la mano en la frente (respecto a la cabeza) y el barrido lento de la mirada.
 const BROW: Vector3 = Vector3(0.05, 0.1, 0.17)
+## Lo mismo para la mano de FolkArm: atravesada sobre las cejas.
+const SHADE_AT: Vector3 = Vector3(0.035, 0.158, 0.155)
 const GAZE_SWING: float = 0.45  # rad, a cada lado
 const GAZE_PERIOD: float = 9.0  # s
 ## Apartarse (#41, solo si Kael prometió «Acabaré con ellos»; también tras Varga). Distancias en el suelo.
@@ -104,7 +106,8 @@ var _gaze_time: float = 0.0
 var _arm: Node3D
 var _fore: Node3D
 var _elbow: MeshInstance3D
-var _hand: MeshInstance3D
+var _hand: Node3D  # El centro de la palma.
+var _limb: FolkArm  # El brazo con la calidad del elenco; null = el sencillo (_arm, _fore, _elbow).
 var _shoulder: Vector3
 var _hand_rest: Vector3
 var _hand_pos: Vector3
@@ -211,6 +214,15 @@ static func _tube(top: float, bottom: float, height: float) -> CylinderMesh:
 ## Un brazo con su mano, que _place_arm estira del hombro a _hand_pos.
 func _build_arm(side: float) -> void:
 	_sew([-side])
+	if FolkBody.has(guise):
+		_limb = FolkBody.arm(guise, robe, side, size, 0.725, _seed)
+		_body.add_child(_limb)
+		_hand = Node3D.new()
+		add_child(_hand)
+		_hand_rest = _body.transform * _limb.rest_palm()
+		_hand_pos = _hand_rest
+		_place_arm()
+		return
 	_shoulder = Vector3(SHOULDER.x * side, SHOULDER.y, SHOULDER.z) * size
 	_hand_rest = Vector3(HAND_REST.x * side, HAND_REST.y, HAND_REST.z) * size
 	_hand_pos = _hand_rest
@@ -241,13 +253,16 @@ func _build_arm(side: float) -> void:
 func _cover_point() -> Vector3:
 	var h: Node3D = _covered._head
 	var at: Vector3 = h.global_position + h.global_basis.z * (0.12 * _covered.size + 0.04) \
-			+ Vector3.UP * 0.02 * _covered.size
+			+ Vector3.UP * (0.02 if _limb == null else 0.085) * _covered.size
 	return to_local(at)
 
 
 ## Pone la mano en _hand_pos y dobla el brazo: el codo sale hacia fuera y abajo lo que sobre de largo.
 func _place_arm() -> void:
 	_hand.position = _hand_pos
+	if _limb != null:
+		_limb.reach(_body.transform.affine_inverse() * _hand_pos, gesture == &"gaze")
+		return
 	var reach: float = _shoulder.distance_to(_hand_pos)
 	if reach < 0.01:
 		return
@@ -397,7 +412,7 @@ func _process(delta: float) -> void:
 	_head.rotation.y = move_toward(_head.rotation.y, target, HEAD_TURN_SPEED * delta)
 	if gesture == &"gaze":
 		var shade: bool = not is_scared() and (flat > LOOK_RANGE or not near)
-		_hand_pos = _hand_pos.move_toward(_head.transform * (BROW * size) if shade else _hand_rest, HAND_SPEED * delta)
+		_hand_pos = _hand_pos.move_toward(_head.transform * ((SHADE_AT if _limb != null else BROW) * size) if shade else _hand_rest, HAND_SPEED * delta)
 		_place_arm()
 	if _covered != null:
 		# Misma condición que girar la cabeza: sube la mano si Kael está cerca, baja si se aleja.
