@@ -477,6 +477,20 @@ class Builder:
         flat = [m.reshape(-1, m.shape[-1]) for m in (P, N, U, Tan)]
         self.add(flat[0], flat[1], flat[2], W, tris, flat[3])
         self.log[part.name] = len(tris)
+        kind = str(d["weights"])
+        if (d.get("close") or kind.startswith(("arm_", "cap"))) and not d.get("arc"):  # Desde arriba no se ve el hueco: el hombro va cerrado.
+            ring = list(range(many)); up = flat[0][ring].mean(0) + [0, 0.004, 0]
+            fan = [[j, many, j + 1] for j in range(many - 1)]
+            top_n = flat[1][ring] * 0.5 + np.array([0, 0.8, 0]); top_n /= np.linalg.norm(top_n, axis=1, keepdims=True)
+            self.add(np.vstack([flat[0][ring], up]), np.vstack([top_n, [0, 1.0, 0]]), np.vstack([flat[2][ring], flat[2][ring].mean(0) + [0, 3 / SIZE]]), [W[j] for j in ring] + [W[0]],
+                     self.face_out(np.vstack([flat[0][ring], up]), np.vstack([top_n, [0, 1.0, 0]]), fan), np.vstack([flat[3][ring], flat[3][0]]))
+            self.log[part.name] += len(fan)
+        if d.get("floor"):  # Entre la garganta y el cuello de la ropa: una tela oscura, hundida, para que no se vea a través.
+            dark = np.tile(np.array(d["floor"][0], np.float32), (24, 24, 1)); fx, fy, _, _ = self.put(dark, np.ones((24, 24), np.float32), "cloth", wrap=False, strength=0.0)
+            row = int(np.argmin(np.abs(levels - d["floor"][1]))) * many; ring = [row + j for j in range(many)]
+            edge = flat[0][ring] - flat[1][ring] * 0.004; up = edge.mean(0) - [0, d["floor"][2], 0]; pts = np.vstack([edge, up]); nor = np.tile([0, 1.0, 0], (many + 1, 1))
+            self.add(pts, nor, np.tile([(fx + 12) / SIZE, (fy + 12) / SIZE], (many + 1, 1)), [W[j] for j in ring] + [W[ring[0]]], self.face_out(pts, nor, [[j, many, j + 1] for j in range(many - 1)]), np.tile([1.0, 0, 0], (many + 1, 1)))
+            self.log[part.name + " fondo"] = many - 1
         if d.get("lining"):  # El forro: la misma pieza por dentro, oscura. [color, hasta qué parte]
             dark = np.tile(np.array(d["lining"][0], np.float32), (24, 24, 1))
             x, y, w, h = self.put(dark, np.ones((24, 24), np.float32), "metal", wrap=False, strength=0.0)
@@ -986,6 +1000,11 @@ class Builder:
             rosy = np.maximum(np.exp(-((gy - 0.42) / 0.05) ** 2), smooth(0.8, 1.0, gy)) * 0.4  # Nudillos y yemas, con más sangre.
             crease = sum(np.exp(-((gy - q) / 0.006) ** 2) for q in (0.60, 0.615, 0.785, 0.80)) * 0.10  # Los pliegues de los dedos.
             out = out * (1 - rosy[..., None] * np.array([0.10, 0.09, 0.0])) * (1 - crease - 0.16 * (1 - smooth(-0.12, 0.04, gy)))[..., None]
+            ring = self.c.get("ring")
+            if ring and not clear:  # El anillo, en su mano, tal cual es en la lámina.
+                cx, cy, rx, ry = (ring[0] + ring[2]) / 2, (ring[1] + ring[3]) / 2, (ring[2] - ring[0]) / 2, (ring[3] - ring[1]) / 2
+                k = 1 - smooth(0.72, 1.0, np.hypot((X - cx) / rx, (Y - cy) / ry))
+                out = out * (1 - k[..., None]) + img * k[..., None]
             if glove:
                 side = np.roll(cloth[:, ::-1], 0, 1)
                 cloth = np.where((gx > 0.28)[..., None], side, cloth)  # El pulgar no repite el dibujo del dorso.

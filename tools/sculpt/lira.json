@@ -203,7 +203,7 @@
    "colour": [128, 150, 196],
    "detail": 0.5
   },
-  "chal": {
+  "chal": {"floor": [[30, 28, 28], 0.3, 0.012],
    "weights": "mantle",
    "stuff": "cloth",
    "cols": 38,

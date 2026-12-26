@@ -342,7 +342,7 @@ def volumes(h):
         for r in range(rows):
             for j in range(cols + 1):
                 d = degs[0] + (degs[-1] - degs[0]) * j / cols; t0 = root_at(d); t = t0 + (U["to"] * long_at(d) - t0) * r / (rows - 1)
-                p, n = on(d, t, -U["in"] * smooth(0, 0.2, r / (rows - 1)) - 0.004)
+                p, n = on(d, t, -U["in"] * smooth(0, 0.2, r / (rows - 1)) - 0.004 - V.get("root_in", 0.0) * (1 - smooth(0, 0.16, r / (rows - 1))))
                 h.P.append(p); h.N.append(n); h.Tan.append(np.cross([0, 1.0, 0], n)); h.U.append([((j * 0.4) % 1 * 0.9 + 0.05) / LANES, 0.05 + 0.6 * t]); h.C.append(U["shade"]); h.W.append(weigh_at(d, t))
         for r in range(rows - 1):
             for j in range(cols):
@@ -354,7 +354,7 @@ def volumes(h):
                 if t1 < t0 + 0.12: continue
                 n = L.get("rows", 14); q = np.linspace(0, 1, n); t = t0 + (t1 - t0) * q
                 mid = V.get("mid", 180.0); d = d0 + (d0 - mid) * L.get("flare", 0.0) * q
-                lift = L["lift"] * smooth(0, 0.16, q) + rng.uniform(-0.004, 0.006) + L.get("fly", 0.0) * (0.35 + 0.65 * smooth(8, 40, min(d0 - degs[0], degs[-1] - d0))) * rng.uniform(0.3, 1.2) * q ** 2.5
+                lift = L["lift"] * smooth(0, 0.16, q) + rng.uniform(-0.004, 0.006) + L.get("fly", 0.0) * (0.35 + 0.65 * smooth(8, 40, min(d0 - degs[0], degs[-1] - d0))) * rng.uniform(0.3, 1.2) * q ** 2.5 - V.get("root_in", 0.0) * (1 - smooth(0, 0.22, q))
                 P, N = on(d, t, lift)
                 run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
                 way = np.gradient(P, axis=0); way /= np.linalg.norm(way, axis=1, keepdims=True); side = np.cross(way, N)
@@ -462,7 +462,12 @@ def curls(h):
         for j in range(cols):
             a = base + r * (cols + 1) + j; h.T += [[a, a + 1, a + cols + 2], [a, a + cols + 2, a + cols + 1]]
     top = len(h.P); ring = np.array(h.P[base:base + cols]); h.P.append(ring.mean(0) + [0, 0.003, 0]); h.N.append(np.array([0, 1.0, 0])); h.Tan.append([1.0, 0, 0]); h.U.append([0.5 / LANES, 0.05]); h.C.append(c["under"]["shade"]); h.W.append({0: 1.0}); h.T += [[top, base + j, base + j + 1] for j in range(cols)]
-    S = part.sheet.s
+    S = part.sheet.s; crown = np.array(h.P[top]); wide_ = np.linalg.norm(ring - ring.mean(0), axis=1).mean()
+    K = c.get("crown")
+    for i in range(K["count"] if K else 0):  # La coronilla, en remolino.
+        v = np.sqrt((i + 0.5) / K["count"]); a = i * 2.39996; d = np.array([np.sin(a), 0, np.cos(a)]); m = 8; q = np.linspace(0, 1, m); w = rng.uniform(0, 6) + q * 6.0; sd = np.cross(d, [0, 1.0, 0])
+        P = crown + d * (wide_ * v * 1.05 + q * K["long"])[:, None] + sd * (np.sin(w) * K["radius"] * smooth(0, .3, q))[:, None] + np.array([0, 1.0, 0]) * (K["lift"] + (np.cos(w) * 0.5 + 0.5) * K["radius"] * smooth(0, .3, q) - q ** 2 * 0.012 - v ** 2 * 0.004)[:, None]
+        h.lock(P, np.repeat(np.array([[0, 1.0, 0]]) + d * 0.3 * v, m, 0), K["wide"], K["thick"], firm, int(rng.choice(c["lanes"])), shade=rng.uniform(0.8, 1.08), cols=3, tip=0.2, root=0.6)
     for L in c["layers"]:
         for i in range(L["count"]):  # Repartidos por igual en la superficie (espiral de oro).
             v = (i + 0.5) / L["count"]; t = L["t"][0] + (L["t"][1] - L["t"][0]) * v ** 0.75; d = (i * 137.508 + rng.uniform(-8, 8)) % 360
