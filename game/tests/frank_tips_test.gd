@@ -45,6 +45,7 @@ func _run() -> void:
 	_advisor = _frank.advisor
 	_check("Frank va en el hombro y tiene quien decide qué dice", _frank.mode == Frank.Mode.PERCHED and _advisor != null)
 	_advisor.idle_long_after = 1e9
+	_advisor._fidget_in = 1e9  # Sin gestos sueltos: aquí cada gesto lo provoca la prueba.
 
 	# 1. Vendarse con un soldado alerta al lado: se tapa la cara.
 	_soldier.aggro_range = 12.0
@@ -152,8 +153,9 @@ func _run() -> void:
 	_advisor.idle_long_after = 1.0
 	await _wait(1.6)
 	_check("Quieto un rato: «¿Nos quedamos a vivir aquí?»", _spoken.has("frank/idle_long"))
-	_check("…y se rasca la cabeza o se cruza de brazos", _frank.pose in [Frank.Pose.SCRATCH, Frank.Pose.CROSS_ARMS])
+	_check("…y se rasca, se cruza de brazos o hace lo que dice", _frank.pose in Frank.LINE_POSES.values() or _frank.pose in [Frank.Pose.SCRATCH, Frank.Pose.CROSS_ARMS])
 	_advisor.idle_long_after = 1e9
+	_advisor._fidget_in = 1e9  # Sin gestos sueltos: aquí cada gesto lo provoca la prueba.
 
 	# 9. Momentos serios: tras morir Varga, cabizbajo y sin bromas (las pistas, sí).
 	_quiet()

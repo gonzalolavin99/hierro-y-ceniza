@@ -47,7 +47,8 @@ void fragment() {
 	}
 	vec3 base = pow(COLOR.rgb, vec3(2.2));
 	float shade = mix(0.38, 1.22, high) * mix(1.0, 0.78 + own * 0.44, clamp(2.0 - pixel, 0.0, 1.0));
-	bool painted = UV2.y > 1.5;  // La cabeza lleva la cara de la lámina por delante.
+	bool ringlet = UV2.y > 2.5;
+	bool painted = UV2.y > 1.5 && !ringlet;  // La cabeza lleva la cara de la lámina por delante.
 	if (painted) {
 		vec2 sheet = vec2(276.0 - root.x / 0.000462, 188.0 - (root.y - 0.003) / 0.000462);
 		float inside = 1.0 - smoothstep(0.72, 1.0, length((sheet - vec2(276.0, 218.0)) / vec2(118.0, 104.0)));
@@ -56,7 +57,14 @@ void fragment() {
 		base = mix(base, drawn * 0.72, inside);
 		shade = mix(shade, mix(0.92, 1.12, high), inside);
 	}
-	if (UV2.y < 0.5) {  // Sin pelo: cara y manos.
+	if (ringlet) {  // Los rulos: pelos finos a lo largo, y un brillo suave en lo alto de cada vuelta.
+		float strand = UV.x * 26.0 + sin(UV.y * 9.0 + UV2.x * 40.0) * 0.8;
+		float hair = random(vec3(floor(strand), UV2.x * 91.0, 3.0));
+		hair = mix(0.5, hair, clamp(1.7 - fwidth(strand) * 1.2, 0.0, 1.0));
+		float lit = pow(clamp(dot(NORMAL, normalize(VIEW + (VIEW_MATRIX * vec4(0.0, 1.3, 0.0, 0.0)).xyz)), 0.0, 1.0), 9.0);
+		shade = 0.62 + hair * 0.62 + lit * (0.35 + hair * 0.75);
+		base = mix(base, base * vec3(1.25, 1.12, 0.8), lit);
+	} else if (UV2.y < 0.5) {  // Sin pelo: cara y manos.
 		shade = 1.0;
 	}
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);

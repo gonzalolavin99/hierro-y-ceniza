@@ -107,8 +107,22 @@ Mismo método que Kael, cada uno con las medidas de **su** lámina B (no se reut
 Comparativas: `docs/revision_personajes/<quien>_{cuerpo,gris,cara,poses,juego,detalles}.jpg` (Frank: `cuerpo, cara, gestos, juego`).
 
 **Aproximaciones y restos conocidos.** Lo que tapan los brazos en la lámina se rellena con tela de al lado; en la melena de Lira se nota
-un corte de costado, muy de cerca. Kael anciano va menos encorvado que en su lámina (la postura la pone la animación). El gesto «dormido
-hecho un ovillo» de Frank es de momento una cabezada sentado. Sin comprobar aquí: las animaciones reales de Mixamo y los FPS en el PC del jugador.
+un corte de costado, muy de cerca. Kael anciano va menos encorvado que en su lámina (la postura la pone la animación). Sin comprobar aquí: las animaciones reales de Mixamo y los FPS en el PC del jugador.
+
+### Frank, segunda pasada (2026-12-26)
+
+Fotos: `revision_personajes/frank_antes_ahora.jpg` y `frank_gestos_nuevos.jpg`. **Espera la opinión del jugador.**
+
+| Punto | Antes | Ahora |
+|---|---|---|
+| Rulos | Tubos lisos, como fideos, y la cabeza plana | Mechones con pelo, brillo y punta; dos pisos en la coronilla y flequillo |
+| Ojos | Iris liso y pupila con picos | Ámbar con rayitas, borde oscuro, sombra del párpado y dos brillos |
+| Pelo del cuerpo | Granulado, con pocos mechones | Mechones ondulados por encima, sobre todo en patas y espalda |
+| Boca | Un óvalo oscuro | Hueco, lengua y dientes de arriba |
+| Orejas | Quietas | Suben, caen y dan tirones según lo que siente |
+| Manos | Señalaba con la mano abierta | Señala con el índice |
+
+**Se queda corto respecto a la lámina:** el pelo del lomo es menos rizado y la bufanda, más lisa.
 
 ## Segunda fase: pilotos de Varga y Lira (aprobados por el jugador)
 
