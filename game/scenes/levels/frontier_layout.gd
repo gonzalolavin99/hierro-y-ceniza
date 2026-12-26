@@ -43,6 +43,7 @@ func _ready() -> void:
 		_lantern(at)
 	_path_talk(&"carts", Vector3(0.0, 0.0, 58.0))
 	_path_talk(&"cook", Vector3(0.0, 0.0, 226.0), 6.0)
+	_path_talk(&"weight", Vector3(0.0, 0.0, 102.0), 6.0)
 	_build_terrain()
 	_finish_world()
 	_build_air()

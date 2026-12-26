@@ -241,6 +241,18 @@
       "id": "boy_home_after_1",
       "phrase": true,
       "text": "She taught me to look where I step. Only that. She never let me set one."
+    },
+    {
+      "event": "fan_boy_home_1",
+      "id": "boy_fan_boy_home_1",
+      "phrase": true,
+      "text": "Can I hold him a moment? ...He weighs less than a bucket."
+    },
+    {
+      "event": "fan_boy_home_3",
+      "id": "boy_fan_boy_home_3",
+      "phrase": true,
+      "text": "Come back any time. You too."
     }
   ],
   "bram": [
@@ -1977,6 +1989,206 @@
       "id": "frank_peel",
       "phrase": false,
       "text": ""
+    },
+    {
+      "chars": 17,
+      "chirp": "happy",
+      "event": "fan_child_2",
+      "id": "frank_fan_child_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 49,
+      "chirp": "sad",
+      "event": "fan_child_after_2",
+      "id": "frank_fan_child_after_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 20,
+      "chirp": "whisper",
+      "event": "fan_sweeper_2",
+      "id": "frank_fan_sweeper_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 27,
+      "chirp": "chatter",
+      "event": "fan_old_man_2",
+      "id": "frank_fan_old_man_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 25,
+      "chirp": "whisper",
+      "event": "fan_road_man_2",
+      "id": "frank_fan_road_man_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 8,
+      "chirp": "happy",
+      "event": "fan_mother_2",
+      "id": "frank_fan_mother_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 17,
+      "chirp": "chatter",
+      "event": "fan_mountain_door_3_2",
+      "id": "frank_fan_mountain_door_3_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 32,
+      "chirp": "indignant",
+      "event": "fan_boy_home_2",
+      "id": "frank_fan_boy_home_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 31,
+      "chirp": "happy",
+      "event": "fan_river_queue_1_2",
+      "id": "frank_fan_river_queue_1_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 25,
+      "chirp": "twitter",
+      "event": "fan_river_queue_2_2",
+      "id": "frank_fan_river_queue_2_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 18,
+      "chirp": "sad",
+      "event": "fan_river_queue_3_2",
+      "id": "frank_fan_river_queue_3_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 40,
+      "chirp": "chatter",
+      "event": "fan_shelter_healer_2",
+      "id": "frank_fan_shelter_healer_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 39,
+      "chirp": "chatter",
+      "event": "fan_shelter_carter_2",
+      "id": "frank_fan_shelter_carter_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 27,
+      "chirp": "happy",
+      "event": "fan_shelter_girl_4",
+      "id": "frank_fan_shelter_girl_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 21,
+      "chirp": "indignant",
+      "event": "fan_shelter_river_2",
+      "id": "frank_fan_shelter_river_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 33,
+      "chirp": "whisper",
+      "event": "fan_shelter_scribe_2",
+      "id": "frank_fan_shelter_scribe_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 30,
+      "chirp": "indignant",
+      "event": "path_rope_2",
+      "id": "frank_path_rope_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 24,
+      "chirp": "happy",
+      "event": "path_rope_4",
+      "id": "frank_path_rope_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 33,
+      "chirp": "indignant",
+      "event": "path_rope_alone_2",
+      "id": "frank_path_rope_alone_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 43,
+      "chirp": "whisper",
+      "event": "path_rope_alone_4",
+      "id": "frank_path_rope_alone_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 43,
+      "chirp": "chatter",
+      "event": "path_leaf_2",
+      "id": "frank_path_leaf_2",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 21,
+      "chirp": "happy",
+      "event": "path_leaf_4",
+      "id": "frank_path_leaf_4",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 25,
+      "chirp": "whisper",
+      "event": "path_weight_1",
+      "id": "frank_path_weight_1",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 10,
+      "chirp": "indignant",
+      "event": "path_weight_3",
+      "id": "frank_path_weight_3",
+      "phrase": false,
+      "text": ""
+    },
+    {
+      "chars": 25,
+      "chirp": "indignant",
+      "event": "talk_monkey",
+      "id": "frank_talk_monkey",
+      "phrase": false,
+      "text": ""
     }
   ],
   "guard": [
@@ -3081,6 +3293,78 @@
       "id": "kael_camp_10_b",
       "phrase": true,
       "text": "We have to go."
+    },
+    {
+      "event": "fan_child_3",
+      "id": "kael_fan_child_3",
+      "phrase": true,
+      "text": "...I still do not know."
+    },
+    {
+      "event": "fan_child_after_3",
+      "id": "kael_fan_child_after_3",
+      "phrase": true,
+      "text": "Another day, he says."
+    },
+    {
+      "event": "fan_river_queue_1_3",
+      "id": "kael_fan_river_queue_1_3",
+      "phrase": true,
+      "text": "You said you do not take baths."
+    },
+    {
+      "event": "fan_shelter_girl_2",
+      "id": "kael_fan_shelter_girl_2",
+      "phrase": true,
+      "text": "Frank."
+    },
+    {
+      "event": "path_rope_1",
+      "id": "kael_path_rope_1",
+      "phrase": true,
+      "text": "You still have the rope on your ankle. Shall I cut it?"
+    },
+    {
+      "event": "path_rope_3",
+      "id": "kael_path_rope_3",
+      "phrase": true,
+      "text": "It is a piece of rope."
+    },
+    {
+      "event": "path_rope_alone_1",
+      "id": "kael_path_rope_alone_1",
+      "phrase": true,
+      "text": "You still have the rope on your ankle."
+    },
+    {
+      "event": "path_rope_alone_3",
+      "id": "kael_path_rope_alone_3",
+      "phrase": true,
+      "text": "...I should have stopped."
+    },
+    {
+      "event": "path_leaf_1",
+      "id": "kael_path_leaf_1",
+      "phrase": true,
+      "text": "You have a leaf in your hair."
+    },
+    {
+      "event": "path_leaf_3",
+      "id": "kael_path_leaf_3",
+      "phrase": true,
+      "text": "...It suits you."
+    },
+    {
+      "event": "path_weight_2",
+      "id": "kael_path_weight_2",
+      "phrase": true,
+      "text": "Less than you."
+    },
+    {
+      "event": "path_weight_4",
+      "id": "kael_path_weight_4",
+      "phrase": true,
+      "text": "...Yes."
     }
   ],
   "lira": [
@@ -4375,6 +4659,41 @@
       "name": "Otro saqueador",
       "phrase": true,
       "text": "...Right. What people."
+    },
+    {
+      "event": "talk_monkey_1",
+      "id": "soldier_talk_monkey_1",
+      "name": "Ginés",
+      "phrase": true,
+      "text": "They say he carries a monkey."
+    },
+    {
+      "event": "talk_monkey_2",
+      "id": "soldier_talk_monkey_2",
+      "name": "Blas",
+      "phrase": true,
+      "text": "A monkey?"
+    },
+    {
+      "event": "talk_monkey_3",
+      "id": "soldier_talk_monkey_3",
+      "name": "Ginés",
+      "phrase": true,
+      "text": "On his shoulder. With a scarf. It threw a fruit in the face of the one at the tower."
+    },
+    {
+      "event": "talk_monkey_4",
+      "id": "soldier_talk_monkey_4",
+      "name": "Blas",
+      "phrase": true,
+      "text": "And what did he do?"
+    },
+    {
+      "event": "talk_monkey_5",
+      "id": "soldier_talk_monkey_5",
+      "name": "Ginés",
+      "phrase": true,
+      "text": "He ate it. He says it was good."
     }
   ],
   "varga": [
@@ -5113,6 +5432,132 @@
       "name": "Niña",
       "phrase": true,
       "text": "...I am waiting for my mother too."
+    },
+    {
+      "event": "fan_child_1",
+      "id": "villager_fan_child_1",
+      "name": "Niño",
+      "phrase": true,
+      "text": "Is he yours? Or are you his?"
+    },
+    {
+      "event": "fan_child_after_1",
+      "id": "villager_fan_child_after_1",
+      "name": "Niño",
+      "phrase": true,
+      "text": "Does he want to stay? I have a blanket his size."
+    },
+    {
+      "event": "fan_sweeper_1",
+      "id": "villager_fan_sweeper_1",
+      "name": "Aldeana",
+      "phrase": true,
+      "text": "That one had better not step where I swept. ...Fine. Let him."
+    },
+    {
+      "event": "fan_old_man_1",
+      "id": "villager_fan_old_man_1",
+      "name": "Viejo",
+      "phrase": true,
+      "text": "My son wanted one of those. I told him they eat too much."
+    },
+    {
+      "event": "fan_old_man_3",
+      "id": "villager_fan_old_man_3",
+      "name": "Viejo",
+      "phrase": true,
+      "text": "...I should have brought him one."
+    },
+    {
+      "event": "fan_road_man_1",
+      "id": "villager_fan_road_man_1",
+      "name": "Aldeano",
+      "phrase": true,
+      "text": "In the capital they sell them in cages. That one laughs better."
+    },
+    {
+      "event": "fan_mother_1",
+      "id": "villager_fan_mother_1",
+      "name": "Madre",
+      "phrase": true,
+      "text": "My daughter is peeking through my fingers. It is the monkey."
+    },
+    {
+      "event": "fan_mother_3",
+      "id": "villager_fan_mother_3",
+      "name": "Madre",
+      "phrase": true,
+      "text": "...She laughed. Did you hear? She laughed."
+    },
+    {
+      "event": "fan_mountain_door_3_1",
+      "id": "villager_fan_mountain_door_3_1",
+      "name": "Niño",
+      "phrase": true,
+      "text": "Mama, he has a monkey. Do bad men have monkeys?"
+    },
+    {
+      "event": "fan_river_queue_1_1",
+      "id": "villager_fan_river_queue_1_1",
+      "name": "Aguadora",
+      "phrase": true,
+      "text": "The monkey has a mouth too. Half a bucket for him."
+    },
+    {
+      "event": "fan_river_queue_2_1",
+      "id": "villager_fan_river_queue_2_1",
+      "name": "Viejo",
+      "phrase": true,
+      "text": "Look at him, he is counting the buckets."
+    },
+    {
+      "event": "fan_river_queue_3_1",
+      "id": "villager_fan_river_queue_3_1",
+      "name": "Muchacha",
+      "phrase": true,
+      "text": "My brother would have liked him."
+    },
+    {
+      "event": "fan_shelter_healer_1",
+      "id": "villager_fan_shelter_healer_1",
+      "name": "Curandera",
+      "phrase": true,
+      "text": "And that one, he washes his hands. All four."
+    },
+    {
+      "event": "fan_shelter_carter_1",
+      "id": "villager_fan_shelter_carter_1",
+      "name": "Carretero",
+      "phrase": true,
+      "text": "If I could climb like that one, I would be home by now."
+    },
+    {
+      "event": "fan_shelter_girl_1",
+      "id": "villager_fan_shelter_girl_1",
+      "name": "Niña",
+      "phrase": true,
+      "text": "What is his name?"
+    },
+    {
+      "event": "fan_shelter_girl_3",
+      "id": "villager_fan_shelter_girl_3",
+      "name": "Niña",
+      "phrase": true,
+      "text": "That is an old gentleman’s name."
+    },
+    {
+      "event": "fan_shelter_river_1",
+      "id": "villager_fan_shelter_river_1",
+      "name": "Aguadora",
+      "phrase": true,
+      "text": "There were mice in my house. This one has better manners."
+    },
+    {
+      "event": "fan_shelter_scribe_1",
+      "id": "villager_fan_shelter_scribe_1",
+      "name": "Escribano",
+      "phrase": true,
+      "text": "Nobody ever wrote him down, did they? ...Good. It is better that way."
     }
   ],
   "worker": [

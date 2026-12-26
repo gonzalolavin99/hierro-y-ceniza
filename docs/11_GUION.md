@@ -411,6 +411,22 @@ lo que Kael entiende (y el anciano, al contarlo, recuerda). Es un animal de verd
 6. **En los finales**: en el final principal, Frank se va al ver a Kael con la medalla. En el final bueno,
    el niño de la fogata tiene un tití viejo y canoso en el hombro… con rulos.
 
+### La gente y Frank (2026-12-26) 🔶
+Cuando alguien ya le ha dicho a Kael lo suyo y él se queda, se fija en el tití. A Frank nadie le tiene miedo: es la forma de
+ver a esta gente sin la espada delante. Algunas:
+
+| Quién | Le dice | Frank |
+|---|---|---|
+| El niño de la aldea | «¿Es suyo? ¿O es usted de él?» | «Listo, el niño.» Y Kael: «…Todavía no lo sé.» |
+| La madre | «Mi hija está mirando entre mis dedos. Es por el mono.» | Hace cucú. «…Se ha reído. ¿Lo ha oído?» |
+| El viejo | «Mi hijo quería uno de esos.» | «Es verdad. Comemos mucho.» |
+| Una casa cerrada de Alto Refugio | «Mamá, lleva un mono. ¿Los malos llevan mono?» | «Buena pregunta.» |
+| El viejo de los cubos | «Está contando los cubos.» | «Uno, dos, tres… banana.» |
+| La niña del Abrigo | «¿Cómo se llama?» — «Frank.» — «Es nombre de señor mayor.» | «Gracias. Por fin alguien.» |
+
+**La cuerda del tobillo.** Kael se ofrece a cortársela. «No. Es de cuando me bajaste.» Si pasó de largo en la red: «Es de cuando
+me bajé yo solito», y Kael: «…Tenía que haberme parado». En el Acto I nadie da a entender que Kael se equivoque de bando.
+
 ### Tono
 Gracioso, nunca payaso. Sus chistes nacen de la situación (Kael serio, Frank no). En los momentos tristes
 (los lazaretos, la verdad sobre Lira) no hace bromas: se queda quieto y acurrucado. Eso es lo que lo hace

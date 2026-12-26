@@ -69,6 +69,7 @@ func _ready() -> void:
 	_path_talk(&"canal", Vector3(0.0, TOWN_Y, 66.0))
 	_path_talk(&"wells", Vector3(0.0, TOWN_Y, 120.0), 9.0)
 	_path_talk(&"dam", Vector3(0.0, DAM_Y, 206.0))
+	_path_talk(&"leaf", Vector3(0.0, TOWN_Y, 136.0))
 	_finish_world()
 	_build_air()
 

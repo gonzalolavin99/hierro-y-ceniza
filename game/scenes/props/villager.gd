@@ -17,7 +17,7 @@ extends Node3D
 
 ## Distancia en el suelo a la que habla.
 const TALK_RANGE: float = 4.0
-## Si Kael se queda con él tantos segundos después de su frase, añade algo ("<evento>_more").
+## Si Kael se queda con él tantos segundos después de su frase, añade algo ("<evento>_more"); y si sigue ahí, le habla a Frank (FrankChat).
 const LINGER: float = 2.5
 ## Distancia a la que gira la cabeza hacia Kael.
 const LOOK_RANGE: float = 7.0
@@ -441,6 +441,13 @@ func _process(delta: float) -> void:
 			return
 		say_event = more_event()
 		flag = StoryMarks.villager(say_event)
+	elif FrankChat.can_begin(current_event(), _player) and not is_scared():
+		# Ya no tiene más que decirle a Kael: se fija en Frank.
+		_lingered += delta
+		if _lingered >= LINGER and not Voice.anyone_speaking():
+			_lingered = 0.0
+			FrankChat.begin(current_event(), _player, global_position + Vector3.UP * 1.5 * size)
+		return
 	else:
 		return
 	# Si no hay voz libre (habla el narrador u otro aldeano), no se marca y se reintenta al fotograma siguiente.

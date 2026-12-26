@@ -285,8 +285,9 @@ func _build_lookout() -> void:
 	_trail(Vector3(0.0, REFUGE_Y, 43.0), Vector3(0.0, REFUGE_Y, 23.0), 3.0)
 	_boulder(Vector3(-5.0, REFUGE_Y, 27.0), Vector3(3.4, 1.8, 1.6), 0.2)
 	_boulder(Vector3(5.5, REFUGE_Y, 26.0), Vector3(3.0, 2.2, 1.6), -0.3)
-	_enemy(SHIELD, Vector3(0.0, REFUGE_Y, 34.0), 180.0)
-	_enemy(ARCHER, Vector3(-9.0, REFUGE_Y, 26.0), 180.0)
+	var monkey_a := _enemy(SHIELD, Vector3(0.0, REFUGE_Y, 34.0), 180.0)
+	var monkey_b := _enemy(ARCHER, Vector3(-9.0, REFUGE_Y, 26.0), 180.0)
+	_chat(&"monkey", monkey_a, monkey_b)
 	_cache(&"mountain_lookout", Vector3(10.4, REFUGE_Y, 42.6), 120, &"pass_tablet")
 	_zone(&"story_mountain_bridge", Vector3(0.0, REFUGE_Y, 24.5), Vector3(8.0, 4.0, 3.0))
 

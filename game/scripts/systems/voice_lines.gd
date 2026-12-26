@@ -217,6 +217,21 @@ const LINES: Dictionary = {
 		&"talk_kitchen_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "soldier_talk_kitchen_4", "name": "Otro saqueador", "en": "...Right. What people.", "es": "…Ya. Qué gente."},
 		]},
+		&"talk_monkey_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_monkey_1", "name": "Ginés", "en": "They say he carries a monkey.", "es": "Dicen que lleva un mono."},
+		]},
+		&"talk_monkey_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_monkey_2", "name": "Blas", "en": "A monkey?", "es": "¿Un mono?"},
+		]},
+		&"talk_monkey_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_monkey_3", "name": "Ginés", "en": "On his shoulder. With a scarf. It threw a fruit in the face of the one at the tower.", "es": "En el hombro. Con bufanda. Al de la torre le tiró una fruta a la cara."},
+		]},
+		&"talk_monkey_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_monkey_4", "name": "Blas", "en": "And what did he do?", "es": "¿Y qué hizo?"},
+		]},
+		&"talk_monkey_5": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "soldier_talk_monkey_5", "name": "Ginés", "en": "He ate it. He says it was good.", "es": "Se la comió. Dice que estaba buena."},
+		]},
 	},
 	&"narrator": {
 		# Al morir Kael: el anciano se corrige. Una lista por acto (Story.death_event()); envejecen con la historia.
@@ -895,6 +910,43 @@ const LINES: Dictionary = {
 		&"camp_10_k2": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_camp_10_b", "en": "We have to go.", "es": "Hay que ir."},
 		]},
+		# Lo que le dicen a Frank y lo que él contesta (FrankChat), y charlas nuevas.
+		&"fan_child_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_fan_child_3", "en": "...I still do not know.", "es": "…Todavía no lo sé."},
+		]},
+		&"fan_child_after_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_fan_child_after_3", "en": "Another day, he says.", "es": "Otro día, dice."},
+		]},
+		&"fan_river_queue_1_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_fan_river_queue_1_3", "en": "You said you do not take baths.", "es": "Dijiste que no te bañabas."},
+		]},
+		&"fan_shelter_girl_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_fan_shelter_girl_2", "en": "Frank.", "es": "Frank."},
+		]},
+		&"path_rope_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_rope_1", "en": "You still have the rope on your ankle. Shall I cut it?", "es": "Aún llevas la cuerda en el tobillo. ¿Te la corto?"},
+		]},
+		&"path_rope_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_rope_3", "en": "It is a piece of rope.", "es": "Es un trozo de cuerda."},
+		]},
+		&"path_rope_alone_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_rope_alone_1", "en": "You still have the rope on your ankle.", "es": "Aún llevas la cuerda en el tobillo."},
+		]},
+		&"path_rope_alone_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_rope_alone_3", "en": "...I should have stopped.", "es": "…Tenía que haberme parado."},
+		]},
+		&"path_leaf_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_leaf_1", "en": "You have a leaf in your hair.", "es": "Tienes una hoja en el pelo."},
+		]},
+		&"path_leaf_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_leaf_3", "en": "...It suits you.", "es": "…Te queda bien."},
+		]},
+		&"path_weight_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_weight_2", "en": "Less than you.", "es": "Menos que tú."},
+		]},
+		&"path_weight_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_path_weight_4", "en": "...Yes.", "es": "…Sí."},
+		]},
 	},
 	# Lira, la hermana de Kael, de niña (el recuerdo del prólogo).
 	&"lira": {
@@ -1560,6 +1612,13 @@ const LINES: Dictionary = {
 		&"home_after": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "boy_home_after_1", "en": "She taught me to look where I step. Only that. She never let me set one.", "es": "Ella me enseñó a mirar dónde piso. Solo eso. Nunca me dejó armar un cepo."},
 		]},
+		# Lo que le dicen a Frank y lo que él contesta (FrankChat), y charlas nuevas.
+		&"fan_boy_home_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "boy_fan_boy_home_1", "en": "Can I hold him a moment? ...He weighs less than a bucket.", "es": "¿Me lo dejas un momento? …Pesa menos que un cubo."},
+		]},
+		&"fan_boy_home_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "boy_fan_boy_home_3", "en": "Come back any time. You too.", "es": "Vuelve cuando quieras. Tú también."},
+		]},
 	},
 	# Frank, el tití: chilla; el subtítulo es lo que Kael entiende (D22). Suena desde su hombro.
 	&"frank": {
@@ -2006,6 +2065,82 @@ const LINES: Dictionary = {
 		&"peel": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "frank_peel", "chirp": "chatter", "es": "«La piel es mía.»"},
 		]},
+		# Lo que le dicen a Frank y lo que él contesta (FrankChat), y charlas nuevas.
+		&"fan_child_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_fan_child_2", "chirp": "happy", "es": "«Listo, el niño.»"},
+		]},
+		&"fan_child_after_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_fan_child_after_2", "chirp": "sad", "es": "«…Dile que otro día. Díselo tú, que yo no puedo.»"},
+		]},
+		&"fan_sweeper_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_fan_sweeper_2", "chirp": "whisper", "es": "«He pisado poquito.»"},
+		]},
+		&"fan_old_man_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_fan_old_man_2", "chirp": "chatter", "es": "«Es verdad. Comemos mucho.»"},
+		]},
+		&"fan_road_man_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_fan_road_man_2", "chirp": "whisper", "es": "«Me río mejor por fuera.»"},
+		]},
+		&"fan_mother_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_fan_mother_2", "chirp": "happy", "es": "«¡Cucú!»"},
+		]},
+		&"fan_mountain_door_3_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_fan_mountain_door_3_2", "chirp": "chatter", "es": "«Buena pregunta.»"},
+		]},
+		&"fan_boy_home_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_fan_boy_home_2", "chirp": "indignant", "es": "«Menos que un cubo vacío, será.»"},
+		]},
+		&"fan_river_queue_1_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_fan_river_queue_1_2", "chirp": "happy", "es": "«¡Medio cubo! Con eso me baño.»"},
+		]},
+		&"fan_river_queue_2_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_fan_river_queue_2_2", "chirp": "twitter", "es": "«Uno, dos, tres… banana.»"},
+		]},
+		&"fan_river_queue_3_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_fan_river_queue_3_2", "chirp": "sad", "es": "«A mí también él.»"},
+		]},
+		&"fan_shelter_healer_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_fan_shelter_healer_2", "chirp": "chatter", "es": "«Son cuatro. No lo había pensado nunca.»"},
+		]},
+		&"fan_shelter_carter_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_fan_shelter_carter_2", "chirp": "chatter", "es": "«Tú, poco a poco. Yo te espero arriba.»"},
+		]},
+		&"fan_shelter_girl_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_fan_shelter_girl_4", "chirp": "happy", "es": "«Gracias. Por fin alguien.»"},
+		]},
+		&"fan_shelter_river_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_fan_shelter_river_2", "chirp": "indignant", "es": "«¿Mejores que quién?»"},
+		]},
+		&"fan_shelter_scribe_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_fan_shelter_scribe_2", "chirp": "whisper", "es": "«Yo me apunto solo. Al desayuno.»"},
+		]},
+		&"path_rope_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_rope_2", "chirp": "indignant", "es": "«No. Es de cuando me bajaste.»"},
+		]},
+		&"path_rope_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_rope_4", "chirp": "happy", "es": "«Es mi trozo de cuerda.»"},
+		]},
+		&"path_rope_alone_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_rope_alone_2", "chirp": "indignant", "es": "«Es de cuando me bajé yo solito.»"},
+		]},
+		&"path_rope_alone_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_rope_alone_4", "chirp": "whisper", "es": "«Ya. Pero no me he bajado del hombro, ¿no?»"},
+		]},
+		&"path_leaf_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_leaf_2", "chirp": "chatter", "es": "«Déjala. Los rulos son para guardar cosas.»"},
+		]},
+		&"path_leaf_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_leaf_4", "chirp": "happy", "es": "«Repítelo. Más alto.»"},
+		]},
+		&"path_weight_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_weight_1", "chirp": "whisper", "es": "«¿Pesa mucho, la espada?»"},
+		]},
+		&"path_weight_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_path_weight_3", "chirp": "indignant", "es": "«Mentira.»"},
+		]},
+		&"talk_monkey": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "frank_talk_monkey", "chirp": "indignant", "es": "«Era la mejor que tenía.»"},
+		]},
 	},
 	# Aldeanos (pasos 4.2 y 4.5): cada uno tiene su frase de antes de Varga (`<x>`) y la de después (`<x>_after`,
 	# solo si Story tiene "boss_varga"). Cada frase se dice una vez por partida (Story "villager_<evento>").
@@ -2255,6 +2390,61 @@ const LINES: Dictionary = {
 		]},
 		&"soup_mother": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_soup_mother", "name": "Niña", "en": "...I am waiting for my mother too.", "es": "…A mi madre también la espero."},
+		]},
+		# Lo que le dicen a Frank y lo que él contesta (FrankChat), y charlas nuevas.
+		&"fan_child_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_fan_child_1", "name": "Niño", "en": "Is he yours? Or are you his?", "es": "¿Es suyo? ¿O es usted de él?"},
+		]},
+		&"fan_child_after_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_fan_child_after_1", "name": "Niño", "en": "Does he want to stay? I have a blanket his size.", "es": "¿Se quiere quedar? Tengo una manta de su tamaño."},
+		]},
+		&"fan_sweeper_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_fan_sweeper_1", "name": "Aldeana", "en": "That one had better not step where I swept. ...Fine. Let him.", "es": "Ese, que no pise lo barrido. …Bueno. Que pise."},
+		]},
+		&"fan_old_man_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_fan_old_man_1", "name": "Viejo", "en": "My son wanted one of those. I told him they eat too much.", "es": "Mi hijo quería uno de esos. Le dije que comían mucho."},
+		]},
+		&"fan_old_man_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_fan_old_man_3", "name": "Viejo", "en": "...I should have brought him one.", "es": "…Se lo tenía que haber traído."},
+		]},
+		&"fan_road_man_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_fan_road_man_1", "name": "Aldeano", "en": "In the capital they sell them in cages. That one laughs better.", "es": "En la capital los venden en jaulas. Ese se ríe mejor."},
+		]},
+		&"fan_mother_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_fan_mother_1", "name": "Madre", "en": "My daughter is peeking through my fingers. It is the monkey.", "es": "Mi hija está mirando entre mis dedos. Es por el mono."},
+		]},
+		&"fan_mother_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_fan_mother_3", "name": "Madre", "en": "...She laughed. Did you hear? She laughed.", "es": "…Se ha reído. ¿Lo ha oído? Se ha reído."},
+		]},
+		&"fan_mountain_door_3_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_fan_mountain_door_3_1", "name": "Niño", "en": "Mama, he has a monkey. Do bad men have monkeys?", "es": "Mamá, lleva un mono. ¿Los malos llevan mono?"},
+		]},
+		&"fan_river_queue_1_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_fan_river_queue_1_1", "name": "Aguadora", "en": "The monkey has a mouth too. Half a bucket for him.", "es": "El mono también tiene boca. Medio cubo para él."},
+		]},
+		&"fan_river_queue_2_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_fan_river_queue_2_1", "name": "Viejo", "en": "Look at him, he is counting the buckets.", "es": "Mírelo, está contando los cubos."},
+		]},
+		&"fan_river_queue_3_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_fan_river_queue_3_1", "name": "Muchacha", "en": "My brother would have liked him.", "es": "A mi hermano le habría gustado."},
+		]},
+		&"fan_shelter_healer_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_fan_shelter_healer_1", "name": "Curandera", "en": "And that one, he washes his hands. All four.", "es": "Y ese, que se lave las manos. Las cuatro."},
+		]},
+		&"fan_shelter_carter_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_fan_shelter_carter_1", "name": "Carretero", "en": "If I could climb like that one, I would be home by now.", "es": "Si yo trepara como ese, ya estaría en mi casa."},
+		]},
+		&"fan_shelter_girl_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_fan_shelter_girl_1", "name": "Niña", "en": "What is his name?", "es": "¿Cómo se llama?"},
+		]},
+		&"fan_shelter_girl_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_fan_shelter_girl_3", "name": "Niña", "en": "That is an old gentleman’s name.", "es": "Es nombre de señor mayor."},
+		]},
+		&"fan_shelter_river_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_fan_shelter_river_1", "name": "Aguadora", "en": "There were mice in my house. This one has better manners.", "es": "En mi casa había ratones. Este tiene mejores modales."},
+		]},
+		&"fan_shelter_scribe_1": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_fan_shelter_scribe_1", "name": "Escribano", "en": "Nobody ever wrote him down, did they? ...Good. It is better that way.", "es": "A él no lo ha apuntado nadie, ¿verdad? …Mejor. Así está bien."},
 		]},
 	},
 }

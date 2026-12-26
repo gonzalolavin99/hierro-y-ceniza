@@ -30,12 +30,12 @@ func _data() -> void:
 	var talks: Array[Node] = get_tree().get_nodes_in_group("overheard")
 	_check("En el Paso hay cuatro conversaciones (%d)" % talks.size(), talks.size() == 4)
 	var ok: bool = true
-	for talk: StringName in [&"village", &"cape", &"gate", &"singing", &"eleven", &"breakfast", &"allowed", &"soup"]:
+	for talk: StringName in [&"village", &"cape", &"gate", &"singing", &"eleven", &"breakfast", &"allowed", &"soup", &"monkey"]:
 		var voices: Array = [&"soldier", &"worker", &"guard"].filter(func(v: StringName) -> bool: return VoiceLines.LINES[v].has(Overheard.event_of(talk, 1)))
 		ok = ok and voices.size() == 1 and VoiceLines.LINES[voices[0]].has(Overheard.event_of(talk, 4)) and VoiceLines.LINES[&"frank"].has(StringName("talk_%s" % talk))
 		for n in range(1, 5):
 			ok = ok and VoiceLines.LINES[voices[0]][Overheard.event_of(talk, n)]["lines"][0].has("name")
-	_check("Las ocho tienen cuatro frases o más, nombres propios y lo que piensa Frank", ok)
+	_check("Las nueve tienen cuatro frases o más, nombres propios y lo que piensa Frank", ok)
 	_check("Los cuatro jefes que se pueden vencer le piden que pare", [&"varga", &"bram", &"ilse", &"orme"].all(func(v: StringName) -> bool: return VoiceLines.LINES[v].has(&"mercy")))
 	ok = true
 	for act: int in CampTalk.BY_ACT:

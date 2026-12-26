@@ -76,6 +76,9 @@ func _ready() -> void:
 	_path_talk(&"pine", Vector3(-3.0, 0.0, -2.0), 6.0)
 	_path_talk(&"fort", Vector3(35.0, FORT_Y, -125.0), 6.0)
 	_path_talk(&"climb", Vector3(0.0, 4.0, -62.0))
+	# La cuerda de la red: según quién lo soltó.
+	_path_talk(&"rope", Vector3(4.0, 0.0, -30.0), 7.0, func() -> bool: return Story.heard(StoryMarks.FRANK_FREED))
+	_path_talk(&"rope_alone", Vector3(4.0, 0.0, -30.0), 7.0, func() -> bool: return not Story.heard(StoryMarks.FRANK_FREED))
 	for at in LANTERNS:
 		_lantern(at)
 	_finish_world()
