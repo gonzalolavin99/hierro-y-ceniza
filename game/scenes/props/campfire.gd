@@ -19,6 +19,8 @@ const REST_OFFSET: Vector3 = Vector3(1.5, 0.0, 0.0)
 
 const FLAME: Shader = preload("res://scenes/props/flame.gdshader")
 
+static var _tent_mesh: ArrayMesh
+var _pieces: Array = []
 var _light: OmniLight3D
 var _flames: Array[MeshInstance3D] = []
 var _prompt: Label3D
@@ -30,6 +32,11 @@ func _ready() -> void:
 	add_to_group("campfires")
 	_build_fire()
 	_build_tent()
+	var still := MeshInstance3D.new()  # Piedras, leños, tienda y petate: una sola malla.
+	still.name = "Camp"
+	still.mesh = BlockBatch.merge(_pieces)
+	add_child(still)
+	_pieces.clear()
 	_build_prompt()
 	_build_sound()
 
@@ -111,32 +118,13 @@ func prompt_text() -> String:
 # --- Construcción --------------------------------------------------------------------
 
 func _build_fire() -> void:
-	var stone_mat := _mat(Color(0.36, 0.34, 0.32), 0.95)
 	for i in 9:
 		var a: float = TAU * i / 9.0
-		var stone := MeshInstance3D.new()
-		var mesh := SphereMesh.new()
-		mesh.radius = 0.16 + 0.03 * sin(i * 2.3)
-		mesh.height = mesh.radius * 1.3
-		mesh.radial_segments = 8
-		mesh.rings = 4
-		stone.mesh = mesh
-		stone.material_override = stone_mat
-		stone.position = Vector3(cos(a) * 0.55, 0.07, sin(a) * 0.55)
-		add_child(stone)
-	var log_mat := _mat(Color(0.28, 0.17, 0.09), 0.9)
-	for i in 4:
-		var log_piece := MeshInstance3D.new()
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = 0.06
-		mesh.bottom_radius = 0.07
-		mesh.height = 0.8
-		mesh.radial_segments = 7
-		log_piece.mesh = mesh
-		log_piece.material_override = log_mat
-		log_piece.rotation = Vector3(deg_to_rad(62.0), TAU * i / 4.0 + 0.4, 0.0)
-		log_piece.position = Vector3(0.0, 0.2, 0.0)
-		add_child(log_piece)
+		var wide: float = 0.32 + 0.07 * sin(i * 2.3)
+		_pieces.append([RockMesh.pick(RockMesh.Kind.BOULDER, i * 7 + 3), Transform3D(Basis(Vector3.UP, i * 1.7) * Basis.from_scale(Vector3(wide, wide * 0.72, wide * 0.85)), Vector3(cos(a) * 0.55, 0.08, sin(a) * 0.55)), Color(0.36, 0.34, 0.32).darkened(0.12 * (i % 3)), Surface.Kind.STONE])
+	for i in 5:  # Leños cruzados, apoyados unos en otros.
+		var turn := Basis(Vector3.UP, TAU * i / 5.0 + 0.4)
+		_stick(turn * Vector3(0.0, 0.05, 0.42), turn * Vector3(0.05, 0.42, -0.1), 0.065 - 0.006 * (i % 3), Color(0.24, 0.15, 0.09).darkened(0.25 * (i % 2)))
 	var ember_mat := StandardMaterial3D.new()
 	ember_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	ember_mat.albedo_color = Color(1.0, 0.35, 0.08)
@@ -174,24 +162,23 @@ func _build_tent() -> void:
 	tent.position = Vector3(-2.2, 0.0, -0.6)
 	tent.rotation.y = deg_to_rad(80.0)
 	add_child(tent)
-	var canvas := MeshInstance3D.new()
-	var prism := PrismMesh.new()
-	prism.size = Vector3(2.0, 1.5, 2.4)
-	canvas.mesh = prism
-	canvas.material_override = _mat(Color(0.55, 0.48, 0.36), 1.0)
-	canvas.position.y = 0.75
-	tent.add_child(canvas)
-	var pole_mat := _mat(Color(0.3, 0.2, 0.12), 0.9)
-	for z in [-1.25, 1.25]:
-		var pole := MeshInstance3D.new()
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = 0.03
-		mesh.bottom_radius = 0.03
-		mesh.height = 1.7
-		pole.mesh = mesh
-		pole.material_override = pole_mat
-		pole.position = Vector3(0.0, 0.85, z)
-		tent.add_child(pole)
+	var at := tent.transform
+	_pieces.append([_canvas(), at, Color(0.52, 0.46, 0.36), Surface.Kind.CLOTH])
+	var wood := Color(0.3, 0.2, 0.12)
+	for z: float in [-1.22, 1.22]:
+		for side: float in [-1.0, 1.0]:
+			_stick(at * Vector3(side * 1.0, 0.0, z), at * Vector3(side * -0.14, 1.8, z), 0.032, wood)
+	_stick(at * Vector3(0.0, 1.6, -1.45), at * Vector3(0.0, 1.6, 1.45), 0.03, wood.darkened(0.15))
+	for side: float in [-1.0, 1.0]:  # Los vientos y sus estacas.
+		for z: float in [-1.15, 0.0, 1.15]:
+			_stick(at * Vector3(side * 0.72, 0.66, z), at * Vector3(side * 1.72, 0.02, z * 1.12), 0.008, Color(0.5, 0.42, 0.28))
+			_stick(at * Vector3(side * 1.78, 0.17, z * 1.13), at * Vector3(side * 1.66, -0.06, z * 1.12), 0.022, wood)
+	var mat := BoxMesh.new()  # Dentro, una estera y la manta.
+	mat.size = Vector3(1.25, 0.06, 2.1)
+	_pieces.append([mat, at * Transform3D(Basis(), Vector3(0.0, 0.03, -0.05)), StylePalette.STRAW.darkened(0.35), Surface.Kind.EARTH])
+	var blanket := BoxMesh.new()
+	blanket.size = Vector3(0.8, 0.1, 1.3)
+	_pieces.append([blanket, at * Transform3D(Basis(Vector3.UP, 0.12), Vector3(-0.1, 0.1, -0.3)), Color(0.36, 0.24, 0.2), Surface.Kind.CLOTH])
 	var body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
@@ -201,15 +188,87 @@ func _build_tent() -> void:
 	body.add_child(shape)
 	tent.add_child(body)
 	# Petate (manta enrollada) junto al sitio de descanso.
-	var roll := MeshInstance3D.new()
-	var roll_mesh := CapsuleMesh.new()
-	roll_mesh.radius = 0.13
-	roll_mesh.height = 0.9
-	roll.mesh = roll_mesh
-	roll.material_override = _mat(Color(0.42, 0.24, 0.18), 1.0)
-	roll.rotation = Vector3(0.0, deg_to_rad(30.0), deg_to_rad(90.0))
-	roll.position = Vector3(-1.0, 0.13, 1.1)
-	add_child(roll)
+	var roll := CapsuleMesh.new()
+	roll.radius = 0.13
+	roll.height = 0.9
+	roll.radial_segments = 12
+	roll.rings = 3
+	var lying := Transform3D(Basis.from_euler(Vector3(0.0, deg_to_rad(30.0), deg_to_rad(90.0))), Vector3(-1.0, 0.13, 1.1))
+	_pieces.append([roll, lying, Color(0.42, 0.24, 0.18), Surface.Kind.CLOTH])
+	for side: float in [-0.24, 0.24]:  # Sus dos correas.
+		var strap := CylinderMesh.new()
+		strap.top_radius = 0.137
+		strap.bottom_radius = 0.137
+		strap.height = 0.045
+		strap.radial_segments = 12
+		strap.rings = 1
+		_pieces.append([strap, lying * Transform3D(Basis(), Vector3(0.0, side, 0.0)), StylePalette.LEATHER, Surface.Kind.LEATHER])
+
+
+## Un palo de `from` a `to`.
+func _stick(from: Vector3, to: Vector3, radius: float, color: Color) -> void:
+	var up: Vector3 = (to - from).normalized()
+	var side: Vector3 = (Vector3.RIGHT if absf(up.x) < 0.8 else Vector3.FORWARD).cross(up).normalized()
+	var pole := CylinderMesh.new()
+	pole.top_radius = radius * 0.85
+	pole.bottom_radius = radius
+	pole.height = from.distance_to(to)
+	pole.radial_segments = 7
+	pole.rings = 1
+	_pieces.append([pole, Transform3D(Basis(side, up, side.cross(up)), (from + to) * 0.5), color, Surface.Kind.WOOD_UP])
+
+
+## La lona: cae del caballete con algo de panza, se comba entre viento y viento, y por delante (+Z) deja la entrada abierta con
+## una hoja recogida a cada lado. Va por las dos caras; por dentro, a oscuras.
+static func _canvas() -> ArrayMesh:
+	if _tent_mesh:
+		return _tent_mesh
+	const LONG: int = 12
+	const HIGH: int = 7
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sheet := func(side: float, along: float, down: float) -> Vector3:
+		var swell: float = absf(sin(along * PI * 2.0))
+		var x: float = side * (lerpf(0.03, 1.2, down) - sin(down * PI) * (0.1 + 0.05 * swell))
+		var y: float = lerpf(1.66 - 0.07 * sin(along * PI), 0.0, down) + 0.07 * swell * down * down
+		return Vector3(x, y, lerpf(-1.3, 1.3, along) + 0.03 * sin(down * 8.0 + along * 5.0))
+	var both := func(a: Vector3, b: Vector3, c: Vector3) -> void:
+		var out: Vector3 = (c - a).cross(b - a).normalized()
+		if out.dot(Vector3((a.x + b.x + c.x), 0.5, (a.z + b.z + c.z) * 0.4)) < 0.0:
+			var swap: Vector3 = b
+			b = c
+			c = swap
+			out = -out
+		for face: Array in [[a, b, c, out, 1.0], [a, c, b, -out, 0.42]]:
+			for k in 3:
+				var v: Vector3 = face[k]
+				var fold: float = 0.9 + 0.1 * sin(v.z * 9.0 + v.y * 4.0)
+				tool.set_normal(face[3])
+				tool.set_color(Color.WHITE * (float(face[4]) * fold * lerpf(0.78, 1.0, clampf(v.y * 2.5, 0.0, 1.0))))
+				tool.add_vertex(v)
+	for side: float in [-1.0, 1.0]:
+		for i in LONG:
+			for j in HIGH:
+				var p: Vector3 = sheet.call(side, float(i) / LONG, float(j) / HIGH)
+				var q: Vector3 = sheet.call(side, float(i + 1) / LONG, float(j) / HIGH)
+				var r: Vector3 = sheet.call(side, float(i) / LONG, float(j + 1) / HIGH)
+				var s: Vector3 = sheet.call(side, float(i + 1) / LONG, float(j + 1) / HIGH)
+				both.call(p, q, r)
+				both.call(q, s, r)
+		for j in HIGH:
+			var a: float = float(j) / HIGH
+			var b: float = float(j + 1) / HIGH
+			for end: float in [0.0, 1.0]:  # El fondo, entero; delante, la hoja recogida.
+				var out_a: Vector3 = sheet.call(side, end, a)
+				var out_b: Vector3 = sheet.call(side, end, b)
+				var keep := Vector2(0.0, 0.0) if end == 0.0 else Vector2(0.3 + 0.55 * a, 0.3 + 0.55 * b)
+				var in_a := Vector3(out_a.x * keep.x, out_a.y, out_a.z + end * 0.1 * sin(a * 9.0))
+				var in_b := Vector3(out_b.x * keep.y, out_b.y, out_b.z + end * 0.1 * sin(b * 9.0))
+				both.call(out_a, in_a, out_b)
+				both.call(in_a, in_b, out_b)
+	tool.index()
+	_tent_mesh = tool.commit()
+	return _tent_mesh
 
 
 func _build_prompt() -> void:
@@ -242,13 +301,6 @@ func _build_sound() -> void:
 	_crackle.position.y = 0.4
 	_crackle.autoplay = true
 	add_child(_crackle)
-
-
-func _mat(color: Color, roughness: float) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = roughness
-	return mat
 
 
 ## La llama de una vela, con su punta: `at` es la mecha.
