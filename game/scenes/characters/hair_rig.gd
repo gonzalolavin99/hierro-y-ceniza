@@ -128,5 +128,5 @@ static func _mesh(who: StringName) -> ArrayMesh:
 	paint.roughness = 0.72
 	paint.metallic_specular = 0.3
 	mesh.surface_set_material(0, paint)
-	_meshes[who] = mesh
-	return mesh
+	_meshes[who] = FarMesh.ready(mesh)
+	return _meshes[who]
