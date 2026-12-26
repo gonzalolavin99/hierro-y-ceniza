@@ -9,7 +9,7 @@ windup = 0.46
 active = 0.12
 after = 0.22
 anim = &"slash_b"
-impact = 0.33
+impact = 0.77
 lunge = true
 
 [sub_resource type="Resource" id="swing_2"]

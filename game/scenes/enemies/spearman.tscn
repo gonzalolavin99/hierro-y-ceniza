@@ -8,6 +8,7 @@ size = Vector3(1.4, 1.4, 2.55)
 [node name="Spearman" instance=ExtResource("1_base")]
 fight_style = &"spear"
 display_name = "Lancero"
+counter_pattern = &"spear_double"
 xp_reward = 55
 walk_speed = 2.8
 attack_range = 3.1

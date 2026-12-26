@@ -9,7 +9,7 @@ windup = 0.75
 active = 0.2
 after = 0.8
 anim = &"sweep_low"
-impact = 0.45
+impact = 0.47
 danger = 1
 
 [resource]

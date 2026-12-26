@@ -2,14 +2,22 @@ class_name BramMoves
 extends RefCounted
 ## Los golpes de Bram, postura a postura (BodyActing): las animaciones descargadas son de espada y una patada, y en él
 ## no se entendía qué atacaba (aviso del jugador). Cada golpe: se carga hacia el lado contrario, cae con todo el cuerpo,
-## pasa de largo por el peso y se recoge. El impacto cae siempre a mitad de la fase activa del golpe.
+## pasa de largo por el peso y se recoge. El puño o la maza llegan justo cuando
+## el golpe empieza a herir (strike_audit lo mide).
 
 const P := BodyActing.P
+
+## Golpes que dan un paso al frente mientras caen: a cuánto de Kael se paran, en largos de su propio brazo (Bram es enorme).
+const STEP: Dictionary[StringName, float] = {&"swing": 1.4, &"backhand": 1.1, &"hammer": 1.4}
+## Lo más rápido que avanza ese paso (m/s, por el tamaño del cuerpo).
+const STEP_SPEED: float = 2.1
+## Solo da el paso si con uno corto llega (m, por el tamaño del cuerpo): a quien ya se ha apartado no lo persigue.
+const STEP_REACH: float = 0.85
 
 
 ## La serie de posturas de un golpe: [[segundo, postura, ritmo]…].
 static func attack(id: StringName, windup: float, active: float, after: float) -> Array:
-	var hit: float = windup + active * 0.5
+	var hit: float = windup + 0.02
 	var end: float = windup + active + after
 	match id:
 		&"swing":  # Revés con el brazo derecho, de su derecha a su izquierda.

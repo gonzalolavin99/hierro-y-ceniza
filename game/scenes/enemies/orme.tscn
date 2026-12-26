@@ -8,6 +8,7 @@
 script = ExtResource("2_orme")
 fight_style = &"heavy"
 display_name = "Tobías Orme"
+counter_pattern = &"orme_mallet"
 boss = true
 deathblows = 2
 voice = &"orme"

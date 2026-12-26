@@ -9,8 +9,8 @@ windup = 0.34
 active = 0.12
 after = 0.05
 anim = &"spin"
-from = 0.25
-impact = 0.52
+from = 0.1
+impact = 0.41
 
 [sub_resource type="Resource" id="swing_2"]
 script = ExtResource("2")
@@ -18,7 +18,7 @@ windup = 0.42
 after = 0.65
 anim = &"spin"
 from = 0.6
-impact = 1.12
+impact = 1.14
 
 [resource]
 script = ExtResource("1")

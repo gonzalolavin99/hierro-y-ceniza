@@ -10,7 +10,7 @@ active = 0.12
 after = 0.08
 anim = &"combo_one_hand"
 from = 0.75
-impact = 1.0
+impact = 1.09
 
 [sub_resource type="Resource" id="swing_2"]
 script = ExtResource("2")
@@ -19,7 +19,7 @@ active = 0.12
 after = 0.08
 anim = &"combo_one_hand"
 from = 1.7
-impact = 1.95
+impact = 2.03
 
 [sub_resource type="Resource" id="swing_3"]
 script = ExtResource("2")
@@ -28,13 +28,13 @@ active = 0.12
 after = 0.1
 anim = &"combo_one_hand"
 from = 2.7
-impact = 2.98
+impact = 3.02
 
 [sub_resource type="Resource" id="swing_4"]
 script = ExtResource("2")
 windup = 0.55
 anim = &"slash_b"
-impact = 0.33
+impact = 0.77
 lunge = true
 
 [resource]

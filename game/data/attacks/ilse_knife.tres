@@ -9,7 +9,7 @@ windup = 0.5
 after = 0.05
 anim = &"slash_c"
 from = 0.35
-impact = 0.83
+impact = 0.91
 damage = 14.0
 
 [sub_resource type="Resource" id="swing_2"]

@@ -32,13 +32,16 @@ const LOW_ARROW: float = 0.35
 const CARRY: float = 0.18
 const CARRY_MAX: float = 2.6
 
+## La hoja llega a Kael este poco después de empezar a herir (un par de fotogramas: el choque se ve y se oye a la vez).
+const ARRIVE: float = 0.045
+
 enum Phase { WINDUP, ACTIVE, AFTER }
 
 ## Embestida: desde qué fracción de la preparación se lanza, dónde se para y velocidad máxima.
 ## Clips de Mixamo con varios tajos seguidos: dónde empieza cada tajo siguiente. Tras el ÚLTIMO golpe de un
 ## patrón, el enemigo baja el arma antes de llegar al siguiente tajo del clip (si no, parece que va a dar
 ## un golpe más que nunca llega; aviso del jugador, 2026-11-08).
-const CLIP_STRIKES: Dictionary = {&"combo_one_hand": [1.7, 2.7], &"combo_two_hand": [0.95, 1.8]}
+const CLIP_STRIKES: Dictionary = {&"slash_b": [1.35], &"combo_one_hand": [1.7, 2.7], &"combo_two_hand": [0.95, 1.8]}
 ## Margen antes del tajo siguiente y lo que tarda en volver a la postura de guardia.
 const SETTLE_LEAD: float = 0.12
 const SETTLE_FADE: float = 0.45
@@ -153,8 +156,8 @@ func physics_update(delta: float) -> void:
 				pass  # En pleno salto: sigue la trayectoria.
 			elif swing.lunge and _timer >= swing.windup * LUNGE_FROM:
 				_lunge(swing.windup + _delay - _timer + swing.active * 0.5)
-			elif SheetMoves.STEP.has(_sheet) and _timer >= (swing.windup + _delay) * LUNGE_FROM and not _holding:
-				_step_in(swing.windup + _delay - _timer)
+			elif _stop_at(swing) > 0.0 and _timer >= (swing.windup + _delay) * LUNGE_FROM and not _holding:
+				_step_in(swing, swing.windup + _delay - _timer)
 			else:
 				enemy.apply_root_motion()
 				if _carry_left > 0.0 and _index == 0 and not enemy.rooted:
@@ -387,11 +390,24 @@ func _lunge(time_left: float) -> void:
 
 
 ## Paso al frente de un golpe de lámina: hacia donde mira, no hacia Kael, para que un paso a un lado siga sirviendo.
-func _step_in(time_left: float) -> void:
-	var gap: float = enemy.distance_to_target() - SheetMoves.STEP[_sheet]
-	var ahead: Vector3 = enemy.get_facing() * clampf(gap / maxf(time_left, 0.05), 0.0, SheetMoves.STEP_SPEED)
+func _step_in(swing: AttackSwing, time_left: float) -> void:
+	var fastest: float = SheetMoves.STEP_SPEED if swing.moves == &"" else BramMoves.STEP_SPEED * enemy.body.scale.x
+	var gap: float = enemy.distance_to_target() - _stop_at(swing)
+	if swing.moves != &"" and gap > BramMoves.STEP_REACH * enemy.body.scale.x:
+		gap = 0.0
+	var ahead: Vector3 = enemy.get_facing() * clampf(gap / maxf(time_left, 0.05), 0.0, fastest)
 	enemy.velocity.x = ahead.x
 	enemy.velocity.z = ahead.z
+
+
+## A qué distancia de Kael se planta para dar este golpe (0 = no da ese paso).
+func _stop_at(swing: AttackSwing) -> float:
+	if _sheet != &"":
+		var near: float = SheetMoves.STEP.get(_sheet, 0.0)
+		return maxf(near, enemy.strike_distance - 0.3) if near > 0.0 and enemy.body.weapon == Mannequin.Weapon.SPEAR and _sheet != &"reap" else near
+	if swing.moves == &"" and _index > 0 and swing.damage != 0.0 and enemy.body.weapon == Mannequin.Weapon.SPEAR and swing.anim == &"combo_two_hand":
+		return enemy.strike_distance - 0.4  # El primer golpe ya ha echado a Kael atrás: el segundo va tras él.
+	return BramMoves.STEP.get(swing.moves, 0.0) * enemy.body.scale.x
 
 
 ## Retraso del tajo actual (segundos que aguanta arriba), decidido al empezar su preparación.
@@ -469,7 +485,8 @@ func _set_phase(phase: Phase) -> void:
 			_feint = _forced_feint if _forced_delay >= 0.0 else (_delay > 0.0 and _hold_feint)
 			enemy.body.acting.raised = _delay > 0.0
 			enemy.body.set_blocking(false)
-			_sheet = SheetMoves.pick(enemy.body.outfit, pattern, _index, enemy is Aren and (enemy as Aren).has_shield())
+			_sheet = SheetMoves.pick(enemy.body.outfit, pattern, _index, enemy is Aren and (enemy as Aren).has_shield(),
+				enemy.body.weapon == Mannequin.Weapon.SWORD)
 			if _sheet != &"":
 				enemy.body.stop_action(0.15)
 				enemy.body.acting.perform(SheetMoves.attack(_sheet, swing.windup, swing.active, swing.after), minf(swing.windup * 0.4, 0.2))
@@ -478,7 +495,7 @@ func _set_phase(phase: Phase) -> void:
 				enemy.body.acting.perform(BramMoves.attack(swing.moves, swing.windup, swing.active, swing.after), 0.2)
 			else:
 				enemy.body.acting.stop_moves(0.15)
-				enemy.body.play_shaped(swing.anim, swing.from, swing.impact, swing.windup + swing.active * 0.5)
+				enemy.body.play_shaped(swing.anim, swing.from, swing.impact, swing.windup + ARRIVE)
 			if swing.leap:
 				_leap_at_target(swing.windup + swing.active * 0.5)
 			elif swing.hop:

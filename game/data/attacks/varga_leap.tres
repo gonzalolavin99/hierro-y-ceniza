@@ -9,7 +9,7 @@ windup = 0.7
 after = 0.65
 anim = &"leap"
 from = 0.3
-impact = 1.23
+impact = 1.13
 leap = true
 
 [resource]

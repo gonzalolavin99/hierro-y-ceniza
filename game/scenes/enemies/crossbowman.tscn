@@ -6,6 +6,7 @@
 [node name="Crossbowman" instance=ExtResource("1_base")]
 voice = &"worker"
 display_name = "Ballestero"
+counter_pattern = &"kick_push"
 xp_reward = 70
 walk_speed = 2.2
 aggro_range = 22.0
