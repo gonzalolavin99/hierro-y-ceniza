@@ -28,6 +28,7 @@ static func pines(parent: Node3D, spots: Array, snowy: bool) -> void:
 const SEEN: Dictionary = {
 	PlantMesh.Kind.TURF: 34.0, PlantMesh.Kind.BUSH: 70.0, PlantMesh.Kind.FERN: 34.0, PlantMesh.Kind.FLOWERS: 34.0,
 	PlantMesh.Kind.IVY: 55.0, PlantMesh.Kind.TREE: 0.0, PlantMesh.Kind.HEATHER: 45.0,
+	PlantMesh.Kind.TWIGS: 60.0,
 }
 
 
@@ -93,28 +94,54 @@ static func _blades() -> ArrayMesh:
 	return tool.commit()
 
 
-## Un abeto a trazos: cinco faldas y el tronco. Mide 7 m.
+## Un abeto de 7 m: nueve pisos de ramas sueltas que caen hacia la punta, con el corazón oscuro para que no se transparente.
 static func _fir(snowy: bool) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const SIDES: int = 10
-	for k in 5:
-		var low: float = 0.9 + k * 1.12
-		var high: float = low + 1.75
-		var wide: float = 1.8 - k * 0.33
-		for i in SIDES:
-			var a: float = TAU * (i + k * 0.4) / SIDES
-			var b: float = TAU * (i + 1 + k * 0.4) / SIDES
-			var ragged: float = 0.35 * (1.0 if i % 2 == 0 else -1.0)
-			var p := Vector3(cos(a) * (wide + ragged * 0.4), low - ragged * 0.6, sin(a) * (wide + ragged * 0.4))
-			var q := Vector3(cos(b) * (wide - ragged * 0.4), low + ragged * 0.6, sin(b) * (wide - ragged * 0.4))
-			var tip := Vector3(0.0, high, 0.0)
-			var out: Vector3 = (Vector3(p.x + q.x, 0.0, p.z + q.z).normalized() + Vector3.UP * 0.6).normalized()
-			for spot: Array in [[tip, 1.0], [p, 0.45], [q, 0.45]]:
-				tool.set_normal(out)
-				var light: float = spot[1]
-				tool.set_color(Color(0.95, 1.0, 1.05).lerp(Color(0.3, 0.36, 0.33), 1.0 - light) if snowy else Color(light, light, light))
-				tool.add_vertex(spot[0])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 17
+	var put := func(p: Vector3, normal: Vector3, light: float, white: float) -> void:
+		tool.set_normal(normal)
+		tool.set_color(Color(0.3, 0.36, 0.33).lerp(Color(0.95, 1.0, 1.05), white) if snowy else Color(light, light, light))
+		tool.add_vertex(p)
+	const FLOORS: int = 9
+	for i in 6:  # El corazón.
+		var a: float = TAU * i / 6.0
+		var b: float = TAU * (i + 1) / 6.0
+		var out := Vector3(cos((a + b) * 0.5), 0.25, sin((a + b) * 0.5)).normalized()
+		put.call(Vector3(0.0, 6.7, 0.0), out, 0.42, 0.25)
+		put.call(Vector3(cos(a) * 0.95, 1.05, sin(a) * 0.95), out, 0.2, 0.0)
+		put.call(Vector3(cos(b) * 0.95, 1.05, sin(b) * 0.95), out, 0.2, 0.0)
+	for k in FLOORS:
+		var t: float = float(k) / (FLOORS - 1)
+		var high: float = lerpf(1.45, 6.25, pow(t, 0.92))
+		var long: float = lerpf(1.95, 0.42, pow(t, 0.85))
+		var arms: int = 9 - k / 2
+		for i in arms:
+			var angle: float = TAU * (i + 0.5 * (k % 2) + rng.randf_range(-0.18, 0.18)) / arms
+			var out := Vector3(cos(angle), 0.0, sin(angle))
+			var side := Vector3(-out.z, 0.0, out.x)
+			var reach: float = long * rng.randf_range(0.82, 1.16)
+			var root: Vector3 = Vector3.UP * (high + 0.5 * long * 0.55) + out * 0.05
+			var middle: Vector3 = out * reach * 0.58 + Vector3.UP * (high + 0.1 * long)
+			var tip: Vector3 = out * reach + Vector3.UP * (high - 0.26 * long + rng.randf_range(-0.05, 0.05))
+			var wide: Vector3 = side * reach * PI / arms * 1.05
+			var fall: Vector3 = Vector3.DOWN * 0.2 * long
+			var up: Vector3 = (out * 0.55 + Vector3.UP).normalized()
+			for way: float in [-1.0, 1.0]:  # Cada rama: dos caídas a los lados del nervio, como un tejadillo.
+				var edge: Vector3 = middle + wide * way + fall
+				var lean: Vector3 = (up + side * way * 0.55).normalized()
+				put.call(root, lean, 0.52, 0.55)
+				put.call(middle, lean, 0.82, 1.0)
+				put.call(edge, lean, 0.44, 0.35)
+				put.call(middle, lean, 0.82, 1.0)
+				put.call(tip, lean, 1.0, 0.75)
+				put.call(edge, lean, 0.44, 0.35)
+	for i in 5:  # La guía.
+		var a: float = TAU * i / 5.0
+		put.call(Vector3(0.0, 7.1, 0.0), Vector3.UP, 1.0, 1.0)
+		put.call(Vector3(cos(a) * 0.2, 6.35, sin(a) * 0.2), Vector3(cos(a), 0.5, sin(a)).normalized(), 0.6, 0.4)
+		put.call(Vector3(cos(a + 1.26) * 0.2, 6.35, sin(a + 1.26) * 0.2), Vector3(cos(a), 0.5, sin(a)).normalized(), 0.6, 0.4)
 	for i in 4:
 		var a: float = TAU * i / 4.0
 		var b: float = TAU * (i + 1) / 4.0
@@ -127,5 +154,6 @@ static func _fir(snowy: bool) -> ArrayMesh:
 	material.vertex_color_is_srgb = true
 	material.roughness = 1.0
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.specular_mode = BaseMaterial3D.SPECULAR_DISABLED  # A contraluz, el brillo rasante los dejaba blancos.
 	tool.set_material(material)
 	return tool.commit()
