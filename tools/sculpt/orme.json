@@ -121,7 +121,7 @@
    "hidden": [[140, 240, 640, 830, 708, 732]],
    "lining": [[88, 86, 86], 0, 0.7]
   },
-  "neck": {
+  "neck": {"ghost": true,
    "weights": "neck",
    "stuff": "skin",
    "cols": 14,

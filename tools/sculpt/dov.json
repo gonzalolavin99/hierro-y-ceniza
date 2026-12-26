@@ -212,7 +212,7 @@
    "relief": 2.4,
    "lining": [[40, 44, 48], 0, 0.2]
   },
-  "neck": {
+  "neck": {"ghost": true,
    "weights": "neck",
    "stuff": "skin",
    "cols": 14,
