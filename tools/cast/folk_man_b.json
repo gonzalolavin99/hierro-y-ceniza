@@ -1,0 +1,86 @@
+{
+ "face": {
+  "base": "kael",
+  "with": "dov",
+  "shape": 0.6,
+  "paint": 0.55,
+  "wide": 1.02,
+  "hair": {
+   "to": [
+    42,
+    54,
+    72
+   ],
+   "cut": 70,
+   "mix": 0.6
+  }
+ },
+ "body": {
+  "folk": true,
+  "base": "kael",
+  "drop": [
+   "bandolera",
+   "correa",
+   "correa_b",
+   "aro",
+   "cabo_i",
+   "cabo_d"
+  ],
+  "dye": {
+   "vest": {
+    "to": [
+     60,
+     80,
+     74
+    ]
+   },
+   "skirt": {
+    "to": [
+     52,
+     66,
+     80
+    ]
+   },
+   "scarf": {
+    "to": [
+     84,
+     122,
+     144
+    ]
+   },
+   "arm_r": {
+    "to": [
+     124,
+     134,
+     142
+    ],
+    "keep_skin": true
+   },
+   "arm_l": {
+    "to": [
+     124,
+     134,
+     142
+    ],
+    "keep_skin": true
+   }
+  },
+  "hats": [
+   {
+    "kind": "kettle",
+    "of": "linen",
+    "to": [
+     84,
+     122,
+     144
+    ],
+    "band": [
+     40,
+     52,
+     70
+    ],
+    "relief": 1.6
+   }
+  ]
+ }
+}

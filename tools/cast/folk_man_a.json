@@ -1,0 +1,56 @@
+{
+ "face": {
+  "base": "dov",
+  "with": "kael",
+  "shape": 0.4,
+  "paint": 0.4,
+  "nose": [
+   1.1,
+   1,
+   1
+  ]
+ },
+ "body": {
+  "folk": true,
+  "base": "dov",
+  "drop": [
+   "rizos",
+   "esclavina"
+  ],
+  "dye": {
+   "chaleco": {
+    "to": [
+     62,
+     74,
+     84
+    ]
+   },
+   "faldon": {
+    "to": [
+     62,
+     74,
+     84
+    ]
+   },
+   "embozo": {
+    "to": [
+     88,
+     86,
+     80
+    ]
+   }
+  },
+  "hats": [
+   {
+    "kind": "cap",
+    "of": "wool",
+    "to": [
+     60,
+     68,
+     76
+    ],
+    "tall": 0.01
+   }
+  ]
+ }
+}

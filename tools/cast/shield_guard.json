@@ -1,0 +1,57 @@
+{
+ "face": {
+  "base": "aren",
+  "with": "dov",
+  "shape": 0.7,
+  "paint": 0.65,
+  "hair": {
+   "from": "white",
+   "to": [
+    30,
+    40,
+    56
+   ]
+  },
+  "wide": 1.04,
+  "jaw": 1.06
+ },
+ "body": {
+  "base": "varga",
+  "drop": [],
+  "dye": {
+   "fajin": {
+    "to": [
+     38,
+     50,
+     66
+    ]
+   },
+   "embozo": {
+    "to": [
+     150,
+     168,
+     180
+    ],
+    "mix": 0.95
+   }
+  },
+  "hats": [
+   {
+    "kind": "sallet",
+    "of": "iron",
+    "stuff": "metal",
+    "to": [
+     60,
+     56,
+     54
+    ],
+    "mix": 0.5
+   }
+  ],
+  "no_red": [
+   58,
+   50,
+   44
+  ]
+ }
+}

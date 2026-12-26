@@ -1,0 +1,44 @@
+{
+ "face": {
+  "base": "regent",
+  "with": "orme",
+  "shape": 0.6,
+  "paint": 0.6,
+  "mirror": true
+ },
+ "body": {
+  "folk": true,
+  "base": "orme",
+  "dye": {
+   "mandil": {
+    "to": [
+     58,
+     72,
+     88
+    ]
+   },
+   "camisa": {
+    "to": [
+     96,
+     92,
+     84
+    ],
+    "mix": 0.6
+   },
+   "cola": {
+    "to": [
+     96,
+     92,
+     84
+    ],
+    "mix": 0.6
+   }
+  },
+  "drop": [
+   "ballesta",
+   "arco",
+   "cuerda_a",
+   "cuerda_b"
+  ]
+ }
+}

@@ -1,0 +1,108 @@
+{
+ "face": {
+  "base": "kael",
+  "with": "lira",
+  "shape": 0.45,
+  "paint": 0.45,
+  "mirror": true,
+  "nose": [
+   1.1,
+   1,
+   1.15
+  ],
+  "long": 0.98,
+  "hair": {
+   "to": [
+    50,
+    72,
+    104
+   ],
+   "cut": 70,
+   "mix": 0.75
+  }
+ },
+ "body": {
+  "base": "aren",
+  "drop": [
+   "delantal",
+   "peto",
+   "tirante_d",
+   "tirante_i",
+   "aspa_a",
+   "aspa_b",
+   "lazo_i",
+   "lazo_d",
+   "cabo_i",
+   "cabo_d",
+   "hombrera"
+  ],
+  "dye": {
+   "gambeson": {
+    "to": [
+     84,
+     80,
+     74
+    ],
+    "mix": 0.8
+   },
+   "skirt": {
+    "to": [
+     60,
+     78,
+     96
+    ]
+   },
+   "arm_r": {
+    "to": [
+     84,
+     80,
+     74
+    ],
+    "mix": 0.8,
+    "keep_skin": true
+   },
+   "arm_l": {
+    "to": [
+     84,
+     80,
+     74
+    ],
+    "mix": 0.8,
+    "keep_skin": true
+   },
+   "cinta": {
+    "to": [
+     84,
+     140,
+     168
+    ]
+   },
+   "bufanda": {
+    "to": [
+     150,
+     168,
+     180
+    ]
+   }
+  },
+  "hats": [
+   {
+    "kind": "cap",
+    "of": "wool",
+    "to": [
+     60,
+     78,
+     96
+    ],
+    "roll": {
+     "of": "fur",
+     "to": [
+      150,
+      168,
+      180
+     ]
+    }
+   }
+  ]
+ }
+}

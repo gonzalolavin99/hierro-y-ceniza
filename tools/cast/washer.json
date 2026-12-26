@@ -1,0 +1,45 @@
+{
+ "face": {
+  "base": "orme",
+  "with": "aren",
+  "shape": 0.55,
+  "paint": 0.55,
+  "long": 1.02,
+  "mirror": true
+ },
+ "body": {
+  "base": "orme",
+  "dye": {
+   "mandil": {
+    "to": [
+     140,
+     156,
+     166
+    ],
+    "mix": 0.85
+   },
+   "camisa": {
+    "to": [
+     70,
+     86,
+     100
+    ],
+    "mix": 0.7
+   },
+   "cola": {
+    "to": [
+     70,
+     86,
+     100
+    ],
+    "mix": 0.7
+   }
+  },
+  "drop": [
+   "ballesta",
+   "arco",
+   "cuerda_a",
+   "cuerda_b"
+  ]
+ }
+}

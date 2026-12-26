@@ -28,6 +28,8 @@ static func guess(event: StringName, prop: StringName, gesture: StringName, size
 
 ## La cabeza: rasgos, pelo y lo que lleve encima.
 static func head(guise: StringName, robe: Color, scarf: Color, size: float, seed_: int) -> ArrayMesh:
+	if FolkBody.has(guise):
+		return FolkBody.head(guise, robe, size, seed_)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_
 	var cloth: Color = scarf if scarf.a > 0.0 else robe.lightened(0.12)
@@ -76,6 +78,8 @@ static func head(guise: StringName, robe: Color, scarf: Color, size: float, seed
 
 ## El cuerpo. `sleeves`: los brazos que lleva juntos delante (−1, 1); el que falta es el que gesticula (Villager).
 static func body(guise: StringName, robe: Color, scarf: Color, sleeves: Array, size: float, up: float, seed_: int) -> ArrayMesh:
+	if FolkBody.has(guise):
+		return FolkBody.body(guise, robe, sleeves, size, up, seed_)
 	if guise == &"elder":
 		return BodyMesh.robe(robe, scarf, sleeves, size, up)
 	var m := BodyMesh.new()

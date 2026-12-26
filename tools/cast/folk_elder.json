@@ -1,0 +1,66 @@
+{
+ "face": {
+  "base": "old_kael",
+  "with": "aren",
+  "shape": 0.6,
+  "paint": 0.6,
+  "mirror": true
+ },
+ "body": {
+  "folk": true,
+  "lean": 0.62,
+  "base": "old_kael",
+  "drop": [
+   "lazo_azul"
+  ],
+  "dye": {
+   "manto": {
+    "to": [
+     70,
+     76,
+     80
+    ]
+   },
+   "esclavina": {
+    "to": [
+     70,
+     76,
+     80
+    ]
+   },
+   "bufanda": {
+    "to": [
+     88,
+     100,
+     110
+    ]
+   },
+   "tunica": {
+    "to": [
+     54,
+     64,
+     76
+    ]
+   },
+   "faldon": {
+    "to": [
+     54,
+     64,
+     76
+    ]
+   }
+  },
+  "hats": [
+   {
+    "kind": "hood",
+    "of": "wool",
+    "to": [
+     70,
+     76,
+     80
+    ],
+    "hem": 0.05
+   }
+  ]
+ }
+}

@@ -1,0 +1,124 @@
+class_name FolkBody
+extends RefCounted
+## La gente de los pueblos con la calidad del elenco (docs/24): cuerpo y cara hechos por tools/gen_cast.py, ya posados con las
+## manos juntas delante, porque Villager no usa esqueleto. Cada `guise` tiene uno o varios; el tono de la ropa y de la piel y las
+## medidas de la cabeza salen de `seed_`, así ninguno es copia de otro.
+## Para volver a los anteriores: `enabled = false` (o borrar assets/folk).
+
+const FOLDER: String = "res://assets/folk/"
+const WHO: Dictionary[StringName, Array] = {
+	&"man": [&"folk_man_a", &"folk_man_b", &"folk_man_c"], &"woman": [&"folk_woman_a", &"folk_woman_b"], &"elder": [&"folk_elder"], &"girl": [&"folk_girl"], &"boy": [&"folk_boy"],
+	&"notary": [&"folk_notary"], &"noble": [&"folk_noble"],
+}
+## A qué altura queda la unión de la cabeza en Villager (m, con size = 1).
+const HEAD: float = 1.6
+## Los niños tienen la cabeza más grande para su cuerpo.
+const CHILD_HEAD: float = 1.2
+
+static var enabled: bool = true
+static var _data: Dictionary[StringName, Dictionary] = {}
+static var _made: Dictionary[String, ArrayMesh] = {}
+static var _paint: Dictionary[String, StandardMaterial3D] = {}
+
+
+static func has(guise: StringName) -> bool:
+	return enabled and WHO.has(guise) and ResourceLoader.exists("%s%s.json" % [FOLDER, WHO[guise][0]])
+
+
+static func who(guise: StringName, seed_: int) -> StringName:
+	return WHO[guise][seed_ % WHO[guise].size()]
+
+
+static func _load(id: StringName) -> Dictionary:
+	if not _data.has(id):
+		_data[id] = (load("%s%s.json" % [FOLDER, id]) as JSON).data
+	return _data[id]
+
+
+## El cuerpo, con el suelo en y = −`up`·size y los brazos de `sleeves` (−1 el derecho, 1 el izquierdo).
+static func body(guise: StringName, robe: Color, sleeves: Array, size: float, up: float, seed_: int) -> ArrayMesh:
+	var id: StringName = who(guise, seed_)
+	var tint: Color = _tint(robe, seed_)
+	var key: String = "%s %s %s %.2f" % [id, sleeves, tint, size]
+	if not _made.has(key):
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var parts: Array = ["body"]
+		for side: float in sleeves:
+			parts.append("Left" if side > 0.0 else "Right")
+		var from: int = 0
+		for part: String in parts:
+			from = _sew(tool, _load(id)[part], Transform3D(Basis.from_scale(Vector3.ONE * size), Vector3(0, -up * size, 0)), from)
+		tool.generate_tangents()
+		var mesh: ArrayMesh = tool.commit()
+		mesh.surface_set_material(0, _material(id, tint))
+		_made[key] = FarMesh.ready(mesh)
+	return _made[key]
+
+
+## La cabeza y lo que lleve puesto; el origen, en la unión con el cuello (HEAD).
+static func head(guise: StringName, robe: Color, size: float, seed_: int) -> ArrayMesh:
+	var id: StringName = who(guise, seed_)
+	var key: String = "cabeza %s %d %.2f" % [id, seed_, size]
+	if not _made.has(key):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_
+		var grow: float = size * (CHILD_HEAD if guise in [&"girl", &"boy"] else 1.0)
+		var at: Vector3 = SculptedBody._point(_load(id)["head"]["at"])
+		var shape := Vector3(rng.randf_range(0.95, 1.06), rng.randf_range(0.97, 1.04), rng.randf_range(0.97, 1.04))
+		var bare := ArrayMesh.new()
+		PortraitHead.sew(bare, id, Vector3.ZERO, float(_load(id)["head"]["tall"]) / PortraitHead.tall(id), -1, [] as Array[StringName], true)
+		var mesh := ArrayMesh.new()
+		var place := Transform3D(Basis.from_scale(shape * grow), Vector3(0, at.y - HEAD, at.z) * size)
+		var tool := SurfaceTool.new()
+		tool.append_from(bare, 0, place)
+		tool.commit(mesh)
+		var skin := PortraitHead.material(id).duplicate() as StandardMaterial3D
+		var warm: float = rng.randf_range(0.86, 1.0)
+		skin.albedo_color = Color(warm, warm * rng.randf_range(0.95, 1.0), warm * rng.randf_range(0.92, 1.0))
+		mesh.surface_set_material(0, skin)
+		if _load(id).has("hat"):
+			var hat := SurfaceTool.new()
+			hat.begin(Mesh.PRIMITIVE_TRIANGLES)
+			_sew(hat, _load(id)["hat"], place * Transform3D(Basis(), -at), 0)
+			hat.generate_tangents()
+			hat.commit(mesh)
+			mesh.surface_set_material(1, _material(id, _tint(robe, seed_ + 3)))
+		_made[key] = FarMesh.ready(mesh)
+	return _made[key]
+
+
+## El color de su ropa: tira del que pide la escena sin taparle el dibujo a la tela.
+static func _tint(robe: Color, seed_: int) -> Color:
+	var top: float = maxf(maxf(robe.r, robe.g), maxf(robe.b, 0.05))
+	return Color.WHITE.lerp(Color(robe.r / top, robe.g / top, robe.b / top), 0.45) * (1.05 + 0.06 * (seed_ % 5))
+
+
+static func _material(id: StringName, tint: Color) -> StandardMaterial3D:
+	var key: String = "%s %s" % [id, tint]
+	if not _paint.has(key):
+		var made := StandardMaterial3D.new()
+		made.albedo_texture = load("%s%s.png" % [FOLDER, id])
+		made.albedo_color = Color(tint, 1.0)
+		made.normal_enabled = true
+		made.normal_texture = load("%s%s_n.png" % [FOLDER, id])
+		made.normal_scale = 0.8
+		made.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		made.alpha_scissor_threshold = 0.5
+		made.roughness = 0.9
+		made.metallic_specular = 0.22
+		_paint[key] = made
+	return _paint[key]
+
+
+static func _sew(tool: SurfaceTool, part: Dictionary, place: Transform3D, from: int) -> int:
+	var points := SculptedBody._vectors(part["points"], 10000.0)
+	var normals := SculptedBody._vectors(part["normals"], 1000.0)
+	var turn: Basis = place.basis.inverse().transposed()
+	for i in points.size():
+		tool.set_normal((turn * normals[i]).normalized())
+		tool.set_uv(Vector2(part["uvs"][i * 2], part["uvs"][i * 2 + 1]) / 10000.0)
+		tool.add_vertex(place * points[i])
+	for i: int in part["triangles"]:
+		tool.add_index(from + i)
+	return from + points.size()

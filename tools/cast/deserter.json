@@ -1,0 +1,82 @@
+{
+ "face": {
+  "base": "old_kael",
+  "with": "kael",
+  "shape": 0.6,
+  "paint": 0.6,
+  "mirror": true,
+  "hair": {
+   "from": "white",
+   "to": [
+    46,
+    66,
+    92
+   ]
+  },
+  "long": 1.03
+ },
+ "body": {
+  "base": "kael",
+  "drop": [
+   "bandolera",
+   "correa",
+   "correa_b",
+   "aro",
+   "cabo_i",
+   "cabo_d"
+  ],
+  "dye": {
+   "vest": {
+    "to": [
+     56,
+     51,
+     47
+    ]
+   },
+   "skirt": {
+    "to": [
+     56,
+     70,
+     84
+    ]
+   },
+   "arm_r": {
+    "to": [
+     110,
+     120,
+     128
+    ],
+    "keep_skin": true
+   },
+   "arm_l": {
+    "to": [
+     110,
+     120,
+     128
+    ],
+    "keep_skin": true
+   },
+   "scarf": {
+    "to": [
+     70,
+     76,
+     82
+    ]
+   },
+   "leg_r": {
+    "to": [
+     54,
+     60,
+     66
+    ]
+   },
+   "leg_l": {
+    "to": [
+     54,
+     60,
+     66
+    ]
+   }
+  }
+ }
+}
