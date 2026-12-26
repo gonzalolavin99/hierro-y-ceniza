@@ -2287,6 +2287,12 @@
       "text": "I know. That is why the path is closed."
     },
     {
+      "event": "intro_3d",
+      "id": "ilse_intro_3d",
+      "phrase": true,
+      "text": "None of them. But they climb up and bring me soup. It is always cold by the time it gets here. I have never told them."
+    },
+    {
       "event": "intro_4",
       "id": "ilse_intro_4",
       "phrase": true,
@@ -2615,6 +2621,12 @@
       "text": "Step away from the road."
     },
     {
+      "event": "ilse_3c",
+      "id": "kael_ilse_3c",
+      "phrase": true,
+      "text": "Are any of them yours?"
+    },
+    {
       "event": "ilse_3b",
       "id": "kael_ilse_3b",
       "phrase": true,
@@ -2643,6 +2655,12 @@
       "id": "kael_orme_2",
       "phrase": true,
       "text": "Open the dam."
+    },
+    {
+      "event": "orme_2c",
+      "id": "kael_orme_2c",
+      "phrase": true,
+      "text": "I did not come to drink."
     },
     {
       "event": "orme_2b",
@@ -2997,6 +3015,12 @@
       "id": "kael_bram_3",
       "phrase": true,
       "text": "Give me the key."
+    },
+    {
+      "event": "after_bram",
+      "id": "kael_after_bram",
+      "phrase": true,
+      "text": "It is over. No one is locking you in now."
     },
     {
       "event": "after_ilse",
@@ -3579,6 +3603,12 @@
       "text": "The warrior carried it with him, the way you carry a pebble in your boot."
     },
     {
+      "event": "story_bram_bed",
+      "id": "narrator_story_bram_bed",
+      "phrase": true,
+      "text": "By the door there was a straw bed. He slept there, on the ground. On the outside."
+    },
+    {
       "event": "story_varga_ribbon",
       "id": "narrator_story_varga_ribbon",
       "phrase": true,
@@ -3687,6 +3717,12 @@
       "id": "orme_intro_3b",
       "phrase": true,
       "text": "First came the water. The machine came later, when I learned who wanted it."
+    },
+    {
+      "event": "intro_3c",
+      "id": "orme_intro_3c",
+      "phrase": true,
+      "text": "Are you thirsty? Go on, drink. It is clean. I had the first cup, as always."
     },
     {
       "event": "intro_4",
@@ -4601,6 +4637,13 @@
       "name": "Una voz",
       "phrase": true,
       "text": "Bram? Is that you? ...We heard blows."
+    },
+    {
+      "event": "lazaret_song",
+      "id": "villager_lazaret_song_1",
+      "name": "Una niña",
+      "phrase": true,
+      "text": "He did not sing tonight."
     },
     {
       "event": "lazaret_key",

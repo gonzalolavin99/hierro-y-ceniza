@@ -470,6 +470,9 @@ const LINES: Dictionary = {
 		&"story_prologue_stone": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_prologue_stone", "en": "The warrior carried it with him, the way you carry a pebble in your boot.", "es": "Al guerrero se le quedó dentro, como una piedrecita en la bota."},
 		]},
+		&"story_bram_bed": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "narrator_story_bram_bed", "en": "By the door there was a straw bed. He slept there, on the ground. On the outside.", "es": "Junto a la puerta había un jergón. Dormía ahí, en el suelo. Por fuera."},
+		]},
 		&"story_varga_ribbon": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "narrator_story_varga_ribbon", "en": "On her wrist she wore a blue ribbon, an old one. The same as his. The warrior saw it. He said nothing.", "es": "En la muñeca llevaba una cinta azul, vieja. Igual que la de él. El guerrero la vio. No dijo nada."},
 		]},
@@ -658,6 +661,9 @@ const LINES: Dictionary = {
 		&"ilse_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_ilse_3", "en": "Step away from the road.", "es": "Apártate del camino."},
 		]},
+		&"ilse_3c": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_ilse_3c", "en": "Are any of them yours?", "es": "¿Alguno es tuyo?"},
+		]},
 		&"ilse_3b": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_ilse_3b", "en": "In the capital there are many missing.", "es": "En la capital faltan muchos."},
 		]},
@@ -673,6 +679,9 @@ const LINES: Dictionary = {
 		]},
 		&"orme_2": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_orme_2", "en": "Open the dam.", "es": "Abre la presa."},
+		]},
+		&"orme_2c": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_orme_2c", "en": "I did not come to drink.", "es": "No he venido a beber."},
 		]},
 		&"orme_2b": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_orme_2b", "en": "And you keep it behind a war machine.", "es": "Y la guardas detrás de una máquina de guerra."},
@@ -852,6 +861,9 @@ const LINES: Dictionary = {
 		]},
 		&"bram_3": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_bram_3", "en": "Give me the key.", "es": "Dame la llave."},
+		]},
+		&"after_bram": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "kael_after_bram", "en": "It is over. No one is locking you in now.", "es": "Ya está. Ya no os encierra nadie."},
 		]},
 		&"after_ilse": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "kael_after_ilse", "en": "Come on, Frank.", "es": "Vamos, Frank."},
@@ -1074,6 +1086,9 @@ const LINES: Dictionary = {
 		&"intro_3c": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "ilse_intro_3c", "en": "I know. That is why the path is closed.", "es": "Lo sé. Por eso está cerrado el camino."},
 		]},
+		&"intro_3d": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "ilse_intro_3d", "en": "None of them. But they climb up and bring me soup. It is always cold by the time it gets here. I have never told them.", "es": "Ninguno. Pero me suben sopa. Siempre llega fría. Nunca se lo he dicho."},
+		]},
 		&"intro_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "ilse_intro_4", "en": "Did you see one grey cloth in that village? Just one? ...Then the road stays shut.", "es": "¿Viste una tela gris en ese pueblo? ¿Una sola? …Pues el camino sigue cerrado."},
 		]},
@@ -1151,6 +1166,9 @@ const LINES: Dictionary = {
 		]},
 		&"intro_3b": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "orme_intro_3b", "en": "First came the water. The machine came later, when I learned who wanted it.", "es": "Primero fue el agua. La máquina vino después, cuando supe quién la quería."},
+		]},
+		&"intro_3c": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "orme_intro_3c", "en": "Are you thirsty? Go on, drink. It is clean. I had the first cup, as always.", "es": "¿Tienes sed? Bebe, anda. Está limpia. El primer vaso me lo he bebido yo, como siempre."},
 		]},
 		&"intro_4": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "orme_intro_4", "en": "No. I already answered that once.", "es": "No. Eso ya lo contesté una vez."},
@@ -2031,6 +2049,9 @@ const LINES: Dictionary = {
 		# Tras las puertas del lazareto, sin Bram (LazaretDoor).
 		&"lazaret_inside": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_lazaret_inside_1", "name": "Una voz", "en": "Bram? Is that you? ...We heard blows.", "es": "¿Bram? ¿Eres tú? …Hemos oído golpes."},
+		]},
+		&"lazaret_song": {"chance": 1.0, "cooldown": 0.0, "lines": [
+			{"id": "villager_lazaret_song_1", "name": "Una niña", "en": "He did not sing tonight.", "es": "Hoy no ha cantado."},
 		]},
 		&"lazaret_key": {"chance": 1.0, "cooldown": 0.0, "lines": [
 			{"id": "villager_lazaret_key_1", "name": "Una voz", "en": "The key...? All right. We will lock it from the inside. We know how he did things.", "es": "¿La llave…? Está bien. Cerramos por dentro. Sabemos cómo lo hacía él."},

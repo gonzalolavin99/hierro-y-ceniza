@@ -194,6 +194,7 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `narrator_story_prologue_candle.wav` | story_prologue_candle | This time he went in. He lit her candle, and laid the sword where she used to sleep. | Subtítulo: Esta vez entró. Encendió la vela de ella y dejó la espada donde ella dormía. |
 | `narrator_story_prologue_leave.wav` | story_prologue_leave | At dawn he picked it up again. The candle he left burning. | Subtítulo: Al amanecer la volvió a coger. La vela la dejó encendida. |
 | `narrator_story_prologue_stone.wav` | story_prologue_stone | The warrior carried it with him, the way you carry a pebble in your boot. | Subtítulo: Al guerrero se le quedó dentro, como una piedrecita en la bota. |
+| `narrator_story_bram_bed.wav` | story_bram_bed | By the door there was a straw bed. He slept there, on the ground. On the outside. | Subtítulo: Junto a la puerta había un jergón. Dormía ahí, en el suelo. Por fuera. |
 | `narrator_story_varga_ribbon.wav` | story_varga_ribbon | On her wrist she wore a blue ribbon, an old one. The same as his. The warrior saw it. He said nothing. | Subtítulo: En la muñeca llevaba una cinta azul, vieja. Igual que la de él. El guerrero la vio. No dijo nada. |
 | `narrator_story_ilse_count.wav` | story_ilse_count | That night, no one counted the children. | Subtítulo: Aquella noche nadie contó a los niños. |
 | `narrator_story_orme_cup.wav` | story_orme_cup | A tin cup hung from his belt. Every morning he drank the water first, before anyone. | Subtítulo: Del cinto le colgaba un vaso. Todas las mañanas bebía él primero, antes que nadie. |
@@ -266,11 +267,13 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `kael_ilse_1.wav` | ilse_1 | Where are they? | Subtítulo: ¿Dónde están? |
 | `kael_ilse_2.wav` | ilse_2 | The Regent says you hunt them. | Subtítulo: El Regente dice que los cazas. |
 | `kael_ilse_3.wav` | ilse_3 | Step away from the road. | Subtítulo: Apártate del camino. |
+| `kael_ilse_3c.wav` | ilse_3c | Are any of them yours? | Subtítulo: ¿Alguno es tuyo? |
 | `kael_ilse_3b.wav` | ilse_3b | In the capital there are many missing. | Subtítulo: En la capital faltan muchos. |
 | `kael_scene_frank_1.wav` | frank_1 | Go on. Back to your own kind. | Subtítulo: Anda, vete. Vuelve con los tuyos. |
 | `kael_scene_frank_2.wav` | frank_2 | ...Do as you like. | Subtítulo: …Haz lo que quieras. |
 | `kael_orme_1.wav` | orme_1 | That machine is aimed at the capital. | Subtítulo: Esa máquina apunta a la capital. |
 | `kael_orme_2.wav` | orme_2 | Open the dam. | Subtítulo: Abre la presa. |
+| `kael_orme_2c.wav` | orme_2c | I did not come to drink. | Subtítulo: No he venido a beber. |
 | `kael_orme_2b.wav` | orme_2b | And you keep it behind a war machine. | Subtítulo: Y la guardas detrás de una máquina de guerra. |
 | `kael_register_1.wav` | register_1 | Lira. Daughter of Doran. ...Inside the walls. | Subtítulo: Lira. Hija de Doran. …Dentro de las murallas. |
 | `kael_register_2.wav` | register_2 | A month. A month before they closed anything. | Subtítulo: Un mes. Un mes antes de que cerraran nada. |
@@ -330,6 +333,7 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `kael_bram_1.wav` | bram_1 | Open that door. | Subtítulo: Abre esa puerta. |
 | `kael_bram_2.wav` | bram_2 | You have them locked in. | Subtítulo: Los tienes encerrados. |
 | `kael_bram_3.wav` | bram_3 | Give me the key. | Subtítulo: Dame la llave. |
+| `kael_after_bram.wav` | after_bram | It is over. No one is locking you in now. | Subtítulo: Ya está. Ya no os encierra nadie. |
 | `kael_after_ilse.wav` | after_ilse | Come on, Frank. | Subtítulo: Vamos, Frank. |
 | `kael_after_orme.wav` | after_orme | One left. | Subtítulo: Queda uno. |
 | `kael_road_1.wav` | road_1 | One left, my lord. | Subtítulo: Queda uno, mi señor. |
@@ -440,6 +444,7 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `ilse_intro_3.wav` | intro_3 | I hunt whoever climbs up to steal. Nothing else has climbed up this winter. | Subtítulo: Cazo a los que suben a robar. Este invierno no ha subido otra cosa. |
 | `ilse_intro_3b.wav` | intro_3b | Nineteen children sleep down there. I count them every night. This winter I haven't lost one. | Subtítulo: Ahí abajo duermen diecinueve niños. Los cuento todas las noches. Este invierno no me ha faltado ninguno. |
 | `ilse_intro_3c.wav` | intro_3c | I know. That is why the path is closed. | Subtítulo: Lo sé. Por eso está cerrado el camino. |
+| `ilse_intro_3d.wav` | intro_3d | None of them. But they climb up and bring me soup. It is always cold by the time it gets here. I have never told them. | Subtítulo: Ninguno. Pero me suben sopa. Siempre llega fría. Nunca se lo he dicho. |
 | `ilse_intro_4.wav` | intro_4 | Did you see one grey cloth in that village? Just one? ...Then the road stays shut. | Subtítulo: ¿Viste una tela gris en ese pueblo? ¿Una sola? …Pues el camino sigue cerrado. |
 | `ilse_phase_1.wav` | phase | Behind you there are others who also know the way now. You showed it to them. | Subtítulo: Detrás de ti hay otros que ahora también saben subir. Se lo enseñaste tú. |
 | `ilse_listen_1.wav` | listen_1 | ...You are not finishing it. How strange. | Subtítulo: …No rematas. Qué raro. |
@@ -477,6 +482,7 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `orme_intro_2.wav` | intro_2 | It is aimed at the road. You came by the road. | Subtítulo: Apunta al camino. Tú has venido por el camino. |
 | `orme_intro_3.wav` | intro_3 | Do you know what is under us? Eleven clean wells. It took me two winters to find them. | Subtítulo: ¿Sabes qué hay debajo de nosotros? Once pozos limpios. Tardé dos inviernos en encontrarlos. |
 | `orme_intro_3b.wav` | intro_3b | First came the water. The machine came later, when I learned who wanted it. | Subtítulo: Primero fue el agua. La máquina vino después, cuando supe quién la quería. |
+| `orme_intro_3c.wav` | intro_3c | Are you thirsty? Go on, drink. It is clean. I had the first cup, as always. | Subtítulo: ¿Tienes sed? Bebe, anda. Está limpia. El primer vaso me lo he bebido yo, como siempre. |
 | `orme_intro_4.wav` | intro_4 | No. I already answered that once. | Subtítulo: No. Eso ya lo contesté una vez. |
 | `orme_leg_1.wav` | leg | The leg! Prop it up, prop it up! | Subtítulo: ¡La pata! ¡Calzadla, calzadla! |
 | `orme_phase_1.wav` | phase | Leave it! All of you, home! That is an order. The first one I ever gave you. | Subtítulo: ¡Dejadlo! ¡Todos a casa! Es una orden. La primera que os doy. |
@@ -859,6 +865,7 @@ Guía de contenido (docs/04): nada sobrenatural en ningún texto. La prueba `voi
 | `villager_mother_1.wav` | mother | Don't look, girl. Keep walking. | Subtítulo: No mires, hija. Tú sigue andando. |
 | `villager_mother_after_1.wav` | mother_after | Don't look, girl. He's leaving. | Subtítulo: No mires, hija. Ya se va. |
 | `villager_lazaret_inside_1.wav` | lazaret_inside | Bram? Is that you? ...We heard blows. | Subtítulo: ¿Bram? ¿Eres tú? …Hemos oído golpes. |
+| `villager_lazaret_song_1.wav` | lazaret_song | He did not sing tonight. | Subtítulo: Hoy no ha cantado. |
 | `villager_lazaret_key_1.wav` | lazaret_key | The key...? All right. We will lock it from the inside. We know how he did things. | Subtítulo: ¿La llave…? Está bien. Cerramos por dentro. Sabemos cómo lo hacía él. |
 | `villager_lazaret_later_1.wav` | lazaret_later | Nobody has gone out. Two of us can stand now. | Subtítulo: No ha salido nadie. Dos ya se tienen en pie. |
 | `villager_mountain_flee_1.wav` | mountain_flee | It is one from below! Inside! | Subtítulo: ¡Es uno de los de abajo! ¡Adentro! |
