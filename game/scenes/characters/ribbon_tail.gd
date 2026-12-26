@@ -20,6 +20,8 @@ const KEEP: float = 0.03
 const BREEZE: float = 0.9
 ## Si la muñeca salta más que esto en un fotograma (reaparecer, cambiar de plano), la cinta se recoloca de golpe.
 const JUMP: float = 1.0
+## Con un braceo muy rápido la muñeca adelanta a la tela: ningún tramo de la cinta se alarga más que esto.
+const MAX_STRETCH: float = 1.15
 ## Lo que cada tramo de una capa cae como poco, en partes de su largo.
 const MIN_DROP: float = 0.3
 ## La tela se calcula como mucho a este ritmo, y menos de lejos o fuera de cámara (docs/24): entre medias solo acompaña a su sitio.
@@ -167,6 +169,9 @@ func _move(from: Vector3, step: float) -> void:
 				points[i] -= fix * 0.5
 		if cape:
 			_keep_behind(from)
+	if not cape:  # Un último repaso, de la muñeca a la punta: lo que aún quede estirado, se acerca.
+		for i in range(1, count):
+			points[i] = points[i - 1] + (points[i] - points[i - 1]).limit_length(spacing * MAX_STRETCH)
 
 
 ## Aparta la capa del cuerpo: de los hombros a la cadera sigue la espalda, y más abajo, el faldón.

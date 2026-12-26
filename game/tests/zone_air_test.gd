@@ -13,7 +13,7 @@ func _ready() -> void:
 	await _wait(0.4)
 	var player := get_tree().get_first_node_in_group("player") as Player
 	var air := find_children("*", "ZoneAir", true, false)[0] as ZoneAir
-	for place: Array in [[&"aldea", Vector3(0, 0, 60)], [&"bosque", Vector3(-3, 0, -6)], [&"fortaleza", Vector3(0, 4.1, -92)]]:
+	for place: Array in [[&"aldea", Vector3(0, 6.3, 60)], [&"bosque", Vector3(-3, 15, -6)], [&"fortaleza", Vector3(0, 20.6, -92)]]:
 		player.global_position = place[1]
 		await _wait(0.4)
 		var on: Array = air.clouds.keys().filter(func(z: StringName) -> bool: return air.clouds[z].emitting)
